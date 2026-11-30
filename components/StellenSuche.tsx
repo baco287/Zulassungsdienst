@@ -1,9 +1,5 @@
-"use client";
-
-import { useMemo, useState } from "react";
 import Link from "next/link";
-import { MapPin, Search } from "lucide-react";
-import { useToolUsed } from "@/lib/useToolUsed";
+import { MapPin } from "lucide-react";
 
 export interface StellenEintrag {
   slug: string;
@@ -22,73 +18,42 @@ const norm = (s: string) =>
     .replace(/ß/g, "ss");
 
 /**
- * Übersicht aller Zulassungsstellen mit Suche nach Ort, Landkreis oder
- * Kennzeichenkürzel. Ohne JavaScript bleibt die vollständige Liste sichtbar.
+ * Übersicht aller Zulassungsstellen, nach Bundesland gegliedert. Reines HTML ohne
+ * JavaScript – die Suche übernimmt der Zulassungsstellen-Finder darüber
+ * (components/StellenFinder.tsx).
  */
 export default function StellenSuche({ stellen }: { stellen: StellenEintrag[] }) {
-  const markUsed = useToolUsed("stellensuche");
-  const [q, setQ] = useState("");
-  const query = norm(q.trim());
-
-  const groups = useMemo(() => {
-    // Kurze Eingaben (bis 3 Zeichen) sind meist Kennzeichenkürzel: nur exakte
-    // Kürzel und Wortanfänge. Längere Eingaben durchsuchen Name und Behörde.
-    const words = (s: string) => norm(s).split(/[^a-z0-9]+/);
-    const filtered = query
-      ? stellen.filter((z) =>
-          query.length <= 3
-            ? z.kuerzel.some((k) => norm(k) === query) || words(z.stadt).some((w) => w.startsWith(query))
-            : norm(z.stadt).includes(query) || norm(z.behoerde).includes(query)
-        )
-      : stellen;
-    const map = new Map<string, StellenEintrag[]>();
-    for (const z of filtered) {
-      const list = map.get(z.bundesland) ?? [];
-      list.push(z);
-      map.set(z.bundesland, list);
-    }
-    return [...map.entries()]
-      .sort(([a], [b]) => a.localeCompare(b, "de"))
-      .map(([land, list]) => [land, list.sort((a, b) => a.stadt.localeCompare(b.stadt, "de"))] as const);
-  }, [stellen, query]);
-
-  const count = groups.reduce((n, [, l]) => n + l.length, 0);
+  const map = new Map<string, StellenEintrag[]>();
+  for (const z of stellen) {
+    const list = map.get(z.bundesland) ?? [];
+    list.push(z);
+    map.set(z.bundesland, list);
+  }
+  const groups = [...map.entries()]
+    .sort(([a], [b]) => a.localeCompare(b, "de"))
+    .map(([land, list]) => [land, list.sort((a, b) => a.stadt.localeCompare(b.stadt, "de"))] as const);
 
   return (
-    <div onChangeCapture={markUsed} onClickCapture={markUsed}>
-      <label className="relative block max-w-xl">
-        <span className="sr-only">Zulassungsstelle suchen</span>
-        <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-ink-400" aria-hidden />
-        <input
-          type="search"
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          placeholder="Ort, Landkreis oder Kennzeichen, z. B. „Osnabrück“ oder „OS“"
-          className="field pl-12"
-        />
-      </label>
-      <p className="mt-3 text-sm text-ink-500" aria-live="polite">
-        {query ? `${count} Treffer` : `${count} Zulassungsstellen`}
-      </p>
-
-      {!query && (
-        <nav aria-label="Bundesländer" className="mt-6 flex flex-wrap gap-2">
-          {groups.map(([land, list]) => (
-            <a
-              key={land}
-              href={`#land-${norm(land).replace(/[^a-z0-9]+/g, "-")}`}
-              className="rounded-md border border-ink-200 bg-white px-3 py-1 text-sm text-ink-700 hover:border-brand-400 hover:text-brand-800"
-            >
-              {land} <span className="text-ink-400">({list.length})</span>
-            </a>
-          ))}
-        </nav>
-      )}
+    <div>
+      <h2 className="font-display text-[1.375rem] font-bold leading-snug text-navy">
+        Alle {stellen.length} Zulassungsstellen nach Bundesland
+      </h2>
+      <nav aria-label="Bundesländer" className="mt-5 flex flex-wrap gap-2">
+        {groups.map(([land, list]) => (
+          <a
+            key={land}
+            href={`#land-${norm(land).replace(/[^a-z0-9]+/g, "-")}`}
+            className="rounded-md border border-ink-200 bg-white px-3 py-1 text-sm text-ink-700 hover:border-brand-400 hover:text-brand-800"
+          >
+            {land} <span className="text-ink-400">({list.length})</span>
+          </a>
+        ))}
+      </nav>
 
       <div className="mt-10 space-y-10">
         {groups.map(([land, list]) => (
           <section key={land} id={`land-${norm(land).replace(/[^a-z0-9]+/g, "-")}`} className="scroll-mt-24">
-            <h2 className="font-display text-xl font-bold text-ink-900">{land}</h2>
+            <h3 className="font-display text-xl font-bold text-ink-900">{land}</h3>
             <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {list.map((z) => (
                 <li key={z.slug}>
@@ -109,15 +74,6 @@ export default function StellenSuche({ stellen }: { stellen: StellenEintrag[] })
             </ul>
           </section>
         ))}
-        {count === 0 && (
-          <p className="rounded-xl border border-ink-200 bg-ink-50 p-5 text-ink-700">
-            Keine Zulassungsstelle gefunden. Wir arbeiten trotzdem bundesweit mit allen Zulassungsbehörden –{" "}
-            <Link href="/kontakt/" className="font-semibold text-brand-700 underline">
-              fragen Sie uns einfach
-            </Link>
-            .
-          </p>
-        )}
       </div>
     </div>
   );

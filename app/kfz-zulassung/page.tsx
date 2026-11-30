@@ -3,6 +3,8 @@ import Link from "next/link";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import CTASection from "@/components/CTASection";
 import Reveal from "@/components/Reveal";
+import StellenFinder from "@/components/StellenFinder";
+import { finderStadtSeiten } from "@/components/home/StellenFinderSection";
 import { cities } from "@/lib/staedte";
 
 export const metadata: Metadata = {
@@ -59,14 +61,18 @@ export default function KfzZulassungPage() {
               </Reveal>
             ))}
           </div>
-          <Reveal className="mt-10">
-            <p className="rounded-2xl bg-ink-50 p-6 text-center text-ink-600">
-              Ihre Stadt ist nicht dabei? Kein Problem – wir arbeiten mit{" "}
-              <strong className="text-ink-800">jeder deutschen Zulassungsbehörde</strong>.
-              Beauftragen Sie einfach Ihre Leistung, wir kümmern uns um die zuständige
-              Stelle.
+          <section aria-labelledby="finder-titel" className="mt-12 rounded-[var(--radius-control)] bg-canvas p-5 sm:p-7">
+            <h2 id="finder-titel" className="font-display text-[1.375rem] font-bold leading-snug text-navy">
+              Ihre Stadt ist nicht dabei? Finden Sie Ihre Zulassungsstelle
+            </h2>
+            <p className="mt-2 max-w-[44em] leading-relaxed text-ink-600">
+              Wir arbeiten mit <strong className="text-ink-800">jeder deutschen Zulassungsbehörde</strong> – auch in
+              kleineren Städten und Landkreisen. Geben Sie Ihren Ort ein und beauftragen Sie Ihre Leistung direkt.
             </p>
-          </Reveal>
+            <div className="mt-4 max-w-[40rem]">
+              <StellenFinder frageVersteckt stadtSeiten={finderStadtSeiten} position="staedte_finder" />
+            </div>
+          </section>
         </div>
       </section>
 

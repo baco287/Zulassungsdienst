@@ -142,6 +142,8 @@ export interface Bezirk {
   kuerzel: BezirkKuerzel[];
   /** Weitere Suchbegriffe: Träger, Standorte. */
   orte: string[];
+  /** Postleitzahlen der Behördenstandorte (nicht der Zuständigkeitsbereich). */
+  plz?: string[];
   /** true, wenn für diesen Bezirk eine Echtzeit-Verfügbarkeitsprüfung angebunden ist. */
   echtzeit: boolean;
 }

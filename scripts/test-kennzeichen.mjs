@@ -19,7 +19,7 @@ const { erzeuge, aehnliche, ideenDesTages, ausKi } = lade("lib/kennzeichen/gener
 const { verstehe, bereinigeFuerKi } = lade("lib/kennzeichen/verstehen");
 const { LEERE_WUENSCHE } = lade("lib/kennzeichen/typen");
 const { bezirke, behoerden, kuerzelLaender } = lade("lib/kennzeichen/bezirke");
-const { sucheBezirk, eindeutig } = lade("lib/kennzeichen/suche");
+const { sucheBezirk, eindeutig, sucheStelle, gleichnamige, ohneFuellwoerter, abstand } = lade("lib/kennzeichen/suche");
 const { ausServerantwort } = lade("lib/kennzeichen/verfuegbarkeit");
 const { fremdesKuerzel } = lade("lib/kennzeichen/regeln");
 
@@ -203,6 +203,54 @@ test("Bezirkssuche findet Stadt, Landkreis, Standort und Kürzel", () => {
   gleich(sucheBezirk(bezirke, "xyzabc").length, 0);
   gleich(sucheBezirk(bezirke, "").length, 0);
   wahr(sucheBezirk(bezirke, "B", 5).some((t) => t.bezirk.slug === "berlin"), "Kürzel B → Berlin");
+});
+
+test("Bezirkssuche verzeiht Tippfehler, aber rät nicht", () => {
+  const erster = (q) => sucheBezirk(bezirke, q, 3)[0];
+  for (const [q, slug] of [["Koln", "koeln"], ["Munchen", "muenchen"], ["Münhcen", "muenchen"], ["Hanover", "hannover"], ["Dortmnd", "dortmund"], ["Nurnberg", "nuernberg"], ["Stutgart", "stuttgart"], ["Dusseldorf", "duesseldorf"], ["Leipzg", "leipzig"]]) {
+    const t = erster(q);
+    wahr(t, `„${q}“ findet nichts`);
+    gleich(t.bezirk.slug, slug, `„${q}“`);
+    wahr(t.unscharf === true, `„${q}“ muss als unscharf markiert sein`);
+  }
+  // Genaue Treffer bleiben genau, auch wenn ein ähnlicher Name existiert
+  wahr(!erster("Hamm").unscharf, "Hamm ist ein genauer Treffer");
+  gleich(erster("Hamm").bezirk.slug, "hamm");
+  // Unscharfe Treffer wählen sich nie von selbst aus (Einstieg #ort=…)
+  gleich(eindeutig(bezirke, "Koln"), null);
+  gleich(sucheBezirk(bezirke, "qwertz").length, 0);
+  gleich(sucheBezirk(bezirke, "abc").length, 0);
+  gleich(abstand("koln", "koeln", 2), 1);
+  gleich(abstand("muenhcen", "muenchen", 2), 1);
+  gleich(abstand("berlin", "hamburg", 2), 3);
+});
+
+test("Finder versteht ganze Suchanfragen und Postleitzahlen von Standorten", () => {
+  const erster = (q) => sucheStelle(bezirke, q, 3)[0]?.bezirk.slug;
+  gleich(erster("Zulassungsstelle Bremen"), "bremen");
+  gleich(erster("Straßenverkehrsamt Dortmund"), "dortmund");
+  gleich(erster("KFZ-Zulassungsstelle Hamburg Termin"), "hamburg");
+  gleich(erster("Auto anmelden Berlin"), "berlin");
+  gleich(erster("Zulassungsstelle Landkreis München"), "landkreis-muenchen");
+  gleich(erster("Zulassungsbehörde Hannover Öffnungszeiten"), "hannover");
+  gleich(erster("zulassungsstelle koln"), "koeln");
+  gleich(sucheStelle(bezirke, "Zulassungsstelle").length, 0);
+  gleich(ohneFuellwoerter("Zulassungsstelle in meiner Nähe"), "in");
+  // Namen mit Füllwort-ähnlichen Bestandteilen bleiben auffindbar
+  gleich(erster("Frankfurt am Main"), "frankfurt");
+  // Postleitzahl: nur Standorte der Behörden, keine Zuständigkeit
+  const plz = sucheStelle(bezirke, "52146", 5);
+  wahr(plz.some((t) => t.bezirk.slug === "aachen" && /52146/.test(t.ueber ?? "")), "52146 (Würselen) → Aachen über den Standort");
+  gleich(sucheStelle(bezirke, "00000").length, 0);
+  gleich(sucheStelle(bezirke, "5214").length, 0);
+});
+
+test("Gleichnamige Stadt und Landkreis werden zusammen angeboten", () => {
+  const b = (slug) => bezirke.find((x) => x.slug === slug);
+  wahr(gleichnamige(bezirke, b("muenchen")).some((x) => x.slug === "landkreis-muenchen"), "München → Landkreis München");
+  wahr(gleichnamige(bezirke, b("landkreis-muenchen")).some((x) => x.slug === "muenchen"), "Landkreis München → München");
+  wahr(gleichnamige(bezirke, b("hannover")).some((x) => x.slug === "region-hannover"), "Hannover → Region Hannover");
+  gleich(gleichnamige(bezirke, b("berlin")).length, 0);
 });
 
 /* ─────────────────────────── Generator ─────────────────────────── */
