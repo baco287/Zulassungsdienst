@@ -9,7 +9,7 @@ import { publishedStellen } from "@/lib/zulassungsstellen";
 import { fitTitle } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: fitTitle("Zulassungsstelle finden: Adresse, Termin, Zeiten"),
+  title: fitTitle("Zulassungsstelle finden: Adresse & Öffnungszeiten"),
   description:
     "Zulassungsstelle finden: Suche nach Stadt, Landkreis oder Kennzeichen. Zuständige Behörde, Anschrift, Öffnungszeiten, Termin und i-Kfz – mit offizieller Quelle.",
   alternates: { canonical: "/zulassungsstelle/" },
