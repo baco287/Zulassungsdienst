@@ -172,7 +172,6 @@ export function streichpreisText(slug: string, kurz = false): string | null {
   return kurz ? text.replace(/,00(?=\s*€)/, "") : text;
 }
 
-/** Letzter Tag der Aktion als „31.12.2026“, sonst "". */
 /**
  * Gültigkeit des Preises für strukturierte Daten (`Offer.priceValidUntil`): Für Leistungen einer
  * laufenden Aktion das Aktionsende, sonst nichts. So wissen Suchmaschinen und KI-Suchen, dass der
@@ -184,6 +183,7 @@ export function offerGueltigkeit(slug?: string): { priceValidUntil?: string } {
   return { priceValidUntil: AKTION.gueltigBis };
 }
 
+/** Letzter Tag der Aktion als „31.12.2026“, sonst "". */
 export const aktionBisText: string = AKTION ? AKTION.gueltigBis.split("-").reverse().join(".") : "";
 
 /**

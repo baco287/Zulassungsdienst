@@ -1462,7 +1462,7 @@ export const guides: Guide[] = [
           "Zugelassen ist das Fahrzeug erst mit zugeteiltem Kennzeichen, gestempelten Schildern und Zulassungsbescheinigung (§ 3 Abs. 1 FZV).",
           "Beim Fahren müssen die Kennzeichen vorn und hinten angebracht sein und die Stempelplakette tragen (§ 12 Abs. 5 und 13 FZV); die Zulassungsbescheinigung Teil I führen Sie mit (§ 13 Abs. 6 FZV).",
           "Nach einer Online-Zulassung ersetzt der vorläufige Zulassungsnachweis die Plaketten, bis diese ankommen – längstens bis zum Enddatum auf dem Nachweis (§§ 31, 32 FZV).",
-          "Fahrten im Zusammenhang mit dem Zulassungsverfahren, etwa zur Anbringung der Stempelplakette oder zur Hauptuntersuchung, sind mit ungestempelten Schildern im eigenen und einem angrenzenden Zulassungsbezirk erlaubt – wenn die Behörde das Kennzeichen vorab zugeteilt hat oder es reserviert ist und die Haftpflichtversicherung die Fahrt abdeckt (§ 12 Abs. 4 FZV).",
+          "Fahrten im Zusammenhang mit dem Zulassungsverfahren, etwa zur Anbringung der Stempelplakette oder zur Hauptuntersuchung, sind mit ungestempelten Schildern im eigenen und einem angrenzenden Zulassungsbezirk erlaubt – wenn die Behörde das Kennzeichen vorab zugeteilt hat oder Sie es bei der Abmeldung für die Wiederzulassung reserviert haben (§ 16 Abs. 1 Satz 5 FZV) und die Haftpflichtversicherung die Fahrt abdeckt (§ 12 Abs. 4 FZV); eine gewöhnliche Wunschkennzeichen-Reservierung genügt nicht.",
           "Für Probe- und Überführungsfahrten mit einem nicht zugelassenen Auto gibt es das Kurzzeitkennzeichen (§ 42 FZV).",
         ],
       },
@@ -1524,7 +1524,7 @@ export const guides: Guide[] = [
     ],
     sources: [
       { label: "Fahrzeug-Zulassungsverordnung (FZV), § 3 Notwendigkeit einer Zulassung", href: `${FZV}/__3.html` },
-      { label: "FZV, § 12 Kennzeichen und Stempelplakette", href: `${FZV}/__12.html` },
+      { label: "FZV, § 12 Ausgestaltung und Anbringung der Kennzeichen", href: `${FZV}/__12.html` },
       { label: "FZV, § 23 Bekanntgabe und Wirksamkeit der Entscheidung", href: `${FZV}/__23.html` },
       { label: "FZV, § 26 Gemeinsame Regelungen für die Zulassung", href: `${FZV}/__26.html` },
       { label: "FZV, § 31 Zulässigkeit der sofortigen Inbetriebsetzung", href: `${FZV}/__31.html` },
@@ -1548,7 +1548,7 @@ export const guides: Guide[] = [
         heading: "Samstags geöffnet: die Ausnahme, nicht die Regel",
         paragraphs: [
           `${samstagsKurz} ${sonntagsKurz} Die meisten Zulassungsstellen öffnen also nur von Montag bis Freitag.`,
-          "Auch dort, wo samstags geöffnet ist, gilt das oft nicht uneingeschränkt: Manche Behörden öffnen nur an einem ihrer Standorte, nur an bestimmten Samstagen im Monat, nur mit Termin oder mit eingeschränktem Angebot. Welche Einschränkungen die Behörde nennt, steht in der Tabelle wörtlich mit dabei.",
+          "Auch dort, wo samstags geöffnet ist, gilt das oft nicht uneingeschränkt: Manche Behörden öffnen nur an einem ihrer Standorte, nur an bestimmten Samstagen im Monat, nur mit Termin oder mit eingeschränktem Angebot. Einschränkungen, die die Behörde direkt bei den Samstagszeiten nennt, stehen in der Tabelle; weitere Bedingungen – etwa Terminpflicht, Zusatzgebühren oder ein eingeschränktes Angebot – finden Sie auf der Seite der jeweiligen Behörde.",
         ],
       },
       {
@@ -1568,7 +1568,7 @@ export const guides: Guide[] = [
         heading: "So ist die Liste entstanden",
         paragraphs: [
           "Grundlage sind die Öffnungszeiten aus unserer Datenbank der Zulassungsstellen. Jede Angabe trägt die Adresse der Behördenseite, von der sie stammt. Ausgewertet haben wir nur Behörden, deren Angaben aus offiziellen Quellen belegt und höchstens ein halbes Jahr alt sind.",
-          "Aufgenommen ist eine Behörde nur, wenn ihre Öffnungszeiten den Samstag ausdrücklich mit einer Uhrzeit nennen. Nicht mitgezählt haben wir Angaben wie „Samstag geschlossen“, einzelne datierte Sondertermine und Hinweise ohne Uhrzeit. Behörden, die in unserer Datenbank fehlen, können ebenfalls samstags öffnen – die Liste ist deshalb eine Übersicht, kein amtliches Verzeichnis.",
+          "Aufgenommen ist eine Behörde nur, wenn ihre Öffnungszeiten den Samstag ausdrücklich mit einer Uhrzeit nennen. Nicht mitgezählt haben wir Angaben wie „Samstag geschlossen“, datierte Einzeltermine und Samstagszeiten, die eine Behörde nur als Zusatzhinweis außerhalb ihrer regulären Öffnungszeiten nennt – etwa für eine einzelne Außenstelle. Behörden, die in unserer Datenbank fehlen, können ebenfalls samstags öffnen – die Liste ist deshalb eine Übersicht, kein amtliches Verzeichnis.",
         ],
       },
       {
@@ -1582,7 +1582,7 @@ export const guides: Guide[] = [
         heading: "Außerhalb der Öffnungszeiten: Was bei uns gilt",
         paragraphs: [
           `Bei KFZ-Zulassungsprofis können Sie Ihren Auftrag jederzeit online stellen, auch abends und am Wochenende. Bearbeitet wird er in unseren Servicezeiten (${SERVICEZEITEN}). Über den Antrag entscheidet die zuständige Zulassungsbehörde zu ihren eigenen Zeiten. Eine Bearbeitung am Wochenende bieten wir nicht an.`,
-          `Der Vorteil liegt woanders: Sie brauchen weder Termin noch Behördenbesuch, und Ihr Auftrag liegt uns zu Beginn der nächsten Servicezeit bereits vor. Die Bearbeitung dauert dann meist ${ZEIT.zulassung}, ${ZEIT.bezug}. Eine Zulassung kostet bei uns ${P.zulassung} inklusive amtlicher Gebühren und Versand, eine Abmeldung ${P.abmeldung}.`,
+          `Der Vorteil liegt woanders: Sie brauchen weder Termin noch Behördenbesuch, und Ihr Auftrag liegt uns zu Beginn der nächsten Servicezeit bereits vor. Die Bearbeitung dauert meist ${ZEIT.zulassung}, ${ZEIT.bezug}. Eine Zulassung kostet bei uns ${P.zulassung} inklusive amtlicher Gebühren und Versand, eine Abmeldung ${P.abmeldung}.`,
         ],
       },
     ],
@@ -1591,7 +1591,7 @@ export const guides: Guide[] = [
         question: "Hat die Zulassungsstelle am Samstag geöffnet?",
         answer:
           samstagsAnzahl > 0
-            ? `In der Regel nicht. ${samstagsKurz} Welche das sind und mit welchen Einschränkungen, zeigt die Tabelle in diesem Artikel.`
+            ? `In der Regel nicht. ${samstagsKurz} Welche das sind, zeigt die Tabelle in diesem Artikel; die genauen Bedingungen nennt die jeweilige Behörde.`
             : `In der Regel nicht. ${samstagsKurz}`,
       },
       {
@@ -1641,8 +1641,8 @@ export const guides: Guide[] = [
           rows: [
             ["Neuwagen (Erstzulassung)", "Anlage VIII Nr. 2.3 StVZO", "nein – die erste HU-Frist beginnt mit der Zulassung"],
             ["Wiederzulassung nach Abmeldung", "§ 16 Abs. 2 FZV", "ja, wenn die HU in der Zwischenzeit fällig geworden wäre"],
-            ["Halterwechsel (Umschreibung)", "Praxis der Behörden, z. B. Berlin", "ja – Behörden wie Berlin verlangen eine gültige HU"],
-            ["Import mit Vorzulassung in der EU", "§ 8 Abs. 2 FZV", "ja, wenn zwischenzeitlich eine HU fällig gewesen wäre"],
+            ["Halterwechsel (Umschreibung)", "§ 22, § 26 Abs. 2 Nr. 4 FZV (online); Praxis der Behörden, z. B. Berlin", "ja – online vorgeschrieben, am Schalter verlangen Behörden wie Berlin eine gültige HU"],
+            ["Import mit Vorzulassung in der EU", "§ 8 Abs. 2 FZV", "ja, wenn eine HU fällig gewesen wäre und keine gültige Untersuchung aus dem EU-/EWR-Staat nachgewiesen wird"],
             ["Import aus einem Staat außerhalb von EU/EWR", "§ 8 Abs. 3 FZV", "ja"],
           ],
         },
@@ -1651,7 +1651,7 @@ export const guides: Guide[] = [
         heading: "Was die HU-Pflicht regelt",
         paragraphs: [
           "Halter zulassungspflichtiger Fahrzeuge müssen sie regelmäßig untersuchen lassen (§ 29 Abs. 1 StVZO). Bei Pkw ist die erste Hauptuntersuchung 36 Monate nach der Erstzulassung fällig, danach alle 24 Monate (Anlage VIII Nr. 2.1 StVZO). Nach zwölf Monaten sind unter anderem Pkw zur Personenbeförderung nach dem Personenbeförderungsgesetz, etwa Taxis, und Krankenwagen fällig.",
-          "Die Prüfplakette auf dem hinteren Kennzeichen zeigt den Monat, in dem die nächste HU spätestens fällig ist; mit Ablauf dieses Monats wird sie ungültig (§ 29 Abs. 2 und 7 StVZO). Ein zugelassenes Auto verliert damit nicht automatisch seine Zulassung – die Behörde kann den Betrieb aber untersagen, bis eine gültige Plakette nachgewiesen ist. Wer später zur HU fährt, gewinnt nichts: Die neue Frist zählt ab Monat und Jahr der tatsächlichen Untersuchung (Anlage VIII Nr. 2.3 StVZO).",
+          "Die Prüfplakette auf dem hinteren Kennzeichen zeigt den Monat, in dem die nächste HU spätestens fällig ist; mit Ablauf dieses Monats wird sie ungültig (§ 29 Abs. 2 und 7 StVZO). Ein zugelassenes Auto verliert damit nicht automatisch seine Zulassung – die Behörde kann den Betrieb aber untersagen, bis eine gültige Plakette nachgewiesen ist. Die neue Frist zählt ab Monat und Jahr der tatsächlichen Untersuchung (Anlage VIII Nr. 2.3 StVZO); rückdatiert wird nicht. Lohnend ist das Hinauszögern trotzdem nicht, denn ab mehr als zwei Monaten drohen ein Verwarnungsgeld und eine erweiterte Untersuchung.",
           "Wird der Vorführtermin um mehr als zwei Monate überschritten, wird die Untersuchung erweitert (Anlage VIIIa Nr. 2.2 StVZO). Für Pkw sieht der Bußgeldkatalog dann Regelsätze von 15 € (mehr als zwei bis vier Monate), 25 € (mehr als vier bis acht Monate) und 60 € (mehr als acht Monate) vor; für eine Überschreitung bis zu zwei Monaten enthält er keinen Regelsatz (BKatV Nr. 186.2).",
         ],
       },
@@ -1665,8 +1665,8 @@ export const guides: Guide[] = [
         heading: "Gebrauchtwagen mit abgelaufener HU",
         paragraphs: [
           "Wurde das Auto abgemeldet, muss es vor der Wiederzulassung zur Hauptuntersuchung, wenn in der Zwischenzeit eine Untersuchung hätte stattfinden müssen (§ 16 Abs. 2 FZV). Während der Außerbetriebsetzung ruht die Untersuchungspflicht zwar, die fällige HU ist aber bei der Wiederinbetriebnahme nachzuholen (Anlage VIII Nr. 2.7 StVZO).",
-          "Ist das Auto noch zugelassen und wechselt nur der Halter, steht in der FZV selbst keine HU-Pflicht für die Umschreibung. In der Praxis verlangen die Behörden sie trotzdem – das Land Berlin etwa nennt eine gültige Hauptuntersuchung als Voraussetzung. Am einfachsten ist es, wenn die HU vor der Übergabe erneuert wird; vereinbaren Sie das am besten im Kaufvertrag.",
-          "Bei Importen kommt es auf die Herkunft an: Für Fahrzeuge, die schon in einem anderen EU- oder EWR-Staat zugelassen waren, ist vor der Zulassung eine Untersuchung nötig, wenn zwischenzeitlich eine HU fällig gewesen wäre (§ 8 Abs. 2 FZV). Bei Fahrzeugen aus anderen Staaten ist die Untersuchung immer erforderlich (§ 8 Abs. 3 FZV).",
+          "Ist das Auto noch zugelassen und wechselt nur der Halter, nennt § 15 Abs. 5 FZV keinen HU-Nachweis. Für den Online-Weg schreibt die Verordnung ihn aber vor (§ 22 Abs. 1, § 26 Abs. 2 Nr. 4 FZV), und auch am Schalter verlangen Behörden wie Berlin eine gültige Hauptuntersuchung. Am einfachsten ist es, wenn die HU vor der Übergabe erneuert wird; vereinbaren Sie das am besten im Kaufvertrag.",
+          "Bei Importen kommt es auf die Herkunft an: Für Fahrzeuge, die schon in einem anderen EU- oder EWR-Staat in Betrieb waren, ist vor der Zulassung eine Untersuchung nötig, wenn nach deutschen Fristen zwischenzeitlich eine HU fällig gewesen wäre – es sei denn, Sie weisen eine gültige technische Untersuchung aus diesem Staat nach (§ 8 Abs. 2 FZV). Bei Fahrzeugen aus anderen Staaten ist die Untersuchung immer erforderlich (§ 8 Abs. 3 FZV).",
         ],
       },
       {
@@ -1676,14 +1676,14 @@ export const guides: Guide[] = [
         ],
         list: [
           "Kurzzeitkennzeichen (§ 42 FZV): Es gilt nur für nicht zugelassene Fahrzeuge und bis zum Ablauf des fünften auf die Zuteilung folgenden Tages. Ohne gültige HU erlaubt es nur Fahrten zu einer Untersuchungsstelle im Bezirk der zuständigen Zulassungsbehörde oder in einem angrenzenden Bezirk und zurück zum Standort. Nötig ist eine Kfz-Haftpflichtversicherung; die Stadt Köln etwa verlangt dafür eine eVB-Nummer.",
-          "Ungestempelte Kennzeichen (§ 12 Abs. 4 FZV): Fahrten im Zusammenhang mit dem Zulassungsverfahren – ausdrücklich auch zur Hauptuntersuchung – sind im eigenen und einem angrenzenden Zulassungsbezirk erlaubt, wenn die Behörde das Kennzeichen vorab zugeteilt hat oder es reserviert ist und die Haftpflichtversicherung die Fahrt abdeckt.",
+          "Ungestempelte Kennzeichen (§ 12 Abs. 4 FZV): Fahrten im Zusammenhang mit dem Zulassungsverfahren – ausdrücklich auch zur Hauptuntersuchung – sind im eigenen und einem angrenzenden Zulassungsbezirk erlaubt, wenn die Behörde das Kennzeichen vorab zugeteilt hat oder Sie es bei der Abmeldung für die Wiederzulassung reserviert haben (§ 16 Abs. 1 Satz 5 FZV) und die Haftpflichtversicherung die Fahrt abdeckt; eine gewöhnliche Wunschkennzeichen-Reservierung genügt nicht.",
         ],
       },
       {
         heading: "Wer die HU macht – und was wir übernehmen",
         paragraphs: [
           "Die Hauptuntersuchung führen amtlich anerkannte Sachverständige oder Prüfingenieure anerkannter Überwachungsorganisationen durch (Anlage VIII Nr. 3.1.1 StVZO). Eine Zulassungsbehörde oder ein Zulassungsdienst kann sie nicht ersetzen.",
-          `KFZ-Zulassungsprofis führt keine Hauptuntersuchung durch. Sobald die HU gültig ist, übernehmen wir den Behördenvorgang: Wiederzulassung und Umschreibung nach dem Kauf kosten bei uns je ${P.zulassung} inklusive amtlicher Gebühren und Versand. Brauchen Sie für die Fahrt zur Prüfstelle ein Kurzzeitkennzeichen, beantragen wir es auf Anfrage für Sie.`,
+          `KFZ-Zulassungsprofis führt keine Hauptuntersuchung durch. Sobald die HU gültig ist, übernehmen wir den Behördenvorgang: Wiederzulassung und Umschreibung nach dem Kauf kosten bei uns je ${P.zulassung} inklusive amtlicher Gebühren und Versand. Für die Fahrt zur Prüfstelle brauchen Sie gegebenenfalls ein Kurzzeitkennzeichen; das beantragen Sie bei der Zulassungsbehörde, in deren Bezirk das Fahrzeug steht.`,
         ],
       },
     ],
@@ -1711,7 +1711,7 @@ export const guides: Guide[] = [
       {
         question: "Übernimmt KFZ-Zulassungsprofis die Hauptuntersuchung?",
         answer:
-          "Nein. Die HU machen amtlich anerkannte Prüfstellen. Wir übernehmen die Zulassung, sobald die HU gültig ist, und beantragen auf Anfrage ein Kurzzeitkennzeichen für die Fahrt zur Prüfung.",
+          "Nein. Die HU machen amtlich anerkannte Prüfstellen. Wir übernehmen die Zulassung, sobald die HU gültig ist.",
       },
     ],
     relatedServices: ["wiederzulassung", "kurzzeitkennzeichen", "halterwechsel"],
@@ -1728,7 +1728,7 @@ export const guides: Guide[] = [
       { label: "StVZO, Anlage VIII (Fristen der Hauptuntersuchung)", href: "https://www.gesetze-im-internet.de/stvzo_2012/anlage_viii.html" },
       { label: "StVZO, Anlage VIIIa (Durchführung der Hauptuntersuchung)", href: "https://www.gesetze-im-internet.de/stvzo_2012/anlage_viiia.html" },
       { label: "Fahrzeug-Zulassungsverordnung (FZV), § 8 Zulassung nach Vorzulassung im Ausland", href: `${FZV}/__8.html` },
-      { label: "FZV, § 12 Kennzeichen und Stempelplakette", href: `${FZV}/__12.html` },
+      { label: "FZV, § 12 Ausgestaltung und Anbringung der Kennzeichen", href: `${FZV}/__12.html` },
       { label: "FZV, § 16 Außerbetriebsetzung, Wiederzulassung", href: `${FZV}/__16.html` },
       { label: "FZV, § 42 Probefahrten und Überführungsfahrten mit Kurzzeitkennzeichen", href: `${FZV}/__42.html` },
       { label: "Bußgeldkatalog-Verordnung (BKatV), Anlage", href: "https://www.gesetze-im-internet.de/bkatv_2013/anlage.html" },
@@ -1761,7 +1761,7 @@ export const guides: Guide[] = [
             ["Umzug, bisheriges Kennzeichen bleibt", "§ 15 Abs. 4 FZV", "nein, nur Teil I"],
             ["reine Adressänderung", "§ 15 Abs. 1 FZV", "nein"],
             ["Abmeldung (Außerbetriebsetzung)", "§ 16 Abs. 1 FZV", "nein, Teil I und Kennzeichen"],
-            ["Neuwagen (Erstzulassung)", "§ 14 Abs. 3 FZV", "wird erst ausgestellt – dafür z. B. die Übereinstimmungsbescheinigung"],
+            ["Neuwagen (Erstzulassung)", "§ 6 Abs. 3, § 14 Abs. 3 FZV", "in der Regel ja (vom Hersteller ausgefüllt); sonst stellt die Behörde sie anhand der Übereinstimmungsbescheinigung aus"],
           ],
         },
       },
@@ -1797,7 +1797,7 @@ export const guides: Guide[] = [
         heading: "Brief beschädigt, Neuwagen und Importe",
         paragraphs: [
           "Ist der Fahrzeugbrief beschädigt – etwa durch Wasser oder ein beschädigtes Sicherheitscode-Feld –, stellt die Behörde eine neue ZB II aus; die alte wird entwertet und Ihnen mit der Nummer der neuen zurückgegeben (§ 14 Abs. 6 FZV). Das Aufgebotsverfahren betrifft nur verlorene Briefe (§ 14 Abs. 5 FZV).",
-          "Bei einem fabrikneuen Auto gibt es noch keinen Brief: Die Zulassungsbehörde stellt die ZB II bei der Erstzulassung aus, wenn die Übereinstimmungsbescheinigung (CoC), eine Datenbestätigung oder die Bescheinigung über eine Einzelgenehmigung vorliegt (§ 14 Abs. 3 FZV). Den CoC-Nachweis kann die Behörde auch über die Fahrzeug-Identifizierungsnummer aus einer Datenbank abrufen.",
+          "Bei einem fabrikneuen Auto bekommen Sie den Brief in der Regel vom Händler: Der Hersteller füllt den Vordruck der ZB II aus, die Zulassungsbehörde fertigt ihn bei der Erstzulassung aus. Gibt es noch keine ZB II – etwa bei manchen EU-Neuwagen –, stellt die Behörde sie aus, wenn die Übereinstimmungsbescheinigung (CoC), eine Datenbestätigung oder die Bescheinigung über eine Einzelgenehmigung vorliegt (§ 6 Abs. 3, § 14 Abs. 3 FZV). Den CoC-Nachweis kann die Behörde auch über die Fahrzeug-Identifizierungsnummer aus einer Datenbank abrufen.",
           "Bei Gebrauchtimporten gilt: Besteht die ausländische Zulassungsbescheinigung aus zwei Teilen und fehlt Teil II, kann das Auto nur zugelassen werden, wenn über das KBA eine Bestätigung der ausländischen Behörde über die frühere Zulassung eingeholt wurde (§ 8 Abs. 1 FZV).",
         ],
       },
@@ -1805,7 +1805,7 @@ export const guides: Guide[] = [
         heading: "Wobei wir Sie unterstützen",
         paragraphs: [
           `Liegt der Brief vor, übernimmt KFZ-Zulassungsprofis Umschreibung und Wiederzulassung für je ${P.zulassung} inklusive amtlicher Gebühren und Versand. Für eine reine Adressänderung genügt der Fahrzeugschein; sie kostet bei uns ${P.adressaenderung}.`,
-          "Ist der Brief verloren, bereiten wir die nötigen Erklärungen vor und beantragen den Ersatz bei der Behörde; die Fristen des Aufgebots kann allerdings niemand abkürzen. Den Preis für den Ersatz nennen wir Ihnen vorab verbindlich, weil er vom Dokument und von der Behörde abhängt. Liegt Ihr Brief bei einer Bank, schildern Sie uns den Fall vor der Beauftragung – wir sagen Ihnen, was in Ihrem Fall nötig ist.",
+          "Ist der Brief verloren, beraten wir Sie zum Ablauf und bereiten die Unterlagen vor; die Verlusterklärung müssen Sie je nach Behörde persönlich abgeben, und die Fristen des Aufgebots kann niemand abkürzen. Ob und zu welchem Preis wir den Ersatz für Sie übernehmen können, sagen wir Ihnen vorab verbindlich, weil es vom Dokument und von der Behörde abhängt. Liegt Ihr Brief bei einer Bank, schildern Sie uns den Fall vor der Beauftragung – wir sagen Ihnen, was in Ihrem Fall nötig ist.",
         ],
       },
     ],
@@ -1813,7 +1813,7 @@ export const guides: Guide[] = [
       {
         question: "Kann ich ein Auto ohne Fahrzeugbrief anmelden?",
         answer:
-          "Für die Zulassung eines Gebrauchtwagens und für den Halterwechsel nicht – die Zulassungsbescheinigung Teil II ist vorzulegen (§ 6 Abs. 3 und § 15 Abs. 5 FZV). Ohne Brief gehen die reine Adressänderung, der Umzug mit Kennzeichenmitnahme, die Abmeldung und die Wiederzulassung auf denselben Halter mit bisherigem Kennzeichen. Bei Neuwagen stellt die Behörde den Brief erst bei der Zulassung aus.",
+          "Für die Zulassung eines Gebrauchtwagens und für den Halterwechsel nicht – die Zulassungsbescheinigung Teil II ist vorzulegen (§ 6 Abs. 3 und § 15 Abs. 5 FZV). Ohne Brief gehen die reine Adressänderung, der Umzug mit Kennzeichenmitnahme, die Abmeldung und die Wiederzulassung auf denselben Halter mit bisherigem Kennzeichen. Bei Neuwagen liegt der vom Hersteller ausgefüllte Brief in der Regel schon vor; fehlt er, stellt ihn die Behörde anhand der Übereinstimmungsbescheinigung aus.",
       },
       {
         question: "Wie lange dauert ein neuer Fahrzeugbrief nach Verlust?",
@@ -1840,10 +1840,8 @@ export const guides: Guide[] = [
     relatedGuides: ["fahrzeugpapiere-sicherheitscodes", "halterwechsel-nach-autokauf", "auto-anmelden-unterlagen", "sicherheitscode-nicht-lesbar"],
     keywords: [
       "Auto zulassen ohne Fahrzeugbrief",
-      "Zulassungsbescheinigung Teil II verloren",
       "Fahrzeugbrief bei der Bank Zulassung",
       "Leasingbriefauskunft",
-      "Fahrzeugbrief verloren Aufgebot",
     ],
     sources: [
       { label: "Fahrzeug-Zulassungsverordnung (FZV), § 6 Antrag auf Zulassung", href: `${FZV}/__6.html` },
@@ -1873,8 +1871,8 @@ export const guides: Guide[] = [
           "Nicht jeder abgelehnte Code ist kaputt. Bevor Sie von einem beschädigten Code ausgehen, lohnt ein zweiter Blick – die Fahrzeug-Zulassungsverordnung legt genau fest, wie die Codes aufgebaut sind:",
         ],
         list: [
-          "Der Code der Zulassungsbescheinigung Teil I (Fahrzeugschein) hat sieben Zeichen, der Code einer Stempelplakette drei (Anlagen 5 und 6 FZV). In beiden kommen die Zeichen I, i, l, O und o nicht vor – sieht ein Zeichen so aus, ist eher eine Ziffer wie 1 oder 0 gemeint.",
-          "Der Code der Zulassungsbescheinigung Teil II (Fahrzeugbrief) hat zwölf Zeichen; das zwölfte ist eine Prüfziffer (Anlage 8 FZV). Hier sind Groß- und Kleinbuchstaben möglich. Das Land Berlin rät, auf die Schreibweise zu achten, etwa auf großes I und kleines l, und den Code notfalls über den QR-Code zu scannen.",
+          "Der Code der Zulassungsbescheinigung Teil I (Fahrzeugschein) hat sieben Zeichen, der Code einer Stempelplakette drei (Anlagen 5 und 6 FZV). In beiden sind Groß- und Kleinbuchstaben möglich, die Zeichen I, i, l, O und o kommen aber nicht vor – sieht ein Zeichen so aus, ist eher eine Ziffer wie 1 oder 0 gemeint.",
+          "Der Code der Zulassungsbescheinigung Teil II (Fahrzeugbrief) hat zwölf Zeichen; das zwölfte ist eine Prüfziffer (Anlage 8 FZV). Auch hier zählt die Groß- und Kleinschreibung. Das Land Berlin rät, auf die Schreibweise zu achten, etwa auf großes I und kleines l, und den Code notfalls über den QR-Code zu scannen.",
           "Im i-Kfz-Portal können Sie fehlerhafte Angaben bis zu dreimal berichtigen; danach bricht das Portal den Antrag ab (§ 20 Abs. 4 FZV).",
         ],
         links: [{ href: "/ikfz-fehlermeldung/", label: "Andere i-Kfz-Meldungen nachschlagen: i-Kfz-Fehlermeldungen und ihre Bedeutung" }],
@@ -1922,7 +1920,7 @@ export const guides: Guide[] = [
       {
         heading: "Zulassen oder umschreiben mit beschädigtem Code",
         paragraphs: [
-          "Für eine Online-Zulassung oder Umschreibung muss der Besitz der Zulassungsbescheinigungen über ihre Sicherheitscodes nachgewiesen werden (§ 26 Abs. 1 FZV). Ist einer der Codes unbrauchbar, führt der Weg über die Zulassungsbehörde vor Ort oder über einen Zulassungsdienst mit Vollmacht. Ist der Fahrzeugbrief beschädigt, stellt die Behörde einen neuen aus (§ 14 Abs. 6 FZV).",
+          "Für eine Online-Zulassung oder Umschreibung muss der Besitz der Zulassungsbescheinigungen über ihre Sicherheitscodes nachgewiesen werden (§ 26 Abs. 1 FZV). Ist einer der Codes unbrauchbar, führt der Weg über die Zulassungsbehörde vor Ort; ob ein Zulassungsdienst den Vorgang übernehmen kann, hängt davon ab, ob er Anträge auch am Schalter einreicht. Ist der Fahrzeugbrief beschädigt, stellt die Behörde einen neuen aus (§ 14 Abs. 6 FZV).",
           "Auch der digitale Fahrzeugschein in der i-Kfz-App hilft hier nicht weiter: Laut Kraftfahrt-Bundesamt ersetzt er die Papierform im Zulassungsprozess nicht, weil nur die Papier-ZB I den Sicherheitscode enthält.",
         ],
       },
@@ -1938,7 +1936,7 @@ export const guides: Guide[] = [
       {
         question: "Ich habe den Sicherheitscode beim Freirubbeln beschädigt – was nun?",
         answer:
-          "Prüfen Sie zuerst, ob sich der Code noch eindeutig lesen lässt. Ist er unbrauchbar, ist das Dokument laut BMV ungültig; wenden Sie sich an Ihre Zulassungsbehörde. Den Vorgang erledigen Sie dann vor Ort oder über einen Zulassungsdienst; ein beschädigter Fahrzeugbrief wird durch einen neuen ersetzt (§ 14 Abs. 6 FZV).",
+          "Prüfen Sie zuerst, ob sich der Code noch eindeutig lesen lässt. Ist er unbrauchbar, ist das Dokument laut BMV ungültig; wenden Sie sich an Ihre Zulassungsbehörde. Den Vorgang erledigen Sie dann in der Regel vor Ort bei der Behörde; ein beschädigter Fahrzeugbrief wird durch einen neuen ersetzt (§ 14 Abs. 6 FZV).",
       },
       {
         question: "Darf ich mit freigelegtem Plakettencode noch fahren?",
@@ -1948,7 +1946,7 @@ export const guides: Guide[] = [
       {
         question: "Das Portal lehnt meinen Code ab, obwohl er lesbar ist – woran liegt das?",
         answer:
-          "Oft an verwechselten Zeichen. Im Fahrzeugschein und auf Plaketten kommen I, i, l, O und o nicht vor; im Fahrzeugbrief kommt es auf Groß- und Kleinschreibung an. Prüfen Sie auch, ob Sie den Code des richtigen Dokuments eingeben. Nach drei Fehlversuchen bricht das Portal ab (§ 20 Abs. 4 FZV).",
+          "Oft an verwechselten Zeichen oder falscher Groß- und Kleinschreibung – sie zählt bei allen drei Codes. Im Fahrzeugschein und auf Plaketten kommen I, i, l, O und o nicht vor; im Fahrzeugbrief sind sie möglich. Prüfen Sie auch, ob Sie den Code des richtigen Dokuments eingeben. Nach der dritten erfolglosen Berichtigung bricht das Portal ab (§ 20 Abs. 4 FZV).",
       },
       {
         question: "Ist mein Auto abgemeldet, wenn die Online-Abmeldung abgebrochen ist?",
@@ -1967,7 +1965,7 @@ export const guides: Guide[] = [
     ],
     sources: [
       { label: "Fahrzeug-Zulassungsverordnung (FZV), § 21 Sicherheitscodes", href: `${FZV}/__21.html` },
-      { label: "FZV, § 12 Kennzeichen und Stempelplakette", href: `${FZV}/__12.html` },
+      { label: "FZV, § 12 Ausgestaltung und Anbringung der Kennzeichen", href: `${FZV}/__12.html` },
       { label: "FZV, § 14 Zulassungsbescheinigung Teil II", href: `${FZV}/__14.html` },
       { label: "FZV, § 16 Außerbetriebsetzung, Wiederzulassung", href: `${FZV}/__16.html` },
       { label: "FZV, § 20 Antrag", href: `${FZV}/__20.html` },

@@ -169,8 +169,10 @@ async function runChecks(kind) {
   // IndexNow: neue und geänderte Seiten melden – nur mit Schlüssel, nie offline, nie nach einem unsicheren Lauf
   const indexnow = optional('lib/indexnow', 'die IndexNow-Meldung');
   if (indexnow && indexnow.eingeschaltet(cfg) && !offline() && !plaus.suspicious) {
-    const res = await indexnow.sende(indexnow.auswahl(crawl, prev), cfg);
-    log(`IndexNow: ${res.gesendet} Seiten gemeldet${res.grund ? ` (${res.grund})` : ''}`);
+    try {
+      const res = await indexnow.sende(indexnow.auswahl(crawl, prev), cfg);
+      log(`IndexNow: ${res.gesendet} Seiten gemeldet${res.grund ? ` (${res.grund})` : ''}`);
+    } catch (e) { log(`IndexNow: übersprungen (${e.name})`); } // darf den Prüflauf nie abbrechen
   }
 
   // Google Search Console (wöchentlich/monatlich; täglich nur, wenn verbunden). Offline nur der gespeicherte Stand.

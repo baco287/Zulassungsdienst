@@ -7,7 +7,7 @@ import { bezirke, BEZIRKE_STAND } from "@/lib/kennzeichen/bezirke";
  * Assistenten benutzt.
  *
  * Verdichtetes Format (siehe lib/kennzeichen/daten.ts):
- *   bezirke: [slug, name, Index in laender, [[Kürzel, Name], …], [Orte …], Echtzeit 0|1, [PLZ der Standorte …]]
+ *   bezirke: [slug, name, Index in laender, [[Kürzel, Name], …], [Orte …], Echtzeit 0|1, [PLZ der Standorte …], Behörde]
  */
 export const dynamic = "force-static";
 
@@ -24,6 +24,7 @@ export function GET() {
       b.orte,
       b.echtzeit ? 1 : 0,
       b.plz ?? [],
+      b.behoerde ?? "",
     ]),
   });
 }

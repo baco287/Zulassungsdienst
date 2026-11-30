@@ -588,7 +588,7 @@ export const cities: City[] = [
       `Kfz-Zulassung in Dortmund ohne Behördengang: Neuzulassung, Umschreibung und Abmeldung digital bei der Dortmunder Behörde – Festpreis ${P.zulassung}.`,
     intro: [
       "Ob beim Händler oder von privat gekauft: Nach jedem Fahrzeugkauf steht die Zulassung oder Umschreibung an. Zuständig sind in Dortmund die Bürgerdienste der Stadt – mit dem Dienstleistungszentrum Innenstadt am Südwall und neun Bezirksverwaltungsstellen von Aplerbeck bis Scharnhorst. Persönliche Vorsprachen bieten die Bürgerdienste nach Angaben der Stadt ausschließlich nach vorheriger Terminvereinbarung an.",
-      "Den Weg dorthin können Sie sich sparen: Sie fotografieren Zulassungsbescheinigung, Ausweis und eVB-Nummer, bestätigen die digitale Vollmacht – wir wickeln den Vorgang bei der zuständigen Dortmunder Behörde ab und senden Ihnen gestempelte DO-Kennzeichen samt Papieren versichert zu. Das gekaufte Fahrzeug kann derweil beim Verkäufer stehen bleiben, bis alles fertig ist.",
+      "Den Weg dorthin können Sie sich sparen: Sie fotografieren Zulassungsbescheinigung, Ausweis und eVB-Nummer, bestätigen die digitale Vollmacht – wir wickeln den Vorgang bei der zuständigen Dortmunder Behörde ab und senden Ihnen DO-Kennzeichen samt Papieren versichert zu. Das gekaufte Fahrzeug kann derweil beim Verkäufer stehen bleiben, bis alles fertig ist.",
     ],
     facts: [
       { label: "Kennzeichen-Kürzel", value: "DO" },
@@ -821,7 +821,7 @@ export const cities: City[] = [
       `Kfz-Zulassung in Wuppertal ohne Behördengang: Wir erledigen Zulassung, Ummeldung und Abmeldung digital bei der Wuppertaler Behörde – Festpreis ${P.zulassung}.`,
     intro: [
       "Wuppertal zieht sich lang durchs Tal der Wupper – wer in Vohwinkel wohnt und in Oberbarmen arbeitet, kennt die Wege durch die Stadt. Wer zudem täglich nach Düsseldorf, Köln oder ins Ruhrgebiet pendelt, ist werktags tagsüber gar nicht in der Stadt. Ein Termin bei der Kfz-Zulassungsstelle am Döppersberg, die vor allem vormittags geöffnet hat, passt in diesen Alltag oft nicht hinein.",
-      "Muss er auch nicht: Ihre Zulassung, Umschreibung oder Abmeldung reichen Sie abends vom Sofa aus ein – Unterlagen fotografieren, digitale Vollmacht bestätigen. Wir führen den Vorgang bei der Kfz-Zulassungsstelle der Stadt Wuppertal durch und senden Ihnen die gestempelten W-Kennzeichen samt Papieren versichert nach Hause, egal in welchen Stadtteil.",
+      "Muss er auch nicht: Ihre Zulassung, Umschreibung oder Abmeldung reichen Sie abends vom Sofa aus ein – Unterlagen fotografieren, digitale Vollmacht bestätigen. Wir führen den Vorgang bei der Kfz-Zulassungsstelle der Stadt Wuppertal durch und senden Ihnen die W-Kennzeichen samt Papieren versichert nach Hause, egal in welchen Stadtteil.",
     ],
     facts: [
       { label: "Kennzeichen-Kürzel", value: "W" },
@@ -1141,7 +1141,7 @@ export const cities: City[] = [
       `Kfz-Zulassung in Bremen ohne Behördengang: Zulassung, Ummeldung und Abmeldung digital bei der Bremer Behörde erledigt – Zulassung zum Festpreis von ${P.zulassung}.`,
     intro: [
       "Bremen ist ein Bundesland aus zwei Städten – mit einer Besonderheit: Das Kürzel HB steht für die Hansestadt und gilt für Bremen wie für Bremerhaven. Wer in der Stadt Bremen als Privatperson ein Fahrzeug vor Ort anmelden will, braucht dafür einen Termin beim Bürgeramt – für viele zwischen Job, Familie und Alltag schlicht ein Termin zu viel.",
-      "Diesen Termin nehmen wir Ihnen ab: Sie fotografieren Ihre Unterlagen, bestätigen die digitale Vollmacht, und wir wickeln den Vorgang bei der zuständigen Bremer Behörde ab. Ihre gestempelten HB-Kennzeichen und Papiere kommen versichert zu Ihnen – ob in die Neustadt, nach Schwachhausen oder nach Vegesack.",
+      "Diesen Termin nehmen wir Ihnen ab: Sie fotografieren Ihre Unterlagen, bestätigen die digitale Vollmacht, und wir wickeln den Vorgang bei der zuständigen Bremer Behörde ab. Ihre HB-Kennzeichen und Papiere kommen versichert zu Ihnen – ob in die Neustadt, nach Schwachhausen oder nach Vegesack.",
     ],
     facts: [
       { label: "Kennzeichen-Kürzel", value: "HB" },
@@ -1634,7 +1634,7 @@ export const cities: City[] = [
       `Kfz-Zulassung in Braunschweig ohne Behördengang: Zulassung, Umschreibung und Abmeldung digital bei der Behörde erledigt – zum Festpreis von ${P.zulassung}.`,
     intro: [
       "Braunschweig ist kreisfreie Stadt mit eigenem Kürzel: BS steht allein für die Löwenstadt, und für Halter mit Wohnsitz hier ist die Zulassungsstelle der Stadt Braunschweig in der Porschestraße 5 zuständig. Ob Jahreswagen aus Wolfsburg oder Gebrauchter aus der Region – wer die Umschreibung selbst erledigt, braucht dort nach Angaben der Stadt eine vorherige Terminreservierung oder nutzt das städtische Online-Portal.",
-      "Wir nehmen Ihnen diesen Weg ab: Kaufvertrag unterschrieben, Unterlagen fotografiert, digitale Vollmacht bestätigt – den Behördenvorgang erledigen wir und senden Ihnen die gestempelten BS-Kennzeichen samt Papieren versichert nach Hause. Als privater Zulassungsdienst arbeiten wir dabei rein digital und ohne eigenes Büro in Braunschweig.",
+      "Wir nehmen Ihnen diesen Weg ab: Kaufvertrag unterschrieben, Unterlagen fotografiert, digitale Vollmacht bestätigt – den Behördenvorgang erledigen wir und senden Ihnen die BS-Kennzeichen samt Papieren versichert nach Hause. Als privater Zulassungsdienst arbeiten wir dabei rein digital und ohne eigenes Büro in Braunschweig.",
     ],
     facts: [
       { label: "Kennzeichen-Kürzel", value: "BS" },
@@ -1690,7 +1690,7 @@ export const cities: City[] = [
       `Kfz-Zulassung in Mannheim ohne Behördengang: Neuzulassung, Ummeldung und Abmeldung digital bei der Mannheimer Behörde erledigt – Festpreis ${P.zulassung}.`,
     intro: [
       "In Mannheim gehört die Kfz-Zulassung zum Bürgerservice der Stadt (Fachbereich Bürgerdienste) – unter anderem an den Standorten Innenstadt (K 7), Waldhof, Neuhermsheim, Neckarstadt und Lindenhof. Wer morgens nach Ludwigshafen fährt oder abends aus Heidelberg zurückkommt, hat für eine persönliche Vorsprache dort allerdings selten Zeit.",
-      "Deshalb erledigen wir das digital: Sie fotografieren Ihre Unterlagen, bestätigen die Vollmacht online, und wir führen Zulassung, Umschreibung oder Abmeldung bei der Mannheimer Behörde durch. Ihre MA-Kennzeichen kommen fertig geprägt und gestempelt per versichertem Versand – in die Quadrate genauso wie nach Neckarau oder Käfertal.",
+      "Deshalb erledigen wir das digital: Sie fotografieren Ihre Unterlagen, bestätigen die Vollmacht online, und wir führen Zulassung, Umschreibung oder Abmeldung bei der Mannheimer Behörde durch. Ihre MA-Kennzeichen kommen fertig geprägt per versichertem Versand – in die Quadrate genauso wie nach Neckarau oder Käfertal.",
     ],
     facts: [
       { label: "Kennzeichen-Kürzel", value: "MA" },
@@ -1794,7 +1794,7 @@ export const cities: City[] = [
       `Kfz-Zulassung in Augsburg ohne Behördengang: Neuzulassung, Umschreibung und Abmeldung digital beim Bürgeramt der Stadt – Zulassung zum Festpreis ${P.zulassung}.`,
     intro: [
       "Augsburg fährt mit einem der kürzesten Kennzeichen Deutschlands: dem einzelnen A. Zuständig für Einwohner der kreisfreien Stadt ist das Bürgeramt der Stadt Augsburg, das Zulassung, Umschreibung und Außerbetriebsetzung in seinen Bürgerbüros bearbeitet – darunter Stadtmitte (An der Blauen Kappe), Haunstetten, Lechhausen, Kriegshaber und Hochzoll. Eine Vorsprache ist dort laut Stadt nur nach Terminvereinbarung möglich.",
-      "Bei uns entfällt der Gang zur Behörde komplett: Sie reichen Ihre Unterlagen als Foto ein und bestätigen die digitale Vollmacht, wir führen den Vorgang bei der Augsburger Behörde durch. Auf Wunsch reservieren wir dabei eine freie A-Wunschkombination und senden Ihnen die geprägten Schilder gestempelt per Post zu.",
+      "Bei uns entfällt der Gang zur Behörde komplett: Sie reichen Ihre Unterlagen als Foto ein und bestätigen die digitale Vollmacht, wir führen den Vorgang bei der Augsburger Behörde durch. Auf Wunsch reservieren wir dabei eine freie A-Wunschkombination und senden Ihnen die geprägten Schilder per Post zu.",
     ],
     facts: [
       { label: "Kennzeichen-Kürzel", value: "A" },
@@ -1898,7 +1898,7 @@ export const cities: City[] = [
       `Kfz-Zulassung in Aachen ohne Behördengang: Zulassung, Ummeldung und Abmeldung digital beim Straßenverkehrsamt der StädteRegion erledigt – Festpreis ${P.zulassung}.`,
     intro: [
       "In Aachen sind die Niederlande und Belgien Nachbarn, der Autokauf jenseits der Grenze liegt entsprechend nahe. Nur die Zulassung des Importfahrzeugs bleibt ein deutscher Behördenvorgang – und eine eigene Kfz-Zulassungsstelle hat die Stadt Aachen nicht: Zuständig ist das Straßenverkehrsamt der StädteRegion Aachen mit Hauptstandort in Würselen.",
-      "Genau dabei helfen wir: Sie senden uns die Fahrzeugunterlagen als Foto und erteilen die digitale Vollmacht. Wir führen den Vorgang bei der zuständigen Behörde durch und liefern Ihre AC-Kennzeichen gestempelt und versandversichert nach Hause. Bei Importfahrzeugen klären wir vorab, welche Nachweise und Originale das Straßenverkehrsamt verlangt und ob wir den Vorgang für Sie übernehmen können.",
+      "Standardvorgänge nehmen wir Ihnen ab: Sie senden uns die Fahrzeugunterlagen als Foto und erteilen die digitale Vollmacht. Wir führen den Vorgang bei der zuständigen Behörde durch; Papiere und mitbestellte AC-Kennzeichen kommen per Post zu Ihnen nach Hause. Bei Importfahrzeugen klären wir vorab, welche Nachweise und Originale das Straßenverkehrsamt verlangt und ob wir den Vorgang für Sie übernehmen können.",
     ],
     facts: [
       { label: "Kennzeichen-Kürzel", value: "AC – die StädteRegion vergibt außerdem das Altkennzeichen MON" },
@@ -1925,7 +1925,7 @@ export const cities: City[] = [
       {
         question: "Die StädteRegion Aachen hat ein eigenes Online-Portal – wozu dann ein Zulassungsdienst?",
         answer:
-          "Über das i-Kfz-Portal der StädteRegion können Sie Abmeldung und Zulassung selbst online beantragen und zahlen dann nur die amtlichen Gebühren; laut StädteRegion ist die Zahlung dort nur noch per PayPal möglich. Wir übernehmen dagegen den ganzen Vorgang für Sie: Unterlagen prüfen, Antrag mit Ihrer Vollmacht stellen, Rückfragen klären – zum Festpreis; für die Zulassung brauchen Sie bei uns keine Online-Ausweisfunktion. Wer mit dem Portal gut zurechtkommt, fährt dort günstiger.",
+          "Über das i-Kfz-Portal der StädteRegion können Sie Abmeldung und Zulassung selbst online beantragen und zahlen dann nur die amtlichen Gebühren; laut StädteRegion ist die Zahlung dort nur noch per PayPal möglich. Wir übernehmen dagegen den ganzen Vorgang für Sie: Unterlagen prüfen, Antrag mit Ihrer Vollmacht stellen, Rückfragen klären – zum Festpreis; AusweisApp und eID-PIN brauchen Sie dafür bei uns nicht – Ihre Identität bestätigen Sie für die Vollmacht einmalig digital. Wer mit dem Portal gut zurechtkommt, fährt dort günstiger.",
       },
       {
         question: "Ich pendle nach Maastricht oder Lüttich – kann mein Auto in Deutschland zugelassen bleiben?",
@@ -2007,7 +2007,7 @@ export const cities: City[] = [
       `Kfz-Zulassung in Krefeld ohne Gang zur Elbestraße: Wir erledigen Zulassung, Umschreibung und Abmeldung digital – Zulassung zum Festpreis von ${P.zulassung}.`,
     intro: [
       "Krefeld ist kreisfreie Stadt und hat eine eigene Kfz-Zulassungsstelle: Sie sitzt an der Elbestraße 7 und ist für Halter mit Wohnsitz in Krefeld zuständig – Tönisvorst, Willich oder Kempen gehören dagegen zum Kreis Viersen. Für persönliche Vorsprachen empfiehlt die Stadt ausdrücklich eine vorherige Terminvereinbarung; Tagestickets für Laufkunden ohne Termin sind nach ihren Angaben begrenzt.",
-      "Wir machen den Behördengang überflüssig: Unterlagen als Foto einreichen, Vollmacht digital erteilen, fertig. Wir führen Umschreibung, Neuzulassung oder Abmeldung bei der Krefelder Behörde durch und senden Ihnen die gestempelten KR-Kennzeichen versichert zu – nach Uerdingen, Fischeln oder in die Innenstadt.",
+      "Wir machen den Behördengang überflüssig: Unterlagen als Foto einreichen, Vollmacht digital erteilen, fertig. Wir führen Umschreibung, Neuzulassung oder Abmeldung bei der Krefelder Behörde durch und senden Ihnen die KR-Kennzeichen versichert zu – nach Uerdingen, Fischeln oder in die Innenstadt.",
     ],
     facts: [
       { label: "Kennzeichen-Kürzel", value: "KR" },
@@ -2116,7 +2116,7 @@ export const cities: City[] = [
       `Kfz-Zulassung in Kassel ohne Behördengang: Neuzulassung, Umschreibung und Abmeldung digital bei der Kasseler Behörde erledigt – Festpreis ${P.zulassung}.`,
     intro: [
       "Kassel liegt mitten in Deutschland – ideal für den überregionalen Autokauf: Wer online einen Wagen in Hamburg oder Frankfurt findet, kann ihn über die A7 selbst abholen. Zurück in Kassel steht dann die Umschreibung bei der gemeinsamen Zulassungsbehörde für Stadt und Landkreis Kassel an – und dort ist die Vorsprache nur mit vorheriger Terminvereinbarung möglich.",
-      "Mit uns sparen Sie sich Terminbuchung und Schaltergang: Unterlagen fotografieren, digitale Vollmacht bestätigen – wir führen die Umschreibung, Neuzulassung oder Abmeldung bei der Kasseler Behörde durch. Die gestempelten KS-Kennzeichen kommen versichert zu Ihnen, ob nach Wehlheiden, Kirchditmold oder in den Vorderen Westen.",
+      "Mit uns sparen Sie sich Terminbuchung und Schaltergang: Unterlagen fotografieren, digitale Vollmacht bestätigen – wir führen die Umschreibung, Neuzulassung oder Abmeldung bei der Kasseler Behörde durch. Die KS-Kennzeichen kommen versichert zu Ihnen, ob nach Wehlheiden, Kirchditmold oder in den Vorderen Westen.",
     ],
     facts: [
       { label: "Kennzeichen-Kürzel", value: "KS" },
@@ -2168,7 +2168,7 @@ export const cities: City[] = [
       `Kfz-Zulassung in Oberhausen ohne Behördengang: Zulassung, Ummeldung und Abmeldung digital bei der Oberhausener Behörde erledigt – Festpreis ${P.zulassung}.`,
     intro: [
       "Im Ruhrgebiet ist die nächste Stadtgrenze nie weit: Essen, Duisburg, Mülheim und Bottrop haben wie Oberhausen jeweils ihre eigene Zulassungsbehörde – und mit jedem Autokauf oder Umzug im Städtenetz wird eine davon fällig. Die Kfz-Zulassungsstelle der Stadt Oberhausen sitzt seit Februar 2026 im Technischen Rathaus in Sterkrade und erledigt Zulassungsangelegenheiten ausschließlich nach vorheriger Terminvereinbarung.",
-      "Wir kürzen das ab: Statt Behördentermin gibt es bei uns einen digitalen Vorgang – Unterlagen als Foto, Vollmacht per Klick, und wir erledigen Zulassung, Umschreibung oder Abmeldung bei der Oberhausener Behörde. Ihre OB-Kennzeichen kommen fertig gestempelt per versichertem Versand, ob nach Sterkrade, Osterfeld oder in die Innenstadt.",
+      "Wir kürzen das ab: Statt Behördentermin gibt es bei uns einen digitalen Vorgang – Unterlagen als Foto, Vollmacht per Klick, und wir erledigen Zulassung, Umschreibung oder Abmeldung bei der Oberhausener Behörde. Ihre OB-Kennzeichen kommen per versichertem Versand, ob nach Sterkrade, Osterfeld oder in die Innenstadt.",
     ],
     facts: [
       { label: "Kennzeichen-Kürzel", value: "OB" },

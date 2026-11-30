@@ -11,7 +11,7 @@ import { getKennzeichen, kennzeichen } from "@/lib/zulassungsstellen";
 import { getCity } from "@/lib/staedte";
 import { P, wunschkennzeichenHinweis } from "@/lib/pricing";
 import { site } from "@/lib/site";
-import { kennzeichenIndexable, robotsFor } from "@/lib/indexGate";
+import { host, kennzeichenIndexable, robotsFor } from "@/lib/indexGate";
 import { fitTitle } from "@/lib/seo";
 
 export const dynamicParams = false;
@@ -173,7 +173,7 @@ export default async function KennzeichenDetail({ params }: { params: Promise<{ 
         </div>
 
         <p className="text-xs text-ink-500">
-          {/kba\.de$/.test(new URL(k.quelle).hostname) ? (
+          {/(^|\.)kba\.de$/.test(host(k.quelle)) ? (
             <>
               Zuordnung des Kürzels zum Zulassungsbezirk:{" "}
               <a href={k.quelle} target="_blank" rel="noopener noreferrer" className="underline">

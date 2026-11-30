@@ -47,14 +47,15 @@ async function sende(urls, cfg, fetchImpl) {
   if (!liste.length) return { gesendet: 0, grund: 'nichts geändert' };
   const key = cfg.indexnow.key;
   const body = JSON.stringify({ host, key, keyLocation: `${cfg.base}/${key}.txt`, urlList: liste });
+  const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), 20000);
   try {
-    const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), 20000);
     const r = await holen(cfg.indexnow.endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json; charset=utf-8' }, body, signal: ctrl.signal });
-    clearTimeout(t);
     // 200 = angenommen, 202 = angenommen, Schlüsselprüfung steht noch aus
     return r.status === 200 || r.status === 202 ? { gesendet: liste.length, status: r.status } : { gesendet: 0, status: r.status, grund: `Antwort ${r.status}` };
   } catch (e) {
     return { gesendet: 0, grund: e && e.name === 'AbortError' ? 'Zeitüberschreitung' : 'nicht erreichbar' };
+  } finally {
+    clearTimeout(t); // sonst hält der Zeitgeber den Prozess nach einem Netzfehler 20 s offen
   }
 }
 

@@ -964,10 +964,10 @@ function renderTraffic(d, m, ds) {
   const paid = rows.filter(isPaid).reduce((s, r) => s + r.sessions, 0);
   // KI-Suchen zuerst erkennen: gemini.google.com und copilot.microsoft.com sähen sonst wie eine Suchmaschine aus.
   // Copilot-Besuche, die als bing.com ankommen, lassen sich nicht trennen und zählen zu den Suchmaschinen.
-  const isKi = r => /chatgpt\.com|chat\.openai\.com|openai\.com|perplexity\.ai|copilot\.microsoft\.com|gemini\.google\.com|claude\.ai|\byou\.com|phind\.com|kagi\.com|chatgpt|perplexity/i.test(r.source);
+  const isKi = r => /chatgpt\.com|chat\.openai\.com|openai\.com|perplexity\.ai|copilot\.microsoft\.com|gemini\.google\.com|claude\.ai|\byou\.com|phind\.com|kagi\.com|grok\.com|deepseek\.com|copilot\.com|meta\.ai|chatgpt|perplexity/i.test(r.source);
   const ki = rows.filter(r => isKi(r) && !isPaid(r)).reduce((s, r) => s + r.sessions, 0);
   const search = rows.filter(r => /google|bing|duckduckgo|ecosia|yahoo|startpage|qwant/i.test(r.source) && !isPaid(r) && !isKi(r)).reduce((s, r) => s + r.sessions, 0);
-  const social = rows.filter(r => /instagram|facebook|tiktok|meta|linkedin|youtube|^t\.co$|twitter|x\.com/i.test(r.source) && !isPaid(r)).reduce((s, r) => s + r.sessions, 0);
+  const social = rows.filter(r => /instagram|facebook|tiktok|meta|linkedin|youtube|^t\.co$|twitter|x\.com/i.test(r.source) && !isPaid(r) && !isKi(r)).reduce((s, r) => s + r.sessions, 0);
   const direct = rows.filter(r => r.source === 'direkt').reduce((s, r) => s + r.sessions, 0);
   document.getElementById('trKpis').innerHTML = [
     kpiCard({ label: 'Besucher (Sessions)', value: fmtNum(m.sessions), sub: 'Eindeutige Sitzungen', delta: deltaHtml(m.sessions, p && p.sessions), icon: ICONS.users, tone: 'blue', spark: ds.sessions }),

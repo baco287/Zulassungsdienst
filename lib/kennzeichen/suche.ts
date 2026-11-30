@@ -56,6 +56,7 @@ interface Eintrag {
   orte: { roh: string; n: string }[];
   kuerzel: { code: string; n: string; name: string }[];
   plz: string[];
+  behoerde: string;
 }
 
 const index = new WeakMap<Bezirk[], Eintrag[]>();
@@ -72,6 +73,7 @@ function baue(liste: Bezirk[]): Eintrag[] {
       orte: b.orte.map((o) => ({ roh: o, n: ohneZusatz(norm(o)) })),
       kuerzel: b.kuerzel.map((k) => ({ code: k.code, n: norm(k.code), name: norm(k.name) })),
       plz: b.plz ?? [],
+      behoerde: norm(b.behoerde ?? ""),
     }));
     index.set(liste, e);
   }
@@ -106,73 +108,27 @@ export function abstand(a: string, b: string, max: number): number {
 /** Bei gleichem Rang: große Stadt vor kleiner, Stadt vor Landkreis. */
 const vorzug = (e: Eintrag) => (GROSSSTAEDTE.has(e.bezirk.slug) ? 2 : 0) + (e.kreis ? 0 : 1);
 
-/**
- * Tippfehler-Toleranz: greift nur, wenn die genaue Suche nichts findet. Verglichen wird mit
- * Ortsnamen, Standorten und Kürzel-Namen; erlaubt sind ein Fehler (bis 5 Zeichen) bzw. zwei.
- * Während des Tippens zählt auch der Wortanfang („Münhc“ → München), dann mit höchstens einem Fehler.
- */
-function sucheUnscharf(eintraege: Eintrag[], qKurz: string): Treffer[] {
-  if (qKurz.length < 4 || /\d/.test(qKurz)) return [];
-  const max = qKurz.length <= 5 ? 1 : 2;
-  const treffer: (Treffer & { fehler: number })[] = [];
-  for (const e of eintraege) {
-    let best = max + 1;
-    let ueber: string | null = null;
-    let code: string | null = null;
-    const pruefe = (kandidat: string, quelle: string | null, kuerzel: string | null) => {
-      if (kandidat.length < 3) return;
-      let d = abstand(qKurz, kandidat, max);
-      if (d > max && qKurz.length >= 5 && kandidat.length > qKurz.length) {
-        // Wortanfang: ein halber Punkt Abzug, damit ganze Namen vor Anfängen stehen.
-        const anfang = abstand(qKurz, kandidat.slice(0, qKurz.length), 1);
-        if (anfang <= 1) d = anfang + 0.5;
-      }
-      if (d < best) {
-        best = d;
-        ueber = quelle;
-        code = kuerzel;
-      }
-    };
-    pruefe(e.kurz, null, null);
-    if (e.stamm !== e.kurz) pruefe(e.stamm, null, null);
-    for (const o of e.orte) pruefe(o.n, o.roh, null);
-    for (const k of e.kuerzel) pruefe(k.name, `Kürzel ${k.code}`, k.code);
-    if (best <= max) {
-      treffer.push({ bezirk: e.bezirk, ueber: ueber && norm(ueber) !== e.name ? ueber : null, code, rang: 40 - best * 8 + vorzug(e) / 10, unscharf: true, fehler: best });
-    }
-  }
-  // Nur die nächstliegenden Namen: Passt „Munchen“ mit einem Fehler zu München, bleibt „Buchen“ (zwei Fehler) weg.
-  const naechster = Math.min(...treffer.map((t) => t.fehler));
-  return treffer
-    .filter((t) => t.fehler <= naechster + 0.5)
-    .map((t): Treffer => ({ bezirk: t.bezirk, ueber: t.ueber, code: t.code, rang: t.rang, unscharf: true }));
-}
+const sortiert = (treffer: Treffer[], limit: number) =>
+  treffer.sort((x, y) => y.rang - x.rang || x.bezirk.name.localeCompare(y.bezirk.name, "de")).slice(0, limit);
 
-/** Bis zu `limit` Bezirke zur Eingabe, beste zuerst. */
-export function sucheBezirk(liste: Bezirk[], eingabe: string, limit = 8): Treffer[] {
+/**
+ * Genaue Treffer: Kürzel, Name, Wortanfang, Standort, Kürzel-Name.
+ *  - `finder`: zusätzlich Namensteile ab fünf Zeichen („Allgäu“ → Oberallgäu, Ostallgäu).
+ *  - `ohneKuerzel`: die Eingabe nicht als Kürzel deuten (Rest einer Suchanfrage wie „Auto a“).
+ */
+function genau(eintraege: Eintrag[], eingabe: string, opt: { finder?: boolean; ohneKuerzel?: boolean } = {}): Treffer[] {
   const q = norm(eingabe);
   if (q.length === 0) return [];
   const qKurz = ohneZusatz(q);
   const alsKuerzel = eingabe.trim().toLocaleUpperCase("de-DE");
-  let treffer: Treffer[] = [];
-  const eintraege = baue(liste);
-
-  // Fünf Ziffern: Postleitzahl eines Behördenstandorts. Das ist nicht der Zuständigkeitsbereich –
-  // die Oberfläche sagt das dazu.
-  if (/^\d{5}$/.test(q)) {
-    return eintraege
-      .filter((e) => e.plz.includes(q))
-      .map((e) => ({ bezirk: e.bezirk, ueber: `Standort in ${q}`, code: null, rang: 78 + vorzug(e) / 10 }))
-      .sort((a, b) => b.rang - a.rang || a.bezirk.name.localeCompare(b.bezirk.name, "de"))
-      .slice(0, limit);
-  }
+  const treffer: Treffer[] = [];
 
   for (const e of eintraege) {
     let rang = 0;
     let ueber: string | null = null;
     let gefundenesKuerzel: string | null = null;
 
-    const code = e.kuerzel.find((k) => k.code === alsKuerzel);
+    const code = opt.ohneKuerzel ? undefined : e.kuerzel.find((k) => k.code === alsKuerzel);
     if (code) {
       rang = 100;
       ueber = `Kürzel ${code.code}`;
@@ -182,6 +138,7 @@ export function sucheBezirk(liste: Bezirk[], eingabe: string, limit = 8): Treffe
     else if (e.kurz === qKurz || e.stamm === qKurz) rang = Math.max(rang, 95);
     else if (qKurz.length >= 2 && (e.kurz.startsWith(qKurz) || e.name.startsWith(q))) rang = Math.max(rang, 80 - Math.min(20, e.kurz.length - qKurz.length));
     else if (qKurz.length >= 3 && e.kurz.split(" ").some((w) => w.startsWith(qKurz))) rang = Math.max(rang, 55);
+    else if (opt.finder && qKurz.length >= 5 && e.kurz.includes(qKurz)) rang = Math.max(rang, 45);
 
     if (rang < 70 && qKurz.length >= 3) {
       const ort = e.orte.find((o) => o.n === qKurz) ?? e.orte.find((o) => o.n.startsWith(qKurz));
@@ -206,10 +163,16 @@ export function sucheBezirk(liste: Bezirk[], eingabe: string, limit = 8): Treffe
       treffer.push({ bezirk: e.bezirk, ueber: ueber && norm(ueber) !== e.name ? ueber : null, code: gefundenesKuerzel, rang: rang + vorzug(e) / 10 });
     }
   }
+  return treffer;
+}
 
-  if (treffer.length === 0) treffer = sucheUnscharf(eintraege, qKurz);
-
-  return treffer.sort((a, b) => b.rang - a.rang || a.bezirk.name.localeCompare(b.bezirk.name, "de")).slice(0, limit);
+/**
+ * Bis zu `limit` Bezirke zur Eingabe, beste zuerst. Nur genaue Treffer: Tippfehler-Toleranz,
+ * Postleitzahlen und ganze Suchanfragen gehören zum Zulassungsstellen-Finder (`sucheStelle`) –
+ * im Kennzeichenassistenten soll nichts geraten und nichts von selbst ausgewählt werden.
+ */
+export function sucheBezirk(liste: Bezirk[], eingabe: string, limit = 8): Treffer[] {
+  return sortiert(genau(baue(liste), eingabe), limit);
 }
 
 /**
@@ -225,16 +188,77 @@ export function eindeutig(liste: Bezirk[], eingabe: string): Treffer | null {
   return t[0].rang >= 95 && t[1].rang < 95 ? t[0] : null;
 }
 
+/* ─────────────────────── Zulassungsstellen-Finder ─────────────────────── */
+
 /**
- * Wörter, die Menschen einer Behördensuche voranstellen („Zulassungsstelle Bremen“,
- * „Straßenverkehrsamt Dortmund Termin“, „Auto anmelden Hamburg“). Sie stehen in keinem Ortsnamen
- * als eigenes Wort und werden für die Suche nach der Zulassungsstelle entfernt.
+ * Tippfehler-Toleranz des Finders: greift nur, wenn die genaue Suche nichts findet, und liefert
+ * Vorschläge („Meinten Sie …?“), nie eine Auswahl. Verglichen wird mit Ortsnamen, Standorten und
+ * Kürzel-Namen. Bewusst eng, damit aus einem unbekannten Ort kein fremder wird:
+ *  - gleicher Anfangsbuchstabe,
+ *  - ein Fehler bis sieben Zeichen, zwei ab acht,
+ *  - beim Tippen zählt auch der Wortanfang („Münhc“ → München) mit höchstens einem Fehler.
+ */
+function sucheUnscharf(eintraege: Eintrag[], qKurz: string): Treffer[] {
+  if (qKurz.length < 4 || /\d/.test(qKurz)) return [];
+  const max = qKurz.length <= 7 ? 1 : 2;
+  const treffer: (Treffer & { fehler: number })[] = [];
+  for (const e of eintraege) {
+    let best = max + 1;
+    let ueber: string | null = null;
+    let code: string | null = null;
+    const pruefe = (kandidat: string, quelle: string | null, kuerzel: string | null) => {
+      if (kandidat.length < 3 || kandidat[0] !== qKurz[0]) return;
+      let d = abstand(qKurz, kandidat, max);
+      if (d > max && qKurz.length >= 5 && kandidat.length > qKurz.length) {
+        // Wortanfang: ein halber Punkt Abzug, damit ganze Namen vor Anfängen stehen.
+        const anfang = abstand(qKurz, kandidat.slice(0, qKurz.length), 1);
+        if (anfang <= 1) d = anfang + 0.5;
+      }
+      // Treffer über Standort oder Kürzel-Name zählen bei gleichem Abstand hinter dem Namen selbst.
+      if (quelle) d += 0.1;
+      if (d < best) {
+        best = d;
+        ueber = quelle;
+        code = kuerzel;
+      }
+    };
+    pruefe(e.kurz, null, null);
+    if (e.stamm !== e.kurz) pruefe(e.stamm, null, null);
+    for (const o of e.orte) pruefe(o.n, o.roh, null);
+    for (const k of e.kuerzel) pruefe(k.name, `Kürzel ${k.code}`, k.code);
+    if (best <= max + 0.6) {
+      treffer.push({ bezirk: e.bezirk, ueber: ueber && norm(ueber) !== e.name ? ueber : null, code, rang: 40 - best * 8 + vorzug(e) / 10, unscharf: true, fehler: best });
+    }
+  }
+  if (treffer.length === 0) return [];
+  // Nur die nächstliegenden Namen: Passt „Munchen“ mit einem Fehler zu München, bleibt Entfernteres weg.
+  const naechster = Math.min(...treffer.map((t) => t.fehler));
+  return treffer
+    .filter((t) => t.fehler <= naechster + 0.6)
+    .map((t): Treffer => ({ bezirk: t.bezirk, ueber: t.ueber, code: t.code, rang: t.rang, unscharf: true }));
+}
+
+/** Behördenname als Suchbegriff („LABO“, „Landesbetrieb Verkehr“): Wortanfang ab drei, Wortfolge ab fünf Zeichen. */
+function nachBehoerde(eintraege: Eintrag[], kern: string): Treffer[] {
+  if (kern.length < 3) return [];
+  return eintraege
+    .filter((e) => e.behoerde && (e.behoerde.split(" ").some((w) => w.startsWith(kern)) || (kern.length >= 5 && e.behoerde.includes(kern))))
+    .map((e) => ({ bezirk: e.bezirk, ueber: e.bezirk.behoerde ?? null, code: null, rang: 44 + vorzug(e) / 10 }));
+}
+
+/**
+ * Wörter, die Menschen einer Behördensuche voranstellen („Zulassungsstelle in Bremen“,
+ * „Straßenverkehrsamt Dortmund Termin“, „Auto anmelden Hamburg“). Für die Suche nach der
+ * Zulassungsstelle werden sie entfernt – aber erst, wenn die Eingabe im Ganzen nichts findet,
+ * damit Namen wie „Frankfurt am Main“ unberührt bleiben.
  */
 const FUELLWOERTER = new Set([
   "zulassungsstelle", "zulassungsstellen", "kfz", "zulassungsbehoerde", "zulassung", "zulassungsdienst", "zulassungsamt",
-  "strassenverkehrsamt", "verkehrsamt", "buergerbuero", "buergeramt", "buergerservice", "buergerservicecenter", "amt",
+  "strassenverkehrsamt", "verkehrsamt", "buergerbuero", "buergeramt", "buergerservice", "buergerservicecenter",
   "auto", "fahrzeug", "motorrad", "anmelden", "ummelden", "abmelden", "zulassen", "termin", "termine", "oeffnungszeiten",
-  "online", "adresse", "telefon", "telefonnummer", "naehe", "meiner",
+  "online", "adresse", "telefon", "telefonnummer", "naehe", "plz", "postleitzahl",
+  "in", "im", "bei", "fuer", "der", "die", "das", "wo", "ist", "mein", "meine", "meiner", "meinem", "ich", "kann", "wie",
+  "welche", "zustaendig", "zustaendige",
 ]);
 
 /** Die Eingabe ohne Füllwörter – leer, wenn nichts Ortsbezogenes übrig bleibt. */
@@ -245,24 +269,73 @@ export function ohneFuellwoerter(eingabe: string): string {
     .join(" ");
 }
 
-/**
- * Suche nach der Zulassungsstelle für den Finder („Wo möchten Sie Ihr Fahrzeug zulassen?“):
- * wie `sucheBezirk`, versteht aber auch ganze Suchanfragen. Erst zählt die Eingabe, wie sie ist;
- * findet sie nichts Genaues, wird ohne Füllwörter gesucht.
- */
-export function sucheStelle(liste: Bezirk[], eingabe: string, limit = 8): Treffer[] {
-  const direkt = sucheBezirk(liste, eingabe, limit);
-  if (direkt.length > 0 && !direkt[0].unscharf) return direkt;
-  const kern = ohneFuellwoerter(eingabe);
-  if (!kern || kern === norm(eingabe)) return direkt;
-  const bereinigt = sucheBezirk(liste, kern, limit);
-  return bereinigt.length > 0 ? bereinigt : direkt;
+/** Trennt eine fünfstellige Postleitzahl vom Rest der Eingabe („10115 Berlin“, „PLZ 52146“). */
+export function zerlegeEingabe(eingabe: string): { plz: string | null; rest: string } {
+  const m = eingabe.match(/(?<!\d)\d{5}(?!\d)/);
+  if (!m) return { plz: null, rest: eingabe.trim() };
+  return { plz: m[0], rest: (eingabe.slice(0, m.index) + " " + eingabe.slice(m.index! + 5)).trim() };
 }
 
-/** Gleichnamige Nachbarn: zu „München“ der Landkreis München, zu „Hannover“ die Region Hannover. */
+/** true, wenn die Eingabe nur aus einer Postleitzahl (und Füllwörtern) besteht. */
+export function nurPostleitzahl(eingabe: string): boolean {
+  const { plz, rest } = zerlegeEingabe(eingabe);
+  return plz !== null && ohneFuellwoerter(rest) === "";
+}
+
+/**
+ * Suche des Zulassungsstellen-Finders („Wo möchten Sie Ihr Fahrzeug zulassen?“). Reihenfolge:
+ *  1. die Eingabe, wie sie ist (Name, Kürzel, Standort),
+ *  2. ohne Füllwörter („Zulassungsstelle in Bremen“ → Bremen),
+ *  3. Behördenname („LABO“),
+ *  4. Tippfehler-Vorschläge (als `unscharf` markiert),
+ *  5. Postleitzahl eines Behördenstandorts – das ist nicht der Zuständigkeitsbereich, die
+ *     Oberfläche sagt das dazu. Steht neben der Postleitzahl ein Ort, zählt der Ort.
+ */
+export function sucheStelle(liste: Bezirk[], eingabe: string, limit = 8): Treffer[] {
+  const eintraege = baue(liste);
+  const { plz, rest } = zerlegeEingabe(eingabe);
+
+  if (rest) {
+    const direkt = genau(eintraege, rest, { finder: true });
+    if (direkt.length > 0) return sortiert(direkt, limit);
+
+    const kern = ohneFuellwoerter(rest);
+    if (kern) {
+      if (kern !== norm(rest)) {
+        // Reste einer Suchanfrage nicht als Kürzel deuten („Auto a“ ist nicht Augsburg) – außer das
+        // Kürzel steht als eigenes Wort in Großbuchstaben da („Zulassungsstelle HH“).
+        const alsKuerzelGemeint = rest.split(/\s+/).some((w) => w.length <= 3 && w === w.toLocaleUpperCase("de-DE") && norm(w) === kern);
+        const bereinigt = genau(eintraege, alsKuerzelGemeint ? kern.toLocaleUpperCase("de-DE") : kern, { finder: true, ohneKuerzel: kern.length <= 3 && !alsKuerzelGemeint });
+        if (bereinigt.length > 0) return sortiert(bereinigt, limit);
+      }
+      const behoerde = nachBehoerde(eintraege, kern);
+      if (behoerde.length > 0) return sortiert(behoerde, limit);
+      const vorschlaege = sucheUnscharf(eintraege, ohneZusatz(kern));
+      if (vorschlaege.length > 0) return sortiert(vorschlaege, limit);
+    }
+  }
+
+  if (plz) {
+    return sortiert(
+      eintraege.filter((e) => e.plz.includes(plz)).map((e) => ({ bezirk: e.bezirk, ueber: `Standort in ${plz}`, code: null, rang: 78 + vorzug(e) / 10 })),
+      limit,
+    );
+  }
+  return [];
+}
+
+/** true für Landkreis, Kreis, Region, StädteRegion, Regionalverband. */
+export const istKreisName = (name: string) => IST_KREIS.test(norm(name));
+
+/**
+ * Gleichnamige Nachbarn im selben Bundesland: zu „München“ der Landkreis München, zu „Hannover“ die
+ * Region Hannover. Genau einer der beiden muss ein Kreis sein – Frankfurt am Main und Frankfurt (Oder)
+ * oder die verschiedenen Neustadt-Landkreise haben nichts miteinander zu tun.
+ */
 export function gleichnamige(liste: Bezirk[], bezirk: Bezirk): Bezirk[] {
   const s = stamm(bezirk.name);
-  return liste.filter((b) => b.slug !== bezirk.slug && stamm(b.name) === s);
+  const kreis = istKreisName(bezirk.name);
+  return liste.filter((b) => b.slug !== bezirk.slug && b.bundesland === bezirk.bundesland && istKreisName(b.name) !== kreis && stamm(b.name) === s);
 }
 
 export function findeBezirk(liste: Bezirk[], slug: string): Bezirk | undefined {

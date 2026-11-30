@@ -8,18 +8,25 @@
  * status "bestanden". Jeder Block ersetzt das Objekt mit demselben slug (von der Zeile "  {"
  * bis zur Zeile "  },"). Blöcke, die formal nicht passen (anderer slug, Regelverstoß gegen das
  * Wartezeit-Muster des Index-Gates, Euro-Beträge als Text), werden abgelehnt und gemeldet.
- * --probe schreibt nichts, sondern zeigt nur, was passieren würde.
+ * --probe schreibt nichts, sondern zeigt nur, was passieren würde. Rückgabewert 1, wenn etwas abgelehnt wurde.
  */
 import { readFileSync, writeFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 
 const [datei, ...rest] = process.argv.slice(2);
 const probe = rest.includes("--probe");
-const ziel = new URL("../lib/staedte.ts", import.meta.url).pathname;
+if (!datei) {
+  console.error("Aufruf: node scripts/uebernehme-stadtseiten.mjs <ergebnis.json> [--probe]");
+  process.exit(2);
+}
+const ziel = fileURLToPath(new URL("../lib/staedte.ts", import.meta.url));
 // Muss mit WARTE_CLAIM in lib/indexGate.ts übereinstimmen.
 const WARTE_CLAIM =
   /(?<![A-Za-zÄÖÜäöüß])Wochen?(?![a-zäöüß])|wochenlang|ausgebucht|begehrt|Andrang|ausgelastet|erk[äa]mpft|vergriffen|\brar\b|schnell weg|gut gef[üu]llt|\bwarten\b|Wartezeit|schwerer zu bekommen|einreihen/i;
 const BETRAG = /\d+(?:[.,]\d{1,2})?\s?(?:€|Euro\b)/;
 const VERBOTEN = /\bExpress|sofort zugelassen|noch heute|DeutscheZulassung|\bEntwurf\b|Abholservice|Bringservice/i;
+// In Texten sind nur diese Platzhalter erlaubt (in lib/staedte.ts importiert): ${P.x}, ${ZEIT.x}, ${DAUER_UEBERSICHT}
+const PLATZHALTER = /\$\{(?!(?:P|ZEIT)\.[A-Za-z]+\}|DAUER_UEBERSICHT\})/;
 
 const eintraege = JSON.parse(readFileSync(datei, "utf8"));
 const zeilen = readFileSync(ziel, "utf8").split("\n");
@@ -55,6 +62,7 @@ for (const e of eintraege) {
   if (p) fehler.push(`Betrag als Text („${p[0]}“)`);
   const v = text.match(VERBOTEN);
   if (v) fehler.push(`verbotene Formulierung („${v[0]}“)`);
+  if (PLATZHALTER.test(block)) fehler.push("unbekannter Platzhalter – erlaubt sind nur ${P.…}, ${ZEIT.…} und ${DAUER_UEBERSICHT}");
   if (b) {
     const alt = zeilen.slice(b[0], b[1] + 1);
     for (const feld of ["name", "inName"]) {
@@ -78,3 +86,5 @@ console.log(`${probe ? "PROBE – " : ""}übernommen: ${bericht.uebernommen.leng
 if (bericht.uebernommen.length) console.log("  übernommen: " + bericht.uebernommen.join(", "));
 if (bericht.unveraendert.length) console.log("  unverändert: " + bericht.unveraendert.join(", "));
 for (const a of bericht.abgelehnt) console.log("  abgelehnt – " + a);
+if (bericht.uebernommen.length && !probe) console.log("Danach prüfen: npx tsc --noEmit && npm run build && npm run check:site");
+process.exitCode = bericht.abgelehnt.length ? 1 : 0;

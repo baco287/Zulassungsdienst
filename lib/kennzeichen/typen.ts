@@ -144,6 +144,8 @@ export interface Bezirk {
   orte: string[];
   /** Postleitzahlen der Behördenstandorte (nicht der Zuständigkeitsbereich). */
   plz?: string[];
+  /** Bezeichnung der Behörde – Suchbegriff im Zulassungsstellen-Finder („LABO“). */
+  behoerde?: string;
   /** true, wenn für diesen Bezirk eine Echtzeit-Verfügbarkeitsprüfung angebunden ist. */
   echtzeit: boolean;
 }

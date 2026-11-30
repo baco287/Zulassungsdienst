@@ -43,7 +43,7 @@ export const PRIORITAETSSTAEDTE = [
 export const WARTE_CLAIM =
   /(?<![A-Za-zÄÖÜäöüß])Wochen?(?![a-zäöüß])|wochenlang|ausgebucht|begehrt|Andrang|ausgelastet|erk[äa]mpft|vergriffen|\brar\b|schnell weg|gut gef[üu]llt|\bwarten\b|Wartezeit|schwerer zu bekommen|einreihen/i;
 
-const host = (u?: string | null) => {
+export const host = (u?: string | null) => {
   try {
     return new URL(u ?? "").hostname.replace(/^www\./, "");
   } catch {
@@ -110,11 +110,24 @@ export function cityIndexable(c: City): boolean {
   );
 }
 
+/**
+ * Zählt eine Erläuterung aus inoffizieller Quelle als „eigener Mehrwert“ einer Kennzeichenseite (K3)?
+ *
+ * Seit 30.11.2026 ist die Zuordnung Kürzel → Zulassungsbezirk amtlich belegt (KBA-Verzeichnis). Die
+ * Vorgeschichte vieler Kürzel („Altkennzeichen, seit 2012 wieder erhältlich“) stammt aber weiter aus
+ * Wikipedia (`quelleErlaeuterung`). Mit `false` kommen nur Kennzeichenseiten in den Index, deren Mehrwert
+ * sich amtlich belegen lässt (mehrere ausgebende Behörden oder eine Erläuterung aus offizieller Quelle).
+ * `true` öffnet zusätzlich rund 210 Seiten, deren Mehrwert allein auf der Wikipedia-Erläuterung beruht –
+ * das ist eine Entscheidung der Geschäftsführung (siehe docs/seo/local-seo-audit.md, Abschnitt 10 Nr. 5).
+ */
+export const ERLAEUTERUNG_INOFFIZIELL_ZAEHLT = false;
+
 /** K1–K3: offizielle Kürzel-Quelle, gate-fähige Behörden, eigener Mehrwert. */
 export function kennzeichenIndexable(k: KennzeichenEintrag): boolean {
+  const erlaeuterungBelegt = !k.quelleErlaeuterung || isOfficial(k.quelleErlaeuterung) || ERLAEUTERUNG_INOFFIZIELL_ZAEHLT;
   const mehrwert =
     k.stellen.length >= 2 ||
-    /Altkennzeichen|wieder erhältlich|vergeben|auch im|und Landkreis/i.test(k.hinweis ?? "");
+    (erlaeuterungBelegt && /Altkennzeichen|wieder erhältlich|vergeben|auch im|und Landkreis/i.test(k.hinweis ?? ""));
   // Jede ausgebende Stelle muss die Zuordnung offiziell belegen – nicht nur die erste.
   return isOfficial(k.quelle) && k.quellen.every(isOfficial) && k.stellen.every(stelleIndexable) && mehrwert;
 }

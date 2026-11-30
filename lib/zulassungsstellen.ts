@@ -15,7 +15,7 @@
  *    (siehe `isPublishable`).
  */
 import daten from "./data/zulassungsstellen.json";
-import { stamm } from "./kennzeichen/suche";
+import { istKreisName, stamm } from "./kennzeichen/suche";
 
 export interface Quelle {
   url: string;
@@ -79,14 +79,18 @@ export function getZulassungsstelle(slug: string): Zulassungsstelle | undefined 
 
 /**
  * Verwandte Behörden für die interne Verlinkung der Behördenseiten:
- *  - `gleichnamig`: Stadt und gleichnamiger Landkreis (München ↔ Landkreis München, Hannover ↔ Region Hannover) –
- *    die häufigste Verwechslung bei der Zuständigkeit.
+ *  - `gleichnamig`: Stadt und gleichnamiger Landkreis im selben Bundesland (München ↔ Landkreis München,
+ *    Hannover ↔ Region Hannover) – die häufigste Verwechslung bei der Zuständigkeit.
  *  - `imLand`: bis zu `anzahl` weitere Behörden desselben Bundeslands, alphabetisch die nächsten davor und danach
  *    (im Kreis). So bekommt jede Behördenseite gleich viele Verweise, nicht nur die großen Städte.
  */
 export function verwandteStellen(z: Zulassungsstelle, anzahl = 6): { gleichnamig: Zulassungsstelle[]; imLand: Zulassungsstelle[] } {
   const s = stamm(z.stadt);
-  const gleichnamig = publishedStellen.filter((x) => x.slug !== z.slug && stamm(x.stadt) === s);
+  const kreis = istKreisName(z.stadt);
+  // Frankfurt am Main und Frankfurt (Oder) oder die Neustadt-Landkreise sind keine Nachbarn.
+  const gleichnamig = publishedStellen.filter(
+    (x) => x.slug !== z.slug && x.bundesland === z.bundesland && istKreisName(x.stadt) !== kreis && stamm(x.stadt) === s,
+  );
   const land = publishedStellen
     .filter((x) => x.bundesland === z.bundesland)
     .sort((a, b) => stamm(a.stadt).localeCompare(stamm(b.stadt), "de") || a.slug.localeCompare(b.slug));

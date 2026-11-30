@@ -5,7 +5,7 @@ import Link from "next/link";
 import TrackedLink from "@/components/TrackedLink";
 import { ladeBezirke } from "@/lib/kennzeichen/daten";
 import { SEITE } from "@/lib/kennzeichen/inhalte";
-import { gleichnamige, sucheStelle, type Treffer } from "@/lib/kennzeichen/suche";
+import { gleichnamige, nurPostleitzahl, sucheStelle, type Treffer } from "@/lib/kennzeichen/suche";
 import type { Bezirk } from "@/lib/kennzeichen/typen";
 import { useToolUsed } from "@/lib/useToolUsed";
 
@@ -13,6 +13,10 @@ import { useToolUsed } from "@/lib/useToolUsed";
  * Große Städte für den Start mit einem Tipp. Als Links ausgegeben, damit sie auch ohne JavaScript
  * und vor dem Laden der Bezirksliste zur Behördenseite führen.
  */
+/** Unterpfad der Vorschau auf GitHub Pages – harte Links (ohne next/link) müssen ihn selbst voranstellen. */
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+const stellenPfad = (slug: string) => `${basePath}/zulassungsstelle/${slug}/`;
+
 const SCHNELL = [
   { slug: "berlin", name: "Berlin" },
   { slug: "hamburg", name: "Hamburg" },
@@ -64,12 +68,24 @@ export default function StellenFinder({
   const liste = useRef<HTMLUListElement>(null);
   const ergebnis = useRef<HTMLDivElement>(null);
   const fokusMit = useRef(false);
+  /** false nach dem Verlassen der Seite – dann nichts mehr setzen und nicht mehr weiterleiten. */
+  const da = useRef(true);
+  useEffect(() => {
+    da.current = true;
+    return () => {
+      da.current = false;
+    };
+  }, []);
 
   const lade = useCallback(() => {
     setLadefehler(false);
     ladeBezirke()
-      .then(setBezirke)
-      .catch(() => setLadefehler(true));
+      .then((alle) => {
+        if (da.current) setBezirke(alle);
+      })
+      .catch(() => {
+        if (da.current) setLadefehler(true);
+      });
   }, []);
 
   const treffer: Treffer[] = useMemo(() => (bezirke ? sucheStelle(bezirke, eingabe, 7) : []), [bezirke, eingabe]);
@@ -93,15 +109,18 @@ export default function StellenFinder({
     const waehle = (alle: Bezirk[]) => {
       const b = alle.find((x) => x.slug === slug);
       if (b) nimm(b);
-      else window.location.assign(`/zulassungsstelle/${slug}/`);
+      else window.location.assign(stellenPfad(slug));
     };
     if (bezirke) return waehle(bezirke);
     ladeBezirke()
       .then((alle) => {
+        if (!da.current) return;
         setBezirke(alle);
         waehle(alle);
       })
-      .catch(() => window.location.assign(`/zulassungsstelle/${slug}/`));
+      .catch(() => {
+        if (da.current) window.location.assign(stellenPfad(slug));
+      });
   };
 
   const nimm = (bezirk: Bezirk, ueber: string | null = null) => {
@@ -116,7 +135,7 @@ export default function StellenFinder({
     if (e.key === "ArrowDown") {
       e.preventDefault();
       setOffen(true);
-      setAktiv((i) => Math.min(i + 1, treffer.length - 1));
+      setAktiv((i) => Math.max(0, Math.min(i + 1, treffer.length - 1)));
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
       setAktiv((i) => Math.max(i - 1, 0));
@@ -138,6 +157,7 @@ export default function StellenFinder({
       <div
         ref={ergebnis}
         tabIndex={-1}
+        role="group"
         aria-label={`Zulassungsstelle ${b.name}`}
         className="rounded-[var(--radius-control)] border-[1.5px] border-navy bg-white p-5 outline-none sm:p-7"
       >
@@ -235,7 +255,7 @@ export default function StellenFinder({
 
   const q = eingabe.trim();
   const listeOffen = offen && q.length > 0 && bezirke !== null && treffer.length > 0;
-  const istPlz = /^\d{5}$/.test(q);
+  const istPlz = nurPostleitzahl(q);
   const nurUnscharf = treffer.length > 0 && treffer.every((t) => t.unscharf);
   const nichts = bezirke !== null && q.length >= 2 && treffer.length === 0;
 
@@ -263,7 +283,7 @@ export default function StellenFinder({
           placeholder="Stadt, Landkreis, Kürzel oder Postleitzahl"
           value={eingabe}
           onChange={(e) => {
-            if (!bezirke) lade();
+            if (!bezirke && !ladefehler) lade();
             benutzt();
             setEingabe(e.target.value.slice(0, 80));
             setOffen(true);
@@ -338,9 +358,11 @@ export default function StellenFinder({
             : "Dazu finden wir keine Zulassungsstelle. Versuchen Sie es mit Ihrem Landkreis oder dem Kürzel auf Ihren Kennzeichen."
           : istPlz && treffer.length > 0
             ? "Die Postleitzahl zeigt Behördenstandorte, nicht die Zuständigkeit. Zuständig ist die Behörde Ihres Hauptwohnsitzes."
-            : ""}
+            : nurUnscharf
+              ? "Kein genauer Treffer – die Liste zeigt ähnlich geschriebene Orte. Passt keiner, versuchen Sie es mit Ihrem Landkreis oder dem Kürzel auf Ihren Kennzeichen."
+              : ""}
       </p>
-      <p id={`${id}-hilfe`} className="field-hint">
+      <p id={`${id}-hilfe`} className="field-hint" aria-live="polite">
         {ladefehler ? (
           <>
             Die Liste der Zulassungsstellen konnte nicht geladen werden.{" "}
@@ -362,7 +384,7 @@ export default function StellenFinder({
         {SCHNELL.map((b) => (
           <li key={b.slug}>
             <a
-              href={`/zulassungsstelle/${b.slug}/`}
+              href={stellenPfad(b.slug)}
               className="kz-chip"
               onClick={(e) => {
                 e.preventDefault();

@@ -424,7 +424,7 @@ export const serviceContent: Record<string, ServiceContent> = {
       {
         question: "Was tun, wenn der Fahrzeugbrief (ZB II) verloren ist?",
         answer:
-          `Für den Ersatz der Zulassungsbescheinigung Teil II ist eine Versicherung an Eides statt zum Verbleib des Dokuments erforderlich. Wir bereiten die Erklärung vor und beantragen das Ersatzdokument – je nach Behörde dauert das ${ZEIT.ersatzDokumente}.`,
+          `Für den Ersatz der Zulassungsbescheinigung Teil II ist eine Versicherung an Eides statt zum Verbleib des Dokuments erforderlich. Wir bereiten die Erklärung vor und beantragen das Ersatzdokument – je nach Behörde dauert das ${ZEIT.ersatzDokumente}. Beim Fahrzeugbrief muss zuerst das Aufgebot ablaufen – laut Kraftfahrt-Bundesamt 14 Tage nach der Veröffentlichung.`,
       },
       {
         question: "Meine Kennzeichen wurden gestohlen – darf ich noch fahren?",
