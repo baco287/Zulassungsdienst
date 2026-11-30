@@ -166,6 +166,13 @@ async function runChecks(kind) {
   else if (folge >= 2) { W('last-crawl.json', crawler.serialize(crawl, hostChecks)); hinweise.push('Vergleichsbasis nach drei unsicheren Läufen in Folge auf den aktuellen Stand gesetzt.'); log('Vergleichsbasis nach drei unsicheren Läufen in Folge übernommen'); }
   else log('last-crawl.json bleibt unverändert (unsicherer Lauf)');
 
+  // IndexNow: neue und geänderte Seiten melden – nur mit Schlüssel, nie offline, nie nach einem unsicheren Lauf
+  const indexnow = optional('lib/indexnow', 'die IndexNow-Meldung');
+  if (indexnow && indexnow.eingeschaltet(cfg) && !offline() && !plaus.suspicious) {
+    const res = await indexnow.sende(indexnow.auswahl(crawl, prev), cfg);
+    log(`IndexNow: ${res.gesendet} Seiten gemeldet${res.grund ? ` (${res.grund})` : ''}`);
+  }
+
   // Google Search Console (wöchentlich/monatlich; täglich nur, wenn verbunden). Offline nur der gespeicherte Stand.
   const gsc = optional('lib/gsc', 'die Search-Console-Auswertung'); const gscAnalyze = gsc ? optional('lib/gsc-analyze', 'die Search-Console-Analyse') : null;
   let gscData = J('gsc.json', null); let gscStatus = { connected: false, reason: 'Search-Console-Modul nicht verfügbar.' }; let zugang = false;
@@ -276,6 +283,7 @@ function status() {
   console.log(JSON.stringify({ base: cfg.base, offline: offline(), module, gsc: g,
     notify: { eingeschaltet: !!cfg.notify.enabled, empfaengerHinterlegt: !!cfg.notify.to, postfachHinterlegt: !!(process.env.SMTP_USER && (process.env.SMTP_PASSWORD || process.env.SMTP_PASS)) },
     center: { url: center, zugangHinterlegt: !!(cfg.center.user && cfg.center.password) },
+    indexnow: { eingeschaltet: !!(cfg.indexnow && /^[A-Za-z0-9-]{8,128}$/.test(cfg.indexnow.key || '')) },
     letzterLauf: last, offen: store.open().length, laeufe: store.state.runs.length, seitencache: fs.existsSync(cfg.cacheFile || path.join(dataDir, 'page-cache.json')) }, null, 1));
 }
 

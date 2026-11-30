@@ -75,6 +75,8 @@ module.exports = {
   // Entwürfe: müssen noindex und außerhalb der Sitemap bleiben
   entwurfSeiten: ['/servicebedingungen/'],
   redirectChecks,
+  // IndexNow (Meldung neuer/geänderter Seiten an Bing & Co.): aus, solange INDEXNOW_KEY leer ist – siehe lib/indexnow.js
+  indexnow: { key: process.env.INDEXNOW_KEY || '', endpoint: 'https://api.indexnow.org/indexnow' },
   // Erwartete Unternehmensdaten (Abgleich mit Schema-Markup und Impressum)
   company: { name: 'Volt Gas UG (haftungsbeschränkt)', brand: 'KFZ-Zulassungsprofis', street: 'Pappelallee 64', zip: '10437', city: 'Berlin', phone: '+49 179 1528205', email: 'info@kfz-zulassungsprofis.de', register: 'HRB 289458 B', responsible: 'Ahmet Kerim Akan' },
   // Früherer Markenname/frühere Domain – dürfen auf der Website nicht mehr sichtbar sein.

@@ -155,7 +155,7 @@ jobs:
 
       # Crawlt die Live-Website (nur GET/HEAD), wendet die Prüfregeln an, schreibt Berichte
       # nach seo-autopilot/data/ und verschickt – nur mit SEO_NOTIFY=1 – die Zusammenfassung.
-      #   Actions-Variablen (optional): SEO_NOTIFY, GSC_PROPERTY, SEO_CENTER_URL
+      #   Actions-Variablen (optional): SEO_NOTIFY, GSC_PROPERTY, SEO_CENTER_URL, INDEXNOW_KEY
       #   Secrets (optional): SEO_NOTIFY_TO, SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD, GSC_CREDENTIALS_JSON
       # SEO_NOTIFY_TO ist ein Secret, keine Variable: GitHub zeigt den env-Block jedes Schritts im
       # (öffentlichen) Log und maskiert dort nur Secrets – die Empfängeradresse stünde sonst im Klartext darin.
@@ -169,6 +169,9 @@ jobs:
         env:
           ART: ${{ steps.art.outputs.art }}
           SEO_NOTIFY: ${{ vars.SEO_NOTIFY }}
+          # IndexNow (optional, Actions-Variable): Schlüssel für die Meldung geänderter Seiten an Bing & Co.
+          # Leer = aus. Der Schlüssel ist öffentlich (liegt als <Schlüssel>.txt im Web-Ordner), daher keine Secret.
+          INDEXNOW_KEY: ${{ vars.INDEXNOW_KEY }}
           SEO_NOTIFY_TO: ${{ secrets.SEO_NOTIFY_TO }}
           SEO_CENTER_URL: ${{ vars.SEO_CENTER_URL }}
           GSC_PROPERTY: ${{ vars.GSC_PROPERTY }}
