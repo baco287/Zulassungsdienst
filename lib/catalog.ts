@@ -10,7 +10,7 @@
  * hierüber, damit sichtbare Angaben und Schema-Markup immer übereinstimmen.
  */
 import { services } from "./services";
-import { PRICE_CONFIG, PRICE_DATE, PRICES, officialFees, euro, streichpreisText, type LeistungsPreis } from "./pricing";
+import { PRICE_CONFIG, PRICE_DATE, PRICES, officialFees, euro, offerGueltigkeit, streichpreisText, type LeistungsPreis } from "./pricing";
 import { BETRIEB, BETRIEB_STAND, zeitphasen, type Zeitphasen } from "./betrieb";
 import { site } from "./site";
 import type { Service } from "./types";
@@ -124,6 +124,7 @@ export function serviceJsonLd(
             url: `${site.url}${e.detailHref}`,
             description: preisBestandteile(e),
             availability: "https://schema.org/InStock",
+            ...offerGueltigkeit(e.slug),
           },
         }
       : {}),

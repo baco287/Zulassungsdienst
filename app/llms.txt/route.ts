@@ -4,7 +4,7 @@ import { guides } from "@/lib/ratgeber";
 import { gewerbeSegments } from "@/lib/gewerbe";
 import { landingPages } from "@/lib/landingpages";
 import { publishedStellen } from "@/lib/zulassungsstellen";
-import { P } from "@/lib/pricing";
+import { aktionsHinweis, P, PRICE_DATE } from "@/lib/pricing";
 import { site } from "@/lib/site";
 import { ZEIT } from "@/lib/betrieb";
 import { cityIndexable, stelleIndexable } from "@/lib/indexGate";
@@ -38,6 +38,12 @@ export function GET() {
   );
   lines.push(
     `Kundinnen und Kunden beauftragen über das Online-Formular (Unterlagen als Foto hochladen) oder per WhatsApp, erhalten vorab eine verbindliche Festpreis-Bestätigung, erteilen eine Vollmacht und erhalten Papiere per versichertem Versand. Typische Dauer: ${ZEIT.zulassung} ab vollständigen Unterlagen, Abmeldungen meist ${ZEIT.abmeldung}. Neue Kennzeichenschilder kommen per Post, in der Regel in ${ZEIT.kennzeichenDativ}. Die Entscheidung über jede Zulassung trifft immer die zuständige Zulassungsbehörde.`,
+    ""
+  );
+
+  // Stand und Befristung: KI-Suchen sollen einen Aktionspreis nicht über sein Ende hinaus wiedergeben.
+  lines.push(
+    `Stand der Preise: ${PRICE_DATE.split("-").reverse().join(".")}.${aktionsHinweis ? ` ${aktionsHinweis} Danach gelten die dann auf ${u("/preise/")} genannten Preise.` : ""}`,
     ""
   );
 

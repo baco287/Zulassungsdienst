@@ -173,6 +173,17 @@ export function streichpreisText(slug: string, kurz = false): string | null {
 }
 
 /** Letzter Tag der Aktion als „31.12.2026“, sonst "". */
+/**
+ * Gültigkeit des Preises für strukturierte Daten (`Offer.priceValidUntil`): Für Leistungen einer
+ * laufenden Aktion das Aktionsende, sonst nichts. So wissen Suchmaschinen und KI-Suchen, dass der
+ * Aktionspreis befristet ist. Ohne `slug` gilt der allgemeine Zulassungspreis (P.zulassung).
+ */
+export function offerGueltigkeit(slug?: string): { priceValidUntil?: string } {
+  if (!AKTION) return {};
+  if (slug !== undefined && !AKTION.leistungen.includes(slug)) return {};
+  return { priceValidUntil: AKTION.gueltigBis };
+}
+
 export const aktionBisText: string = AKTION ? AKTION.gueltigBis.split("-").reverse().join(".") : "";
 
 /**

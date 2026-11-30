@@ -962,7 +962,11 @@ function renderTraffic(d, m, ds) {
   const p = m.prev, rows = campaignRows(d);
   const isPaid = r => /paid|cpc|ads/i.test(r.medium || '') || /-ads$/.test(r.source);
   const paid = rows.filter(isPaid).reduce((s, r) => s + r.sessions, 0);
-  const search = rows.filter(r => /google|bing|duckduckgo|ecosia|yahoo|startpage|qwant/i.test(r.source) && !isPaid(r)).reduce((s, r) => s + r.sessions, 0);
+  // KI-Suchen zuerst erkennen: gemini.google.com und copilot.microsoft.com sähen sonst wie eine Suchmaschine aus.
+  // Copilot-Besuche, die als bing.com ankommen, lassen sich nicht trennen und zählen zu den Suchmaschinen.
+  const isKi = r => /chatgpt\.com|chat\.openai\.com|openai\.com|perplexity\.ai|copilot\.microsoft\.com|gemini\.google\.com|claude\.ai|\byou\.com|phind\.com|kagi\.com|chatgpt|perplexity/i.test(r.source);
+  const ki = rows.filter(r => isKi(r) && !isPaid(r)).reduce((s, r) => s + r.sessions, 0);
+  const search = rows.filter(r => /google|bing|duckduckgo|ecosia|yahoo|startpage|qwant/i.test(r.source) && !isPaid(r) && !isKi(r)).reduce((s, r) => s + r.sessions, 0);
   const social = rows.filter(r => /instagram|facebook|tiktok|meta|linkedin|youtube|^t\.co$|twitter|x\.com/i.test(r.source) && !isPaid(r)).reduce((s, r) => s + r.sessions, 0);
   const direct = rows.filter(r => r.source === 'direkt').reduce((s, r) => s + r.sessions, 0);
   document.getElementById('trKpis').innerHTML = [
@@ -971,7 +975,7 @@ function renderTraffic(d, m, ds) {
     kpiCard({ label: 'Suchmaschinen', value: fmtNum(search), sub: 'Google, Bing … (organisch)', icon: ICONS.globe, tone: 'blue' }),
     kpiCard({ label: 'Social', value: fmtNum(social), sub: 'Instagram, Facebook, TikTok …', icon: ICONS.users, tone: 'violet' }),
     kpiCard({ label: 'Bezahlte Kampagnen', value: fmtNum(paid), sub: 'cpc, paid_social, Klick-IDs', icon: ICONS.tag, tone: 'amber' }),
-    kpiCard({ label: 'Quellen erfasst', value: fmtNum(rows.length), sub: 'Quelle · Kampagne-Kombinationen', icon: ICONS.list, tone: 'white' }),
+    kpiCard({ label: 'KI-Suchen', value: fmtNum(ki), sub: 'ChatGPT, Perplexity, Copilot, Gemini, Claude', icon: ICONS.globe, tone: 'violet' }),
   ].join('');
   renderCampaignTable();
   document.getElementById('trDevices').innerHTML = devicesHtml(d);
