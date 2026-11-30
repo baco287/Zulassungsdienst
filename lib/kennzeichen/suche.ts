@@ -25,7 +25,7 @@ const ohneZusatz = (s: string) =>
   s.replace(/^(landkreis|kreis|stadt|region|landeshauptstadt|hansestadt|staedteregion|regionalverband) /, "").trim();
 
 /** Der Ortsname ohne Klammer- und Lagezusatz: „Frankfurt am Main“, „Kempten (Allgäu)“ → frankfurt, kempten. */
-const stamm = (roh: string) =>
+export const stamm = (roh: string) =>
   ohneZusatz(norm(roh.replace(/\s*\(.*?\)/g, ""))).replace(/ (am|an der|an dem|im|in der|in|ob der|a d|bei|vor der) .*$/, "").trim();
 
 const IST_KREIS = /^(landkreis|kreis|region|staedteregion|regionalverband) /;

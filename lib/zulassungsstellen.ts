@@ -15,6 +15,7 @@
  *    (siehe `isPublishable`).
  */
 import daten from "./data/zulassungsstellen.json";
+import { stamm } from "./kennzeichen/suche";
 
 export interface Quelle {
   url: string;
@@ -68,6 +69,31 @@ export const publishedStellen = zulassungsstellen.filter(isPublishable);
 
 export function getZulassungsstelle(slug: string): Zulassungsstelle | undefined {
   return publishedStellen.find((z) => z.slug === slug);
+}
+
+/**
+ * Verwandte Behörden für die interne Verlinkung der Behördenseiten:
+ *  - `gleichnamig`: Stadt und gleichnamiger Landkreis (München ↔ Landkreis München, Hannover ↔ Region Hannover) –
+ *    die häufigste Verwechslung bei der Zuständigkeit.
+ *  - `imLand`: bis zu `anzahl` weitere Behörden desselben Bundeslands, alphabetisch die nächsten davor und danach
+ *    (im Kreis). So bekommt jede Behördenseite gleich viele Verweise, nicht nur die großen Städte.
+ */
+export function verwandteStellen(z: Zulassungsstelle, anzahl = 6): { gleichnamig: Zulassungsstelle[]; imLand: Zulassungsstelle[] } {
+  const s = stamm(z.stadt);
+  const gleichnamig = publishedStellen.filter((x) => x.slug !== z.slug && stamm(x.stadt) === s);
+  const land = publishedStellen
+    .filter((x) => x.bundesland === z.bundesland)
+    .sort((a, b) => stamm(a.stadt).localeCompare(stamm(b.stadt), "de") || a.slug.localeCompare(b.slug));
+  const i = land.findIndex((x) => x.slug === z.slug);
+  const ziel = Math.min(anzahl, land.filter((x) => x.slug !== z.slug && !gleichnamig.includes(x)).length);
+  const imLand: Zulassungsstelle[] = [];
+  for (let schritt = 1; imLand.length < ziel && schritt < land.length; schritt++) {
+    for (const j of [i + schritt, i - schritt]) {
+      const x = land[((j % land.length) + land.length) % land.length];
+      if (imLand.length < ziel && x.slug !== z.slug && !imLand.includes(x) && !gleichnamig.includes(x)) imLand.push(x);
+    }
+  }
+  return { gleichnamig, imLand: imLand.sort((a, b) => a.stadt.localeCompare(b.stadt, "de")) };
 }
 
 /* ─────────────────────────── Kennzeichen ─────────────────────────── */
