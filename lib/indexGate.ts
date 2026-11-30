@@ -30,9 +30,8 @@ const MAX_AGE_DAYS = 183;
 const LEGAL_FALLBACK = "gesetze-im-internet.de";
 
 /**
- * Die 20 Städte, deren Stadtseiten zuerst hochwertig ausgebaut werden.
- * Weitere Stadtseiten erst, wenn Qualität, Indexierung und Conversions dieser
- * Gruppe geprüft sind.
+ * Die 20 Städte, deren Stadtseiten zuerst ausgebaut wurden (Stufe 1, November 2026). Seit Stufe 2
+ * entscheidet GEPRUEFTE_STAEDTE über den Index; die Liste bleibt als Reihenfolge der Wichtigkeit.
  */
 export const PRIORITAETSSTAEDTE = [
   "berlin", "hamburg", "muenchen", "koeln", "frankfurt", "stuttgart", "duesseldorf", "leipzig",
@@ -76,17 +75,37 @@ export function stelleIndexable(z: Zulassungsstelle): boolean {
 }
 
 /**
- * Stadtseiten – Stufe 1 (Sprint 1): Nur die 20 Prioritätsstädte mit
- * gate-fähiger Behördenseite bleiben im Index, alle übrigen gehen auf noindex.
- * Stufe 2 (Sprint 3, mit dem Ausbau der Prioritätsseiten) ergänzt die Pflicht
- * für eigenes Prüfdatum, Nachbarbehörden und mindestens drei lokale FAQ.
+ * Stufe 2 (30.11.2026): Stadtseiten, deren Texte Satz für Satz gegen die geprüften Behördendaten
+ * abgeglichen und von zwei unabhängigen Prüfern (Fakten, Regeln) bestätigt wurden. Eine Stadt kommt nur
+ * nach einer solchen Prüfung auf diese Liste – nicht, weil es die Seite gibt.
+ * Verfahren und Übernahme: scripts/uebernehme-stadtseiten.mjs.
+ */
+export const GEPRUEFTE_STAEDTE: readonly string[] = [
+  "berlin", "hamburg", "muenchen", "koeln", "frankfurt", "stuttgart", "duesseldorf", "leipzig", "hannover", "nuernberg",
+  "dortmund", "essen", "duisburg", "bochum", "wuppertal", "bielefeld", "bonn", "muenster", "moenchengladbach",
+  "gelsenkirchen", "bremen", "dresden", "chemnitz", "kiel", "halle", "magdeburg", "luebeck", "rostock", "erfurt",
+  "braunschweig", "mannheim", "karlsruhe", "augsburg", "wiesbaden", "aachen", "freiburg", "krefeld", "mainz", "kassel",
+  "oberhausen",
+];
+
+/** Stufe 2: mindestens so viele Fragen muss eine indexierte Stadtseite beantworten. */
+const MIN_STADT_FAQ = 3;
+
+/**
+ * Stadtseiten: im Index nur, wenn
+ *  - die Texte geprüft sind (GEPRUEFTE_STAEDTE),
+ *  - die Behördenseite derselben Stadt das Gate besteht (belegte, aktuelle Pflichtangaben),
+ *  - kein unbelegter Satz zu Terminlage oder Wartezeit darin steht (WARTE_CLAIM) und
+ *  - mindestens drei Fragen beantwortet werden.
+ * Alle übrigen bleiben erreichbar und verlinkt, tragen aber noindex.
  */
 export function cityIndexable(c: City): boolean {
   const z = getZulassungsstelle(c.slug);
   const text = [...c.intro, ...c.faq.map((f) => `${f.question} ${f.answer}`)].join(" ");
   return Boolean(
-    (PRIORITAETSSTAEDTE as readonly string[]).includes(c.slug) &&
+    GEPRUEFTE_STAEDTE.includes(c.slug) &&
       z && stelleIndexable(z) &&
+      c.faq.length >= MIN_STADT_FAQ &&
       !WARTE_CLAIM.test(text),
   );
 }
