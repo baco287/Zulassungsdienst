@@ -42,6 +42,8 @@ export const bezirke: Bezirk[] = stellen.map((z) => ({
   bundesland: z.bundesland,
   kuerzel: z.kuerzel.map((k) => ({ code: k.code.toUpperCase(), name: splitBedeutung(k.bedeutung).name })),
   orte: orte(z),
+  plz: [...new Set(z.standorte.map((s) => s.plz).filter((p) => /^\d{5}$/.test(p)))],
+  behoerde: z.behoerde.wert,
   echtzeit: ECHTZEIT.has(z.slug),
 }));
 

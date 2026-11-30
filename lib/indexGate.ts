@@ -30,9 +30,8 @@ const MAX_AGE_DAYS = 183;
 const LEGAL_FALLBACK = "gesetze-im-internet.de";
 
 /**
- * Die 20 Städte, deren Stadtseiten zuerst hochwertig ausgebaut werden.
- * Weitere Stadtseiten erst, wenn Qualität, Indexierung und Conversions dieser
- * Gruppe geprüft sind.
+ * Die 20 Städte, deren Stadtseiten zuerst ausgebaut wurden (Stufe 1, November 2026). Seit Stufe 2
+ * entscheidet GEPRUEFTE_STAEDTE über den Index; die Liste bleibt als Reihenfolge der Wichtigkeit.
  */
 export const PRIORITAETSSTAEDTE = [
   "berlin", "hamburg", "muenchen", "koeln", "frankfurt", "stuttgart", "duesseldorf", "leipzig",
@@ -44,7 +43,7 @@ export const PRIORITAETSSTAEDTE = [
 export const WARTE_CLAIM =
   /(?<![A-Za-zÄÖÜäöüß])Wochen?(?![a-zäöüß])|wochenlang|ausgebucht|begehrt|Andrang|ausgelastet|erk[äa]mpft|vergriffen|\brar\b|schnell weg|gut gef[üu]llt|\bwarten\b|Wartezeit|schwerer zu bekommen|einreihen/i;
 
-const host = (u?: string | null) => {
+export const host = (u?: string | null) => {
   try {
     return new URL(u ?? "").hostname.replace(/^www\./, "");
   } catch {
@@ -76,27 +75,61 @@ export function stelleIndexable(z: Zulassungsstelle): boolean {
 }
 
 /**
- * Stadtseiten – Stufe 1 (Sprint 1): Nur die 20 Prioritätsstädte mit
- * gate-fähiger Behördenseite bleiben im Index, alle übrigen gehen auf noindex.
- * Stufe 2 (Sprint 3, mit dem Ausbau der Prioritätsseiten) ergänzt die Pflicht
- * für eigenes Prüfdatum, Nachbarbehörden und mindestens drei lokale FAQ.
+ * Stufe 2 (30.11.2026): Stadtseiten, deren Texte Satz für Satz gegen die geprüften Behördendaten
+ * abgeglichen und von zwei unabhängigen Prüfern (Fakten, Regeln) bestätigt wurden. Eine Stadt kommt nur
+ * nach einer solchen Prüfung auf diese Liste – nicht, weil es die Seite gibt.
+ * Verfahren und Übernahme: scripts/uebernehme-stadtseiten.mjs.
+ */
+export const GEPRUEFTE_STAEDTE: readonly string[] = [
+  "berlin", "hamburg", "muenchen", "koeln", "frankfurt", "stuttgart", "duesseldorf", "leipzig", "hannover", "nuernberg",
+  "dortmund", "essen", "duisburg", "bochum", "wuppertal", "bielefeld", "bonn", "muenster", "moenchengladbach",
+  "gelsenkirchen", "bremen", "dresden", "chemnitz", "kiel", "halle", "magdeburg", "luebeck", "rostock", "erfurt",
+  "braunschweig", "mannheim", "karlsruhe", "augsburg", "wiesbaden", "aachen", "freiburg", "krefeld", "mainz", "kassel",
+  "oberhausen",
+];
+
+/** Stufe 2: mindestens so viele Fragen muss eine indexierte Stadtseite beantworten. */
+const MIN_STADT_FAQ = 3;
+
+/**
+ * Stadtseiten: im Index nur, wenn
+ *  - die Texte geprüft sind (GEPRUEFTE_STAEDTE),
+ *  - die Behördenseite derselben Stadt das Gate besteht (belegte, aktuelle Pflichtangaben),
+ *  - kein unbelegter Satz zu Terminlage oder Wartezeit darin steht (WARTE_CLAIM) und
+ *  - mindestens drei Fragen beantwortet werden.
+ * Alle übrigen bleiben erreichbar und verlinkt, tragen aber noindex.
  */
 export function cityIndexable(c: City): boolean {
   const z = getZulassungsstelle(c.slug);
   const text = [...c.intro, ...c.faq.map((f) => `${f.question} ${f.answer}`)].join(" ");
   return Boolean(
-    (PRIORITAETSSTAEDTE as readonly string[]).includes(c.slug) &&
+    GEPRUEFTE_STAEDTE.includes(c.slug) &&
       z && stelleIndexable(z) &&
+      c.faq.length >= MIN_STADT_FAQ &&
       !WARTE_CLAIM.test(text),
   );
 }
 
+/**
+ * Zählt eine Erläuterung aus inoffizieller Quelle als „eigener Mehrwert“ einer Kennzeichenseite (K3)?
+ *
+ * Seit 30.11.2026 ist die Zuordnung Kürzel → Zulassungsbezirk amtlich belegt (KBA-Verzeichnis). Die
+ * Vorgeschichte vieler Kürzel („Altkennzeichen, seit 2012 wieder erhältlich“) stammt aber weiter aus
+ * Wikipedia (`quelleErlaeuterung`). Mit `false` kommen nur Kennzeichenseiten in den Index, deren Mehrwert
+ * sich amtlich belegen lässt (mehrere ausgebende Behörden oder eine Erläuterung aus offizieller Quelle).
+ * `true` öffnet zusätzlich rund 210 Seiten, deren Mehrwert allein auf der Wikipedia-Erläuterung beruht –
+ * das ist eine Entscheidung der Geschäftsführung (siehe docs/seo/local-seo-audit.md, Abschnitt 10 Nr. 5).
+ */
+export const ERLAEUTERUNG_INOFFIZIELL_ZAEHLT = false;
+
 /** K1–K3: offizielle Kürzel-Quelle, gate-fähige Behörden, eigener Mehrwert. */
 export function kennzeichenIndexable(k: KennzeichenEintrag): boolean {
+  const erlaeuterungBelegt = !k.quelleErlaeuterung || isOfficial(k.quelleErlaeuterung) || ERLAEUTERUNG_INOFFIZIELL_ZAEHLT;
   const mehrwert =
     k.stellen.length >= 2 ||
-    /Altkennzeichen|wieder erhältlich|vergeben|auch im|und Landkreis/i.test(k.hinweis ?? "");
-  return isOfficial(k.quelle) && k.stellen.every(stelleIndexable) && mehrwert;
+    (erlaeuterungBelegt && /Altkennzeichen|wieder erhältlich|vergeben|auch im|und Landkreis/i.test(k.hinweis ?? ""));
+  // Jede ausgebende Stelle muss die Zuordnung offiziell belegen – nicht nur die erste.
+  return isOfficial(k.quelle) && k.quellen.every(isOfficial) && k.stellen.every(stelleIndexable) && mehrwert;
 }
 
 /**

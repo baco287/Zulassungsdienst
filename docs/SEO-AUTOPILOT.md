@@ -222,6 +222,26 @@ Hinweise:
 - Zugang wieder entziehen: in der Search Console den Nutzer entfernen oder bei GitHub
   das Secret löschen.
 
+## 7a. Geänderte Seiten an Bing melden – IndexNow (optional, derzeit aus)
+
+IndexNow ist ein offenes Verfahren, mit dem eine Website Suchmaschinen wie Bing mitteilt, welche Seiten neu
+oder geändert sind. Bing ist die Grundlage von Microsoft Copilot. Google nimmt nicht teil. Ein Konto ist dafür
+nicht nötig.
+
+Der SEO-Autopilot kann das nach jedem Lauf übernehmen: Er meldet nur indexierbare Seiten, die seit dem letzten
+Lauf neu sind oder sich geändert haben – nie die ganze Website, nie nach einem unsicheren Lauf.
+
+**Einschalten (einmalig, zwei Schritte):**
+
+1. Einen Schlüssel festlegen: 32 Zeichen aus Buchstaben und Ziffern. Im Projekt die Datei
+   `public/<Schlüssel>.txt` anlegen, deren Inhalt genau der Schlüssel ist, und veröffentlichen. Der Schlüssel ist
+   kein Geheimnis – er belegt nur, dass die Meldung von der Website selbst kommt.
+2. Bei GitHub unter Settings → Secrets and variables → Actions → **Variables** die Variable `INDEXNOW_KEY` mit
+   demselben Schlüssel anlegen.
+
+**Ausschalten:** Variable `INDEXNOW_KEY` löschen. Ob es an ist, zeigt `node seo-autopilot/bin/autopilot.js status`
+(`indexnow.eingeschaltet`). Im Protokoll des Laufs steht nur die Anzahl gemeldeter Seiten.
+
 ## 8. Einen Lauf von Hand starten
 
 1. GitHub → Repository → **Actions**.

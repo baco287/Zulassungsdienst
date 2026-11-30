@@ -56,6 +56,20 @@ export const hero = {
   },
 } as const;
 
+/* ───────────────────────── Zulassungsstellen-Finder ───────────────────────── */
+
+export const finder = {
+  title: "Wo möchten Sie Ihr Fahrzeug zulassen?",
+  lead: "Geben Sie Stadt, Landkreis oder Kennzeichenkürzel ein. Sie sehen sofort, welche Zulassungsstelle zuständig ist – und können den Vorgang direkt bei uns beauftragen, ohne selbst einen Termin zu buchen.",
+  /** `{stellen}`, `{laender}` und `{kuerzel}` werden aus den geprüften Behördendaten eingesetzt. */
+  fakten: [
+    { wert: "{stellen}", text: "Zulassungsstellen in allen {laender} Bundesländern" },
+    { wert: "{kuerzel}", text: "Kennzeichenkürzel, auch wieder eingeführte Altkennzeichen" },
+    { wert: "Geprüft", text: "Angaben mit Quelle von den offiziellen Behördenseiten" },
+  ],
+  alle: { label: "Alle Zulassungsstellen nach Bundesland", href: "/zulassungsstelle/" },
+} as const;
+
 /* ───────────────────────── Vertrauen ───────────────────────── */
 
 export interface TrustItem {

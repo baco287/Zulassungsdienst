@@ -15,6 +15,7 @@
  *    (siehe `isPublishable`).
  */
 import daten from "./data/zulassungsstellen.json";
+import { istKreisName, stamm } from "./kennzeichen/suche";
 
 export interface Quelle {
   url: string;
@@ -36,7 +37,13 @@ export interface Standort {
 export interface KuerzelInfo {
   code: string;
   bedeutung: string;
+  /** Beleg der Zuordnung Kürzel → Zulassungsbezirk (amtliches KBA-Verzeichnis oder Behördenseite). */
   quelle: string;
+  /**
+   * Quelle der Erläuterung in Klammern (z. B. „Altkennzeichen, seit 2012 wieder erhältlich“), wenn sie
+   * nicht aus `quelle` stammt. Das KBA-Verzeichnis belegt nur die Zuordnung, nicht die Vorgeschichte.
+   */
+  quelleErlaeuterung?: string;
 }
 
 export interface Zulassungsstelle {
@@ -70,6 +77,35 @@ export function getZulassungsstelle(slug: string): Zulassungsstelle | undefined 
   return publishedStellen.find((z) => z.slug === slug);
 }
 
+/**
+ * Verwandte Behörden für die interne Verlinkung der Behördenseiten:
+ *  - `gleichnamig`: Stadt und gleichnamiger Landkreis im selben Bundesland (München ↔ Landkreis München,
+ *    Hannover ↔ Region Hannover) – die häufigste Verwechslung bei der Zuständigkeit.
+ *  - `imLand`: bis zu `anzahl` weitere Behörden desselben Bundeslands, alphabetisch die nächsten davor und danach
+ *    (im Kreis). So bekommt jede Behördenseite gleich viele Verweise, nicht nur die großen Städte.
+ */
+export function verwandteStellen(z: Zulassungsstelle, anzahl = 6): { gleichnamig: Zulassungsstelle[]; imLand: Zulassungsstelle[] } {
+  const s = stamm(z.stadt);
+  const kreis = istKreisName(z.stadt);
+  // Frankfurt am Main und Frankfurt (Oder) oder die Neustadt-Landkreise sind keine Nachbarn.
+  const gleichnamig = publishedStellen.filter(
+    (x) => x.slug !== z.slug && x.bundesland === z.bundesland && istKreisName(x.stadt) !== kreis && stamm(x.stadt) === s,
+  );
+  const land = publishedStellen
+    .filter((x) => x.bundesland === z.bundesland)
+    .sort((a, b) => stamm(a.stadt).localeCompare(stamm(b.stadt), "de") || a.slug.localeCompare(b.slug));
+  const i = land.findIndex((x) => x.slug === z.slug);
+  const ziel = Math.min(anzahl, land.filter((x) => x.slug !== z.slug && !gleichnamig.includes(x)).length);
+  const imLand: Zulassungsstelle[] = [];
+  for (let schritt = 1; imLand.length < ziel && schritt < land.length; schritt++) {
+    for (const j of [i + schritt, i - schritt]) {
+      const x = land[((j % land.length) + land.length) % land.length];
+      if (imLand.length < ziel && x.slug !== z.slug && !imLand.includes(x) && !gleichnamig.includes(x)) imLand.push(x);
+    }
+  }
+  return { gleichnamig, imLand: imLand.sort((a, b) => a.stadt.localeCompare(b.stadt, "de")) };
+}
+
 /* ─────────────────────────── Kennzeichen ─────────────────────────── */
 
 export interface KennzeichenEintrag {
@@ -83,6 +119,10 @@ export interface KennzeichenEintrag {
   /** Erläuterung (wer vergibt, Altkennzeichen …) oder null. */
   hinweis: string | null;
   quelle: string;
+  /** Quelle der Erläuterung (`hinweis`), falls abweichend von `quelle`. */
+  quelleErlaeuterung: string | null;
+  /** Belege der Zuordnung je ausgebender Stelle (für das Index-Gate: alle müssen offiziell sein). */
+  quellen: string[];
   stellen: Zulassungsstelle[];
 }
 
@@ -116,9 +156,10 @@ export const kennzeichen: KennzeichenEintrag[] = (() => {
       const entry = map.get(code);
       if (entry) {
         if (!entry.stellen.includes(z)) entry.stellen.push(z);
+        entry.quellen.push(k.quelle);
       } else {
         const { name, hinweis } = splitBedeutung(k.bedeutung);
-        map.set(code, { code, slug: kennzeichenSlug(code), bedeutung: k.bedeutung, name, hinweis, quelle: k.quelle, stellen: [z] });
+        map.set(code, { code, slug: kennzeichenSlug(code), bedeutung: k.bedeutung, name, hinweis, quelle: k.quelle, quelleErlaeuterung: (hinweis && k.quelleErlaeuterung) || null, quellen: [k.quelle], stellen: [z] });
       }
     }
   }

@@ -11,7 +11,7 @@ import { cities, getCity } from "@/lib/staedte";
 import { getService } from "@/lib/services";
 import { getGuide } from "@/lib/ratgeber";
 import { site } from "@/lib/site";
-import { P, PRICES, schemaPrice } from "@/lib/pricing";
+import { offerGueltigkeit, P, PRICES, schemaPrice } from "@/lib/pricing";
 import { getZulassungsstelle, kennzeichenSlug } from "@/lib/zulassungsstellen";
 import { ZEIT } from "@/lib/betrieb";
 import { ORG_ID } from "@/lib/catalog";
@@ -20,7 +20,7 @@ import { fitTitle } from "@/lib/seo";
 import Haken from "@/components/ui/Haken";
 
 const cityServices = ["neuzulassung", "ummeldung", "halterwechsel", "abmeldung"];
-const cityGuides = ["was-kostet-eine-kfz-zulassung", "auto-anmelden-unterlagen", "kennzeichen-mitnehmen"];
+const cityGuides = ["was-kostet-eine-kfz-zulassung", "auto-anmelden-unterlagen", "wie-lange-dauert-eine-kfz-zulassung", "kennzeichen-mitnehmen"];
 
 export function generateStaticParams() {
   return cities.map((c) => ({ stadt: c.slug }));
@@ -76,6 +76,7 @@ export default async function CityPage({
       "@type": "Offer",
       price: schemaPrice(PRICES.zulassung),
       priceCurrency: "EUR",
+      ...offerGueltigkeit(),
       description:
         `Je Zulassungsvorgang inkl. amtlicher Gebühren und Versand; neue Kennzeichenschilder zzgl. ${P.kennzeichen} pro Paar`,
     },

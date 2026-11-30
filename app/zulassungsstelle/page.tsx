@@ -2,14 +2,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import CTASection from "@/components/CTASection";
+import StellenFinder from "@/components/StellenFinder";
 import StellenSuche from "@/components/StellenSuche";
+import { finderStadtSeiten } from "@/components/home/StellenFinderSection";
 import { publishedStellen } from "@/lib/zulassungsstellen";
 import { fitTitle } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: fitTitle("Zulassungsstellen: Adressen & Zuständigkeit"),
+  title: fitTitle("Zulassungsstelle finden: Adresse & Öffnungszeiten"),
   description:
-    "Kfz-Zulassungsstellen deutscher Großstädte: zuständige Behörde, Anschrift, Kennzeichen, Terminbuchung und i-Kfz – geprüft anhand der offiziellen Behördenseiten.",
+    "Zulassungsstelle finden: Suche nach Stadt, Landkreis oder Kennzeichen. Zuständige Behörde, Anschrift, Öffnungszeiten, Termin und i-Kfz – mit offizieller Quelle.",
   alternates: { canonical: "/zulassungsstelle/" },
 };
 
@@ -33,6 +35,14 @@ export default function ZulassungsstellenPage() {
       </section>
 
       <div className="container-page *:max-w-5xl space-y-10 py-12">
+        <section aria-labelledby="finder-titel" className="rounded-[var(--radius-control)] bg-canvas p-5 sm:p-7">
+          <h2 id="finder-titel" className="font-display text-[1.375rem] font-bold leading-snug text-navy">
+            Wo möchten Sie Ihr Fahrzeug zulassen?
+          </h2>
+          <div className="mt-4 max-w-[40rem]">
+            <StellenFinder frageVersteckt stadtSeiten={finderStadtSeiten} position="stellen_finder" />
+          </div>
+        </section>
         <StellenSuche
           stellen={publishedStellen.map((z) => ({
             slug: z.slug,

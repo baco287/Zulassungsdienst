@@ -8,7 +8,7 @@ import FaqAccordion from "@/components/FaqAccordion";
 import Reveal from "@/components/Reveal";
 import TrackedLink from "@/components/TrackedLink";
 import ServicePriceGrid from "@/components/ServicePriceGrid";
-import { getZulassungsstelle, kennzeichenSlug, publishedStellen, splitBedeutung, type Zulassungsstelle } from "@/lib/zulassungsstellen";
+import { getZulassungsstelle, kennzeichenSlug, publishedStellen, splitBedeutung, verwandteStellen, type Zulassungsstelle } from "@/lib/zulassungsstellen";
 import { getCity } from "@/lib/staedte";
 import { getService } from "@/lib/services";
 import { P } from "@/lib/pricing";
@@ -110,6 +110,7 @@ export default async function ZulassungsstellePage({ params }: { params: Promise
 
   const city = getCity(z.slug);
   const faq = buildFaq(z);
+  const verwandt = verwandteStellen(z);
   const sources = [
     ...new Set(
       [
@@ -362,10 +363,36 @@ export default async function ZulassungsstellePage({ params }: { params: Promise
               ·{" "}
               <Link href="/kfz-zulassung-ohne-eid/" className="font-semibold text-brand-700 underline underline-offset-2">
                 Zulassung ohne eID
+              </Link>{" "}
+              ·{" "}
+              <Link href="/rechner/zulassungs-check/" className="font-semibold text-brand-700 underline underline-offset-2">
+                Zulassungs-Check: Geht es bei mir online?
               </Link>
             </p>
           </section>
         </Reveal>
+
+        <section aria-labelledby="hilfe-titel">
+          <h2 id="hilfe-titel" className="font-display text-xl font-bold text-ink-900">
+            Häufige Fragen vor dem Behördengang
+          </h2>
+          <ul className="mt-4 grid gap-x-6 gap-y-2 sm:grid-cols-2">
+            {[
+              ["/ratgeber/kein-termin-zulassungsstelle/", "Kein Termin frei – welche Wege es trotzdem gibt"],
+              ["/ratgeber/wie-lange-dauert-eine-kfz-zulassung/", "Wie lange dauert eine Kfz-Zulassung?"],
+              ["/ratgeber/zulassungsstelle-samstag-geoeffnet/", "Welche Zulassungsstellen samstags geöffnet haben"],
+              ["/ratgeber/auto-anmelden-unterlagen/", "Welche Unterlagen Sie brauchen"],
+              ["/ratgeber/was-kostet-eine-kfz-zulassung/", "Was die Zulassung kostet"],
+              ["/ratgeber/auto-anmelden-ohne-tuev/", "Auto anmelden mit abgelaufener HU"],
+            ].map(([href, label]) => (
+              <li key={href}>
+                <Link href={href} className="text-brand-700 underline underline-offset-2">
+                  {label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
 
         <Reveal>
           <section id="vorgaenge" className="scroll-mt-24">
@@ -456,6 +483,46 @@ export default async function ZulassungsstellePage({ params }: { params: Promise
             </TrackedLink>
           </div>
         </div>
+
+        {(verwandt.gleichnamig.length > 0 || verwandt.imLand.length > 0) && (
+          <section aria-labelledby="weitere-stellen">
+            <h2 id="weitere-stellen" className="font-display text-xl font-bold text-ink-900">
+              Weitere Zulassungsstellen {z.bundesland === z.stadt ? `im Land ${z.bundesland}` : `in ${z.bundesland}`}
+            </h2>
+            {verwandt.gleichnamig.length > 0 && (
+              <p className="mt-3 text-ink-700">
+                Nicht verwechseln: Für {verwandt.gleichnamig.map((g) => g.stadt).join(" und ")} ist eine eigene Behörde
+                zuständig –{" "}
+                {verwandt.gleichnamig.map((g, i) => (
+                  <span key={g.slug}>
+                    {i > 0 && ", "}
+                    <Link href={`/zulassungsstelle/${g.slug}/`} className="font-semibold text-brand-700 underline underline-offset-2">
+                      Zulassungsstelle {g.stadt}
+                    </Link>
+                  </span>
+                ))}
+                . Maßgeblich ist Ihr Hauptwohnsitz.
+              </p>
+            )}
+            {verwandt.imLand.length > 0 && (
+              <ul className="mt-4 grid gap-x-6 gap-y-2 sm:grid-cols-2 lg:grid-cols-3">
+                {verwandt.imLand.map((n) => (
+                  <li key={n.slug}>
+                    <Link href={`/zulassungsstelle/${n.slug}/`} className="text-brand-700 underline underline-offset-2">
+                      Zulassungsstelle {n.stadt}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <p className="mt-4 text-sm text-ink-600">
+              Andere Behörde gesucht?{" "}
+              <Link href="/zulassungsstelle/" className="font-semibold text-brand-700 underline underline-offset-2">
+                Zulassungsstelle nach Ort, Landkreis oder Kennzeichen finden
+              </Link>
+            </p>
+          </section>
+        )}
 
         <section className="rounded-lg border border-line p-5">
           <h2 className="font-display text-sm font-bold text-ink-600">Quellen</h2>

@@ -6,7 +6,7 @@ import type { Behoerde, Bezirk } from "./typen";
 
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
-type BezirkRoh = [string, string, number, [string, string][], string[], 0 | 1];
+type BezirkRoh = [string, string, number, [string, string][], string[], 0 | 1, string[]?, string?];
 type BehoerdeRoh = [string, string | null, string | null, string | null];
 
 let bezirkeLaden: Promise<Bezirk[]> | null = null;
@@ -21,12 +21,14 @@ async function json<T>(pfad: string): Promise<T> {
 export function ladeBezirke(): Promise<Bezirk[]> {
   bezirkeLaden ??= json<{ laender: string[]; bezirke: BezirkRoh[] }>("/kennzeichen-daten/bezirke.json")
     .then((d) =>
-      d.bezirke.map(([slug, name, land, kuerzel, orte, echtzeit]) => ({
+      d.bezirke.map(([slug, name, land, kuerzel, orte, echtzeit, plz, behoerde]) => ({
         slug,
         name,
         bundesland: d.laender[land] ?? "",
         kuerzel: kuerzel.map(([code, n]) => ({ code, name: n })),
         orte,
+        plz: plz ?? [],
+        behoerde: behoerde ?? "",
         echtzeit: echtzeit === 1,
       })),
     )

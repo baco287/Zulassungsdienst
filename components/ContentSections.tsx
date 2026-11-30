@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import Reveal from "./Reveal";
 import type { ContentSection } from "@/lib/serviceContent";
 import Haken from "@/components/ui/Haken";
@@ -73,27 +74,50 @@ export default function ContentSections({ sections }: { sections: ContentSection
                     </tr>
                   </thead>
                   <tbody>
-                    {section.table.rows.map((row) => (
-                      <tr key={row.join("|")} className="border-t border-ink-200">
-                        {row.map((cell, ci) => (
-                          <td
-                            key={`${row[0]}-${ci}`}
-                            className={`px-4 py-3 align-top ${
-                              ci === 0
-                                ? "font-medium text-ink-800"
-                                : ci === row.length - 1
-                                  ? "font-semibold text-brand-700"
-                                  : "text-ink-600"
-                            }`}
-                          >
-                            {cell}
-                          </td>
-                        ))}
-                      </tr>
-                    ))}
+                    {section.table.rows.map((row, ri) => {
+                      const href = section.table?.rowLinks?.[ri];
+                      return (
+                        <tr key={row.join("|")} className="border-t border-ink-200">
+                          {row.map((cell, ci) => (
+                            <td
+                              key={`${row[0]}-${ci}`}
+                              className={`px-4 py-3 align-top ${
+                                ci === 0
+                                  ? "font-medium text-ink-800"
+                                  : ci === row.length - 1
+                                    ? "font-semibold text-brand-700"
+                                    : "text-ink-600"
+                              }`}
+                            >
+                              {ci === 0 && href ? (
+                                <Link href={href} className="underline underline-offset-2 hover:text-brand-800">
+                                  {cell}
+                                </Link>
+                              ) : (
+                                cell
+                              )}
+                            </td>
+                          ))}
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
+            )}
+            {section.links && section.links.length > 0 && (
+              <ul className="mt-4 space-y-2 text-sm">
+                {section.links.map((link) => (
+                  <li key={link.href}>
+                    <Link
+                      href={link.href}
+                      className="font-medium text-brand-700 underline underline-offset-2 hover:text-brand-800"
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             )}
             {section.image && (
               <figure className="mt-5 overflow-hidden rounded-2xl border border-ink-200 bg-white">

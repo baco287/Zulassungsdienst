@@ -13,7 +13,7 @@ import WhatsAppIcon from "@/components/WhatsAppIcon";
 import { getLandingPage, landingPages } from "@/lib/landingpages";
 import { getGuide } from "@/lib/ratgeber";
 import { getService } from "@/lib/services";
-import { euro, leistungsPreis, P, schemaPrice, streichpreisText } from "@/lib/pricing";
+import { euro, leistungsPreis, offerGueltigkeit, P, schemaPrice, streichpreisText } from "@/lib/pricing";
 import Streichpreis from "@/components/ui/Streichpreis";
 import { site, whatsAppLink } from "@/lib/site";
 import { ORG_ID } from "@/lib/catalog";
@@ -91,6 +91,7 @@ export default async function LandingPageView({ params }: { params: Promise<{ la
               price: schemaPrice(primaryPrice.preis),
               priceCurrency: "EUR",
               url: `${site.url}${orderHref}`,
+              ...offerGueltigkeit(page.primaryService),
             },
           },
         }

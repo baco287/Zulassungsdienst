@@ -4,6 +4,7 @@ import Breadcrumbs from "@/components/Breadcrumbs";
 import CTASection from "@/components/CTASection";
 import PrintButton from "@/components/PrintButton";
 import { site } from "@/lib/site";
+import { checklisteAbschnitte } from "@/lib/checkliste";
 
 export const metadata: Metadata = {
   title: "Checkliste Kfz-Zulassung zum Ausdrucken",
@@ -15,49 +16,6 @@ export const metadata: Metadata = {
     "Unterlagen Zulassung ausdrucken",
   ],
 };
-
-const sections: { title: string; items: string[] }[] = [
-  {
-    title: "Für jede Zulassung (Grundausstattung)",
-    items: [
-      "Personalausweis oder Reisepass (bei Reisepass zusätzlich Meldebescheinigung)",
-      "eVB-Nummer der Kfz-Haftpflichtversicherung (7-stellig)",
-      "SEPA-Lastschriftmandat für die Kfz-Steuer (Bankverbindung bereithalten)",
-      "Zulassungsbescheinigung Teil II (Fahrzeugbrief) bzw. CoC-Papier beim Neuwagen",
-    ],
-  },
-  {
-    title: "Zusätzlich beim Gebrauchtwagen (Umschreibung)",
-    items: [
-      "Zulassungsbescheinigung Teil I (Fahrzeugschein)",
-      "Nachweis der gültigen Hauptuntersuchung (HU)",
-      "Kaufvertrag (empfohlen)",
-      "Bisherige Kennzeichen, falls das Fahrzeug noch zugelassen ist",
-    ],
-  },
-  {
-    title: "Zusätzlich beim Firmenfahrzeug",
-    items: [
-      "Handelsregisterauszug oder Gewerbeanmeldung",
-      "Vollmacht der Geschäftsführung, falls eine andere Person unterschreibt",
-    ],
-  },
-  {
-    title: "Zusätzlich beim Import",
-    items: [
-      "EU-Import: CoC-Papier (EG-Übereinstimmungsbescheinigung) und ausländische Fahrzeugdokumente",
-      "Nicht-EU-Import: Vollgutachten nach § 21 StVZO und Zollunbedenklichkeitsbescheinigung",
-    ],
-  },
-  {
-    title: "Bei Abmeldung (Außerbetriebsetzung)",
-    items: [
-      "Zulassungsbescheinigung Teil I mit freigelegtem Sicherheitscode",
-      "Beide Kennzeichen bzw. deren freigelegte Plaketten-Sicherheitscodes",
-      "Bei Verschrottung: Verwertungsnachweis des zertifizierten Demontagebetriebs",
-    ],
-  },
-];
 
 export default function ChecklistePage() {
   return (
@@ -87,8 +45,8 @@ export default function ChecklistePage() {
             <h2 className="text-center font-display text-2xl font-bold text-ink-900">
               Unterlagen-Checkliste Kfz-Zulassung
             </h2>
-            {sections.map((section) => (
-              <div key={section.title} className="mt-7">
+            {checklisteAbschnitte.map((section) => (
+              <div key={section.id} className="mt-7">
                 <h3 className="font-display text-sm font-bold text-ink-600">
                   {section.title}
                 </h3>
@@ -113,6 +71,17 @@ export default function ChecklistePage() {
             </p>
           </article>
           <p className="no-print mt-6 leading-relaxed text-ink-700">
+            Welche Unterlagen genau Ihr Fall braucht und ob Sie ihn selbst online über i-Kfz
+            erledigen können, zeigt der{" "}
+            <Link
+              href="/rechner/zulassungs-check/"
+              className="font-semibold text-brand-700 underline underline-offset-2 hover:text-brand-800"
+            >
+              Zulassungs-Check
+            </Link>{" "}
+            in wenigen Fragen.
+          </p>
+          <p className="no-print mt-4 leading-relaxed text-ink-700">
             Geht jemand anderes für Sie zur Zulassungsstelle, braucht diese Person eine Vollmacht –
             unser{" "}
             <Link

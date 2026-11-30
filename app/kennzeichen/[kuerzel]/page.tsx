@@ -11,7 +11,7 @@ import { getKennzeichen, kennzeichen } from "@/lib/zulassungsstellen";
 import { getCity } from "@/lib/staedte";
 import { P, wunschkennzeichenHinweis } from "@/lib/pricing";
 import { site } from "@/lib/site";
-import { kennzeichenIndexable, robotsFor } from "@/lib/indexGate";
+import { host, kennzeichenIndexable, robotsFor } from "@/lib/indexGate";
 import { fitTitle } from "@/lib/seo";
 
 export const dynamicParams = false;
@@ -173,10 +173,31 @@ export default async function KennzeichenDetail({ params }: { params: Promise<{ 
         </div>
 
         <p className="text-xs text-ink-500">
-          Quelle zur Bedeutung des Kürzels:{" "}
-          <a href={k.quelle} target="_blank" rel="noopener noreferrer" className="break-all underline">
-            {k.quelle}
-          </a>
+          {/(^|\.)kba\.de$/.test(host(k.quelle)) ? (
+            <>
+              Zuordnung des Kürzels zum Zulassungsbezirk:{" "}
+              <a href={k.quelle} target="_blank" rel="noopener noreferrer" className="underline">
+                Kraftfahrt-Bundesamt, „Kfz-Kennzeichen und auslaufende Kennzeichen in Deutschland“
+              </a>{" "}
+              (amtliches Verzeichnis).
+            </>
+          ) : (
+            <>
+              Quelle zur Bedeutung des Kürzels:{" "}
+              <a href={k.quelle} target="_blank" rel="noopener noreferrer" className="break-all underline">
+                {k.quelle}
+              </a>
+            </>
+          )}
+          {k.quelleErlaeuterung && (
+            <>
+              {" "}
+              Die Erläuterung zur Geschichte des Kürzels stammt aus:{" "}
+              <a href={k.quelleErlaeuterung} target="_blank" rel="noopener noreferrer" className="break-all underline">
+                {k.quelleErlaeuterung}
+              </a>
+            </>
+          )}
         </p>
       </div>
 
