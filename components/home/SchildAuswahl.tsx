@@ -5,6 +5,7 @@ import Link from "next/link";
 import TrackedLink from "@/components/TrackedLink";
 import { track } from "@/lib/analytics";
 import Streichpreis from "@/components/ui/Streichpreis";
+import { AktionHinweis } from "@/components/AktionHinweis";
 
 export interface SchildOption {
   slug: string;
@@ -147,6 +148,8 @@ export default function SchildAuswahl({
           )}
         </p>
       </div>
+
+      <AktionHinweis slug={o.slug} className="mt-4" />
 
       <TrackedLink
         href={o.href}

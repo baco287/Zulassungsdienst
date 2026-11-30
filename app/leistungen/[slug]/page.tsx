@@ -15,6 +15,7 @@ import { getServiceContent } from "@/lib/serviceContent";
 import { getGuide } from "@/lib/ratgeber";
 import { euro, euroRange, leistungsPreis, P, priceDisclaimer, plateFee, streichpreisText } from "@/lib/pricing";
 import Streichpreis from "@/components/ui/Streichpreis";
+import { AktionHinweis } from "@/components/AktionHinweis";
 import { site, whatsAppLink } from "@/lib/site";
 import WhatsAppIcon from "@/components/WhatsAppIcon";
 import { getCatalogEntry, preisBestandteile, serviceJsonLd as serviceJsonLd_ } from "@/lib/catalog";
@@ -113,6 +114,7 @@ export default async function ServiceDetailPage({
               </p>
             </div>
           )}
+          <AktionHinweis slug={service.slug} flaeche="weiss" className="mt-5 max-w-3xl" />
         </div>
       </section>
 

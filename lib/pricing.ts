@@ -172,8 +172,35 @@ export function streichpreisText(slug: string, kurz = false): string | null {
   return kurz ? text.replace(/,00(?=\s*€)/, "") : text;
 }
 
+/** Letzter Tag der Aktion als „31.12.2026“, sonst "". */
+export const aktionBisText: string = AKTION ? AKTION.gueltigBis.split("-").reverse().join(".") : "";
+
+/**
+ * Ende der Aktion als Zeitpunkt für den Tage-Countdown im Browser: letzter Tag
+ * 23:59:59 deutscher Zeit (Sommerzeit grob April–Oktober), sonst null.
+ */
+export const AKTION_ENDE: string | null = AKTION
+  ? `${AKTION.gueltigBis}T23:59:59${
+      Number(AKTION.gueltigBis.slice(5, 7)) >= 4 && Number(AKTION.gueltigBis.slice(5, 7)) <= 10 ? "+02:00" : "+01:00"
+    }`
+  : null;
+
+/**
+ * Grund und Frist der Aktion (Vorgabe des Betreibers, 30.11.2026): Kunden sollen
+ * sehen, warum der Preis gerade so niedrig ist und dass er nur bis zum Stichtag
+ * gilt – und Mitbewerber, dass es kein Dauerpreis ist.
+ */
+export const AKTION_TEXT = AKTION
+  ? {
+      /** Überschrift, z. B. „Gründerrabatt zum Start“ */
+      titel: `${AKTION.name} zum Start`,
+      grund: "Warum so günstig? KFZ-Zulassungsprofis ist gerade neu gestartet.",
+      danach: "Danach gilt wieder der reguläre Preis.",
+    }
+  : null;
+
 /** Hinweistext, der neben Preisangaben erscheint. */
-export const priceDisclaimer = `${aktionsHinweis ? `${aktionsHinweis} ` : ""}Alle Preise inkl. MwSt. Bei Komplettpreisen sind amtliche Gebühren und versicherter Versand bereits enthalten. Neue Kennzeichenschilder liefern wir auf Wunsch für ${P.kennzeichen} pro Paar mit – bei Kennzeichenmitnahme oder eigenem Schildermacher entfällt das. Sonderfälle (z. B. Sondergrößen, Express, auswärtige Behörden) weisen wir vorab transparent aus – Sie erhalten immer eine verbindliche Festpreis-Bestätigung, bevor wir starten.`;
+export const priceDisclaimer =`${aktionsHinweis ? `${aktionsHinweis} ` : ""}Alle Preise inkl. MwSt. Bei Komplettpreisen sind amtliche Gebühren und versicherter Versand bereits enthalten. Neue Kennzeichenschilder liefern wir auf Wunsch für ${P.kennzeichen} pro Paar mit – bei Kennzeichenmitnahme oder eigenem Schildermacher entfällt das. Sonderfälle (z. B. Sondergrößen, Express, auswärtige Behörden) weisen wir vorab transparent aus – Sie erhalten immer eine verbindliche Festpreis-Bestätigung, bevor wir starten.`;
 
 /* ─────────────────────────── Bestellpreis ─────────────────────────── */
 

@@ -1,0 +1,98 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import TrackedLink from "@/components/TrackedLink";
+import Streichpreis from "@/components/ui/Streichpreis";
+import { AKTION, AKTION_ENDE, AKTION_TEXT, aktionBisText, P, streichpreisText } from "@/lib/pricing";
+
+/**
+ * Gründerrabatt sichtbar machen: Grund, Stichtag und wie viele Tage noch bleiben.
+ * Alles kommt aus `aktion` in config/preise.json – ohne diesen Block erscheint nichts.
+ *
+ * Der Tage-Countdown wird erst im Browser berechnet (die Seiten sind statisch und
+ * würden sonst den Stand vom Build-Tag zeigen). Ist der Stichtag vorbei, blenden sich
+ * Leiste und Hinweis von selbst aus – die Preise selbst stellt erst ein neuer Deploy um.
+ */
+
+/** Ganze Tage bis zum Ende (0 = letzter Tag, -1 = vorbei); null vor dem ersten Rendern im Browser. */
+function useAktionsTage(): number | null {
+  const [tage, setTage] = useState<number | null>(null);
+  useEffect(() => {
+    if (!AKTION_ENDE) return;
+    const ende = Date.parse(AKTION_ENDE);
+    const rechnen = () => {
+      const rest = ende - Date.now();
+      setTage(rest < 0 ? -1 : Math.floor(rest / 86_400_000));
+    };
+    rechnen();
+    const t = window.setInterval(rechnen, 60_000);
+    return () => window.clearInterval(t);
+  }, []);
+  return tage;
+}
+
+function tageText(tage: number): string {
+  if (tage <= 0) return "nur noch heute";
+  if (tage === 1) return "nur noch bis morgen";
+  return `noch ${tage} Tage`;
+}
+
+/** Glatte Beträge ohne „,00“ */
+const kurz = (text: string) => text.replace(/,00(?=\s*€)/, "");
+
+/** Schmale Leiste über der Kopfzeile auf allen Seiten. */
+export function AktionsLeiste() {
+  const tage = useAktionsTage();
+  if (!AKTION || !AKTION_TEXT || tage === -1) return null;
+  return (
+    <aside aria-label={AKTION_TEXT.titel} className="no-print bg-brand-600 text-white">
+      <div className="container-page py-2 text-center text-[0.875rem] leading-snug sm:text-[0.9375rem]">
+        <p className="[&_.streichpreis]:text-white/80 [&_.streichpreis]:decoration-white">
+          <strong className="font-semibold">{AKTION_TEXT.titel}:</strong> Zulassung{" "}
+          <Streichpreis betrag={streichpreisText(AKTION.leistungen[0], true)} />
+          <strong className="font-semibold">{kurz(P.zulassung)}</strong> – nur bis {aktionBisText}
+          {tage !== null && <span className="whitespace-nowrap">, {tageText(tage)}</span>}.{" "}
+          <TrackedLink
+            href="/auftrag/"
+            event="cta_click"
+            props={{ position: "aktionsleiste" }}
+            className="ml-1 whitespace-nowrap py-1 font-semibold underline decoration-2 underline-offset-[0.2em] hover:decoration-white/60"
+          >
+            Jetzt sichern
+          </TrackedLink>
+        </p>
+      </div>
+    </aside>
+  );
+}
+
+/**
+ * Hinweis direkt am Preis einer Leistung, die zur Aktion gehört: Stichtag, Countdown,
+ * Grund und dass danach wieder der reguläre Preis gilt. Für andere Leistungen nichts.
+ */
+export function AktionHinweis({
+  slug,
+  flaeche = "grau",
+  className = "",
+}: {
+  slug: string;
+  /** Fläche des Kastens: „grau“ auf Weiß, „weiss“ auf grauer Fläche */
+  flaeche?: "grau" | "weiss";
+  className?: string;
+}) {
+  const tage = useAktionsTage();
+  if (!AKTION || !AKTION_TEXT || !AKTION.leistungen.includes(slug) || tage === -1) return null;
+  return (
+    <p
+      className={`rounded-control px-3.5 py-2.5 text-[0.9375rem] leading-snug text-ink-700 ${
+        flaeche === "weiss" ? "border border-line bg-white" : "bg-canvas"
+      } ${className}`}
+    >
+      <strong className="font-semibold text-brand-700">
+        {AKTION_TEXT.titel} – nur bis {aktionBisText}
+        {tage !== null && <span className="whitespace-nowrap">, {tageText(tage)}</span>}.
+      </strong>{" "}
+      {AKTION_TEXT.grund} {AKTION_TEXT.danach}
+    </p>
+  );
+}

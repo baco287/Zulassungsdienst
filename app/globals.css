@@ -341,10 +341,16 @@ h1, h2, h3, h4 {
     .buehne { padding: 1.875rem 1.875rem 1.75rem; }
   }
   .schild-huelle { container-type: inline-size; }
+  /* Höhe ausdrücklich aus der Breite (100cqw × 306/808) und eine Zeile über die volle
+     Höhe: Safari auf dem iPhone streckt die Rasterzeile sonst nicht auf die per
+     aspect-ratio errechnete Höhe – das blaue Band endete dann unter dem „D“.
+     aspect-ratio bleibt als Rückfall für Browser ohne Container-Einheiten. */
   .schild {
     display: grid;
     grid-template-columns: 26% 1fr;
+    grid-template-rows: minmax(0, 1fr);
     aspect-ratio: 808 / 306;
+    height: calc(100cqw * 306 / 808);
     border: 2.5cqw solid var(--color-navy);
     border-radius: 6.4cqw;
     background: #fff;

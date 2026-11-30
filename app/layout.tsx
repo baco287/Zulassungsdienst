@@ -3,6 +3,7 @@ import { Archivo, Manrope } from "next/font/google";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import MobileCTA from "@/components/MobileCTA";
+import { AktionsLeiste } from "@/components/AktionHinweis";
 import Analytics from "@/components/Analytics";
 import { site } from "@/lib/site";
 import { NOINDEX } from "@/lib/features";
@@ -126,6 +127,7 @@ export default function RootLayout({
         <a href="#hauptinhalt" className="skip-link">
           Zum Hauptinhalt springen
         </a>
+        <AktionsLeiste />
         <Header />
         <main id="hauptinhalt" className="flex-1">
           {children}
