@@ -696,7 +696,7 @@ export const landingPages: LandingPage[] = [
       },
     ],
     relatedServices: ["neuzulassung", "halterwechsel", "abmeldung"],
-    relatedGuides: ["i-kfz-online-zulassung", "evb-nummer", "kfz-zulassung-glossar"],
+    relatedGuides: ["i-kfz-online-zulassung", "evb-nummer", "kfz-zulassung-glossar", "sicherheitscode-nicht-lesbar"],
     relatedLanding: ["ikfz-funktioniert-nicht", "kfz-zulassung-ohne-eid", "auto-abmelden-ohne-eid"],
     sources: [
       { label: "Fahrzeug-Zulassungsverordnung (FZV), §§ 19 bis 21 und 23", href: FZV_INDEX },

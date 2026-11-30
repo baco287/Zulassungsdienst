@@ -1,6 +1,14 @@
 import type { QA, ContentSection } from "./serviceContent";
 import { addRanges, euroRange, officialFees, P, plateCosts, wunschkennzeichenHinweis } from "./pricing";
-import { ZEIT } from "@/lib/betrieb";
+import { BETRIEB, KENNZEICHEN_HINWEIS, ZEIT } from "@/lib/betrieb";
+import { isOfficial } from "./indexGate";
+import {
+  gepruefteStellen,
+  samstagsMitTermin,
+  samstagsPruefdatum,
+  samstagsStellen,
+  sonntagsStellenAnzahl,
+} from "./samstagsoeffnung";
 
 /**
  * Ratgeber-Artikel (SEO/GEO-Content).
@@ -33,6 +41,44 @@ export interface Guide {
   /** Offizielle Quellen (KBA, BMDV, Gesetze) – als Trust-Signal gerendert. */
   sources?: { label: string; href: string }[];
 }
+
+/** Servicezeiten aus config/betrieb.json (z. B. „Mo–Fr 8:00–18:00 Uhr“). */
+const SERVICEZEITEN = BETRIEB.abwicklung.servicezeiten.wert;
+
+const FZV = "https://www.gesetze-im-internet.de/fzv_2023";
+
+/* ── Daten für „Zulassungsstelle am Samstag geöffnet“ (berechnet, siehe lib/samstagsoeffnung.ts) ── */
+
+const samstagsAnzahl = samstagsStellen.length;
+const samstagsTabelle: ContentSection["table"] =
+  samstagsAnzahl > 0
+    ? {
+        headers: ["Zulassungsstelle", "Bundesland", "Samstag laut Behörde"],
+        rows: samstagsStellen.map((s) => [s.stelle.stadt, s.stelle.bundesland, s.angaben.join(" · ")]),
+        rowLinks: samstagsStellen.map((s) => `/zulassungsstelle/${s.stelle.slug}/`),
+      }
+    : undefined;
+/** Offizielle Quellen der Samstagsangaben (eine je Behördenseite). */
+const samstagsQuellen = [
+  ...new Map(
+    samstagsStellen
+      .filter((s) => isOfficial(s.stelle.oeffnungszeiten?.quelle))
+      .map((s) => [
+        s.stelle.oeffnungszeiten!.quelle,
+        { label: `${s.stelle.stadt}: Öffnungszeiten der Zulassungsbehörde`, href: s.stelle.oeffnungszeiten!.quelle },
+      ]),
+  ).values(),
+];
+const samstagsKurz =
+  samstagsAnzahl > 0
+    ? `Von den ${gepruefteStellen.length} Zulassungsbehörden, deren Angaben wir anhand ihrer offiziellen Seiten geprüft haben, nennen ${samstagsAnzahl} Öffnungszeiten am Samstag.`
+    : `Unter den ${gepruefteStellen.length} Zulassungsbehörden, deren Angaben wir anhand ihrer offiziellen Seiten geprüft haben, nennt derzeit keine Öffnungszeiten am Samstag.`;
+const sonntagsKurz =
+  sonntagsStellenAnzahl === 0
+    ? "Öffnungszeiten am Sonntag nennt keine von ihnen."
+    : sonntagsStellenAnzahl === 1
+      ? "Öffnungszeiten am Sonntag nennt eine von ihnen."
+      : `Öffnungszeiten am Sonntag nennen ${sonntagsStellenAnzahl} von ihnen.`;
 
 export const guides: Guide[] = [
   {
@@ -190,7 +236,7 @@ export const guides: Guide[] = [
       },
     ],
     relatedServices: ["neuzulassung", "halterwechsel", "wiederzulassung"],
-    relatedGuides: ["evb-nummer", "was-kostet-eine-kfz-zulassung", "fahrzeugpapiere-sicherheitscodes", "fahrzeugzulassung-unternehmen"],
+    relatedGuides: ["evb-nummer", "was-kostet-eine-kfz-zulassung", "fahrzeugpapiere-sicherheitscodes", "fahrzeugzulassung-unternehmen", "auto-anmelden-ohne-tuev", "auto-zulassen-ohne-fahrzeugbrief"],
     keywords: [
       "Auto anmelden Unterlagen",
       "Kfz anmelden was brauche ich",
@@ -503,7 +549,7 @@ export const guides: Guide[] = [
       },
     ],
     relatedServices: ["neuzulassung", "abmeldung", "gewerbekunden"],
-    relatedGuides: ["auto-anmelden-unterlagen", "was-kostet-eine-kfz-zulassung", "fahrzeugpapiere-sicherheitscodes"],
+    relatedGuides: ["auto-anmelden-unterlagen", "was-kostet-eine-kfz-zulassung", "fahrzeugpapiere-sicherheitscodes", "wie-lange-dauert-eine-kfz-zulassung", "sicherheitscode-nicht-lesbar"],
     keywords: ["i-Kfz", "Auto online zulassen", "Online-Zulassung Voraussetzungen", "Kfz online anmelden"],
     sources: [
       { label: "Kraftfahrt-Bundesamt: i-Kfz – internetbasierte Fahrzeugzulassung", href: "https://www.kba.de/DE/Themen/ZentraleRegister/Digitale_Fahrzeugzulassung/iKfz/ikfz_node.html" },
@@ -625,7 +671,7 @@ export const guides: Guide[] = [
       },
     ],
     relatedServices: ["neuzulassung", "halterwechsel", "abmeldung"],
-    relatedGuides: ["i-kfz-online-zulassung", "was-kostet-eine-kfz-zulassung", "auto-anmelden-unterlagen"],
+    relatedGuides: ["i-kfz-online-zulassung", "was-kostet-eine-kfz-zulassung", "auto-anmelden-unterlagen", "wie-lange-dauert-eine-kfz-zulassung", "zulassungsstelle-samstag-geoeffnet"],
     keywords: [
       "Zulassungsstelle kein Termin",
       "Auto zulassen ohne Termin",
@@ -845,7 +891,7 @@ export const guides: Guide[] = [
       },
     ],
     relatedServices: ["abmeldung", "halterwechsel", "ersatz-dokumente"],
-    relatedGuides: ["auto-abmelden-so-gehts", "i-kfz-online-zulassung", "auto-verkauft-abmelden", "kfz-zulassung-glossar"],
+    relatedGuides: ["auto-abmelden-so-gehts", "i-kfz-online-zulassung", "auto-verkauft-abmelden", "kfz-zulassung-glossar", "sicherheitscode-nicht-lesbar", "auto-zulassen-ohne-fahrzeugbrief"],
     keywords: [
       "Sicherheitscode Fahrzeugschein",
       "Sicherheitscode Zulassungsbescheinigung Teil II",
@@ -969,7 +1015,7 @@ export const guides: Guide[] = [
       },
     ],
     relatedServices: ["halterwechsel", "wunschkennzeichen", "kurzzeitkennzeichen"],
-    relatedGuides: ["auto-verkauft-abmelden", "kennzeichen-mitnehmen", "evb-nummer", "fahrzeugpapiere-sicherheitscodes"],
+    relatedGuides: ["auto-verkauft-abmelden", "kennzeichen-mitnehmen", "evb-nummer", "fahrzeugpapiere-sicherheitscodes", "auto-anmelden-ohne-tuev", "auto-zulassen-ohne-fahrzeugbrief"],
     keywords: [
       "Halterwechsel Auto",
       "Auto umschreiben nach Kauf",
@@ -1344,6 +1390,596 @@ export const guides: Guide[] = [
       { label: "Fahrzeug-Zulassungsverordnung (FZV), § 34 Registrierung als Großkunde", href: "https://www.gesetze-im-internet.de/fzv_2023/__34.html" },
       { label: "Bundesministerium für Verkehr: Internetbasierte Fahrzeugzulassung (i-Kfz)", href: "https://www.bmv.de/SharedDocs/DE/Artikel/StV/Strassenverkehr/internetbasierte-fahrzeugzulassung.html" },
       { label: "Märkischer Kreis: Merkblatt zu Firmenzulassungen (PDF)", href: "https://www.maerkischer-kreis.de/fileadmin/user_upload/Downloads/FB3/Merkblatt_Firmenzulassungen_A5.pdf" },
+    ],
+  },
+
+  {
+    slug: "wie-lange-dauert-eine-kfz-zulassung",
+    title: "Wie lange dauert eine Kfz-Zulassung?",
+    description:
+      "Termin, i-Kfz oder Zulassungsdienst: wie lange die Kfz-Zulassung je Weg dauert, wann Papiere und Plaketten kommen und ab wann Sie fahren dürfen.",
+    datePublished: "2026-11-30",
+    dateModified: "2026-11-30",
+    sections: [
+      {
+        heading: "Drei Zeitpunkte, die oft verwechselt werden",
+        paragraphs: [
+          "Wer fragt, wie lange eine Kfz-Zulassung dauert, meint meist einen von drei Zeitpunkten: wann der Antrag gestellt ist, wann die Zulassungsbehörde entschieden hat und ab wann das Auto tatsächlich fahren darf. Je nach Weg liegen diese Zeitpunkte nah beieinander oder ein Stück auseinander.",
+          "Rechtlich ist der Rahmen klar: Ein Fahrzeug darf auf öffentlichen Straßen erst fahren, wenn es zugelassen ist. Die Zulassung besteht aus der Zuteilung des Kennzeichens, der Abstempelung der Kennzeichenschilder und der Ausfertigung der Zulassungsbescheinigung (§ 3 Abs. 1 FZV). Beim Fahren muss die Stempelplakette auf dem Schild sein (§ 12 Abs. 13 FZV) – Ausnahme ist der vorläufige Nachweis nach einer Online-Zulassung.",
+        ],
+        table: {
+          headers: ["Weg", "Antrag stellen", "Entscheidung", "Losfahren"],
+          rows: [
+            [
+              "Termin bei der Zulassungsstelle",
+              "je nach Behörde mit oder ohne Termin; freie Termine sind unterschiedlich schnell verfügbar",
+              "beim Termin, wenn alle Unterlagen vollständig sind",
+              "nach dem Termin, sobald die gestempelten Schilder am Auto sind",
+            ],
+            [
+              "i-Kfz (online selbst)",
+              "jederzeit online, wenn alle Voraussetzungen erfüllt sind",
+              "automatisiert direkt nach der Prüfung im Portal",
+              "mit vorläufigem Zulassungsnachweis, bis Papiere und Plaketten per Post da sind",
+            ],
+            [
+              "Zulassungsdienst (KFZ-Zulassungsprofis)",
+              `Auftrag erteilen: ${ZEIT.auftrag}`,
+              `Bearbeitung meist ${ZEIT.zulassung} innerhalb unserer Servicezeiten; entscheiden muss die Behörde`,
+              `mit vorhandenen Schildern direkt nach der Zulassung; neue Schilder per Post in ${ZEIT.kennzeichenDativ}`,
+            ],
+          ],
+        },
+      },
+      {
+        heading: "Weg 1: Termin bei der Zulassungsstelle",
+        paragraphs: [
+          "Am Schalter hängt die Dauer vor allem davon ab, wann Sie einen Termin bekommen. Ob Sie überhaupt einen brauchen, regelt jede Behörde selbst – die Stadt Nürnberg etwa nimmt Besuche in der Kfz-Zulassung nur nach vorheriger Terminvereinbarung an. Wie schnell es freie Termine gibt, ist von Behörde zu Behörde unterschiedlich; ein Blick ins Terminportal Ihrer Zulassungsstelle zeigt es am schnellsten.",
+          "Der Termin selbst ist dann der kürzeste Teil: Liegen alle erforderlichen Unterlagen vor, kann das Fahrzeug nach Angaben der Stadt Nürnberg unmittelbar vor Ort zugelassen werden. Die Kennzeichenschilder lassen Sie bei einem Prägebetrieb anfertigen – in Nürnberg etwa in der Nähe der Zulassungsstelle oder online. Sind die gestempelten Schilder montiert und haben Sie die Zulassungsbescheinigung Teil I dabei, dürfen Sie losfahren.",
+        ],
+      },
+      {
+        heading: "Weg 2: i-Kfz – online selbst zulassen",
+        paragraphs: [
+          "Über das i-Kfz-Portal Ihrer Zulassungsbehörde stellen Sie den Antrag selbst. Laut Bundesministerium für Verkehr (BMV) ist die Beantragung rund um die Uhr möglich. Voraussetzung sind unter anderem eine elektronische Identifizierung, etwa mit dem Online-Ausweis, und Fahrzeugpapiere mit Sicherheitscodes. Das Portal prüft Ihre Angaben maschinell und entscheidet im Erfolgsfall automatisiert.",
+          "Direkt danach stehen Zulassungsbescheid und vorläufiger Zulassungsnachweis zum Abruf bereit – allerdings nur 30 Minuten lang (§ 23 Abs. 1 FZV). Wer den Abruf verpasst, erhält den Bescheid per Post und darf laut BMV nicht direkt losfahren. Zulassungsbescheinigung und Stempelplaketten schickt die Zulassungsbehörde per Post; versenden muss sie sie spätestens sechs Kalendertage nach dem Abruf der Entscheidung (§ 26 Abs. 4 FZV). Wie lange die Zustellung danach dauert, ist nicht festgelegt.",
+          "Bis die Plaketten ankommen, dürfen Sie mit dem vorläufigen Zulassungsnachweis fahren. Er liegt gut lesbar von außen im Fahrzeug aus, zusätzlich führen Sie einen Ausdruck der Zulassungsentscheidung mit (§§ 31, 32 FZV); die Kennzeichenschilder müssen vorn und hinten angebracht sein. Wie lange diese Berechtigung höchstens gilt, geben amtliche Stellen derzeit unterschiedlich an – maßgeblich ist das Enddatum, das auf Ihrem Nachweis steht (§ 32 Abs. 1 FZV).",
+          "Kann das Portal Ihre Angaben auch nach drei Korrekturen nicht bestätigen, bricht es den Antrag ab (§ 20 Abs. 4 FZV). Laut BMV wird er dann abgelehnt, und Sie können ihn bei der zuständigen Zulassungsbehörde vor Ort neu stellen – womit Sie wieder bei Weg 1 sind.",
+        ],
+      },
+      {
+        heading: "Weg 3: Zulassungsdienst beauftragen",
+        paragraphs: [
+          `Bei einem Zulassungsdienst stellen nicht Sie den Antrag, sondern der Dienst mit Ihrer Vollmacht. Bei KFZ-Zulassungsprofis erteilen Sie den Auftrag online in ${ZEIT.auftrag}. Die Bearbeitung dauert meist ${ZEIT.zulassung} – ${ZEIT.bezug}, innerhalb unserer Servicezeiten (${SERVICEZEITEN}). Über den Antrag entscheidet auch hier die zuständige Zulassungsbehörde; wie schnell sie das tut, können wir nicht beeinflussen.`,
+          `${KENNZEICHEN_HINWEIS.vorhanden} Neue Kennzeichenschilder, die Sie bei uns mitbestellen, kommen per Post – in der Regel in ${ZEIT.kennzeichenDativ}. ${KENNZEICHEN_HINWEIS.fahren} ${KENNZEICHEN_HINWEIS.eilig}`,
+          `Eine Zulassung kostet bei uns ${P.zulassung} inklusive amtlicher Gebühren und Versand; neue Kennzeichenschilder kommen mit ${P.kennzeichen} pro Paar dazu. Vor dem Start erhalten Sie eine verbindliche Festpreis-Bestätigung.`,
+        ],
+      },
+      {
+        heading: "Ab wann Sie fahren dürfen",
+        paragraphs: ["Die wichtigsten Regeln der Fahrzeug-Zulassungsverordnung (FZV) im Überblick:"],
+        list: [
+          "Zugelassen ist das Fahrzeug erst mit zugeteiltem Kennzeichen, gestempelten Schildern und Zulassungsbescheinigung (§ 3 Abs. 1 FZV).",
+          "Beim Fahren müssen die Kennzeichen vorn und hinten angebracht sein und die Stempelplakette tragen (§ 12 Abs. 5 und 13 FZV); die Zulassungsbescheinigung Teil I führen Sie mit (§ 13 Abs. 6 FZV).",
+          "Nach einer Online-Zulassung ersetzt der vorläufige Zulassungsnachweis die Plaketten, bis diese ankommen – längstens bis zum Enddatum auf dem Nachweis (§§ 31, 32 FZV).",
+          "Fahrten im Zusammenhang mit dem Zulassungsverfahren, etwa zur Anbringung der Stempelplakette oder zur Hauptuntersuchung, sind mit ungestempelten Schildern im eigenen und einem angrenzenden Zulassungsbezirk erlaubt – wenn die Behörde das Kennzeichen vorab zugeteilt hat oder es reserviert ist und die Haftpflichtversicherung die Fahrt abdeckt (§ 12 Abs. 4 FZV).",
+          "Für Probe- und Überführungsfahrten mit einem nicht zugelassenen Auto gibt es das Kurzzeitkennzeichen (§ 42 FZV).",
+        ],
+      },
+      {
+        heading: "Auto heute zulassen: Was realistisch ist",
+        paragraphs: [
+          "Am selben Tag zugelassen und unterwegs – das ist auf zwei Wegen möglich: am Schalter, wenn Sie kurzfristig einen Termin bekommen und alle Unterlagen vollständig sind, oder über i-Kfz, wenn Sie alle technischen Voraussetzungen erfüllen und das Portal Ihren Antrag automatisiert annimmt.",
+          `Über uns ist der Auftrag schnell erteilt. Einen bestimmten Zulassungstag sagen wir trotzdem nicht zu, weil die Behörde entscheidet und wir innerhalb unserer Servicezeiten (${SERVICEZEITEN}) arbeiten. Typische Gründe für Verzögerungen – egal auf welchem Weg – sind fehlende oder unpassende Unterlagen:`,
+        ],
+        list: [
+          "eine fehlende oder abgelaufene eVB-Nummer der Kfz-Versicherung",
+          "eine abgelaufene Hauptuntersuchung bei Gebrauchtwagen",
+          "ein Fahrzeugbrief, der bei der Bank liegt oder verloren gegangen ist",
+          "ein beschädigter oder unlesbarer Sicherheitscode bei der Online-Zulassung",
+        ],
+      },
+    ],
+    faq: [
+      {
+        question: "Wie lange dauert eine Online-Zulassung über i-Kfz?",
+        answer:
+          "Wenn alle Voraussetzungen erfüllt sind, entscheidet das Portal automatisiert direkt nach der Prüfung. Zulassungsbescheid und vorläufiger Zulassungsnachweis stehen danach 30 Minuten zum Abruf bereit (§ 23 FZV). Papiere und Plaketten schickt die Behörde per Post; versenden muss sie sie spätestens sechs Kalendertage nach dem Abruf (§ 26 Abs. 4 FZV).",
+      },
+      {
+        question: "Wie lange darf ich mit dem vorläufigen Zulassungsnachweis fahren?",
+        answer:
+          "Bis die Plaketten bei Ihnen ankommen, höchstens aber bis zu dem Enddatum, das auf dem Nachweis steht (§§ 31, 32 FZV). Amtliche Stellen nennen derzeit unterschiedliche Höchstdauern – richten Sie sich nach dem Datum auf Ihrem Nachweis.",
+      },
+      {
+        question: "Kann ich mein Auto am selben Tag zulassen?",
+        answer:
+          "Am Schalter ja, wenn Sie einen Termin haben und alle Unterlagen vollständig sind – nach Angaben etwa der Stadt Nürnberg kann das Fahrzeug dann unmittelbar vor Ort zugelassen werden. Online geht es ebenfalls, sofern i-Kfz Ihren Antrag automatisiert annimmt. Als Zulassungsdienst sagen wir keinen festen Zulassungstag zu, weil die Behörde entscheidet.",
+      },
+      {
+        question: "Wie lange dauert die Zulassung über KFZ-Zulassungsprofis?",
+        answer: `Die Bearbeitung dauert meist ${ZEIT.zulassung}, ${ZEIT.bezug}, innerhalb unserer Servicezeiten (${SERVICEZEITEN}). ${KENNZEICHEN_HINWEIS.kurz}`,
+      },
+      {
+        question: "Darf ich ohne Stempelplakette fahren?",
+        answer:
+          "Grundsätzlich nicht: Ohne Stempelplakette darf das Fahrzeug nicht auf öffentlichen Straßen fahren (§ 12 Abs. 13 FZV). Ausnahmen sind Fahrten im Zusammenhang mit dem Zulassungsverfahren unter den Bedingungen des § 12 Abs. 4 FZV und die Fahrt mit vorläufigem Zulassungsnachweis nach einer Online-Zulassung.",
+      },
+    ],
+    relatedServices: ["neuzulassung", "halterwechsel", "ummeldung"],
+    relatedGuides: [
+      "kein-termin-zulassungsstelle",
+      "i-kfz-online-zulassung",
+      "zulassungsstelle-samstag-geoeffnet",
+      "auto-anmelden-ohne-tuev",
+      "auto-zulassen-ohne-fahrzeugbrief",
+      "sicherheitscode-nicht-lesbar",
+    ],
+    keywords: [
+      "wie lange dauert eine Kfz-Zulassung",
+      "wie lange dauert eine Online-Zulassung",
+      "Auto heute zulassen",
+      "Dauer Kfz-Zulassung",
+      "vorläufiger Zulassungsnachweis",
+    ],
+    sources: [
+      { label: "Fahrzeug-Zulassungsverordnung (FZV), § 3 Notwendigkeit einer Zulassung", href: `${FZV}/__3.html` },
+      { label: "FZV, § 12 Kennzeichen und Stempelplakette", href: `${FZV}/__12.html` },
+      { label: "FZV, § 23 Bekanntgabe und Wirksamkeit der Entscheidung", href: `${FZV}/__23.html` },
+      { label: "FZV, § 26 Gemeinsame Regelungen für die Zulassung", href: `${FZV}/__26.html` },
+      { label: "FZV, § 31 Zulässigkeit der sofortigen Inbetriebsetzung", href: `${FZV}/__31.html` },
+      { label: "FZV, § 32 Vorläufiger Zulassungsnachweis", href: `${FZV}/__32.html` },
+      { label: "Bundesministerium für Verkehr: Internetbasierte Fahrzeugzulassung (i-Kfz)", href: "https://www.bmv.de/SharedDocs/DE/Artikel/StV/Strassenverkehr/internetbasierte-fahrzeugzulassung.html" },
+      { label: "BMV: Welche Vorteile hat i-Kfz?", href: "https://www.bmv.de/SharedDocs/DE/FAQs/StV/Internetbasierte-Fahrzeugzulassung/internetbasierte-fahrzeugzulassung-faq-4.html" },
+      { label: "BMV: Was ist neu mit i-Kfz Stufe 4?", href: "https://www.bmv.de/SharedDocs/DE/FAQs/StV/Internetbasierte-Fahrzeugzulassung/internetbasierte-fahrzeugzulassung-faq-3.html" },
+      { label: "Stadt Nürnberg: Zulassung von Neufahrzeugen", href: "https://www.nuernberg.de/internet/ordnungsamt/dienstleistung/zulassung_neufahrzeuge_pkw.html" },
+    ],
+  },
+
+  {
+    slug: "zulassungsstelle-samstag-geoeffnet",
+    title: "Zulassungsstelle am Samstag geöffnet: Übersicht",
+    description:
+      "Welche Zulassungsstellen samstags öffnen – berechnet aus geprüften Behördenangaben. Dazu: Auto am Wochenende online zulassen und was dabei realistisch ist.",
+    datePublished: "2026-11-30",
+    dateModified: "2026-11-30",
+    sections: [
+      {
+        heading: "Samstags geöffnet: die Ausnahme, nicht die Regel",
+        paragraphs: [
+          `${samstagsKurz} ${sonntagsKurz} Die meisten Zulassungsstellen öffnen also nur von Montag bis Freitag.`,
+          "Auch dort, wo samstags geöffnet ist, gilt das oft nicht uneingeschränkt: Manche Behörden öffnen nur an einem ihrer Standorte, nur an bestimmten Samstagen im Monat, nur mit Termin oder mit eingeschränktem Angebot. Welche Einschränkungen die Behörde nennt, steht in der Tabelle wörtlich mit dabei.",
+        ],
+      },
+      {
+        heading: "Zulassungsstellen mit Samstagsöffnung",
+        paragraphs:
+          samstagsAnzahl > 0
+            ? [
+                `Die Samstagsangaben stammen von den offiziellen Seiten der Behörden; geprüft haben wir sie ${samstagsPruefdatum}. Öffnungszeiten ändern sich – prüfen Sie vor dem Besuch die Seite Ihrer Zulassungsstelle. Ein Klick auf den Namen führt zu unserer Übersicht der jeweiligen Stelle mit Anschrift, Zuständigkeit und Quellen.`,
+                `${samstagsMitTermin > 0 ? `Bei ${samstagsMitTermin} der ${samstagsAnzahl} Stellen steht schon in der Samstagsangabe, dass ein Termin nötig ist. ` : ""}Manche Behörden verlangen auch generell einen Termin; das steht dann auf ihrer Seite.`,
+              ]
+            : [
+                "Derzeit liegen uns keine geprüften und aktuellen Angaben zu Samstagsöffnungen vor. Prüfen Sie die Öffnungszeiten direkt auf der Seite Ihrer Zulassungsstelle.",
+              ],
+        table: samstagsTabelle,
+      },
+      {
+        heading: "So ist die Liste entstanden",
+        paragraphs: [
+          "Grundlage sind die Öffnungszeiten aus unserer Datenbank der Zulassungsstellen. Jede Angabe trägt die Adresse der Behördenseite, von der sie stammt. Ausgewertet haben wir nur Behörden, deren Angaben aus offiziellen Quellen belegt und höchstens ein halbes Jahr alt sind.",
+          "Aufgenommen ist eine Behörde nur, wenn ihre Öffnungszeiten den Samstag ausdrücklich mit einer Uhrzeit nennen. Nicht mitgezählt haben wir Angaben wie „Samstag geschlossen“, einzelne datierte Sondertermine und Hinweise ohne Uhrzeit. Behörden, die in unserer Datenbank fehlen, können ebenfalls samstags öffnen – die Liste ist deshalb eine Übersicht, kein amtliches Verzeichnis.",
+        ],
+      },
+      {
+        heading: "Auto am Wochenende zulassen: online über i-Kfz",
+        paragraphs: [
+          "Unabhängig von Öffnungszeiten ist das i-Kfz-Portal Ihrer Zulassungsbehörde: Laut Bundesministerium für Verkehr ist die Beantragung rund um die Uhr möglich. Erfüllen Sie alle Voraussetzungen – unter anderem eine elektronische Identifizierung, etwa mit dem Online-Ausweis, und Fahrzeugpapiere mit Sicherheitscodes –, entscheidet das Portal automatisiert. Zulassungsbescheid und vorläufiger Zulassungsnachweis stehen dann 30 Minuten zum Abruf bereit (§ 23 Abs. 1 FZV); mit dem Nachweis dürfen Sie fahren, bis Papiere und Plaketten per Post ankommen – längstens bis zum Enddatum, das auf dem Nachweis steht.",
+          "Scheitert die automatische Prüfung, wird der Antrag nach drei Korrekturversuchen abgelehnt (§ 20 Abs. 4 FZV). Dann bleibt der Weg zur Behörde – und der ist an ihre Öffnungszeiten gebunden.",
+        ],
+      },
+      {
+        heading: "Außerhalb der Öffnungszeiten: Was bei uns gilt",
+        paragraphs: [
+          `Bei KFZ-Zulassungsprofis können Sie Ihren Auftrag jederzeit online stellen, auch abends und am Wochenende. Bearbeitet wird er in unseren Servicezeiten (${SERVICEZEITEN}). Über den Antrag entscheidet die zuständige Zulassungsbehörde zu ihren eigenen Zeiten. Eine Bearbeitung am Wochenende bieten wir nicht an.`,
+          `Der Vorteil liegt woanders: Sie brauchen weder Termin noch Behördenbesuch, und Ihr Auftrag liegt uns zu Beginn der nächsten Servicezeit bereits vor. Die Bearbeitung dauert dann meist ${ZEIT.zulassung}, ${ZEIT.bezug}. Eine Zulassung kostet bei uns ${P.zulassung} inklusive amtlicher Gebühren und Versand, eine Abmeldung ${P.abmeldung}.`,
+        ],
+      },
+    ],
+    faq: [
+      {
+        question: "Hat die Zulassungsstelle am Samstag geöffnet?",
+        answer:
+          samstagsAnzahl > 0
+            ? `In der Regel nicht. ${samstagsKurz} Welche das sind und mit welchen Einschränkungen, zeigt die Tabelle in diesem Artikel.`
+            : `In der Regel nicht. ${samstagsKurz}`,
+      },
+      {
+        question: "Kann ich mein Auto am Sonntag zulassen?",
+        answer: `Bei einer Zulassungsstelle vor Ort kaum: ${sonntagsKurz.replace("von ihnen", "der von uns geprüften Behörden")} Online über i-Kfz ist die Beantragung laut Bundesministerium für Verkehr dagegen rund um die Uhr möglich, wenn Sie alle Voraussetzungen erfüllen.`,
+      },
+      {
+        question: "Brauche ich samstags einen Termin?",
+        answer: `Das regelt jede Behörde selbst. ${samstagsMitTermin > 0 ? "Einige Stellen öffnen samstags ausdrücklich nur mit Termin, andere verlangen generell eine Terminbuchung. " : ""}Prüfen Sie das vor dem Besuch auf der Seite Ihrer Zulassungsstelle.`,
+      },
+      {
+        question: "Bearbeitet KFZ-Zulassungsprofis Aufträge am Wochenende?",
+        answer: `Nein. Sie können den Auftrag jederzeit online stellen; bearbeitet wird er in unseren Servicezeiten (${SERVICEZEITEN}). Entscheiden muss die zuständige Zulassungsbehörde.`,
+      },
+    ],
+    relatedServices: ["neuzulassung", "abmeldung", "halterwechsel"],
+    relatedGuides: ["kein-termin-zulassungsstelle", "wie-lange-dauert-eine-kfz-zulassung", "i-kfz-online-zulassung"],
+    keywords: [
+      "Zulassungsstelle Samstag geöffnet",
+      "Auto am Wochenende zulassen",
+      "Zulassungsstelle Öffnungszeiten Samstag",
+      "Auto zulassen außerhalb der Öffnungszeiten",
+    ],
+    sources: [
+      { label: "BMV: Welche Vorteile hat i-Kfz?", href: "https://www.bmv.de/SharedDocs/DE/FAQs/StV/Internetbasierte-Fahrzeugzulassung/internetbasierte-fahrzeugzulassung-faq-4.html" },
+      { label: "Fahrzeug-Zulassungsverordnung (FZV), § 20 Antrag", href: `${FZV}/__20.html` },
+      { label: "FZV, § 23 Bekanntgabe und Wirksamkeit der Entscheidung", href: `${FZV}/__23.html` },
+      ...samstagsQuellen,
+    ],
+  },
+
+  {
+    slug: "auto-anmelden-ohne-tuev",
+    title: "Auto anmelden ohne TÜV: Was bei abgelaufener HU gilt",
+    description:
+      "Auto ohne gültige HU anmelden? Wann die Hauptuntersuchung vorher nötig ist, was für Neuwagen gilt und wie Sie mit Kurzzeitkennzeichen zur Prüfung kommen.",
+    datePublished: "2026-11-30",
+    dateModified: "2026-11-30",
+    sections: [
+      {
+        heading: "Kurz beantwortet",
+        paragraphs: [
+          "Ob Sie ein Auto ohne gültige Hauptuntersuchung (HU, umgangssprachlich „TÜV“) anmelden können, hängt vom Vorgang ab:",
+        ],
+        table: {
+          headers: ["Vorgang", "Grundlage", "HU nötig?"],
+          rows: [
+            ["Neuwagen (Erstzulassung)", "Anlage VIII Nr. 2.3 StVZO", "nein – die erste HU-Frist beginnt mit der Zulassung"],
+            ["Wiederzulassung nach Abmeldung", "§ 16 Abs. 2 FZV", "ja, wenn die HU in der Zwischenzeit fällig geworden wäre"],
+            ["Halterwechsel (Umschreibung)", "Praxis der Behörden, z. B. Berlin", "ja – Behörden wie Berlin verlangen eine gültige HU"],
+            ["Import mit Vorzulassung in der EU", "§ 8 Abs. 2 FZV", "ja, wenn zwischenzeitlich eine HU fällig gewesen wäre"],
+            ["Import aus einem Staat außerhalb von EU/EWR", "§ 8 Abs. 3 FZV", "ja"],
+          ],
+        },
+      },
+      {
+        heading: "Was die HU-Pflicht regelt",
+        paragraphs: [
+          "Halter zulassungspflichtiger Fahrzeuge müssen sie regelmäßig untersuchen lassen (§ 29 Abs. 1 StVZO). Bei Pkw ist die erste Hauptuntersuchung 36 Monate nach der Erstzulassung fällig, danach alle 24 Monate (Anlage VIII Nr. 2.1 StVZO). Nach zwölf Monaten sind unter anderem Pkw zur Personenbeförderung nach dem Personenbeförderungsgesetz, etwa Taxis, und Krankenwagen fällig.",
+          "Die Prüfplakette auf dem hinteren Kennzeichen zeigt den Monat, in dem die nächste HU spätestens fällig ist; mit Ablauf dieses Monats wird sie ungültig (§ 29 Abs. 2 und 7 StVZO). Ein zugelassenes Auto verliert damit nicht automatisch seine Zulassung – die Behörde kann den Betrieb aber untersagen, bis eine gültige Plakette nachgewiesen ist. Wer später zur HU fährt, gewinnt nichts: Die neue Frist zählt ab Monat und Jahr der tatsächlichen Untersuchung (Anlage VIII Nr. 2.3 StVZO).",
+          "Wird der Vorführtermin um mehr als zwei Monate überschritten, wird die Untersuchung erweitert (Anlage VIIIa Nr. 2.2 StVZO). Für Pkw sieht der Bußgeldkatalog dann Regelsätze von 15 € (mehr als zwei bis vier Monate), 25 € (mehr als vier bis acht Monate) und 60 € (mehr als acht Monate) vor; für eine Überschreitung bis zu zwei Monaten enthält er keinen Regelsatz (BKatV Nr. 186.2).",
+        ],
+      },
+      {
+        heading: "Neuwagen: keine HU vor der Erstzulassung",
+        paragraphs: [
+          "Ein fabrikneues Auto braucht für die erste Zulassung keinen HU-Nachweis. Bei Fahrzeugen, die erstmals in den Verkehr kommen, beginnt die Frist für die nächste Hauptuntersuchung mit Monat und Jahr der Zuteilung des amtlichen Kennzeichens (Anlage VIII Nr. 2.3 StVZO). Für einen Pkw steht die erste HU damit nach 36 Monaten an.",
+        ],
+      },
+      {
+        heading: "Gebrauchtwagen mit abgelaufener HU",
+        paragraphs: [
+          "Wurde das Auto abgemeldet, muss es vor der Wiederzulassung zur Hauptuntersuchung, wenn in der Zwischenzeit eine Untersuchung hätte stattfinden müssen (§ 16 Abs. 2 FZV). Während der Außerbetriebsetzung ruht die Untersuchungspflicht zwar, die fällige HU ist aber bei der Wiederinbetriebnahme nachzuholen (Anlage VIII Nr. 2.7 StVZO).",
+          "Ist das Auto noch zugelassen und wechselt nur der Halter, steht in der FZV selbst keine HU-Pflicht für die Umschreibung. In der Praxis verlangen die Behörden sie trotzdem – das Land Berlin etwa nennt eine gültige Hauptuntersuchung als Voraussetzung. Am einfachsten ist es, wenn die HU vor der Übergabe erneuert wird; vereinbaren Sie das am besten im Kaufvertrag.",
+          "Bei Importen kommt es auf die Herkunft an: Für Fahrzeuge, die schon in einem anderen EU- oder EWR-Staat zugelassen waren, ist vor der Zulassung eine Untersuchung nötig, wenn zwischenzeitlich eine HU fällig gewesen wäre (§ 8 Abs. 2 FZV). Bei Fahrzeugen aus anderen Staaten ist die Untersuchung immer erforderlich (§ 8 Abs. 3 FZV).",
+        ],
+      },
+      {
+        heading: "So kommen Sie ohne Zulassung zur Prüfung",
+        paragraphs: [
+          "Ein abgemeldetes Auto darf nicht einfach auf die Straße. Für die Fahrt zur HU gibt es zwei legale Wege:",
+        ],
+        list: [
+          "Kurzzeitkennzeichen (§ 42 FZV): Es gilt nur für nicht zugelassene Fahrzeuge und bis zum Ablauf des fünften auf die Zuteilung folgenden Tages. Ohne gültige HU erlaubt es nur Fahrten zu einer Untersuchungsstelle im Bezirk der zuständigen Zulassungsbehörde oder in einem angrenzenden Bezirk und zurück zum Standort. Nötig ist eine Kfz-Haftpflichtversicherung; die Stadt Köln etwa verlangt dafür eine eVB-Nummer.",
+          "Ungestempelte Kennzeichen (§ 12 Abs. 4 FZV): Fahrten im Zusammenhang mit dem Zulassungsverfahren – ausdrücklich auch zur Hauptuntersuchung – sind im eigenen und einem angrenzenden Zulassungsbezirk erlaubt, wenn die Behörde das Kennzeichen vorab zugeteilt hat oder es reserviert ist und die Haftpflichtversicherung die Fahrt abdeckt.",
+        ],
+      },
+      {
+        heading: "Wer die HU macht – und was wir übernehmen",
+        paragraphs: [
+          "Die Hauptuntersuchung führen amtlich anerkannte Sachverständige oder Prüfingenieure anerkannter Überwachungsorganisationen durch (Anlage VIII Nr. 3.1.1 StVZO). Eine Zulassungsbehörde oder ein Zulassungsdienst kann sie nicht ersetzen.",
+          `KFZ-Zulassungsprofis führt keine Hauptuntersuchung durch. Sobald die HU gültig ist, übernehmen wir den Behördenvorgang: Wiederzulassung und Umschreibung nach dem Kauf kosten bei uns je ${P.zulassung} inklusive amtlicher Gebühren und Versand. Brauchen Sie für die Fahrt zur Prüfstelle ein Kurzzeitkennzeichen, beantragen wir es auf Anfrage für Sie.`,
+        ],
+      },
+    ],
+    faq: [
+      {
+        question: "Kann ich ein Auto ohne TÜV anmelden?",
+        answer:
+          "Einen Neuwagen ja – die HU-Frist beginnt erst mit der Zulassung. Gebrauchtwagen brauchen in der Regel eine gültige HU: Bei der Wiederzulassung schreibt das § 16 Abs. 2 FZV vor, wenn die HU zwischenzeitlich fällig war; beim Halterwechsel verlangen die Behörden sie in der Praxis.",
+      },
+      {
+        question: "Braucht ein Neuwagen eine Hauptuntersuchung vor der Zulassung?",
+        answer:
+          "Nein. Die Frist für die erste HU beginnt mit der Zuteilung des Kennzeichens (Anlage VIII Nr. 2.3 StVZO). Bei einem Pkw ist sie nach 36 Monaten fällig.",
+      },
+      {
+        question: "Wie komme ich mit einem abgemeldeten Auto zur HU?",
+        answer:
+          "Mit einem Kurzzeitkennzeichen (§ 42 FZV) – ohne gültige HU allerdings nur zur Untersuchungsstelle im eigenen oder einem angrenzenden Bezirk und zurück – oder mit vorab zugeteilten, ungestempelten Kennzeichen nach § 12 Abs. 4 FZV, wenn die Versicherung die Fahrt abdeckt.",
+      },
+      {
+        question: "Ist mein Auto abgemeldet, wenn die HU abgelaufen ist?",
+        answer:
+          "Nein, die Zulassung bleibt bestehen. Die Prüfplakette wird aber mit Ablauf des angegebenen Monats ungültig, und die Behörde kann den Betrieb untersagen, bis die HU nachgewiesen ist (§ 29 Abs. 7 StVZO). Ab mehr als zwei Monaten Überschreitung drohen außerdem ein Verwarnungs- oder Bußgeld und eine erweiterte Untersuchung.",
+      },
+      {
+        question: "Übernimmt KFZ-Zulassungsprofis die Hauptuntersuchung?",
+        answer:
+          "Nein. Die HU machen amtlich anerkannte Prüfstellen. Wir übernehmen die Zulassung, sobald die HU gültig ist, und beantragen auf Anfrage ein Kurzzeitkennzeichen für die Fahrt zur Prüfung.",
+      },
+    ],
+    relatedServices: ["wiederzulassung", "kurzzeitkennzeichen", "halterwechsel"],
+    relatedGuides: ["halterwechsel-nach-autokauf", "auto-anmelden-unterlagen", "wie-lange-dauert-eine-kfz-zulassung", "kfz-zulassung-glossar"],
+    keywords: [
+      "Auto anmelden ohne TÜV",
+      "Auto zulassen HU abgelaufen",
+      "Wiederzulassung ohne TÜV",
+      "Kurzzeitkennzeichen zum TÜV",
+      "Neuwagen HU Zulassung",
+    ],
+    sources: [
+      { label: "Straßenverkehrs-Zulassungs-Ordnung (StVZO), § 29 Untersuchung der Kraftfahrzeuge und Anhänger", href: "https://www.gesetze-im-internet.de/stvzo_2012/__29.html" },
+      { label: "StVZO, Anlage VIII (Fristen der Hauptuntersuchung)", href: "https://www.gesetze-im-internet.de/stvzo_2012/anlage_viii.html" },
+      { label: "StVZO, Anlage VIIIa (Durchführung der Hauptuntersuchung)", href: "https://www.gesetze-im-internet.de/stvzo_2012/anlage_viiia.html" },
+      { label: "Fahrzeug-Zulassungsverordnung (FZV), § 8 Zulassung nach Vorzulassung im Ausland", href: `${FZV}/__8.html` },
+      { label: "FZV, § 12 Kennzeichen und Stempelplakette", href: `${FZV}/__12.html` },
+      { label: "FZV, § 16 Außerbetriebsetzung, Wiederzulassung", href: `${FZV}/__16.html` },
+      { label: "FZV, § 42 Probefahrten und Überführungsfahrten mit Kurzzeitkennzeichen", href: `${FZV}/__42.html` },
+      { label: "Bußgeldkatalog-Verordnung (BKatV), Anlage", href: "https://www.gesetze-im-internet.de/bkatv_2013/anlage.html" },
+      { label: "Service-Portal Berlin: Umschreibung beantragen", href: "https://service.berlin.de/dienstleistung/329036/" },
+      { label: "Stadt Köln: Kurzzeitkennzeichen", href: "https://www.stadt-koeln.de/service/produkte/00728/index.html" },
+    ],
+  },
+
+  {
+    slug: "auto-zulassen-ohne-fahrzeugbrief",
+    title: "Auto zulassen ohne Fahrzeugbrief: Was geht, was nicht",
+    description:
+      "Fahrzeugbrief bei der Bank, verloren oder noch nicht ausgestellt? Wann die Zulassung ohne Teil II klappt, wie das Aufgebot läuft und was bei Leasing gilt.",
+    datePublished: "2026-11-30",
+    dateModified: "2026-11-30",
+    sections: [
+      {
+        heading: "Wann die Behörde den Fahrzeugbrief sehen will",
+        paragraphs: [
+          "Der Fahrzeugbrief heißt offiziell Zulassungsbescheinigung Teil II (ZB II). Er belegt, wer über das Auto verfügen darf, und ist deshalb bei allen Vorgängen gefragt, bei denen sich der Halter ändert oder ein Fahrzeug neu in den Verkehr kommt. Für eine Zulassung schreibt die Verordnung ihn ausdrücklich vor: Mit dem Antrag ist die ZB II vorzulegen; gibt es sie noch nicht, ist ihre Ausfertigung zu beantragen (§ 6 Abs. 3 FZV). Bei einigen Vorgängen genügt dagegen der Fahrzeugschein (Teil I):",
+        ],
+        table: {
+          headers: ["Vorgang", "Grundlage", "Fahrzeugbrief nötig?"],
+          rows: [
+            ["Zulassung eines Gebrauchtwagens", "§ 6 Abs. 3 FZV", "ja"],
+            ["Halterwechsel (Umschreibung)", "§ 15 Abs. 5 FZV", "ja"],
+            ["Wiederzulassung auf einen neuen Halter", "§ 16 Abs. 2 FZV", "ja"],
+            ["Wiederzulassung auf denselben Halter mit bisherigem Kennzeichen", "§ 16 Abs. 2 FZV", "nein"],
+            ["Umzug mit neuem Kennzeichen", "§ 15 Abs. 4 FZV", "ja"],
+            ["Umzug, bisheriges Kennzeichen bleibt", "§ 15 Abs. 4 FZV", "nein, nur Teil I"],
+            ["reine Adressänderung", "§ 15 Abs. 1 FZV", "nein"],
+            ["Abmeldung (Außerbetriebsetzung)", "§ 16 Abs. 1 FZV", "nein, Teil I und Kennzeichen"],
+            ["Neuwagen (Erstzulassung)", "§ 14 Abs. 3 FZV", "wird erst ausgestellt – dafür z. B. die Übereinstimmungsbescheinigung"],
+          ],
+        },
+      },
+      {
+        heading: "Leasing oder Finanzierung: Der Brief liegt bei der Bank",
+        paragraphs: [
+          "Liegt der Fahrzeugbrief bei Ihrem Leasinggeber oder Ihrer Bank, schickt in der Regel der Geldgeber die ZB II direkt an die Zulassungsbehörde. Erst wenn sie dort eingegangen ist, kann die Zulassung oder Ummeldung erfolgen – so beschreibt es etwa die Landeshauptstadt Stuttgart. Die Übersendung beauftragen Sie selbst bei Ihrer Bank oder Ihrem Leasingunternehmen.",
+          "Ob der Brief schon angekommen ist, können Sie bei manchen Behörden mit einer kostenlosen Statusabfrage prüfen, der „Leasingbriefauskunft“ – in Berlin und Stuttgart etwa online mit der Fahrzeug-Identifizierungsnummer oder der Nummer der ZB II. Nach dem Vorgang gibt die Behörde den Brief an die Stelle zurück, die ihn vorgelegt hat, oder an die von ihr bestimmte Stelle (§ 14 Abs. 7 FZV). In Berlin entscheidet die Bank, ob Sie den Brief am Ende erhalten oder ob er zu ihr zurückgeht.",
+          "Wollen Sie mit einem finanzierten Auto nur umziehen und das Kennzeichen behalten, brauchen Sie den Brief nicht: Dafür genügt die Zulassungsbescheinigung Teil I (§ 15 Abs. 4 FZV).",
+        ],
+      },
+      {
+        heading: "Fahrzeugbrief verloren: So läuft das Aufgebot",
+        paragraphs: [
+          "Ein verlorener Fahrzeugbrief lässt sich nicht einfach nachdrucken. Der Ablauf ist in § 14 Abs. 5 FZV geregelt:",
+        ],
+        list: [
+          "Sie zeigen den Verlust unverzüglich bei der zuständigen Zulassungsbehörde an; die Behörde unterrichtet das Kraftfahrt-Bundesamt (KBA).",
+          "Auf Verlangen der Behörde geben Sie eine Versicherung an Eides statt über den Verbleib ab (§ 5 StVG). Manche Behörden verlangen sie bei einem verlorenen Brief immer, etwa Berlin.",
+          "Das KBA bietet den verlorenen Brief im Verkehrsblatt auf – mit einer Frist, in der er bei der Zulassungsbehörde vorgelegt werden kann.",
+          "Erst nach Ablauf dieser Frist darf eine neue ZB II ausgestellt werden. Laut KBA erhalten Sie sie 14 Tage nach der Veröffentlichung von Ihrer Zulassungsbehörde, wenn der Brief nicht auftaucht; Berlin nennt für das gesamte Verfahren rund drei Wochen ab Einleitung.",
+          "Taucht der alte Brief später wieder auf, geben Sie ihn unverzüglich bei der Zulassungsbehörde ab.",
+        ],
+      },
+      {
+        heading: "Was während des Aufgebots möglich ist – und was nicht",
+        paragraphs: [
+          "Solange das Aufgebot läuft, gibt es keine neue ZB II – und damit auch keine Zulassung eines Gebrauchtwagens und keinen Halterwechsel. Berlin weist ausdrücklich darauf hin, dass ein Halterwechsel erst nach Beendigung des Aufbietungsverfahrens möglich ist. Soll ein Auto ohne Brief verkauft werden, ist deshalb Vorsicht angebracht: Warten Sie mit dem Kauf, bis der Verkäufer eine neue ZB II vorlegen kann.",
+          "Vorgänge, für die der Brief nicht nötig ist, gehen auch in dieser Zeit: die reine Adressänderung, der Umzug mit Kennzeichenmitnahme, die Abmeldung und die Wiederzulassung auf denselben Halter mit dem bisherigen Kennzeichen.",
+        ],
+      },
+      {
+        heading: "Brief beschädigt, Neuwagen und Importe",
+        paragraphs: [
+          "Ist der Fahrzeugbrief beschädigt – etwa durch Wasser oder ein beschädigtes Sicherheitscode-Feld –, stellt die Behörde eine neue ZB II aus; die alte wird entwertet und Ihnen mit der Nummer der neuen zurückgegeben (§ 14 Abs. 6 FZV). Das Aufgebotsverfahren betrifft nur verlorene Briefe (§ 14 Abs. 5 FZV).",
+          "Bei einem fabrikneuen Auto gibt es noch keinen Brief: Die Zulassungsbehörde stellt die ZB II bei der Erstzulassung aus, wenn die Übereinstimmungsbescheinigung (CoC), eine Datenbestätigung oder die Bescheinigung über eine Einzelgenehmigung vorliegt (§ 14 Abs. 3 FZV). Den CoC-Nachweis kann die Behörde auch über die Fahrzeug-Identifizierungsnummer aus einer Datenbank abrufen.",
+          "Bei Gebrauchtimporten gilt: Besteht die ausländische Zulassungsbescheinigung aus zwei Teilen und fehlt Teil II, kann das Auto nur zugelassen werden, wenn über das KBA eine Bestätigung der ausländischen Behörde über die frühere Zulassung eingeholt wurde (§ 8 Abs. 1 FZV).",
+        ],
+      },
+      {
+        heading: "Wobei wir Sie unterstützen",
+        paragraphs: [
+          `Liegt der Brief vor, übernimmt KFZ-Zulassungsprofis Umschreibung und Wiederzulassung für je ${P.zulassung} inklusive amtlicher Gebühren und Versand. Für eine reine Adressänderung genügt der Fahrzeugschein; sie kostet bei uns ${P.adressaenderung}.`,
+          "Ist der Brief verloren, bereiten wir die nötigen Erklärungen vor und beantragen den Ersatz bei der Behörde; die Fristen des Aufgebots kann allerdings niemand abkürzen. Den Preis für den Ersatz nennen wir Ihnen vorab verbindlich, weil er vom Dokument und von der Behörde abhängt. Liegt Ihr Brief bei einer Bank, schildern Sie uns den Fall vor der Beauftragung – wir sagen Ihnen, was in Ihrem Fall nötig ist.",
+        ],
+      },
+    ],
+    faq: [
+      {
+        question: "Kann ich ein Auto ohne Fahrzeugbrief anmelden?",
+        answer:
+          "Für die Zulassung eines Gebrauchtwagens und für den Halterwechsel nicht – die Zulassungsbescheinigung Teil II ist vorzulegen (§ 6 Abs. 3 und § 15 Abs. 5 FZV). Ohne Brief gehen die reine Adressänderung, der Umzug mit Kennzeichenmitnahme, die Abmeldung und die Wiederzulassung auf denselben Halter mit bisherigem Kennzeichen. Bei Neuwagen stellt die Behörde den Brief erst bei der Zulassung aus.",
+      },
+      {
+        question: "Wie lange dauert ein neuer Fahrzeugbrief nach Verlust?",
+        answer:
+          "Erst muss das Aufgebot im Verkehrsblatt ablaufen. Laut KBA erhalten Sie die Ersatz-ZB II 14 Tage nach der Veröffentlichung von Ihrer Zulassungsbehörde; Berlin nennt für das gesamte Verfahren rund drei Wochen ab Einleitung.",
+      },
+      {
+        question: "Was ist eine Leasingbriefauskunft?",
+        answer:
+          "Eine kostenlose Statusabfrage bei der Zulassungsbehörde, ob der Fahrzeugbrief, den Ihre Bank oder Ihr Leasinggeber geschickt hat, dort angekommen ist. Berlin und Stuttgart bieten sie zum Beispiel online an – mit der Fahrzeug-Identifizierungsnummer oder der Nummer des Briefs.",
+      },
+      {
+        question: "Brauche ich den Fahrzeugbrief bei einem Umzug?",
+        answer:
+          "Nur, wenn Sie ein neues Kennzeichen beantragen. Behalten Sie Ihr bisheriges Kennzeichen oder ändert sich nur die Anschrift, genügt die Zulassungsbescheinigung Teil I (§ 15 Abs. 1 und 4 FZV).",
+      },
+      {
+        question: "Muss ich eine eidesstattliche Versicherung abgeben?",
+        answer:
+          "Die Behörde kann sie verlangen, wenn Sie den Verlust des Briefs melden oder Ersatz beantragen (§ 5 StVG). Manche Behörden, etwa Berlin, verlangen sie bei einem verlorenen Brief immer. Wie und wo Sie die Erklärung abgeben, erfahren Sie bei Ihrer Zulassungsbehörde.",
+      },
+    ],
+    relatedServices: ["ersatz-dokumente", "halterwechsel", "wiederzulassung"],
+    relatedGuides: ["fahrzeugpapiere-sicherheitscodes", "halterwechsel-nach-autokauf", "auto-anmelden-unterlagen", "sicherheitscode-nicht-lesbar"],
+    keywords: [
+      "Auto zulassen ohne Fahrzeugbrief",
+      "Zulassungsbescheinigung Teil II verloren",
+      "Fahrzeugbrief bei der Bank Zulassung",
+      "Leasingbriefauskunft",
+      "Fahrzeugbrief verloren Aufgebot",
+    ],
+    sources: [
+      { label: "Fahrzeug-Zulassungsverordnung (FZV), § 6 Antrag auf Zulassung", href: `${FZV}/__6.html` },
+      { label: "FZV, § 8 Zulassung nach Vorzulassung im Ausland", href: `${FZV}/__8.html` },
+      { label: "FZV, § 14 Zulassungsbescheinigung Teil II", href: `${FZV}/__14.html` },
+      { label: "FZV, § 15 Mitteilungspflichten bei Änderungen", href: `${FZV}/__15.html` },
+      { label: "FZV, § 16 Außerbetriebsetzung, Wiederzulassung", href: `${FZV}/__16.html` },
+      { label: "Straßenverkehrsgesetz (StVG), § 5 Verlust von Dokumenten und Kennzeichen", href: "https://www.gesetze-im-internet.de/stvg/__5.html" },
+      { label: "Kraftfahrt-Bundesamt: FAQ Zentrales Fahrzeugregister", href: "https://www.kba.de/DE/Service/FAQs/ZentraleRegister/ZFZR/Functions/faq_table.html" },
+      { label: "Service-Portal Berlin: Ersatz der Zulassungsbescheinigung Teil II", href: "https://service.berlin.de/dienstleistung/121584/" },
+      { label: "Service-Portal Berlin: Leasingbriefauskunft", href: "https://service.berlin.de/dienstleistung/329048/" },
+      { label: "Landeshauptstadt Stuttgart: Leasingbriefauskunft", href: "https://www.stuttgart.de/organigramm/leistungen/kraftfahrzeug-auskunft-fuer-die-zulassungsbescheinigung-teil-ii-leasingbriefauskunft-beantragen" },
+    ],
+  },
+
+  {
+    slug: "sicherheitscode-nicht-lesbar",
+    title: "Sicherheitscode beschädigt oder nicht lesbar: Was tun?",
+    description:
+      "Sicherheitscode beim Freilegen beschädigt, unleserlich oder trotz Eingabe abgelehnt? Was jetzt für Fahrzeugschein, Fahrzeugbrief und Plaketten gilt.",
+    datePublished: "2026-11-30",
+    dateModified: "2026-11-30",
+    sections: [
+      {
+        heading: "Erst prüfen: Ist der Code wirklich unbrauchbar?",
+        paragraphs: [
+          "Nicht jeder abgelehnte Code ist kaputt. Bevor Sie von einem beschädigten Code ausgehen, lohnt ein zweiter Blick – die Fahrzeug-Zulassungsverordnung legt genau fest, wie die Codes aufgebaut sind:",
+        ],
+        list: [
+          "Der Code der Zulassungsbescheinigung Teil I (Fahrzeugschein) hat sieben Zeichen, der Code einer Stempelplakette drei (Anlagen 5 und 6 FZV). In beiden kommen die Zeichen I, i, l, O und o nicht vor – sieht ein Zeichen so aus, ist eher eine Ziffer wie 1 oder 0 gemeint.",
+          "Der Code der Zulassungsbescheinigung Teil II (Fahrzeugbrief) hat zwölf Zeichen; das zwölfte ist eine Prüfziffer (Anlage 8 FZV). Hier sind Groß- und Kleinbuchstaben möglich. Das Land Berlin rät, auf die Schreibweise zu achten, etwa auf großes I und kleines l, und den Code notfalls über den QR-Code zu scannen.",
+          "Im i-Kfz-Portal können Sie fehlerhafte Angaben bis zu dreimal berichtigen; danach bricht das Portal den Antrag ab (§ 20 Abs. 4 FZV).",
+        ],
+        links: [{ href: "/ikfz-fehlermeldung/", label: "Andere i-Kfz-Meldungen nachschlagen: i-Kfz-Fehlermeldungen und ihre Bedeutung" }],
+      },
+      {
+        heading: "Was ein beschädigter Code bedeutet",
+        paragraphs: [
+          "Die Sicherheitscodes liegen unter einer Abdeckung, die sich nur einmal und unumkehrbar entfernen lässt. Wird ein Code beim Freilegen beschädigt, ist das betroffene Dokument oder die Plakette nach Angaben des Bundesministeriums für Verkehr (BMV) ungültig; Ansprechpartner ist dann die zuständige Zulassungsbehörde. Was das im Einzelnen heißt, hängt davon ab, wo der Code sitzt:",
+        ],
+        table: {
+          headers: ["Betroffen", "Folge", "Nächster Schritt"],
+          rows: [
+            [
+              "Zulassungsbescheinigung Teil I (Fahrzeugschein)",
+              "Dokument ist entwertet (BMV); der Online-Weg ist für diesen Vorgang versperrt",
+              "Zulassungsbehörde kontaktieren und eine neue Bescheinigung beantragen",
+            ],
+            [
+              "Zulassungsbescheinigung Teil II (Fahrzeugbrief)",
+              "Dokument ist entwertet (BMV); bei Beschädigung ist eine neue ZB II auszustellen (§ 14 Abs. 6 FZV)",
+              "neue ZB II bei der Behörde beantragen; die alte erhalten Sie entwertet zurück",
+            ],
+            [
+              "Stempelplakette auf dem Kennzeichen",
+              "ist der Code sichtbar, gilt das Schild als ungestempelt (§ 21 Abs. 3 FZV) – das Auto darf nicht mehr fahren",
+              "Behörde kontaktieren; neue Plaketten gibt es dort, oft direkt vor Ort",
+            ],
+          ],
+        },
+      },
+      {
+        heading: "Plakette beschädigt: nicht mehr fahren",
+        paragraphs: [
+          "Bei der Stempelplakette ist die Folge am deutlichsten: Ein Kennzeichenschild, bei dessen Plakette der Sicherheitscode sichtbar ist, gilt als ungestempelt (§ 21 Abs. 3 FZV). Ohne gültige Stempelplakette darf das Fahrzeug nicht auf öffentlichen Straßen fahren (§ 12 Abs. 13 FZV). Das BMV formuliert es für die Online-Abmeldung genauso: Sind die Codes freigelegt, ist das Kennzeichen ungültig und das Fahrzeug darf nicht mehr am Straßenverkehr teilnehmen.",
+          "Neue Plaketten bringt die Zulassungsbehörde an, wenn Sie ihr die Kennzeichenschilder vorlegen (§ 12 Abs. 3 FZV). Die Stadt Karlsruhe etwa ersetzt beschädigte Plaketten in den meisten Fällen direkt vor Ort; mitzubringen sind unter anderem Ausweis, Zulassungsbescheinigung Teil I und die bisherigen Kennzeichen. Wie die Fahrt dorthin geregelt ist, klären Sie vorher mit Ihrer Behörde.",
+        ],
+      },
+      {
+        heading: "Abmelden mit beschädigtem Code",
+        paragraphs: [
+          "Online abmelden können Sie nur, wenn Fahrzeugschein und Plaketten die Anforderungen der Verordnung erfüllen; die Codes ersetzen dabei die Vorlage der Dokumente (§ 24 FZV). Ist ein Code unbrauchbar, bleibt die Abmeldung bei der Zulassungsbehörde: Dort legen Sie die Zulassungsbescheinigung Teil I und die gestempelten Kennzeichenschilder vor (§ 16 Abs. 1 FZV). Eine dritte Person, die alle Unterlagen vorlegt, gilt dabei als bevollmächtigt.",
+          "Wichtig: Ein abgebrochener Online-Versuch ist keine Abmeldung. Das Land Berlin weist darauf hin, dass das Fahrzeug im Fehlerfall nicht außer Betrieb gesetzt ist. Haben Sie die Plakettencodes schon freigelegt, darf das Auto trotzdem nicht mehr fahren – klären Sie den Fall deshalb zeitnah mit der Behörde.",
+        ],
+      },
+      {
+        heading: "Zulassen oder umschreiben mit beschädigtem Code",
+        paragraphs: [
+          "Für eine Online-Zulassung oder Umschreibung muss der Besitz der Zulassungsbescheinigungen über ihre Sicherheitscodes nachgewiesen werden (§ 26 Abs. 1 FZV). Ist einer der Codes unbrauchbar, führt der Weg über die Zulassungsbehörde vor Ort oder über einen Zulassungsdienst mit Vollmacht. Ist der Fahrzeugbrief beschädigt, stellt die Behörde einen neuen aus (§ 14 Abs. 6 FZV).",
+          "Auch der digitale Fahrzeugschein in der i-Kfz-App hilft hier nicht weiter: Laut Kraftfahrt-Bundesamt ersetzt er die Papierform im Zulassungsprozess nicht, weil nur die Papier-ZB I den Sicherheitscode enthält.",
+        ],
+      },
+      {
+        heading: "Wie wir helfen können",
+        paragraphs: [
+          "Ob wir Ihren Vorgang trotz beschädigtem Code übernehmen können, hängt vom Vorgang und von der Behörde ab. Schicken Sie uns vor der Beauftragung ein Foto des betroffenen Feldes und beschreiben Sie, was passiert ist – wir sagen Ihnen, was in Ihrem Fall nötig ist, und nennen vorab einen verbindlichen Festpreis.",
+          `Sind Codes und Papiere in Ordnung, kostet die Abmeldung bei uns ${P.abmeldung} inklusive amtlicher Gebühren, eine Zulassung oder Umschreibung ${P.zulassung} inklusive Gebühren und Versand. Ihre Fragen beantworten wir in unseren Servicezeiten (${SERVICEZEITEN}).`,
+        ],
+      },
+    ],
+    faq: [
+      {
+        question: "Ich habe den Sicherheitscode beim Freirubbeln beschädigt – was nun?",
+        answer:
+          "Prüfen Sie zuerst, ob sich der Code noch eindeutig lesen lässt. Ist er unbrauchbar, ist das Dokument laut BMV ungültig; wenden Sie sich an Ihre Zulassungsbehörde. Den Vorgang erledigen Sie dann vor Ort oder über einen Zulassungsdienst; ein beschädigter Fahrzeugbrief wird durch einen neuen ersetzt (§ 14 Abs. 6 FZV).",
+      },
+      {
+        question: "Darf ich mit freigelegtem Plakettencode noch fahren?",
+        answer:
+          "Nein. Ein Kennzeichenschild, bei dessen Stempelplakette der Sicherheitscode sichtbar ist, gilt als ungestempelt (§ 21 Abs. 3 FZV). Ohne gültige Stempelplakette darf das Fahrzeug nicht auf öffentlichen Straßen fahren.",
+      },
+      {
+        question: "Das Portal lehnt meinen Code ab, obwohl er lesbar ist – woran liegt das?",
+        answer:
+          "Oft an verwechselten Zeichen. Im Fahrzeugschein und auf Plaketten kommen I, i, l, O und o nicht vor; im Fahrzeugbrief kommt es auf Groß- und Kleinschreibung an. Prüfen Sie auch, ob Sie den Code des richtigen Dokuments eingeben. Nach drei Fehlversuchen bricht das Portal ab (§ 20 Abs. 4 FZV).",
+      },
+      {
+        question: "Ist mein Auto abgemeldet, wenn die Online-Abmeldung abgebrochen ist?",
+        answer:
+          "Nein. Laut Land Berlin ist das Fahrzeug im Fehlerfall nicht außer Betrieb gesetzt. Sind die Plakettencodes bereits freigelegt, darf es trotzdem nicht mehr fahren. Die Abmeldung erledigen Sie dann bei der Zulassungsbehörde mit Fahrzeugschein und Kennzeichen (§ 16 Abs. 1 FZV).",
+      },
+    ],
+    relatedServices: ["abmeldung", "ersatz-dokumente", "halterwechsel"],
+    relatedGuides: ["fahrzeugpapiere-sicherheitscodes", "auto-abmelden-so-gehts", "i-kfz-online-zulassung", "auto-zulassen-ohne-fahrzeugbrief"],
+    keywords: [
+      "Sicherheitscode beschädigt",
+      "Sicherheitscode nicht lesbar",
+      "Sicherheitscode Plakette beschädigt",
+      "Sicherheitscode Fahrzeugschein kaputt",
+      "Sicherheitscode freirubbeln beschädigt",
+    ],
+    sources: [
+      { label: "Fahrzeug-Zulassungsverordnung (FZV), § 21 Sicherheitscodes", href: `${FZV}/__21.html` },
+      { label: "FZV, § 12 Kennzeichen und Stempelplakette", href: `${FZV}/__12.html` },
+      { label: "FZV, § 14 Zulassungsbescheinigung Teil II", href: `${FZV}/__14.html` },
+      { label: "FZV, § 16 Außerbetriebsetzung, Wiederzulassung", href: `${FZV}/__16.html` },
+      { label: "FZV, § 20 Antrag", href: `${FZV}/__20.html` },
+      { label: "FZV, § 24 Antrag auf Außerbetriebsetzung", href: `${FZV}/__24.html` },
+      { label: "FZV, § 26 Gemeinsame Regelungen für die Zulassung", href: `${FZV}/__26.html` },
+      { label: "FZV, Anlage 5 (Stempelplakette)", href: `${FZV}/anlage_5.html` },
+      { label: "FZV, Anlage 6 (Zulassungsbescheinigung Teil I)", href: `${FZV}/anlage_6.html` },
+      { label: "FZV, Anlage 8 (Zulassungsbescheinigung Teil II)", href: `${FZV}/anlage_8.html` },
+      { label: "Bundesministerium für Verkehr: Internetbasierte Fahrzeugzulassung (i-Kfz)", href: "https://www.bmv.de/SharedDocs/DE/Artikel/StV/Strassenverkehr/internetbasierte-fahrzeugzulassung.html" },
+      { label: "Landesamt für Bürger- und Ordnungsangelegenheiten Berlin: FAQ Online-Zulassung", href: "https://www.berlin.de/labo/mobilitaet/kfz-zulassung/faq-online-zulassung-908665.php" },
+      { label: "Stadt Karlsruhe: Kennzeichen oder Plaketten bei Beschädigung ersetzen", href: "https://web1.karlsruhe.de/service/Buergerdienste/leistung.php?id=6029037" },
+      { label: "Kraftfahrt-Bundesamt: Digitaler Fahrzeugschein", href: "https://www.kba.de/DE/Themen/ZentraleRegister/iKfz_App/DFZ/dfz_node.html" },
     ],
   },
 ];
