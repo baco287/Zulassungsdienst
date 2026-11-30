@@ -30,6 +30,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/rechner",
     "/rechner/kfz-steuer",
     "/rechner/behoerdengang",
+    "/rechner/zulassungs-check",
     "/vorlagen",
     "/vorlagen/vollmacht-zulassung",
     "/vorlagen/checkliste-zulassung",

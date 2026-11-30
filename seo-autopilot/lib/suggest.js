@@ -43,6 +43,7 @@ const ZUSATZ = {
   '/impressum/': ['lib/site.ts'],
   '/rechner/kfz-steuer/': ['components/KfzSteuerRechner.tsx'],
   '/rechner/behoerdengang/': ['components/BehoerdengangRechner.tsx'],
+  '/rechner/zulassungs-check/': ['components/ZulassungsCheck.tsx', 'lib/zulassungsCheck.ts'],
 };
 const TYP_NAME = { recht: 'Rechtsseite', rechner: 'Rechner', vorlage: 'Vorlage', hub: 'Übersichtsseite' };
 // Seitentypen, deren Texte für viele Seiten gemeinsam in einer Datenquelle stehen (dort den Eintrag der Seite suchen)

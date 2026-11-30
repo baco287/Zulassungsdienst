@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Calculator, Scale, Sparkles } from "lucide-react";
+import { Calculator, ClipboardCheck, Scale, Sparkles } from "lucide-react";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import CTASection from "@/components/CTASection";
 import Reveal from "@/components/Reveal";
@@ -8,10 +8,17 @@ import Reveal from "@/components/Reveal";
 export const metadata: Metadata = {
   title: "Rechner & Tools rund um die Kfz-Zulassung",
   description:
-    "Kostenlose Rechner rund ums Auto: Kfz-Steuer berechnen und die wahren Kosten des Behördengangs ermitteln – ohne Anmeldung, direkt im Browser.",
+    "Kostenlose Tools rund um die Kfz-Zulassung: Zulassungs-Check, Kfz-Steuer-Rechner und Behördengang-Rechner – ohne Anmeldung, direkt im Browser.",
 };
 
 const tools = [
+  {
+    href: "/rechner/zulassungs-check/",
+    icon: ClipboardCheck,
+    title: "Zulassungs-Check",
+    text: "Wenige Fragen beantworten: passender Vorgang, Unterlagen für Ihren Fall und ob Sie ihn selbst online über i-Kfz erledigen können.",
+    cta: "Check starten",
+  },
   {
     href: "/rechner/kfz-steuer/",
     icon: Calculator,
