@@ -173,10 +173,31 @@ export default async function KennzeichenDetail({ params }: { params: Promise<{ 
         </div>
 
         <p className="text-xs text-ink-500">
-          Quelle zur Bedeutung des Kürzels:{" "}
-          <a href={k.quelle} target="_blank" rel="noopener noreferrer" className="break-all underline">
-            {k.quelle}
-          </a>
+          {/kba\.de$/.test(new URL(k.quelle).hostname) ? (
+            <>
+              Zuordnung des Kürzels zum Zulassungsbezirk:{" "}
+              <a href={k.quelle} target="_blank" rel="noopener noreferrer" className="underline">
+                Kraftfahrt-Bundesamt, „Kfz-Kennzeichen und auslaufende Kennzeichen in Deutschland“
+              </a>{" "}
+              (amtliches Verzeichnis).
+            </>
+          ) : (
+            <>
+              Quelle zur Bedeutung des Kürzels:{" "}
+              <a href={k.quelle} target="_blank" rel="noopener noreferrer" className="break-all underline">
+                {k.quelle}
+              </a>
+            </>
+          )}
+          {k.quelleErlaeuterung && (
+            <>
+              {" "}
+              Die Erläuterung zur Geschichte des Kürzels stammt aus:{" "}
+              <a href={k.quelleErlaeuterung} target="_blank" rel="noopener noreferrer" className="break-all underline">
+                {k.quelleErlaeuterung}
+              </a>
+            </>
+          )}
         </p>
       </div>
 

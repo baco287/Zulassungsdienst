@@ -96,7 +96,8 @@ export function kennzeichenIndexable(k: KennzeichenEintrag): boolean {
   const mehrwert =
     k.stellen.length >= 2 ||
     /Altkennzeichen|wieder erhältlich|vergeben|auch im|und Landkreis/i.test(k.hinweis ?? "");
-  return isOfficial(k.quelle) && k.stellen.every(stelleIndexable) && mehrwert;
+  // Jede ausgebende Stelle muss die Zuordnung offiziell belegen – nicht nur die erste.
+  return isOfficial(k.quelle) && k.quellen.every(isOfficial) && k.stellen.every(stelleIndexable) && mehrwert;
 }
 
 /**

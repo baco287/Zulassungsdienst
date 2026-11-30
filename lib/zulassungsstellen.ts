@@ -37,7 +37,13 @@ export interface Standort {
 export interface KuerzelInfo {
   code: string;
   bedeutung: string;
+  /** Beleg der Zuordnung Kürzel → Zulassungsbezirk (amtliches KBA-Verzeichnis oder Behördenseite). */
   quelle: string;
+  /**
+   * Quelle der Erläuterung in Klammern (z. B. „Altkennzeichen, seit 2012 wieder erhältlich“), wenn sie
+   * nicht aus `quelle` stammt. Das KBA-Verzeichnis belegt nur die Zuordnung, nicht die Vorgeschichte.
+   */
+  quelleErlaeuterung?: string;
 }
 
 export interface Zulassungsstelle {
@@ -109,6 +115,10 @@ export interface KennzeichenEintrag {
   /** Erläuterung (wer vergibt, Altkennzeichen …) oder null. */
   hinweis: string | null;
   quelle: string;
+  /** Quelle der Erläuterung (`hinweis`), falls abweichend von `quelle`. */
+  quelleErlaeuterung: string | null;
+  /** Belege der Zuordnung je ausgebender Stelle (für das Index-Gate: alle müssen offiziell sein). */
+  quellen: string[];
   stellen: Zulassungsstelle[];
 }
 
@@ -142,9 +152,10 @@ export const kennzeichen: KennzeichenEintrag[] = (() => {
       const entry = map.get(code);
       if (entry) {
         if (!entry.stellen.includes(z)) entry.stellen.push(z);
+        entry.quellen.push(k.quelle);
       } else {
         const { name, hinweis } = splitBedeutung(k.bedeutung);
-        map.set(code, { code, slug: kennzeichenSlug(code), bedeutung: k.bedeutung, name, hinweis, quelle: k.quelle, stellen: [z] });
+        map.set(code, { code, slug: kennzeichenSlug(code), bedeutung: k.bedeutung, name, hinweis, quelle: k.quelle, quelleErlaeuterung: (hinweis && k.quelleErlaeuterung) || null, quellen: [k.quelle], stellen: [z] });
       }
     }
   }
