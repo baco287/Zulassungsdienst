@@ -40,7 +40,7 @@ export const faqItems: FaqItem[] = [
   {
     question: "Wann kommen meine Kennzeichen?",
     answer:
-      `${KENNZEICHEN_HINWEIS.text} ${KENNZEICHEN_HINWEIS.eilig} Behalten Sie Ihr bisheriges Kennzeichen, brauchen Sie keine neuen Schilder.`,
+      `${KENNZEICHEN_HINWEIS.text} ${KENNZEICHEN_HINWEIS.eilig}`,
     category: "ablauf",
   },
   {

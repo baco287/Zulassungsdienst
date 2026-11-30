@@ -121,26 +121,33 @@ export const DAUER_UEBERSICHT = `Bearbeitung meist ${ZEIT.zulassung}, neue Kennz
 }`;
 
 /**
- * Hinweis „schnelle Bearbeitung, aber Kennzeichen brauchen Postlaufzeit“.
- * Überall dort einsetzen, wo Kunden neue Kennzeichenschilder mitbestellen können –
- * damit niemand aus der kurzen Bearbeitungszeit schließt, sofort fahren zu können.
+ * Hinweis „Wann kann ich losfahren?“: Mit vorhandenen Schildern sofort nach der
+ * Zulassung; nur neue Schilder, die bei uns mitbestellt werden, brauchen die
+ * Postlaufzeit (Vorgabe des Betreibers, 30.11.2026). Überall dort einsetzen, wo
+ * Kunden neue Kennzeichenschilder mitbestellen können – damit niemand die
+ * Postlaufzeit für den Normalfall hält und niemand mit bestellten Schildern zu
+ * früh plant.
  */
 const hinweisBedingung = `Die Bearbeitungszeit gilt ${ZEIT.bezug}, innerhalb unserer Servicezeiten.`;
 const hinweisFahren = "Fahren dürfen Sie erst, wenn die Kennzeichenschilder am Fahrzeug montiert sind.";
+const hinweisVorhanden =
+  "Haben Sie schon Schilder – etwa Ihre bisherigen bei einer Ummeldung –, bringen Sie sie nach der Zulassung an und fahren sofort los.";
 
 export const KENNZEICHEN_HINWEIS = {
-  title: "Gut zu wissen: Kennzeichen kommen per Post",
+  title: "Gut zu wissen: Wann Sie losfahren können",
   /** Ein Satz für Karten, Formularzeilen und Listen. */
-  kurz: `Neue Kennzeichenschilder kommen per Post – meist in ${ZEIT.kennzeichenDativ}.`,
+  kurz: `Mit vorhandenen Kennzeichenschildern fahren Sie direkt nach der Zulassung los. Neue Schilder, die Sie bei uns mitbestellen, kommen per Post – meist in ${ZEIT.kennzeichenDativ}.`,
   /** Ab wann die Bearbeitungszeit läuft. */
   bedingung: hinweisBedingung,
   /** Ohne Schilder keine Fahrt – der eigentliche Grund für den Hinweis. */
   fahren: hinweisFahren,
+  /** Mit vorhandenen Schildern geht es sofort los – die Postlaufzeit betrifft nur neue Schilder. */
+  vorhanden: hinweisVorhanden,
   /** Ausweg, wenn es eilt. */
   eilig:
     "Wenn es eilt: Mit Ihrer zugeteilten Kennzeichen-Kombination können Sie die Schilder auch direkt bei einem Schildermacher in Ihrer Nähe prägen lassen.",
   /** Alles in einem Absatz, für Fließtext und FAQ. */
-  text: `Die Bearbeitung dauert meist ${ZEIT.zulassung}. Neue Kennzeichenschilder, die Sie bei uns mitbestellen, kommen per Post – das dauert in der Regel ${ZEIT.kennzeichen}. ${hinweisFahren} ${hinweisBedingung}`,
+  text: `Die Bearbeitung dauert meist ${ZEIT.zulassung}. ${hinweisVorhanden} Neue Kennzeichenschilder, die Sie bei uns mitbestellen, kommen per Post – das dauert in der Regel ${ZEIT.kennzeichen}. ${hinweisFahren} ${hinweisBedingung}`,
 } as const;
 
 /** Vier getrennte Zeitphasen einer Leistung für Infoboxen und strukturierte Daten. */
