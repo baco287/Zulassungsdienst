@@ -363,10 +363,36 @@ export default async function ZulassungsstellePage({ params }: { params: Promise
               ·{" "}
               <Link href="/kfz-zulassung-ohne-eid/" className="font-semibold text-brand-700 underline underline-offset-2">
                 Zulassung ohne eID
+              </Link>{" "}
+              ·{" "}
+              <Link href="/rechner/zulassungs-check/" className="font-semibold text-brand-700 underline underline-offset-2">
+                Zulassungs-Check: Geht es bei mir online?
               </Link>
             </p>
           </section>
         </Reveal>
+
+        <section aria-labelledby="hilfe-titel">
+          <h2 id="hilfe-titel" className="font-display text-xl font-bold text-ink-900">
+            Häufige Fragen vor dem Behördengang
+          </h2>
+          <ul className="mt-4 grid gap-x-6 gap-y-2 sm:grid-cols-2">
+            {[
+              ["/ratgeber/kein-termin-zulassungsstelle/", "Kein Termin frei – welche Wege es trotzdem gibt"],
+              ["/ratgeber/wie-lange-dauert-eine-kfz-zulassung/", "Wie lange dauert eine Kfz-Zulassung?"],
+              ["/ratgeber/zulassungsstelle-samstag-geoeffnet/", "Welche Zulassungsstellen samstags geöffnet haben"],
+              ["/ratgeber/auto-anmelden-unterlagen/", "Welche Unterlagen Sie brauchen"],
+              ["/ratgeber/was-kostet-eine-kfz-zulassung/", "Was die Zulassung kostet"],
+              ["/ratgeber/auto-anmelden-ohne-tuev/", "Auto anmelden mit abgelaufener HU"],
+            ].map(([href, label]) => (
+              <li key={href}>
+                <Link href={href} className="text-brand-700 underline underline-offset-2">
+                  {label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
 
         <Reveal>
           <section id="vorgaenge" className="scroll-mt-24">

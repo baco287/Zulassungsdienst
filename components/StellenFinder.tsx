@@ -190,6 +190,11 @@ export default function StellenFinder({
             </li>
           )}
           <li>
+            <Link href="/rechner/zulassungs-check/" className="link">
+              Zulassungs-Check: Vorgang, Unterlagen und ob es selbst online geht
+            </Link>
+          </li>
+          <li>
             <Link href={`${SEITE.pfad}#ort=${encodeURIComponent(b.name)}`} className="link">
               Wunschkennzeichen für {codes[0]} finden
             </Link>

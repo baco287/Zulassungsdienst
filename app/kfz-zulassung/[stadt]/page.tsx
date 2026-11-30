@@ -20,7 +20,7 @@ import { fitTitle } from "@/lib/seo";
 import Haken from "@/components/ui/Haken";
 
 const cityServices = ["neuzulassung", "ummeldung", "halterwechsel", "abmeldung"];
-const cityGuides = ["was-kostet-eine-kfz-zulassung", "auto-anmelden-unterlagen", "kennzeichen-mitnehmen"];
+const cityGuides = ["was-kostet-eine-kfz-zulassung", "auto-anmelden-unterlagen", "wie-lange-dauert-eine-kfz-zulassung", "kennzeichen-mitnehmen"];
 
 export function generateStaticParams() {
   return cities.map((c) => ({ stadt: c.slug }));
