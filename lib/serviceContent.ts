@@ -17,8 +17,13 @@ export interface ContentSection {
   paragraphs: string[];
   /** Optionale Aufzählung, wird nach den Absätzen gerendert. */
   list?: string[];
-  /** Optionale Tabelle (z. B. Gebührenübersicht), wird nach der Liste gerendert. */
-  table?: { headers: string[]; rows: string[][] };
+  /**
+   * Optionale Tabelle (z. B. Gebührenübersicht), wird nach der Liste gerendert.
+   * `rowLinks` verlinkt optional die erste Zelle jeder Zeile (gleiche Reihenfolge wie `rows`).
+   */
+  table?: { headers: string[]; rows: string[][]; rowLinks?: (string | null)[] };
+  /** Optionale interne Weiterlesen-Links, werden nach der Tabelle gerendert. */
+  links?: { href: string; label: string }[];
   /** Optionales Anleitungsbild, wird nach der Tabelle gerendert. */
   image?: { src: string; alt: string; caption?: string };
 }
