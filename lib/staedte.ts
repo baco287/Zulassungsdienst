@@ -791,7 +791,7 @@ export const cities: City[] = [
       {
         question: "Kann ich mein Auto in Bochum auch selbst online zulassen?",
         answer:
-          "Ja. Die Stadt Bochum bietet dafür ihre Online-Zulassungsbehörde an; dort lassen sich nach Angaben der Stadt alle gängigen Fahrzeug-Zulassungen und -Abmeldungen von zu Hause beantragen. Wer den Online-Antrag nicht selbst stellen möchte, beauftragt uns: Sie senden Fotos der Unterlagen und erteilen eine digitale Vollmacht, den Antrag bei der Behörde stellen wir.",
+          "Ja. Die Stadt Bochum bietet dafür ein eigenes Online-Portal für die Kfz-Zulassung an; dort lassen sich nach Angaben der Stadt alle gängigen Fahrzeug-Zulassungen und -Abmeldungen von zu Hause beantragen. Wer den Online-Antrag nicht selbst stellen möchte, beauftragt uns: Sie senden Fotos der Unterlagen und erteilen eine digitale Vollmacht, den Antrag bei der Behörde stellen wir.",
       },
       {
         question: "Wie komme ich an ein BO-Wunschkennzeichen?",
