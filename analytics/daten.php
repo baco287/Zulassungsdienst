@@ -288,12 +288,20 @@ try {
     foreach (alle($pdo, "SELECT step, COUNT(*) AS n FROM events WHERE event = 'order_abandon' AND $W GROUP BY step", $p) as $r) {
         $abandonByStep[(int) $r['step']] = (int) $r['n'];
     }
-    $errReason = $errField = $errStep = [];
-    $fehlerRows = alle($pdo, "SELECT event, step, meta FROM events WHERE event IN ('order_error','order_step_error') AND $W", $p);
+    $errReason = $errField = $errStep = $errLetzte = [];
+    $fehlerRows = alle($pdo, "SELECT event, step, meta, path, device, created_at FROM events
+                              WHERE event IN ('order_error','order_step_error') AND $W ORDER BY id DESC", $p);
     foreach ($fehlerRows as $r) {
         $m = meta($r['meta']);
-        zaehle($errReason, ($r['event'] === 'order_step_error' ? 'Eingabe unvollständig' : 'Absenden: ') .
-            ($r['event'] === 'order_error' ? (string) ($m['reason'] ?? 'unbekannt') : ''));
+        $unlesbar = $r['event'] === 'order_step_error' && ($m['reason'] ?? '') === 'datei_unlesbar';
+        if ($r['event'] === 'order_error') {
+            // Nachgereichte Unterlagen (/unterlagen/) getrennt vom Auftrags-Assistenten ausweisen.
+            $grund = (str_starts_with((string) $r['path'], '/unterlagen/') ? 'Unterlagen senden: ' : 'Absenden: ')
+                . (string) ($m['reason'] ?? 'unbekannt');
+        } else {
+            $grund = $unlesbar ? 'Datei nicht lesbar' : 'Eingabe unvollständig';
+        }
+        zaehle($errReason, $grund);
         foreach (explode(',', (string) ($m['fields'] ?? '')) as $feld) {
             if ($feld !== '') {
                 zaehle($errField, $feld);
@@ -302,8 +310,23 @@ try {
         if ((int) $r['step'] > 0) {
             zaehle($errStep, 'Schritt ' . (int) $r['step']);
         }
+        // Die letzten gescheiterten Versuche mit den technischen Angaben (Dateien, Dauer,
+        // Meldung des Browsers) – damit sich die Ursache ohne Blick in einzelne Sessions zeigt.
+        if (($r['event'] === 'order_error' || $unlesbar) && count($errLetzte) < 10) {
+            $errLetzte[] = [
+                'at'     => iso($r['created_at']),
+                'grund'  => $grund,
+                'path'   => (string) $r['path'],
+                'device' => (string) $r['device'],
+                'files'  => isset($m['files']) ? (int) $m['files'] : null,
+                'mb'     => isset($m['mb']) ? (float) $m['mb'] : null,
+                'ms'     => isset($m['ms']) ? (int) $m['ms'] : null,
+                'code'   => isset($m['code']) ? (int) $m['code'] : null,
+                'msg'    => (string) ($m['msg'] ?? ''),
+            ];
+        }
     }
-    $orderErrors = ['total' => count($fehlerRows), 'byReason' => $errReason, 'byField' => topN($errField, 12), 'byStep' => $errStep];
+    $orderErrors = ['total' => count($fehlerRows), 'byReason' => $errReason, 'byField' => topN($errField, 12), 'byStep' => $errStep, 'recent' => $errLetzte];
     $orderByDevice = alle($pdo, "SELECT event, device, COUNT(*) AS cnt FROM events
             WHERE event IN ('order_start','order_submit_attempt','order_error','order_confirmed_server') AND $W
             GROUP BY event, device", $p);

@@ -483,7 +483,17 @@ const DEVICE_LABELS = { mobile: 'Smartphone', desktop: 'Desktop', tablet: 'Table
 const CONTACT_LABELS = { whatsapp: 'WhatsApp', tel: 'Anruf (tel:)', mail: 'E-Mail' };
 const STEP_LABELS = { 1: 'Service wählen', 2: 'Ihre Angaben', 3: 'Unterlagen', 4: 'Abschließen' };
 const FIELD_LABELS = { serviceSlug: 'Leistung', service: 'Leistung', name: 'Name', email: 'E-Mail', phone: 'Telefon', contact: 'Kontaktweg (E-Mail oder Telefon)', zip: 'PLZ', city: 'Ort', vehicle: 'Fahrzeug', message: 'Nachricht', consent: 'Einwilligung', dateien: 'Unterlagen', audience: 'Kundentyp' };
-const REASON_LABELS = { validierung: 'Eingabe unvollständig', server: 'Server hat abgelehnt', netz: 'Keine Verbindung', vorschau: 'Vorschau ohne Versand', unbestaetigt: 'Eingang nicht bestätigt' };
+const REASON_LABELS = { validierung: 'Eingabe unvollständig', server: 'Server hat abgelehnt', netz: 'Nicht beim Server angekommen', antwort: 'Server antwortet unerwartet', vorschau: 'Vorschau ohne Versand', unbestaetigt: 'Eingang nicht bestätigt', datei_unlesbar: 'Datei nicht lesbar' };
+// Technische Angaben eines gescheiterten Versands (lib/order.ts, SubmitDiagnose): Dateien, Dauer, HTTP-Status, Meldung des Browsers.
+function diagText(m) {
+  if (!m) return '';
+  return [
+    m.files != null ? (+m.files ? `${fmtNum(m.files)} Datei(en)${m.mb != null ? ' · ' + Number(m.mb).toLocaleString('de-DE', { maximumFractionDigits: 1 }) + ' MB' : ''}` : 'ohne Dateien') : '',
+    m.ms != null ? 'nach ' + fmtMs(m.ms) : '',
+    m.code ? 'HTTP ' + m.code : '',
+    m.msg ? '„' + m.msg + '“' : '',
+  ].filter(Boolean).join(' · ');
+}
 const serviceLabel = s => s ? s.replace(/-/g, ' ').replace(/^./, c => c.toUpperCase()) : '—';
 
 // Stufen (identisch zu KZP_STAGE_SQL in api/analytics-lib.php)
@@ -927,7 +937,8 @@ function renderAssistent(d, m, ds) {
   document.getElementById('asErrSub').textContent = `${fmtNum(oe.total)} Eingabe-Hürden in ${state.days} Tagen`;
   document.getElementById('asErrors').innerHTML = `<p class="hint" style="margin-bottom:6px;">Assistent verlassen in …</p>${barList(ab, C.amber, { empty: 'Keine Abbrüche' })}
     <p class="hint" style="margin:14px 0 6px;">Unvollständige oder abgelehnte Felder</p>${barList(oe.byField, C.red, { labelMap: FIELD_LABELS, empty: 'Keine Feldfehler' })}
-    <p class="hint" style="margin:14px 0 6px;">Nach Grund</p>${barList(Object.fromEntries(Object.entries(oe.byReason || {}).map(([k, v]) => [k.replace(/^Absenden: (.*)$/, (_, r) => 'Absenden: ' + (REASON_LABELS[r] || r)), v])), C.blue, { empty: '—' })}`;
+    <p class="hint" style="margin:14px 0 6px;">Nach Grund</p>${barList(Object.fromEntries(Object.entries(oe.byReason || {}).map(([k, v]) => [reasonLabel(k), v])), C.blue, { empty: '—' })}
+    ${(oe.recent || []).length ? `<p class="hint" style="margin:14px 0 6px;">Letzte gescheiterte Versuche</p><ul class="list">${oe.recent.map(r => `<li style="display:block;white-space:normal;"><span style="color:var(--text);">${esc(new Date(r.at).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }))} · ${esc(reasonLabel(r.grund))} · ${esc(DEVICE_LABELS[r.device] || r.device || 'Gerät unbekannt')}</span><br><span class="hint">${esc(diagText(r) || 'ohne technische Angaben (damals noch nicht erfasst)')}</span></li>`).join('')}</ul>` : ''}`;
 
   const obd = d.orderByDevice || []; const devs = [...new Set(obd.map(r => r.device).filter(Boolean))];
   const evs = [['order_start', 'Begonnen'], ['order_submit_attempt', 'Absenden geklickt'], ['order_error', 'Absendefehler'], ['order_confirmed_server', 'Zugestellt']];
@@ -1072,6 +1083,8 @@ function eventColor(ev) {
   if (ev.startsWith('order_')) return '#B8A1FF';
   return C.amber;
 }
+// „Absenden: netz“ / „Unterlagen senden: antwort“ aus daten.php in Klartext.
+function reasonLabel(k) { return String(k || '').replace(/^(Absenden|Unterlagen senden): (.*)$/, (_, a, r) => a + ': ' + (REASON_LABELS[r] || r)); }
 function describeEvent(ev) {
   let m = null; if (ev.meta) { try { m = JSON.parse(ev.meta); } catch (_) { m = null; } } if (!m || typeof m !== 'object') m = {};
   const sv = ev.service ? serviceLabel(ev.service) : '';
@@ -1087,10 +1100,10 @@ function describeEvent(ev) {
     case 'tool_used': parts.push(m.tool || ''); break;
     case 'order_start': parts.push(sv); break;
     case 'order_step': parts.push(`Schritt ${ev.step} · ${STEP_LABELS[ev.step] || ''}`, sv); break;
-    case 'order_step_error': parts.push(`Schritt ${ev.step}`, m.fields ? 'Felder: ' + String(m.fields).split(',').map(f => FIELD_LABELS[f] || f).join(', ') : ''); break;
+    case 'order_step_error': parts.push(+ev.step ? `Schritt ${ev.step}` : '', m.reason ? (REASON_LABELS[m.reason] || m.reason) : '', m.fields ? 'Felder: ' + String(m.fields).split(',').map(f => FIELD_LABELS[f] || f).join(', ') : '', m.reason ? diagText(m) : ''); break;
     case 'order_abandon': parts.push(`in Schritt ${ev.step} · ${STEP_LABELS[ev.step] || ''}`); break;
-    case 'order_submit_attempt': parts.push(sv); break;
-    case 'order_error': parts.push(REASON_LABELS[m.reason] || m.reason || '', m.fields ? 'Feld: ' + String(m.fields).split(',').map(f => FIELD_LABELS[f] || f).join(', ') : ''); break;
+    case 'order_submit_attempt': parts.push(sv, m.files != null ? diagText({ files: m.files, mb: m.mb }) : ''); break;
+    case 'order_error': parts.push(REASON_LABELS[m.reason] || m.reason || '', m.fields ? 'Feld: ' + String(m.fields).split(',').map(f => FIELD_LABELS[f] || f).join(', ') : '', diagText(m)); break;
     case 'order_submitted': case 'documents_uploaded': parts.push(sv, m.method || ''); break;
     case 'order_confirmed_server': parts.push(sv, m.audience === 'gewerbe' ? 'Gewerbe' : 'Privat', +m.files ? m.files + ' Datei(en)' : 'ohne Dateien'); break;
     case 'documents_confirmed_server': parts.push(+m.files ? m.files + ' Datei(en)' : ''); break;
