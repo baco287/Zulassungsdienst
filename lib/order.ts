@@ -37,6 +37,23 @@ export const UPLOAD_LIMITS = {
 
 export type SubmitKind = "auftrag" | "unterlagen";
 
+/**
+ * Technische Angaben zu einem gescheiterten Versand – für die eigene Auswertung.
+ * Enthält nie Formularinhalte oder Dateinamen, nur Zahlen und die Meldung des Browsers.
+ */
+export interface SubmitDiagnose {
+  /** Anzahl der angehängten Dateien. */
+  files: number;
+  /** Gesamtgröße der Dateien in MB (eine Nachkommastelle). */
+  mb: number;
+  /** Zeit vom Absenden bis zum Fehler in Millisekunden – sofort gescheitert oder mitten im Upload? */
+  ms: number;
+  /** HTTP-Statuscode, falls der Server überhaupt geantwortet hat. */
+  code?: number;
+  /** Meldung des Browsers, z. B. „TypeError: Failed to fetch“. */
+  msg?: string;
+}
+
 export interface SubmitResult {
   ok: boolean;
   /** Referenznummer, z. B. "KZP-20261120-A7F3". Nur bei ok: true. */
@@ -46,8 +63,17 @@ export interface SubmitResult {
   field?: string;
   /** true = Zustellung fehlgeschlagen, Fallback-Kanäle anbieten. */
   fallback?: boolean;
-  /** Grund eines Fehlschlags für die Analyse (keine Inhalte). */
-  reason?: "vorschau" | "server" | "unbestaetigt" | "netz";
+  /**
+   * Grund eines Fehlschlags für die Analyse (keine Inhalte).
+   *   netz          – die Anfrage kam nicht beim Server an (Verbindung, abgebrochener Upload,
+   *                   Datei vom Gerät nicht mehr lesbar)
+   *   antwort       – der Server hat geantwortet, aber nicht mit JSON (z. B. Fehlerseite des Hosters)
+   *   unbestaetigt  – JSON ohne Bestätigung
+   *   server        – der Server hat die Anfrage mit einer Meldung abgelehnt
+   */
+  reason?: "vorschau" | "server" | "unbestaetigt" | "netz" | "antwort";
+  /** Nur bei Fehlschlägen: technische Angaben für die Auswertung. */
+  diagnose?: SubmitDiagnose;
 }
 
 /** Menschenlesbare Zusammenfassung – für WhatsApp, mailto und die Kopieren-Funktion. */
@@ -123,6 +149,58 @@ export function formatBytes(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1).replace(".", ",")} MB`;
 }
 
+/** Anzahl und Gesamtgröße (MB, eine Nachkommastelle) – für die Auswertung, ohne Dateinamen. */
+export function dateiAngaben(files: File[]): { files: number; mb: number } {
+  const bytes = files.reduce((sum, f) => sum + f.size, 0);
+  return { files: files.length, mb: Math.round((bytes / (1024 * 1024)) * 10) / 10 };
+}
+
+/** Meldung eines Browserfehlers in Kurzform, z. B. „TypeError: Failed to fetch“. */
+export function fehlerText(e: unknown): string {
+  const name = e instanceof Error || e instanceof DOMException ? e.name : "";
+  const text = e instanceof Error || e instanceof DOMException ? e.message : String(e ?? "");
+  return [name, text].filter(Boolean).join(": ").replace(/\s+/g, " ").trim().slice(0, 140) || "unbekannt";
+}
+
+/** So lange darf das Einlesen einer Auswahl dauern (Dateien aus der Cloud laden erst nach). */
+const LESE_FRIST_MS = 45_000;
+
+function lesen(file: File): Promise<ArrayBuffer> {
+  if (typeof file.arrayBuffer === "function") return file.arrayBuffer();
+  // Ältere Browser (Safari vor 14.1) kennen File.arrayBuffer() nicht.
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result as ArrayBuffer);
+    reader.onerror = () => reject(reader.error ?? new Error("Datei nicht lesbar"));
+    reader.readAsArrayBuffer(file);
+  });
+}
+
+/**
+ * Kopiert eine ausgewählte Datei in den Arbeitsspeicher des Browsers.
+ *
+ * Hintergrund (Fall vom 29.11.2026): Das Formular hielt bisher nur den Verweis auf die Datei
+ * des Geräts. Zwischen Auswahl und „Absenden“ vergehen Minuten; kann das Handy die Datei dann
+ * nicht mehr lesen (Foto aus der Cloud, geänderte Datei, Seite lag im Hintergrund), scheitert
+ * der ganze Versand sofort – und zwar erst beim Absenden. Mit der Kopie hängt der Versand nicht
+ * mehr vom Gerät ab, und eine nicht lesbare Datei fällt schon bei der Auswahl auf.
+ *
+ * Wirft, wenn die Datei nicht (vollständig) gelesen werden kann.
+ */
+export async function imSpeicherHalten(file: File): Promise<File> {
+  let frist: ReturnType<typeof setTimeout> | undefined;
+  const zuLangsam = new Promise<never>((_, reject) => {
+    frist = setTimeout(() => reject(new Error("Zeitüberschreitung beim Einlesen")), LESE_FRIST_MS);
+  });
+  try {
+    const daten = await Promise.race([lesen(file), zuLangsam]);
+    if (daten.byteLength === 0 && file.size > 0) throw new Error("Datei leer gelesen");
+    return new File([daten], file.name, { type: file.type, lastModified: file.lastModified });
+  } finally {
+    clearTimeout(frist);
+  }
+}
+
 interface SubmitInput {
   kind: SubmitKind;
   values: OrderRequest;
@@ -179,41 +257,73 @@ export async function submitOrder({
   }
   for (const file of files) body.append("dateien[]", file, file.name);
 
-  try {
-    const response = await fetch(ENDPOINT, { method: "POST", body });
-    const data = (await response.json()) as SubmitResult;
+  // Für die Auswertung: Was war angehängt, wie lange lief der Versuch, was meldete der Browser?
+  const beginn = Date.now();
+  const diagnose = (extra: Partial<SubmitDiagnose> = {}): SubmitDiagnose => ({
+    ...dateiAngaben(files),
+    ms: Date.now() - beginn,
+    ...extra,
+  });
 
-    // „Gesendet“ nur bei ausdrücklicher Bestätigung: HTTP 2xx UND ok === true UND eine
-    // Referenznummer. auftrag.php meldet ok erst, nachdem der Mailserver die Nachricht angenommen
-    // hat. HTTP 200 allein (z. B. Fehlerseite des Hosters) zählt nicht.
-    if (response.ok && data.ok === true && typeof data.reference === "string" && data.reference !== "") {
-      return { ok: true, reference: data.reference };
-    }
-    if (response.ok) {
-      return {
-        ok: false,
-        fallback: true,
-        error: "Der Server hat den Eingang nicht bestätigt.",
-        reason: "unbestaetigt",
-      };
-    }
-    // Feldfehler (422/413/415) sind korrigierbar – kein Fallback anbieten,
-    // sonst umgeht der Kunde die Prüfung statt die Eingabe zu berichtigen.
-    const correctable = response.status >= 400 && response.status < 500;
-    return {
-      ok: false,
-      error: data.error ?? "Die Anfrage konnte nicht übermittelt werden.",
-      field: data.field,
-      fallback: !correctable,
-      reason: "server",
-    };
-  } catch {
-    // Netzfehler, CORS, kein PHP: Kunde darf nicht im Nichts landen.
+  let response: Response;
+  try {
+    response = await fetch(ENDPOINT, { method: "POST", body });
+  } catch (e) {
+    // Die Anfrage kam nicht an: Netzfehler, abgebrochener Upload, Datei nicht lesbar.
+    // Der Kunde darf nicht im Nichts landen.
     return {
       ok: false,
       fallback: true,
       error: "Die Verbindung zum Server kam nicht zustande.",
       reason: "netz",
+      diagnose: diagnose({ msg: fehlerText(e) }),
     };
   }
+
+  // Der Server hat geantwortet. Ist die Antwort kein JSON (Fehlerseite des Hosters, kein PHP,
+  // abgebrochene Antwort), ist das ein anderer Fall als „keine Verbindung“ – getrennt erfassen.
+  let data: SubmitResult | null = null;
+  let leseFehler = "";
+  try {
+    const roh: unknown = await response.json();
+    if (roh !== null && typeof roh === "object") data = roh as SubmitResult;
+  } catch (e) {
+    leseFehler = fehlerText(e);
+  }
+  if (!data) {
+    return {
+      ok: false,
+      fallback: true,
+      error: "Der Server hat nicht wie erwartet geantwortet.",
+      reason: "antwort",
+      diagnose: diagnose({ code: response.status, msg: leseFehler || "Antwort ohne Inhalt" }),
+    };
+  }
+
+  // „Gesendet“ nur bei ausdrücklicher Bestätigung: HTTP 2xx UND ok === true UND eine
+  // Referenznummer. auftrag.php meldet ok erst, nachdem der Mailserver die Nachricht angenommen
+  // hat. HTTP 200 allein (z. B. Fehlerseite des Hosters) zählt nicht.
+  if (response.ok && data.ok === true && typeof data.reference === "string" && data.reference !== "") {
+    return { ok: true, reference: data.reference };
+  }
+  if (response.ok) {
+    return {
+      ok: false,
+      fallback: true,
+      error: "Der Server hat den Eingang nicht bestätigt.",
+      reason: "unbestaetigt",
+      diagnose: diagnose({ code: response.status }),
+    };
+  }
+  // Feldfehler (422/413/415) sind korrigierbar – kein Fallback anbieten,
+  // sonst umgeht der Kunde die Prüfung statt die Eingabe zu berichtigen.
+  const correctable = response.status >= 400 && response.status < 500;
+  return {
+    ok: false,
+    error: typeof data.error === "string" && data.error !== "" ? data.error : "Die Anfrage konnte nicht übermittelt werden.",
+    field: typeof data.field === "string" ? data.field : undefined,
+    fallback: !correctable,
+    reason: "server",
+    diagnose: diagnose({ code: response.status }),
+  };
 }

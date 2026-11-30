@@ -59,7 +59,8 @@ const KZP_LETZTER_SCHRITT = 4;
  */
 const KZP_STAGE_SQL = "MAX(CASE
     WHEN event IN ('order_confirmed_server','order_submitted') THEN 8
-    WHEN event IN ('order_submit_attempt','order_error','order_failed_server') THEN 7
+    WHEN event IN ('order_submit_attempt','order_failed_server')
+         OR (event = 'order_error' AND path NOT LIKE '/unterlagen/%') THEN 7
     WHEN event = 'order_step' AND step >= " . KZP_LETZTER_SCHRITT . " THEN 6
     WHEN event IN ('order_start','order_step','order_step_error','order_abandon') THEN 5
     WHEN event = 'page_view' AND path LIKE '/auftrag/%' THEN 4
@@ -170,6 +171,9 @@ function kzp_suspicious(string $s): bool
 const KZP_META_KEYS = [
     'position' => 40, 'id' => 60, 'method' => 40, 'value' => 40, 'tool' => 40, 'type' => 20, 'page' => 80,
     'reason' => 40, 'fields' => 120, 'kind' => 20, 'audience' => 20, 'files' => 5, 'code' => 5,
+    // Diagnose eines gescheiterten Versands (lib/order.ts, SubmitDiagnose): Größe der Dateien in MB
+    // und Dauer bis zum Fehler in Millisekunden; dazu files, code und msg. Nie Dateinamen.
+    'mb' => 6, 'ms' => 7,
     'dur' => 7, 'scroll' => 3, 'load' => 6,
     'msg' => 140, 'src' => 40, 'line' => 7,
     'bezirk' => 80, 'modus' => 20, 'quelle' => 12, 'n' => 3,

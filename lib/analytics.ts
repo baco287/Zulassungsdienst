@@ -44,16 +44,33 @@ export type AnalyticsEvent =
   | "b2b_inquiry"
   /** Ein Rechner oder Werkzeug wurde benutzt (Ergebnis berechnet, Suche ausgeführt). */
   | "tool_used"
-  /** Assistent: Pflichtangaben eines Schritts fehlen (Eigenschaften: step, fields). */
+  /**
+   * Assistent: Pflichtangaben eines Schritts fehlen (Eigenschaften: step, fields) – oder eine
+   * gewählte Datei ließ sich nicht einlesen (reason: datei_unlesbar, files, mb, msg).
+   */
   | "order_step_error"
-  /** Assistent: „Absenden“ geklickt, alle Angaben vollständig. */
+  /** Assistent: „Absenden“ geklickt, alle Angaben vollständig (files, mb: was angehängt war). */
   | "order_submit_attempt"
-  /** Assistent: Absenden gescheitert (reason: server | netz | vorschau | unbestaetigt, fields). */
+  /**
+   * Absenden gescheitert (reason: server | netz | antwort | vorschau | unbestaetigt, fields).
+   * Dazu die technischen Angaben aus lib/order.ts (SubmitDiagnose): files, mb, ms, code, msg.
+   */
   | "order_error";
 
 export type AnalyticsProps = Partial<Record<(typeof ALLOWED_PROPS)[number], string | number>>;
 
-const ALLOWED_PROPS = ["position", "service", "step", "value", "method", "page", "tool", "reason", "fields"] as const;
+/**
+ * files/mb/ms/code/msg: Diagnose eines gescheiterten Versands – Anzahl und Größe der Dateien,
+ * Dauer bis zum Fehler, HTTP-Status und Meldung des Browsers. Nie Dateinamen oder Inhalte.
+ * Muss zu KZP_META_KEYS in public/api/analytics-lib.php passen.
+ */
+const ALLOWED_PROPS = [
+  "position", "service", "step", "value", "method", "page", "tool", "reason", "fields",
+  "files", "mb", "ms", "code", "msg",
+] as const;
+
+/** Höchstlänge von Textwerten; alles andere 40 Zeichen. */
+const MAX_LAENGE: Partial<Record<(typeof ALLOWED_PROPS)[number], number>> = { fields: 120, msg: 140 };
 
 export const analyticsProvider = (process.env.NEXT_PUBLIC_ANALYTICS_PROVIDER ?? "") as "" | "plausible" | "matomo";
 export const gadsId = process.env.NEXT_PUBLIC_GADS_ID ?? "";
@@ -85,7 +102,7 @@ function sanitize(props?: AnalyticsProps): Record<string, string | number> {
     if (v === undefined) continue;
     if (typeof v === "number") out[key] = v;
     else {
-      const s = String(v).slice(0, key === "fields" ? 120 : 40);
+      const s = String(v).slice(0, MAX_LAENGE[key] ?? 40);
       if (!suspicious(s)) out[key] = s;
     }
   }

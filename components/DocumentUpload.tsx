@@ -1,8 +1,16 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
-import { AlertCircle, FileText, ImageIcon, Paperclip, Trash2 } from "lucide-react";
-import { UPLOAD_LIMITS, formatBytes, validateFiles } from "@/lib/order";
+import { useEffect, useId, useRef, useState } from "react";
+import { AlertCircle, FileText, ImageIcon, Loader2, Paperclip, Trash2 } from "lucide-react";
+import { track } from "@/lib/analytics";
+import {
+  UPLOAD_LIMITS,
+  dateiAngaben,
+  fehlerText,
+  formatBytes,
+  imSpeicherHalten,
+  validateFiles,
+} from "@/lib/order";
 import { DocHintToggle, getDocHint } from "./DocHint";
 
 /**
@@ -12,6 +20,10 @@ import { DocHintToggle, getDocHint } from "./DocHint";
  * eine dauerhaft sichtbare Vorschau auf dem Bildschirm ist im Zweifel
  * unangenehm (Blickschutz am Schreibtisch, Screenshots). Name, Typ und Größe
  * genügen zur Kontrolle, dass die richtige Datei gewählt wurde.
+ *
+ * Jede gewählte Datei wird sofort in den Arbeitsspeicher kopiert (imSpeicherHalten in
+ * lib/order.ts): Der Versand hängt dann nicht mehr davon ab, ob das Gerät die Datei Minuten
+ * später noch lesen kann, und eine nicht lesbare Datei fällt schon hier auf statt beim Absenden.
  */
 
 interface Props {
@@ -23,6 +35,10 @@ interface Props {
   serverError?: string;
   /** Beschriftung der Fläche, je nach Kontext. */
   label?: string;
+  /** Meldet, solange gewählte Dateien noch eingelesen werden – so lange nicht weiter oder absenden. */
+  onBusyChange?: (busy: boolean) => void;
+  /** Schritt des Auftrags-Assistenten (1-basiert) für die Auswertung; ohne Assistent weglassen. */
+  analyseSchritt?: number;
 }
 
 export default function DocumentUpload({
@@ -31,34 +47,84 @@ export default function DocumentUpload({
   checklist,
   serverError,
   label = "Unterlagen hinzufügen",
+  onBusyChange,
+  analyseSchritt,
 }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [reading, setReading] = useState(false);
   const inputId = useId();
   const errorId = `${inputId}-error`;
+
+  // Während des Einlesens kann der Kunde eine andere Datei entfernen – nach dem Einlesen
+  // deshalb an den dann aktuellen Stand anhängen, nicht an den vom Beginn.
+  const aktuell = useRef(files);
+  useEffect(() => {
+    aktuell.current = files;
+  }, [files]);
 
   const totalBytes = files.reduce((sum, f) => sum + f.size, 0);
   const shownError = error ?? serverError ?? null;
 
-  function addFiles(incoming: FileList | null) {
-    if (!incoming || incoming.length === 0) return;
+  function busy(wert: boolean) {
+    setReading(wert);
+    onBusyChange?.(wert);
+  }
 
+  async function addFiles(incoming: FileList | null) {
+    if (!incoming || incoming.length === 0 || reading) return;
+
+    // Sofort als Array festhalten: Das Eingabefeld wird direkt nach dem Aufruf geleert.
     // Doppelte Auswahl (gleicher Name + Größe) still überspringen – passiert
     // leicht, wenn jemand den Dialog zweimal öffnet.
     const known = new Set(files.map((f) => `${f.name}:${f.size}`));
-    const merged = [...files];
+    const neu: File[] = [];
     for (const file of Array.from(incoming)) {
-      if (!known.has(`${file.name}:${file.size}`)) merged.push(file);
+      const key = `${file.name}:${file.size}`;
+      if (known.has(key)) continue;
+      known.add(key);
+      neu.push(file);
     }
+    if (neu.length === 0) return;
 
-    const problem = validateFiles(merged);
+    const problem = validateFiles([...files, ...neu]);
     if (problem) {
       setError(problem);
       return;
     }
     setError(null);
-    onChange(merged);
+
+    busy(true);
+    const kopien: File[] = [];
+    const unlesbar: File[] = [];
+    let meldung = "";
+    for (const file of neu) {
+      try {
+        kopien.push(await imSpeicherHalten(file));
+      } catch (e) {
+        unlesbar.push(file);
+        meldung ||= fehlerText(e);
+      }
+    }
+    busy(false);
+
+    if (kopien.length > 0) onChange([...aktuell.current, ...kopien]);
+    if (unlesbar.length > 0) {
+      // Ohne Dateinamen – nur Anzahl, Größe und die Meldung des Browsers.
+      track("order_step_error", {
+        step: analyseSchritt,
+        fields: "dateien",
+        reason: "datei_unlesbar",
+        ...dateiAngaben(unlesbar),
+        msg: meldung,
+      });
+      setError(
+        unlesbar.length === 1
+          ? `„${unlesbar[0].name}“ konnte nicht geladen werden. Bitte wählen Sie die Datei noch einmal aus – oder senden Sie sie uns per WhatsApp.`
+          : `${unlesbar.length} Dateien konnten nicht geladen werden. Bitte wählen Sie sie noch einmal aus – oder senden Sie sie uns per WhatsApp.`
+      );
+    }
   }
 
   function removeAt(index: number) {
@@ -105,7 +171,7 @@ export default function DocumentUpload({
         onDrop={(e) => {
           e.preventDefault();
           setDragging(false);
-          addFiles(e.dataTransfer.files);
+          void addFiles(e.dataTransfer.files);
         }}
         className={`rounded-lg border-2 px-5 py-6 transition-colors duration-150 ${
           dragging ? "border-navy bg-white" : "border-ink-300 bg-canvas"
@@ -118,9 +184,17 @@ export default function DocumentUpload({
         <button
           type="button"
           onClick={() => inputRef.current?.click()}
+          disabled={reading}
           className="btn btn-secondary mt-4"
         >
-          Dateien auswählen
+          {reading ? (
+            <>
+              <Loader2 className="h-5 w-5 animate-spin" aria-hidden />
+              Dateien werden geladen …
+            </>
+          ) : (
+            "Dateien auswählen"
+          )}
         </button>
         <p className="mt-2 hidden text-sm text-ink-600 sm:block">
           oder Dateien hierher ziehen
@@ -132,7 +206,7 @@ export default function DocumentUpload({
           multiple
           accept={UPLOAD_LIMITS.accept}
           onChange={(e) => {
-            addFiles(e.target.files);
+            void addFiles(e.target.files);
             // Zurücksetzen, damit dieselbe Datei nach dem Entfernen erneut
             // gewählt werden kann (sonst feuert change nicht noch einmal).
             e.target.value = "";

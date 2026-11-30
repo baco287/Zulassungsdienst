@@ -18,6 +18,7 @@ import { dauerKurz, ZEIT } from "@/lib/betrieb";
 import { site, whatsAppLink } from "@/lib/site";
 import {
   buildMessage,
+  dateiAngaben,
   followUpWhatsAppLink,
   mailtoLink,
   submitOrder,
@@ -225,6 +226,8 @@ export default function AuftragForm({ children }: { children?: ReactNode }) {
   const [files, setFiles] = useState<File[]>([]);
   const [errors, setErrors] = useState<Errors>({});
   const [sending, setSending] = useState(false);
+  /** Gewählte Dateien werden noch eingelesen – so lange nicht zum nächsten Schritt. */
+  const [uploadBusy, setUploadBusy] = useState(false);
   const [result, setResult] = useState<SubmitResult | null>(null);
   const [copied, setCopied] = useState(false);
   const [mehrOffen, setMehrOffen] = useState(false);
@@ -408,7 +411,7 @@ export default function AuftragForm({ children }: { children?: ReactNode }) {
   }
 
   async function send() {
-    track("order_submit_attempt", { step: LAST + 1, service: values.serviceSlug });
+    track("order_submit_attempt", { step: LAST + 1, service: values.serviceSlug, ...dateiAngaben(files) });
     const e = validateStep(LAST, values);
     if (Object.keys(e).length > 0) {
       track("order_error", { step: LAST + 1, reason: "validierung", fields: Object.keys(e).join(",") });
@@ -428,11 +431,14 @@ export default function AuftragForm({ children }: { children?: ReactNode }) {
     setResult(outcome);
 
     if (!outcome.ok) {
+      // Mit den technischen Angaben (Dateien, Dauer, Meldung des Browsers): Am 29.11.2026
+      // scheiterte ein Versand zweimal mit „netz“, und der Grund ließ sich nicht mehr klären.
       track("order_error", {
         step: LAST + 1,
         reason: outcome.reason ?? "server",
         fields: outcome.field ?? "",
         service: values.serviceSlug,
+        ...outcome.diagnose,
       });
     }
     if (!outcome.ok && outcome.field) {
@@ -1069,6 +1075,8 @@ export default function AuftragForm({ children }: { children?: ReactNode }) {
                   checklist={service?.checklist}
                   serverError={errors.dateien}
                   label="Fotos oder PDF Ihrer Unterlagen"
+                  onBusyChange={setUploadBusy}
+                  analyseSchritt={3}
                 />
               </div>
 
@@ -1298,8 +1306,13 @@ export default function AuftragForm({ children }: { children?: ReactNode }) {
               </p>
             )}
             {step < LAST && (
-              <button type="button" onClick={next} className="btn btn-primary min-w-[8.5rem]">
-                {step === 2 && files.length === 0 ? "Ohne Upload weiter" : "Weiter"}
+              <button
+                type="button"
+                onClick={next}
+                disabled={uploadBusy}
+                className="btn btn-primary min-w-[8.5rem]"
+              >
+                {step === 2 && files.length === 0 && !uploadBusy ? "Ohne Upload weiter" : "Weiter"}
               </button>
             )}
           </div>

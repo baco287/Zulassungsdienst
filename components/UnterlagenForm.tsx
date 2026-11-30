@@ -48,6 +48,8 @@ export default function UnterlagenForm() {
   const [error, setError] = useState<string | null>(null);
   const [fieldError, setFieldError] = useState<{ field?: string; message?: string }>({});
   const [sending, setSending] = useState(false);
+  /** Gewählte Dateien werden noch eingelesen – so lange nicht absenden. */
+  const [uploadBusy, setUploadBusy] = useState(false);
   const [result, setResult] = useState<SubmitResult | null>(null);
   const startedAt = useRef(0);
 
@@ -103,6 +105,14 @@ export default function UnterlagenForm() {
     if (outcome.ok) track("documents_uploaded", { method: "unterlagen_seite" });
 
     if (!outcome.ok) {
+      // Gescheiterte Nachreichung mit denselben technischen Angaben erfassen wie im Assistenten
+      // (Dateien, Dauer, Meldung des Browsers) – bisher blieb sie in der Auswertung unsichtbar.
+      track("order_error", {
+        reason: outcome.reason ?? "server",
+        fields: outcome.field ?? "",
+        method: "unterlagen_seite",
+        ...outcome.diagnose,
+      });
       if (outcome.field) {
         setFieldError({ field: outcome.field, message: outcome.error });
       } else {
@@ -255,6 +265,7 @@ export default function UnterlagenForm() {
           onChange={setFiles}
           serverError={fieldError.field === "dateien" ? fieldError.message : undefined}
           label="Fotos oder PDF auswählen"
+          onBusyChange={setUploadBusy}
         />
       </div>
 
@@ -283,7 +294,7 @@ export default function UnterlagenForm() {
       <button
         type="button"
         onClick={send}
-        disabled={sending}
+        disabled={sending || uploadBusy}
         className="mt-6 flex w-full cursor-pointer items-center justify-center gap-2 rounded-control bg-brand-600 px-6 py-4 font-display text-base font-semibold text-white transition-colors duration-200 hover:bg-brand-700 disabled:cursor-wait disabled:bg-ink-400"
       >
         {sending ? (
