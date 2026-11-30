@@ -116,7 +116,7 @@ export const wunschkennzeichenHinweis =
     : `Die amtliche Gebühr für Reservierung und Zuteilung (${euro(officialFees.customPlate[0])}) ist in unserem Preis von ${P.wunschkennzeichen} enthalten.`;
 
 /**
- * Befristete Aktion aus config/preise.json (z. B. Gründerrabatt), sonst null.
+ * Befristete Aktion aus config/preise.json (z. B. Kennenlernrabatt), sonst null.
  * Die Aktionspreise stehen direkt in `leistungen`; dieser Block liefert Name und
  * Enddatum für den Hinweistext und optional den Streichpreis.
  *
@@ -147,7 +147,7 @@ function aufzaehlung(teile: string[]): string {
   return teile.length < 2 ? teile.join("") : `${teile.slice(0, -1).join(", ")} und ${teile[teile.length - 1]}`;
 }
 
-/** z. B. "Gründerrabatt: Neuzulassung, Ummeldung, Halterwechsel und Wiederzulassung bis 31.12.2026 für <Preis>." */
+/** z. B. "Kennenlernrabatt: Neuzulassung, Ummeldung, Halterwechsel und Wiederzulassung bis 31.12.2026 für <Preis>." */
 export const aktionsHinweis: string = AKTION
   ? `${AKTION.name}: ${aufzaehlung(AKTION.leistungen.map((s) => AKTION_LABELS[s] ?? s))} bis ${AKTION.gueltigBis.split("-").reverse().join(".")} für ${P.zulassung}.`
   : "";
@@ -192,9 +192,9 @@ export const AKTION_ENDE: string | null = AKTION
  */
 export const AKTION_TEXT = AKTION
   ? {
-      /** Überschrift, z. B. „Gründerrabatt zum Start“ */
-      titel: `${AKTION.name} zum Start`,
-      grund: "Warum so günstig? KFZ-Zulassungsprofis ist gerade neu gestartet.",
+      /** Überschrift = Name der Aktion, z. B. „Kennenlernrabatt“ */
+      titel: AKTION.name,
+      grund: "Warum so günstig? KFZ-Zulassungsprofis ist neu – lernen Sie uns zum Vorteilspreis kennen.",
       danach: "Danach gilt wieder der reguläre Preis.",
     }
   : null;

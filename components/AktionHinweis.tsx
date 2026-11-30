@@ -6,7 +6,7 @@ import Streichpreis from "@/components/ui/Streichpreis";
 import { AKTION, AKTION_ENDE, AKTION_TEXT, aktionBisText, P, streichpreisText } from "@/lib/pricing";
 
 /**
- * Gründerrabatt sichtbar machen: Grund, Stichtag und wie viele Tage noch bleiben.
+ * Aktionsrabatt (z. B. Kennenlernrabatt) sichtbar machen: Grund, Stichtag und wie viele Tage noch bleiben.
  * Alles kommt aus `aktion` in config/preise.json – ohne diesen Block erscheint nichts.
  *
  * Der Tage-Countdown wird erst im Browser berechnet (die Seiten sind statisch und

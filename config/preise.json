@@ -5,10 +5,10 @@
     "freigegeben": true,
     "freigegebenVon": "Sezer (Chat-Anweisung 24.11.2026: „Preise von 129 € streichen und 89 € machen“, bis 31.12.2026; Streichpreis 129 € nach Hinweis auf das Abmahnrisiko ausdrücklich gewählt)",
     "freigegebenAm": "2026-11-24",
-    "hinweis": "Gründerrabatt: Neuzulassung, Ummeldung, Halterwechsel und Wiederzulassung vom 24.11. bis 31.12.2026 für 89 €, angezeigt mit durchgestrichenen 129 € (siehe 'aktion'). Preisverlauf: 129 € bis 03.11., 127,89 € bis 06.11., 128 € bis 20.11., 110 € bis 24.11.2026. Übrige Beträge unverändert seit 06.11.2026. Der Produktiv-Deploy bricht ab, solange 'freigegeben' false ist."
+    "hinweis": "Kennenlernrabatt (bis 30.11.2026 „Gründerrabatt“, umbenannt auf Wunsch von Sezer): Neuzulassung, Ummeldung, Halterwechsel und Wiederzulassung vom 24.11. bis 31.12.2026 für 89 €, angezeigt mit durchgestrichenen 129 € (siehe 'aktion'). Preisverlauf: 129 € bis 03.11., 127,89 € bis 06.11., 128 € bis 20.11., 110 € bis 24.11.2026. Übrige Beträge unverändert seit 06.11.2026. Der Produktiv-Deploy bricht ab, solange 'freigegeben' false ist."
   },
   "aktion": {
-    "name": "Gründerrabatt",
+    "name": "Kennenlernrabatt",
     "gueltigBis": "2026-12-31",
     "leistungen": ["neuzulassung", "ummeldung", "halterwechsel", "wiederzulassung"],
     "regulaererPreis": 128,

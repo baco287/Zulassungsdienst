@@ -277,7 +277,7 @@ neu, die kostenlosen Tests laufen, und der Claude-Schlüssel wird abgelegt.
 
 ## 11. Preiswechsel zum 01.01.2027
 
-Der Gründerrabatt gilt bis **31.12.2026**. Die Website stellt nicht von selbst um, und der
+Der Kennenlernrabatt (bis 30.11.2026 „Gründerrabatt“) gilt bis **31.12.2026**. Die Website stellt nicht von selbst um, und der
 Assistent kennt das Enddatum:
 
 - **Ab dem 01.01.2027 nennt der Assistent für die vier Aktions-Leistungen (Neuzulassung,
