@@ -1,0 +1,577 @@
+{
+ "stand": "2026-11-30",
+ "verfahren": "Je Angabe eine Recherche und zwei unabhängige Gegenprüfungen (Beleg auf der Quellseite, Sachprüfung); übernommen nur, wenn beide bestätigen. Kürzel: amtliches KBA-Verzeichnis zweifach unabhängig ausgelesen, Abgleich per Skript.",
+ "behoerden": [
+  {
+   "slug": "braunschweig",
+   "feld": "zustaendigkeit",
+   "wert": "Auf der Seite der Zulassungsstelle der Stadt Braunschweig heißt es unter „Zuständige Stelle“: „Die Zuständigkeit liegt bei den örtlichen Zulassungsbehörden der Landkreise und kreisfreien Städte.“ Örtlich zuständig ist danach in der Regel „bei natürlichen Personen die Behörde des Wohnorts des Fahrzeughalters (Hauptwohnung entsprechend dem Personalausweis)“ und „bei juristischen Personen, Gewerbetreibenden und Selbständigen mit festem Betriebssitz oder Behörden die Behörde des Sitzes oder des Ortes der beteiligten Niederlassung oder Dienststelle“.",
+   "quelle": "https://www.braunschweig.de/vv/produkte/II/32/32_3/32_32/zulassung-eines-kraftfahrzeuges-mit-auslaendischem-kennzeichen.php",
+   "zitat": "Die Zuständigkeit liegt bei den örtlichen Zulassungsbehörden der Landkreise und kreisfreien Städte. • bei natürlichen Personen die Behörde des Wohnorts des Fahrzeughalters (Hauptwohnung entsprechend dem Personalausweis), • bei juristischen Personen, Gewerbetreibenden und Selbständigen mit festem Betriebssitz oder Behörden die Behörde des Sitzes oder des Ortes der beteiligten Niederlassung oder Dienststelle.",
+   "pruefung": [
+    {
+     "bestaetigt": true
+    },
+    {
+     "bestaetigt": true
+    }
+   ]
+  },
+  {
+   "slug": "krefeld",
+   "feld": "zustaendigkeit",
+   "wert": "Laut Serviceportal des Landes Nordrhein-Westfalen ist für Fahrzeugzulassungen im Gebiet der kreisfreien Stadt Krefeld die städtische Kfz-Zulassungsstelle zuständig: Für den Ort Krefeld nennt das Portal bei der Neuzulassung als „Zuständige Stelle“ die „Zulassungsstelle“ mit der Adresse „Elbestraße 7, 47800 Krefeld, Stadt“. Für die Nachbarorte Meerbusch (Rhein-Kreis Neuss), Moers (Kreis Wesel) und Duisburg weist dasselbe Portal jeweils eine andere Zulassungsbehörde aus.",
+   "quelle": "https://meineverwaltung.nrw/suche?topic=Neuzulassung&location=051140000000",
+   "zitat": "Zuständige Stelle\nZulassungsstelle\nAdresse(n): Elbestraße 7, 47800 Krefeld, Stadt",
+   "pruefung": [
+    {
+     "bestaetigt": true
+    },
+    {
+     "bestaetigt": true
+    }
+   ]
+  },
+  {
+   "slug": "landkreis-altenburger-land",
+   "feld": "zustaendigkeit",
+   "wert": "Die Kfz-Zulassungsbehörde des Landratsamts Altenburger Land in Altenburg gibt ihre Kennzeichen für das gesamte Kreisgebiet aus: Laut Amtsblatt des Landkreises vom 15.12.2012 ist ABG „das Standard-Kennzeichen für den Landkreis Altenburger Land“, und das Kennzeichen SLN wird „im gesamten Landkreis gleichrangig“ und „unabhängig vom Wohnort“ ausgegeben; die Vergabe ist „nicht auf die Grenzen des Altkreises Schmölln begrenzt“.",
+   "quelle": "https://www.altenburgerland.de/media/full/3088/Amtsblatt-2012-12-15.pdf",
+   "zitat": "Generell wird das Altkennzeichen SLN im gesamten Landkreis gleichrangig, dass heißt unabhängig vom Wohnort, ausgegeben. Die Vergabe ist damit nicht auf die Grenzen des Altkreises Schmölln begrenzt.",
+   "pruefung": [
+    {
+     "bestaetigt": true
+    },
+    {
+     "bestaetigt": true
+    }
+   ]
+  },
+  {
+   "slug": "landkreis-eichsfeld",
+   "feld": "zustaendigkeit",
+   "wert": "Auf der Website des Landkreises Eichsfeld heißt es in der Behördensuche (Leistung „Saisonkennzeichen für Fahrzeuge beantragen“) unter „An wen muss ich mich wenden?“: „Wenden Sie sich an die Zulassungsbehörde Ihres Landkreises bzw. Ihrer kreisfreien Stadt. Die Zuständigkeit richtet sich nach dem Wohnort des Fahrzeughalters, dabei ist die Hauptwohnung entsprechend dem Personalausweis entscheidend.“ Für Unternehmen gilt laut derselben Seite: „Bei juristischen Personen ist es der Sitz der Hauptniederlassung oder der Sitz der Zweigniederlassung.“ Als Stelle ist dort das „Landratsamt Eichsfeld - Amt für Öffentliche Sicherheit und Ordnung - Zulassungsstelle“ angegeben.",
+   "quelle": "https://www.kreis-eic.de/behoerdensuche?tsaid_p020k01=351533&tsaid_p020k02=812842&tsaid_p1c0300=351533&tsaid_c=00&tsaid_s=02&=&tsaid_p160300=351533&CHARSET=&tsaid_p010j06=Kennzeichen&tsaid_qid=232593879&tsaid_p010201=",
+   "zitat": "Wenden Sie sich an die Zulassungsbehörde Ihres Landkreises bzw. Ihrer kreisfreien Stadt. Die Zuständigkeit richtet sich nach dem Wohnort des Fahrzeughalters, dabei ist die Hauptwohnung entsprechend dem Personalausweis entscheidend.",
+   "pruefung": [
+    {
+     "bestaetigt": true
+    },
+    {
+     "bestaetigt": true
+    }
+   ]
+  },
+  {
+   "slug": "landkreis-nordhausen",
+   "feld": "zustaendigkeit",
+   "wert": "Die Zulassungsbehörde im BürgerServiceZentrum des Landratsamts Nordhausen ist auch für Fahrzeughalter aus der Kreisstadt Nordhausen zuständig – eine eigene städtische Zulassungsbehörde ist dort nicht ausgewiesen: Der Zuständigkeitsfinder Thüringen (Serviceportal des Freistaats) nennt für die Fahrzeugzulassung sowohl für den Ort Nordhausen als auch für kreisangehörige Orte wie Bleicherode und Sollstedt als „Zuständige Stelle“ das „Landratsamt Nordhausen - BürgerServiceZentrum“.",
+   "quelle": "https://buerger.thueringen.de/detail?ags=16062041&areaId=14025&infotype=0&pstId=219555365",
+   "zitat": "Zuständige Stelle Landratsamt Nordhausen - BürgerServiceZentrum",
+   "pruefung": [
+    {
+     "bestaetigt": true
+    },
+    {
+     "bestaetigt": true
+    }
+   ]
+  },
+  {
+   "slug": "landkreis-saalfeld-rudolstadt",
+   "feld": "zustaendigkeit",
+   "wert": "Der Landkreis Saalfeld-Rudolstadt verweist auf seiner Website für Zulassungsangelegenheiten an „die Fahrzeug-Zulassungsbehörde des Landkreises oder der kreisfreien Stadt Ihres Hauptwohnsitzes oder des Sitzes Ihres Unternehmens“. Als zuständige Stelle nennt er dort – auch bei Auswahl der Wohnorte Saalfeld/Saale und Rudolstadt – die Zulassungsstellen des Landratsamts in Saalfeld und Rudolstadt.",
+   "quelle": "https://kreis-slf.de/Service-Verwaltung/Dienstleistungen/Fahrzeugzulassung-Die-Ausstellung-einer-Zulassungsbescheinigung-Teil-I-beantragen.php?object=tx%2C4147.2.1&ModID=10&FID=4147.803.1&ort=4147.4",
+   "zitat": "Bitte wenden Sie sich an die Fahrzeug-Zulassungsbehörde des Landkreises oder der kreisfreien Stadt Ihres Hauptwohnsitzes oder des Sitzes Ihres Unternehmens.",
+   "pruefung": [
+    {
+     "bestaetigt": true
+    },
+    {
+     "bestaetigt": true
+    }
+   ]
+  },
+  {
+   "slug": "oberhausen",
+   "feld": "zustaendigkeit",
+   "wert": "Für das Ausfuhrkennzeichen schreibt die Stadt Oberhausen: „Personen mit einem Hauptwohnsitz im Bundesgebiet müssen sich an die für den Wohnort zuständige Zulassungsbehörde wenden.“ Ein Ausfuhrkennzeichen teilt die Zulassungsstelle Oberhausen danach nur zu, wenn „Oberhausen Hauptwohnsitz ist“ oder wenn „der/die Antragsteller/in ohne Wohnsitz in Deutschland das Fahrzeug in Oberhausen erworben hat“; in diesem zweiten Fall ist ein Nachweis (z. B. der Kaufvertrag) vorzulegen.",
+   "quelle": "https://serviceportal.oberhausen.de/suche/-/vr-bis-detail/dienstleistung/20962/show",
+   "zitat": "Personen mit einem Hauptwohnsitz im Bundesgebiet müssen sich an die für den Wohnort zuständige Zulassungsbehörde wenden. Eine Zuteilung in Oberhausen ist nur dann möglich, wenn Oberhausen Hauptwohnsitz ist oder der/die Antragsteller/in ohne Wohnsitz in Deutschland das Fahrzeug in Oberhausen erworben hat.",
+   "pruefung": [
+    {
+     "bestaetigt": true
+    },
+    {
+     "bestaetigt": true
+    }
+   ]
+  },
+  {
+   "slug": "saale-holzland-kreis",
+   "feld": "zustaendigkeit",
+   "wert": "Für Fahrzeughalter mit Hauptwohnsitz oder Unternehmenssitz im Saale-Holzland-Kreis ist die Kfz-Zulassung des Landratsamts Saale-Holzland-Kreis in Eisenberg zuständig: Das Bundesportal (Herausgeber: Thüringen) führt sie für die Region Saale-Holzland-Kreis als zuständige Stelle und verweist auf die Fahrzeugzulassungsbehörde „des Landkreises oder der kreisfreien Stadt Ihres Hauptwohnsitzes oder Sitz Ihres Unternehmens“. Für die kreisfreie Stadt Jena nennt das Portal dagegen die Stadtverwaltung Jena.",
+   "quelle": "https://verwaltung.bund.de/leistungsverzeichnis/de/leistung/99036012036000/herausgeber/TH-355454/region/160740000000",
+   "zitat": "Erkundigen Sie sich bei Ihrer örtlich zuständigen Fahrzeugzulassungsbehörde des Landkreises oder der kreisfreien Stadt Ihres Hauptwohnsitzes oder Sitz Ihres Unternehmens, welche Antragsformulare oder welcher Onlinedienst für Ihr Anliegen zur Verfügung stehen.",
+   "pruefung": [
+    {
+     "bestaetigt": true
+    },
+    {
+     "bestaetigt": true
+    }
+   ]
+  },
+  {
+   "slug": "wiesbaden",
+   "feld": "zustaendigkeit",
+   "wert": "Die Zulassungsbehörde der Landeshauptstadt Wiesbaden ist für Fahrzeughalter mit Hauptwohnsitz in Wiesbaden und für Firmen mit Standort in Wiesbaden zuständig; die Stadt schreibt dazu: „Die Zulassung ist nur möglich, wenn der melderechtliche Hauptwohnsitz in Wiesbaden liegt, beziehungsweise bei Firmen der Firmenstandort in Wiesbaden ist.“",
+   "quelle": "https://www.wiesbaden.de/vv/produkte/34/Neufahrzeug-anmelden",
+   "zitat": "Die Zulassung ist nur möglich, wenn der melderechtliche Hauptwohnsitz in Wiesbaden liegt, beziehungsweise bei Firmen der Firmenstandort in Wiesbaden ist.",
+   "pruefung": [
+    {
+     "bestaetigt": true
+    },
+    {
+     "bestaetigt": true
+    }
+   ]
+  },
+  {
+   "slug": "kreis-hoexter",
+   "feld": "standorte",
+   "wert": [
+    {
+     "bezeichnung": "Zulassungsstelle Höxter",
+     "strasse": "Moltkestraße 12",
+     "plz": "37671",
+     "ort": "Höxter",
+     "quelle": "https://www.kreis-hoexter.de/buergerservice?ansicht=einrichtung&eintrag=3",
+     "zitat": "Moltkestraße 12"
+    },
+    {
+     "bezeichnung": "Zulassungsstelle Warburg",
+     "strasse": "Bahnhofstraße 26",
+     "plz": "34414",
+     "ort": "Warburg",
+     "quelle": "https://www.kreis-hoexter.de/buergerservice?ansicht=einrichtung&eintrag=51",
+     "zitat": "Bahnhofstraße 26"
+    }
+   ],
+   "pruefung": [
+    {
+     "bestaetigt": true
+    },
+    {
+     "bestaetigt": true
+    }
+   ]
+  },
+  {
+   "slug": "kreis-lippe",
+   "feld": "standorte",
+   "wert": [
+    {
+     "bezeichnung": "Zulassungsstelle Detmold (Kreishaus)",
+     "strasse": "Felix-Fechenbach-Straße 5",
+     "plz": "32756",
+     "ort": "Detmold",
+     "quelle": "https://www.kreis-lippe.de/kreis-lippe/optigov?ansicht=einrichtung&eintrag=24",
+     "zitat": "Felix-Fechenbach-Straße 5, 32756 Detmold"
+    },
+    {
+     "bezeichnung": "Zulassungsstelle Bad Salzuflen",
+     "strasse": "Louis-Uekermann-Weg 2",
+     "plz": "32107",
+     "ort": "Bad Salzuflen",
+     "quelle": "https://www.kreis-lippe.de/kreis-lippe/optigov?ansicht=einrichtung&eintrag=1",
+     "zitat": "Louis-Uekermann-Weg 2, 32107 Bad Salzuflen"
+    },
+    {
+     "bezeichnung": "Zulassungsstelle Barntrup",
+     "strasse": "Alverdisser Straße 28",
+     "plz": "32683",
+     "ort": "Barntrup",
+     "quelle": "https://www.kreis-lippe.de/kreis-lippe/optigov?ansicht=einrichtung&eintrag=2",
+     "zitat": "Alverdisser Straße 28, 32683 Barntrup"
+    }
+   ],
+   "pruefung": [
+    {
+     "bestaetigt": true
+    },
+    {
+     "bestaetigt": true
+    }
+   ]
+  },
+  {
+   "slug": "landkreis-harz",
+   "feld": "standorte",
+   "wert": [
+    {
+     "bezeichnung": "Zulassungsstelle Landkreis Harz (Sachgebiet Zulassung)",
+     "strasse": "Dornbergsweg 39a",
+     "plz": "38855",
+     "ort": "Wernigerode",
+     "quelle": "https://www.kreis-hz.de/de/zustaendigkeit/leistung/467/wohnort/48/zustaendigestellen/574/erstzulassung_eines_fahrzeugs_(neuzulassung)_beantragen.html",
+     "zitat": "Dornbergsweg 39a"
+    }
+   ],
+   "pruefung": [
+    {
+     "bestaetigt": true
+    },
+    {
+     "bestaetigt": true
+    }
+   ]
+  },
+  {
+   "slug": "landkreis-regensburg",
+   "feld": "standorte",
+   "wert": [
+    {
+     "bezeichnung": "Landratsamt Regensburg – Verkehrswesen – Kraftfahrzeug-Zulassungsstelle (Sachgebiet S 23)",
+     "strasse": "Altmühlstraße 3",
+     "plz": "93059",
+     "ort": "Regensburg",
+     "quelle": "https://www.landkreis-regensburg.de/B%C3%BCrgerservice/Personen-Adressen/Sachgebiet-S-23-Verkehrswesen-Kfz-Zulassungsstelle.php?ModID=9&FID=3988.2211.1",
+     "zitat": "Landratsamt Regensburg Verkehrswesen - Kraftfahrzeug-Zulassungsstelle Altmühlstraße 3 93059 Regensburg"
+    }
+   ],
+   "pruefung": [
+    {
+     "bestaetigt": true
+    },
+    {
+     "bestaetigt": true
+    }
+   ]
+  },
+  {
+   "slug": "main-taunus-kreis",
+   "feld": "besonderheiten",
+   "wert": [
+    {
+     "wert": "Für viele Leistungen des Straßenverkehrsamtes empfiehlt der Kreis dringend eine vorherige Terminvereinbarung; Termine lassen sich online buchen (Terminvereinbarung Straßenverkehrsamt).",
+     "quelle": "https://www.mtk.org/oeffnungszeiten",
+     "zitat": "Für viele Leistungen des Straßenverkehrsamtes wird eine vorherige Terminvereinbarung dringend empfohlen."
+    },
+    {
+     "wert": "Wunschkennzeichen können online vorgemerkt werden (Online-Antrag „Wunschkennzeichenreservierung MTK“); die Bestätigung wird zur Zulassung mitgebracht.",
+     "quelle": "https://www.mtk.org/leistungen/8963394",
+     "zitat": "Online-Vormerkung: Suchen Sie sich Ihr Wunschkennzeichen aus."
+    },
+    {
+     "wert": "Bei Zulassung durch eine bevollmächtigte Person sind die schriftliche Vollmacht und das Ausweisdokument des Halters im Original vorzulegen; der Kreis stellt dafür eigene Antragsformulare „Zulassung mit Vollmacht“ getrennt für Händler und Privatpersonen bereit.",
+     "quelle": "https://www.mtk.org/leistungen/400350793",
+     "zitat": "Ihre schriftliche Vollmacht und Ihr Ausweisdokument im Original;"
+    }
+   ],
+   "pruefung": [
+    {
+     "bestaetigt": true
+    },
+    {
+     "bestaetigt": true
+    }
+   ]
+  }
+ ],
+ "neu": [
+  {
+   "slug": "kreis-paderborn",
+   "datensatz": {
+    "gefunden": true,
+    "stadt": "Kreis Paderborn",
+    "bundesland": "Nordrhein-Westfalen",
+    "behoerde": {
+     "wert": "Kreis Paderborn – Straßenverkehrsamt, Zulassungsstelle",
+     "quelle": "https://www.kreis-paderborn.de/kreis_paderborn/buergerservice/amtsverzeichnis/aemter/36-strassenverkehrsamt.php",
+     "zitat": "bei den Sachgebieten Führerscheinstelle und Zulassungsstelle"
+    },
+    "traeger": "Kreis Paderborn",
+    "website": {
+     "wert": "https://www.kreis-paderborn.de/kreis_paderborn/buergerservice/lebenslagen/dienstleistungen/36-1-zulassung-von-kfz.php",
+     "quelle": "https://www.kreis-paderborn.de/kreis_paderborn/buergerservice/lebenslagen/dienstleistungen/36-1-zulassung-von-kfz.php",
+     "zitat": "Vorsprachen nur mit Terminvergabe möglich!"
+    },
+    "zustaendigkeit": {
+     "wert": "Kreis Paderborn (Zulassungsbezirk 05 774) mit den Städten Bad Lippspringe, Bad Wünnenberg, Büren, Delbrück, Lichtenau, Paderborn und Salzkotten sowie den Gemeinden Altenbeken, Borchen und Hövelhof. Maßgeblich ist der Wohnsitz im Kreis Paderborn; eine eigene Zulassungsbehörde einer kreisangehörigen Stadt ist nicht belegt (auch die Stadt Paderborn wird vom Straßenverkehrsamt des Kreises versorgt).",
+     "quelle": "https://mein.kreis-paderborn.de/suche/-/vr-bis-detail/dienstleistung/15921/show",
+     "zitat": "Es kann nur an Kunden ausgegeben werden, die ihren Hauptwohnsitz im Kreis Paderborn haben"
+    },
+    "standorte": [
+     {
+      "bezeichnung": "Straßenverkehrsamt – Zulassungsstelle (Außenstelle An der Talle 7, Erdgeschoss)",
+      "strasse": "An der Talle 7",
+      "plz": "33102",
+      "ort": "Paderborn",
+      "quelle": "https://www.kreis-paderborn.de/kreis_paderborn/buergerservice/amtsverzeichnis/aemter/36-strassenverkehrsamt.php",
+      "zitat": "An der Talle 7"
+     }
+    ],
+    "terminUrl": {
+     "wert": "https://cqm.cleverq.de/public/sites/184/appointments/index.html?lang=de",
+     "quelle": "https://www.kreis-paderborn.de/kreis_paderborn/buergerservice/amtsverzeichnis/aemter/36-strassenverkehrsamt.php"
+    },
+    "ikfzUrl": {
+     "wert": "https://i-kfz.regioit.de/i4/ikfz4/?LICENSEIDENTIFIER=paderborn_kreis",
+     "quelle": "https://www.kreis-paderborn.de/kreis_paderborn/buergerservice/lebenslagen/dienstleistungen/36-1-zulassung-von-kfz.php"
+    },
+    "oeffnungszeiten": {
+     "zeilen": [
+      "Mo. 07:30 - 12:00 Uhr",
+      "Di. 07:30 - 12:00 Uhr und 14:00 - 16:00 Uhr",
+      "Mi. 07:30 - 12:00 Uhr",
+      "Do. 07:30 - 12:00 Uhr und 14:00 - 18:00 Uhr",
+      "Fr. 07:30 - 12:00 Uhr"
+     ],
+     "hinweis": "Sprechzeiten der Abteilung Zulassungsstelle. Terminpflicht: Persönliche Vorsprache grundsätzlich nur mit vorher gebuchtem Online-Termin. Ausnahme laut Kreis: QR-Code für den digitalen Fahrzeugschein für Privatpersonen ohne Termin an der Information.",
+     "quelle": "https://www.kreis-paderborn.de/kreis_paderborn/buergerservice/amtsverzeichnis/aemter/36-strassenverkehrsamt/zulassungsstelle/36-gabelstapler.php"
+    },
+    "kuerzel": [
+     {
+      "code": "PB",
+      "bedeutung": "Paderborn",
+      "quelle": "https://www.kba.de/DE/Service/Kennzeichen/Functions/kennzeichen.html?nn=893010&lv2=828158"
+     },
+     {
+      "code": "BÜR",
+      "bedeutung": "Büren (vom Kreis Paderborn wahlweise statt PB vergeben)",
+      "quelle": "https://www.kba.de/DE/Service/Kennzeichen/Functions/kennzeichen.html?lv2=828128"
+     }
+    ],
+    "besonderheiten": [
+     {
+      "wert": "Terminpflicht: Eine persönliche Vorsprache bei der Zulassungsstelle ist grundsätzlich nur mit einem vorher gebuchten Online-Termin möglich.",
+      "quelle": "https://www.kreis-paderborn.de/kreis_paderborn/buergerservice/amtsverzeichnis/aemter/36-strassenverkehrsamt.php",
+      "zitat": "grundsätzlich nur noch mit einem vorher gebuchten Onlinetermin möglich!"
+     },
+     {
+      "wert": "Beim Wunschkennzeichen kann zwischen den Unterscheidungszeichen PB und BÜR gewählt werden; danach sind höchstens 2 Buchstaben und 4 Ziffern möglich.",
+      "quelle": "https://mein.kreis-paderborn.de/suche/-/vr-bis-detail/dienstleistung/14083/show",
+      "zitat": "Nach dem Unterscheidungszeichen, wo Sie zwischen PB und BÜR wählen können, dürfen max. 2 Buchstaben und 4 Ziffern folgen."
+     },
+     {
+      "wert": "QR-Code für den digitalen Fahrzeugschein: Privatpersonen erhalten ihn für einzelne Fahrzeuge ohne Termin direkt an der Information der Zulassungsstelle (Gebühr laut Kreis 12,80 €).",
+      "quelle": "https://www.kreis-paderborn.de/kreis_paderborn/buergerservice/lebenslagen/dienstleistungen/36-1-zulassung-von-kfz.php",
+      "zitat": "Privatpersonen können für einzelne Fahrzeuge ohne Termin an der Information vorsprechen und"
+     }
+    ]
+   },
+   "pruefung": [
+    {
+     "bestaetigt": true
+    },
+    {
+     "bestaetigt": true
+    }
+   ]
+  },
+  {
+   "slug": "st-ingbert",
+   "datensatz": {
+    "gefunden": true,
+    "stadt": "St. Ingbert",
+    "bundesland": "Saarland",
+    "traeger": "Stadt St. Ingbert (Mittelstadt im Saarpfalz-Kreis)",
+    "behoerde": {
+     "wert": "Stadt St. Ingbert – Bürgerservice-Center (Kfz-Zulassungsstelle)",
+     "quelle": "https://www.st-ingbert.de/info-service/terminbuchungen-online/",
+     "zitat": "Das Bürgerservice-Center bietet Ihnen Online-Termin-Buchungen zu den Themen Meldewesen, Kfz-Zulassung,"
+    },
+    "website": {
+     "wert": "https://www.st-ingbert.de/rathaus/stadtverwaltung/geschaeftsbereiche/buergerservice-und-ordnung/",
+     "quelle": "https://www.st-ingbert.de/rathaus/stadtverwaltung/geschaeftsbereiche/buergerservice-und-ordnung/",
+     "zitat": "Bürgerservice Center (30)"
+    },
+    "zustaendigkeit": {
+     "wert": "Stadtgebiet der Mittelstadt St. Ingbert. Die Stadt ist eine eigene Zulassungsbehörde innerhalb des Saarpfalz-Kreises; das übrige Kreisgebiet (Kennzeichen HOM) versorgt die Kfz-Zulassungsstelle des Saarpfalz-Kreises in Homburg.",
+     "quelle": "https://www.kba.de/DE/Service/Kennzeichen/Functions/kennzeichen.html?nn=828192&lv2=828140",
+     "zitat": "Saarpfalz-Kreis außer Stadt St. Ingbert (IGB)"
+    },
+    "standorte": [
+     {
+      "bezeichnung": "Bürgerservice-Center im Rathaus St. Ingbert (Kfz-Zulassung)",
+      "strasse": "Am Markt 12",
+      "plz": "66386",
+      "ort": "St. Ingbert",
+      "quelle": "https://www.kba.de/SharedDocs/Downloads/DE/Anschriftenverzeichnisse/av1_2026_07_pdf.pdf?__blob=publicationFile&v=9",
+      "zitat": "St. Ingbert SL Stadt St. Ingbert Am Markt 12 T: 06894-13-160 IGB OK."
+     }
+    ],
+    "terminUrl": {
+     "wert": "https://stadt-st-ingbert.termine-reservieren.online/",
+     "quelle": "https://www.st-ingbert.de/info-service/terminbuchungen-online/"
+    },
+    "ikfzUrl": {
+     "wert": "https://www.buergerservice-portal.de/saarland/stingbert/bsp_ikfz_antragstellung/#/",
+     "quelle": "https://www.st-ingbert.de/dienstleistungen/fahrzeugzulassung/"
+    },
+    "oeffnungszeiten": {
+     "zeilen": [
+      "Mo. 08:00 - 16:00 Uhr",
+      "Di. 08:00 - 16:00 Uhr",
+      "Mi. 08:00 - 11:30 Uhr",
+      "Do. 08:00 - 18:00 Uhr",
+      "Fr. 08:00 - 12:00 Uhr"
+     ],
+     "hinweis": "Öffnungszeiten des Bürgerservice-Centers, das die Fahrzeugzulassungen bearbeitet. Termine sind online buchbar; mittwochs von 08:00 bis 11:30 Uhr ist ein Besuch ohne Termin möglich. Eine ausdrückliche Terminpflicht für die übrigen Tage steht auf den aktuellen Seiten nicht.",
+     "quelle": "https://www.st-ingbert.de/rathaus/stadtverwaltung/geschaeftsbereiche/buergerservice-und-ordnung/"
+    },
+    "kuerzel": [
+     {
+      "code": "IGB",
+      "bedeutung": "St. Ingbert, Stadt",
+      "quelle": "https://www.kba.de/DE/Service/Kennzeichen/Functions/kennzeichen.html?lv2=828142"
+     }
+    ],
+    "besonderheiten": [
+     {
+      "wert": "Mittwochs kann das Bürgerservice-Center von 08:00 bis 11:30 Uhr ohne Termin besucht werden.",
+      "quelle": "https://www.st-ingbert.de/info-service/terminbuchungen-online/",
+      "zitat": "Mittwochs können Sie das Bürgerservice-Center ohne Termin zwischen 08:00 und 11:30 Uhr besuchen."
+     },
+     {
+      "wert": "In der Online-Terminbuchung gibt es eine eigene Terminart für Händler (Kfz-Zulassung Händler).",
+      "quelle": "https://www.st-ingbert.de/info-service/terminbuchungen-online/",
+      "zitat": "Online-Termin-Buchungen zu den Themen Meldewesen, Kfz-Zulassung, Kfz-Zulassung Händler und Führerscheinstelle"
+     },
+     {
+      "wert": "Wunschkennzeichen lassen sich online über das Bürgerservice-Portal der Stadt reservieren (https://www.buergerservice-portal.de/saarland/stingbert/igvwkz/#/).",
+      "quelle": "https://www.st-ingbert.de/meinst-ingbert-digital/infokampagne-zu-meinst-ingbert-digital/",
+      "zitat": "Sichern Sie sich Ihr persönliches Wunschkennzeichen ganz bequem online."
+     }
+    ]
+   },
+   "pruefung": [
+    {
+     "bestaetigt": true
+    },
+    {
+     "bestaetigt": true
+    }
+   ]
+  }
+ ],
+ "verworfen": [
+  {
+   "slug": "kyffhaeuserkreis",
+   "typ": "zustaendigkeit",
+   "status": "verworfen"
+  },
+  {
+   "slug": "landkreis-bad-kreuznach",
+   "typ": "standort",
+   "status": "verworfen"
+  }
+ ],
+ "kuerzel": {
+  "quelle": "https://www.kba.de/SharedDocs/Downloads/DE/Presse/kfz_kennzeichenliste_faltblatt.pdf?__blob=publicationFile",
+  "titel": "Kraftfahrt-Bundesamt: Kfz-Kennzeichen und auslaufende Kennzeichen in Deutschland",
+  "stand": "16.04.2026",
+  "eintraegeImVerzeichnis": 769,
+  "bestaetigt": 787,
+  "vonHandBeurteilt": [
+   [
+    "alb-donau-kreis",
+    "UL",
+    "KBA: „Alb-Donaukreis“ (Schreibweise)"
+   ],
+   [
+    "bremerhaven",
+    "HB",
+    "KBA: „Freie Hansestadt Bremen“ – das Land umfasst Bremen und Bremerhaven (Fußnote 1)"
+   ],
+   [
+    "coburg",
+    "CO",
+    "KBA: „Zulassungsstelle Coburg, Zweckverband“"
+   ],
+   [
+    "coburg",
+    "NEC",
+    "KBA: „Zulassungsstelle Coburg, Zweckverband“"
+   ],
+   [
+    "frankfurt",
+    "F",
+    "KBA: „Frankfurt/Main, Stadt“"
+   ],
+   [
+    "lahn-dill-kreis",
+    "LDK",
+    "KBA: „Lahn-Dill-Kreis in Wetzlar, Kreis“"
+   ],
+   [
+    "landkreis-darmstadt-dieburg",
+    "DA",
+    "KBA: „Darmstadt“ mit Fußnote 2 (Stadt- und Landkreis führen das gleiche Zeichen)"
+   ],
+   [
+    "landkreis-kelheim",
+    "PAR",
+    "KBA: „Kehlheim“ (Schreibweise des Verzeichnisses)"
+   ],
+   [
+    "landkreis-konstanz",
+    "BÜS",
+    "KBA: „Konstanz, Gemeinde Büsingen am Hochrhein“"
+   ],
+   [
+    "landkreis-mainz-bingen",
+    "MZ",
+    "KBA: „Mainz“ mit Fußnote 1 (Stadt- und Landkreis führen das gleiche Zeichen)"
+   ],
+   [
+    "landkreis-neunkirchen",
+    "NK",
+    "KBA: „Neunkirchen Saar“"
+   ],
+   [
+    "landkreis-nienburg-weser",
+    "NI",
+    "KBA: „Nienburg (Weser)“"
+   ],
+   [
+    "landkreis-rastatt",
+    "BH",
+    "KBA: „Raststatt“ (Schreibfehler des Verzeichnisses für Rastatt)"
+   ],
+   [
+    "regionalverband-saarbruecken",
+    "SB",
+    "KBA: „Saarbrücken, Stadt und Stadtverband außer Völklingen“"
+   ],
+   [
+    "saarpfalz-kreis",
+    "HOM",
+    "KBA: „Saarpfalz-Kreis außer Stadt St. Ingbert (IGB)“"
+   ],
+   [
+    "trier",
+    "SAB",
+    "KBA: „Trier-Saarburg“ – die Stadt Trier führt laut eigenem Datensatz die gemeinsame Zulassungsstelle für Stadt und Landkreis Trier-Saarburg"
+   ],
+   [
+    "westerwaldkreis",
+    "WW",
+    "KBA: „Westerwald“"
+   ]
+  ],
+  "nichtBestaetigt": [
+   [
+    "landkreis-muehldorf-am-inn",
+    "VIB",
+    "KBA nennt: Landshut, Rottal-Inn"
+   ],
+   [
+    "rhein-neckar-kreis",
+    "SNH",
+    "im KBA-Verzeichnis nur als aufgehobenes Zeichen oder Auslesungen uneinig"
+   ]
+  ]
+ }
+}
