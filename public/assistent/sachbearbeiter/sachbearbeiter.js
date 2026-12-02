@@ -50,7 +50,9 @@
     zoom: 0,
     drehung: 0,
     bearbeiter: '',
-    beschaeftigt: false
+    beschaeftigt: false,
+    abholen: false,
+    abholenAb: 0
   };
 
   function $(id) { return document.getElementById(id); }
@@ -331,7 +333,7 @@
     var zusatz = [];
     if (start.eingang_wartend > 0) { zusatz.push(start.eingang_wartend === 1 ? 'Ein Eingang wartet auf das Einsortieren.' : start.eingang_wartend + ' Eingänge warten auf das Einsortieren.'); }
     if (start.letzter_lauf) { zusatz.push('Letzter Lauf: ' + zeitKurz(start.letzter_lauf.start) + (start.letzter_lauf.hinweis ? ' (' + start.letzter_lauf.hinweis + ')' : '') + '.'); }
-    if ((start.annahme || start.ki.ki_aktiv) && !start.zeitauftrag_laeuft) { zusatz.push('Der Zeitauftrag hat in der letzten halben Stunde nicht geprüft.'); }
+    if ((start.annahme || start.ki.ki_aktiv) && !start.zeitauftrag_laeuft) { zusatz.push('Der Zeitauftrag hat seit über einem Tag nicht geprüft – abgeholt wird nur, solange diese Seite offen ist.'); }
     $('stand-zusatz').textContent = zusatz.join(' ');
     setzeSchalter('annahme-schalter', 'annahme-wort', start.annahme, 'Annahme an', 'Annahme aus');
     setzeSchalter('ki-schalter', 'ki-wort', start.ki.ki_aktiv, 'KI-Auswertung an', 'KI-Auswertung aus');
@@ -340,7 +342,7 @@
     setzeBalken('heute-balken', start.ki.heute_usd, start.ki.limit_tag_usd);
     setzeBalken('monat-balken', start.ki.monat_usd, start.ki.limit_monat_usd);
     $('offen-zahl').textContent = String(start.zaehler.offen);
-    $('lauf-info').textContent = start.letzter_lauf ? 'Geprüft wird alle fünf Minuten von selbst.' : 'Noch kein Lauf.';
+    $('lauf-info').textContent = zustand.abholen ? 'Neue Eingänge werden abgeholt …' : 'Neue Aufträge holt diese Seite beim Öffnen selbst ab.';
     zeigeFilter();
     fuelleEinstellungen();
   }
@@ -350,6 +352,31 @@
       if (!start.ok) { $('stand-satz').textContent = start.fehler || 'Der Stand konnte nicht geladen werden.'; return null; }
       zeigeStart(start);
       return start;
+    });
+  }
+
+  /**
+   * Holt ab, was bereitliegt (neue Eingänge, wartende Dateien) – ohne auf den Zeitauftrag zu warten,
+   * den GitHub nur einige Male am Tag startet. Läuft im Hintergrund; danach zeigen Kopf und Liste den
+   * neuen Stand. Hat ein Versuch nichts gebracht (etwa ein nicht lesbarer Eingang), ruht das zehn Minuten.
+   */
+  function holeAb() {
+    if (zustand.abholen || zustand.beschaeftigt || !zustand.start || !zustand.start.abholen_noetig || Date.now() < zustand.abholenAb) {
+      return Promise.resolve(false);
+    }
+    zustand.abholen = true;
+    $('lauf-info').textContent = 'Neue Eingänge werden abgeholt …';
+    return sende('abholen', {}).then(function (antwort) {
+      zustand.abholen = false;
+      var getan = antwort.ok === true && antwort.getan === true;
+      zustand.abholenAb = Date.now() + (getan ? 0 : 600000);
+      if (getan && antwort.meldung) { melde(antwort.meldung, false); }
+      return ladeStart().then(function () {
+        if (!getan) { return false; }
+        if (zustand.akteId !== 0) { return ladeAkte(false).then(function () { return true; }); }
+        if (zustand.reiter === 'auftraege') { return ladeListe().then(function () { return true; }); }
+        return true;
+      });
     });
   }
 
@@ -1024,11 +1051,16 @@
     ladeStart().then(function (start) {
       if (!start) { return; }
       if (/^#akte-\d+$/.test(window.location.hash)) { ausAdresse(); } else { ladeListe(); }
+      holeAb();
     });
     // Zähler und Liste halten sich von selbst aktuell – aber nicht, während jemand in einer Akte arbeitet.
+    // Liegt dabei etwas Neues bereit, wird es gleich abgeholt.
     window.setInterval(function () {
-      if (document.hidden || zustand.beschaeftigt) { return; }
-      ladeStart().then(function () { if (zustand.reiter === 'auftraege' && zustand.akteId === 0) { ladeListe(); } });
+      if (document.hidden || zustand.beschaeftigt || zustand.abholen) { return; }
+      ladeStart().then(function () {
+        if (zustand.reiter === 'auftraege' && zustand.akteId === 0) { ladeListe(); }
+        holeAb();
+      });
     }, NEU_LADEN_MS);
   }
 
