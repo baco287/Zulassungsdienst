@@ -118,6 +118,12 @@ In der Akte, von oben nach unten:
   sind. Was noch offen ist, steht dort als Liste.
 - **Protokoll** – wer wann geöffnet, bestätigt, geändert hat.
 
+**Wann ein neuer Auftrag erscheint:** Sobald jemand diese Seite öffnet (oder offen hat), holt sie
+neue Aufträge selbst ab – das dauert einige Sekunden, dann stehen sie in der Liste. Zusätzlich läuft
+ein Zeitauftrag bei GitHub; der ist zwar auf „alle fünf Minuten“ gestellt, wird von GitHub aber nur
+einige Male am Tag gestartet. Verlassen Sie sich also nicht darauf: Die E-Mail mit dem Auftrag kommt
+sofort, die Akte erscheint, wenn jemand die Seite öffnet – spätestens beim nächsten Zeitauftrag.
+
 Kommen zu einem Auftrag Unterlagen nach (über „Unterlagen nachreichen“ mit der Referenz), landen sie
 in derselben Akte, eine abgeschlossene Prüfung öffnet sich wieder, und die Löschfrist lässt
 mindestens eine Woche Zeit zum Bearbeiten.
@@ -155,7 +161,8 @@ die Limits des E-Mail-Assistenten.
 
 | Was | Wo |
 |---|---|
-| Zeitauftrag (alle 5 Minuten) | `.github/workflows/assistent-abruf.yml` ruft nach dem Postfach in einem eigenen Schritt `assistent/sachbearbeiter/lauf.php` – auch dann, wenn der Abruf des Postfachs gescheitert ist |
+| Abholen beim Öffnen der Seite | Die Oberfläche stößt den Lauf selbst an, sobald etwas bereitliegt (Aktion `abholen`, höchstens alle 30 Sekunden) |
+| Zeitauftrag | `.github/workflows/assistent-abruf.yml` ruft nach dem Postfach in einem eigenen Schritt `assistent/sachbearbeiter/lauf.php` – auch dann, wenn der Abruf des Postfachs gescheitert ist. Geplant alle 5 Minuten; GitHub startet ihn tatsächlich nur einige Male am Tag (Stand 02.12.2026: alle 6 bis 19 Stunden). Wer es zuverlässig alle paar Minuten braucht, richtet beim Hoster einen Cronjob auf dieselbe Adresse ein. |
 | Regeln, welche Unterlagen ein Vorgang braucht | `public/assistent/intern/sachbearbeiter/anforderungen.json`, Nachweise in `ANFORDERUNGEN.md` |
 | Kostenlose Tests | `php tests/sachbearbeiter/regeln-test.php` (laufen bei jeder Veröffentlichung) |
 | Modelltest mit echten Aufrufen | `php tests/sachbearbeiter/modell-test.php` (von Hand, rund 2 Cent) |
@@ -176,4 +183,4 @@ die Limits des E-Mail-Assistenten.
 | „Die Seitenzahl der PDF lässt sich nicht bestimmen“ | ungewöhnlich aufgebaute PDF | von Hand prüfen |
 | „Das Format (HEIC) kann der Server nicht umwandeln“ | iPhone-Format ohne Umwandlung | Original herunterladen und von Hand prüfen |
 | „… enthält Text, der sich an die KI richtet“ | jemand hat versucht, die Auswertung zu beeinflussen | Datei besonders genau prüfen |
-| Selbsttest „Zeitauftrag“ rot | der Fünf-Minuten-Lauf kommt nicht an – oder ein Lauf ist nicht zu Ende gelaufen | Workflow „KI-Assistent – Postfach abrufen“ bei GitHub ansehen; betroffene Dateien stehen nach drei Anläufen unter „Mitarbeiter prüft“ |
+| Selbsttest „Zeitauftrag“ rot | seit über einem Tag kam kein Lauf von GitHub an – oder ein Lauf ist nicht zu Ende gelaufen | Workflow „KI-Assistent – Postfach abrufen“ bei GitHub ansehen; solange er ausfällt, wird nur abgeholt und gelöscht, wenn jemand die Seite öffnet. Betroffene Dateien stehen nach drei Anläufen unter „Mitarbeiter prüft“ |

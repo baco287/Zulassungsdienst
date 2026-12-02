@@ -46,7 +46,8 @@ Grundsätze, an denen jede Entscheidung gemessen wird:
   zu. Dateien wurden bisher bewusst nicht auf dem Webspace gespeichert.
 - Vorhanden ist der **KI-Assistent für E-Mail** (`public/assistent/`, `docs/ki-assistent/`): Login
   (derselbe wie `/analytics/`), SQLite außerhalb des Web-Ordners, Claude über das offizielle
-  PHP-SDK, Kostenbuchung, Admin-Oberfläche, Zeitauftrag alle fünf Minuten über GitHub Actions.
+  PHP-SDK, Kostenbuchung, Admin-Oberfläche, Zeitauftrag über GitHub Actions (geplant alle fünf
+  Minuten; GitHub startet ihn tatsächlich nur einige Male am Tag – siehe 5.4).
   Dort gilt: Anhänge gehen nie an die KI; Formular-Mails bekommen keinen Entwurf.
 - Der KI-Sachbearbeiter baut auf diesem Rahmen auf (Login, Datenordner, Claude-Schnittstelle,
   Preise, Stil) und ändert an ihm nur zwei Stellen: `Claude::rufeMitInhalt()` (Bild oder PDF statt
@@ -205,6 +206,13 @@ Jede Datei (`sb_datei.status`) ist ein Verarbeitungsauftrag:
 | `manuell` | geht nicht (mehr) an die KI: `ausweis`, `heic`, `nicht_lesbar`, `zu_gross`, `pdf_aus`, `pdf_unklar`, `pdf_zu_lang`, `pdf_geschuetzt`, `ki_abgelehnt`, `von_hand` |
 | `fehler` | dreimal gescheitert, dreimal mittendrin abgebrochen (`abgebrochen`) oder Datei fehlt (`datei_fehlt`) |
 
+**Wer den Lauf anstößt:** (1) der Zeitauftrag (`sachbearbeiter/lauf.php`, über GitHub Actions –
+geplant alle fünf Minuten, tatsächlich startet GitHub ihn nur einige Male am Tag); (2) die
+Admin-Seite selbst, sobald jemand sie öffnet oder offen hat und etwas bereitliegt (Aktion `abholen`:
+neuer Eingang, Datei ohne Arbeitsbild oder – bei laufender KI – wartende Datei; höchstens alle
+30 Sekunden, ohne Namen der Person, weil dabei keine Akte von Hand geändert wird); (3) der Knopf
+„Jetzt prüfen“. Löschfristen laufen bei jedem Lauf und bei jedem Öffnen der Seite mit.
+
 Keine doppelten Aufrufe: ein Lauf zur Zeit (Dateisperre `sachbearbeiter-lauf.lock`); jede Datei wird
 vor der Arbeit belegt (bedingtes UPDATE, 240 Sekunden); Wiederholung höchstens dreimal mit
 Wartezeit (5 und 30 Minuten); gleiche Datei (SHA-256, gleicher Schema- und Prompt-Stand) wird nicht
@@ -334,7 +342,8 @@ Aktionen (`aktion.php`, alle mit Namen der Person): `feld_speichern`, `feld_best
 `dokumentart`, `dokument_bestaetigen`, `dokument_anlegen`, `dokument_entfernen`, `datei_von_hand`,
 `neu_auswerten`, `widerspruch_klaeren`, `unterlage_liegt_vor`, `angabe_erledigt`,
 `klaerung_zurueck`, `vorgang`, `abschliessen`, `wieder_oeffnen`, `jetzt_pruefen`,
-`auftrag_loeschen`, `ki_schalter`, `annahme_schalter`, `einstellung`, `testauftrag`.
+`auftrag_loeschen`, `ki_schalter`, `annahme_schalter`, `einstellung`, `testauftrag` – und ohne
+Namen `abholen` (siehe 5.4).
 
 Jede Änderung an einem Auftrag läuft in einer Schreib-Transaktion, in der zuerst geprüft wird, ob
 der Auftrag noch offen ist (`Verwaltung::inTransaktion`) – niemand ändert eine Akte, die ein anderer

@@ -66,6 +66,12 @@ final class Verwaltung
         'claude-sonnet-5-5' => 'Claude Sonnet 5.5 (genauer, rund 20-mal teurer)',
     ];
 
+    /** Hat der Zeitauftrag länger nicht geprüft, meldet es die Oberfläche (GitHub startet ihn nur einige Male am Tag). */
+    private const ZEITAUFTRAG_PAUSE_SEK = 26 * 3600;
+
+    /** Die Seite stößt das Abholen höchstens so oft an (Sekunden). */
+    private const ABHOLEN_ABSTAND_SEK = 30;
+
     private const ZWECK_NAMEN = ['vorfilter' => 'Vorfilter (Ausweis?)', 'auswertung' => 'Auswertung', 'nachlesen' => 'Nachlesen (stärkeres Modell)', 'test' => 'Test'];
 
     // -- Auskünfte -------------------------------------------------------------
@@ -118,7 +124,10 @@ final class Verwaltung
             'filter' => array_map(static fn (array $f): string => $f['name'], self::FILTER),
             'eingang_wartend' => count(Annahme::wartende()),
             'letzter_lauf' => is_array($lauf) ? ['start' => (int) $lauf['start'], 'hinweis' => (string) $lauf['hinweis']] : null,
-            'zeitauftrag_laeuft' => $cron !== null && $cron !== false && (int) $cron > $jetzt - 1800,
+            // GitHub startet den Zeitauftrag nur einige Male am Tag – auffällig ist erst mehr als ein Tag Pause.
+            'zeitauftrag_laeuft' => $cron !== null && $cron !== false && (int) $cron > $jetzt - self::ZEITAUFTRAG_PAUSE_SEK,
+            // Liegt etwas bereit, holt die Seite es selbst ab (Aktion „abholen“) – ohne auf den Zeitauftrag zu warten.
+            'abholen_noetig' => self::abholenNoetig(),
             'einstellungen' => $einstellungen,
             'modelle' => self::MODELL_NAMEN,
             'testauftrag_moeglich' => Testdaten::verfuegbar(),
@@ -262,14 +271,17 @@ final class Verwaltung
         $versuche('Zeitauftrag', static function (): array {
             $cron = Ablage::db()->query("SELECT MAX(start) FROM sb_lauf WHERE ausloeser = 'cron'")->fetchColumn();
             if ($cron === null || $cron === false) {
-                return [false, 'Noch kein Lauf vom Zeitauftrag. Er kommt alle fünf Minuten über den Workflow „KI-Assistent – Postfach abrufen“.'];
+                return [false, 'Noch kein Lauf vom Zeitauftrag (Workflow „KI-Assistent – Postfach abrufen“ bei GitHub). Neue Aufträge holt die Seite beim Öffnen trotzdem selbst ab.'];
             }
             $abgebrochen = (int) Ablage::wert('SELECT COUNT(*) FROM sb_lauf WHERE ende = 0 AND start > ? AND start < ?', [Umgebung::jetzt() - 86400, Umgebung::jetzt() - 300]);
             if ($abgebrochen > 0) {
                 return [false, ($abgebrochen === 1 ? 'Ein Lauf ist' : $abgebrochen . ' Läufe sind') . ' in den letzten 24 Stunden nicht zu Ende gelaufen (Speicher oder Zeitlimit des Servers). Betroffene Dateien stehen nach drei Anläufen unter „Mitarbeiter prüft“.'];
             }
             $alt = Umgebung::jetzt() - (int) $cron;
-            return [$alt < 1800, $alt < 1800 ? 'Letzter Lauf vor ' . max(1, intdiv($alt, 60)) . ' Minuten.' : 'Der letzte Lauf ist ' . intdiv($alt, 60) . ' Minuten her – der Zeitauftrag läuft offenbar nicht.'];
+            $vor = $alt < 7200 ? max(1, intdiv($alt, 60)) . ' Minuten' : intdiv($alt, 3600) . ' Stunden';
+            return [$alt < self::ZEITAUFTRAG_PAUSE_SEK, $alt < self::ZEITAUFTRAG_PAUSE_SEK
+                ? 'Letzter Lauf vor ' . $vor . '. GitHub startet ihn nur einige Male am Tag; neue Aufträge holt die Seite beim Öffnen selbst ab, und die Löschfristen laufen bei jedem Öffnen mit.'
+                : 'Der letzte Lauf ist ' . $vor . ' her – der Zeitauftrag läuft offenbar nicht mehr. Solange das so ist, werden Aufträge nur abgeholt und Löschfristen nur ausgeführt, wenn jemand diese Seite öffnet.'];
         });
         $versuche('Server', static function (): array {
             return [true, 'PHP ' . PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION . ', Speicher ' . ini_get('memory_limit') . ', Laufzeit ' . ini_get('max_execution_time') . ' s.'];
@@ -290,6 +302,11 @@ final class Verwaltung
     public static function fuehreAus(array $e, string $login): array
     {
         $aktion = is_string($e['aktion'] ?? null) ? $e['aktion'] : '';
+        // Das Abholen stößt nur an, was der Zeitauftrag ohnehin täte – es ändert keine Akte von Hand
+        // und braucht deshalb keinen Namen (Login und CSRF-Schutz gelten wie für jede Aktion).
+        if ($aktion === 'abholen') {
+            return self::abholen();
+        }
         $bearbeiter = Admin::bearbeiter($e['bearbeiter'] ?? null);
         if ($bearbeiter === '') {
             return self::abgelehnt('Bitte zuerst oben rechts eintragen, wer gerade bearbeitet.');
@@ -805,6 +822,51 @@ final class Verwaltung
             Ablage::protokoll('wieder_geoeffnet', $auftragId, $nutzer, [], true);
         }, 'abgeschlossen');
         return $nein ?? self::erledigt('Wieder geöffnet.', $auftragId);
+    }
+
+    /**
+     * Liegt etwas bereit, das ein Lauf jetzt erledigen könnte? Ein neuer Eingang; eine Datei ohne
+     * Arbeitsbild; oder – wenn die KI gerade arbeiten darf – eine Datei, die auf die Auswertung wartet.
+     */
+    public static function abholenNoetig(): bool
+    {
+        if (Annahme::wartende() !== []) {
+            return true;
+        }
+        $jetzt = Umgebung::jetzt();
+        $sql = "SELECT 1 FROM sb_datei WHERE status = 'wartet' AND COALESCE(in_arbeit_bis, 0) <= ? AND ((hat_arbeitsbild = 0 AND seiten = 0)";
+        $werte = [$jetzt];
+        if (Leser::bereit()['ok']) {
+            $sql .= ' OR COALESCE(naechster_versuch, 0) <= ?';
+            $werte[] = $jetzt;
+        }
+        return Ablage::wert($sql . ') LIMIT 1', $werte) !== false;
+    }
+
+    /**
+     * Holt ab, was bereitliegt, sobald jemand die Seite geöffnet hat: derselbe Lauf wie beim
+     * Zeitauftrag (einsortieren, vorbereiten, auswerten – die KI nur, wenn sie eingeschaltet ist und
+     * die Limits es erlauben). Der Zeitauftrag von GitHub kommt nur einige Male am Tag; so erscheint
+     * ein neuer Auftrag trotzdem gleich, wenn jemand hinsieht.
+     */
+    private static function abholen(): array
+    {
+        $nichts = ['daten' => ['ok' => true, 'getan' => false, 'meldung' => ''], 'status' => 200];
+        if (!self::abholenNoetig() || Speicher::zaehle('sb_abholen', self::ABHOLEN_ABSTAND_SEK) > 1) {
+            return $nichts;
+        }
+        $lauf = Lauf::starte('seite', 40);
+        if ($lauf['eingaenge'] === 0 && $lauf['dateien'] === 0) {
+            return $nichts;
+        }
+        $teile = [];
+        if ($lauf['eingaenge'] > 0) {
+            $teile[] = $lauf['eingaenge'] === 1 ? 'Ein neuer Eingang abgeholt.' : $lauf['eingaenge'] . ' neue Eingänge abgeholt.';
+        }
+        if ($lauf['dateien'] > 0) {
+            $teile[] = $lauf['dateien'] === 1 ? 'Eine Datei verarbeitet.' : $lauf['dateien'] . ' Dateien verarbeitet.';
+        }
+        return ['daten' => ['ok' => true, 'getan' => true, 'eingaenge' => $lauf['eingaenge'], 'dateien' => $lauf['dateien'], 'meldung' => implode(' ', $teile)], 'status' => 200];
     }
 
     /** Verarbeitungslauf sofort starten – für einen Auftrag oder allgemein. */

@@ -2,9 +2,12 @@
 /**
  * KI-Sachbearbeiter – Verarbeitungslauf: arbeitet die Warteschlange ab.
  *
- * Auf dem Webspace gibt es keinen Dauerprozess. Der Lauf wird deshalb – wie beim E-Mail-Assistenten –
- * alle fünf Minuten von außen angestoßen (sachbearbeiter/lauf.php, Zeitauftrag) und zusätzlich auf
- * Knopfdruck im Admin-Bereich („Jetzt prüfen“). Die Warteschlange selbst liegt in der Datenbank:
+ * Auf dem Webspace gibt es keinen Dauerprozess. Der Lauf wird deshalb von außen angestoßen:
+ *   - vom Zeitauftrag (sachbearbeiter/lauf.php, wie beim E-Mail-Assistenten über GitHub Actions –
+ *     geplant alle fünf Minuten, tatsächlich startet GitHub ihn nur einige Male am Tag),
+ *   - von der Admin-Seite selbst, sobald jemand sie öffnet und etwas bereitliegt (Aktion „abholen“),
+ *   - auf Knopfdruck („Jetzt prüfen“).
+ * Die Warteschlange selbst liegt in der Datenbank:
  * jede Datei mit dem Stand „wartet“ ist ein offener Verarbeitungsauftrag.
  *
  * ABLAUF

@@ -357,6 +357,43 @@ Ablage::loescheAuftrag($idN, 'test', 'Test');
 Ablage::loescheAuftrag($idM, 'test', 'Test');
 Ablage::loescheAuftrag($idL, 'test', 'Test');
 
+abschnitt('Admin: Abholen beim Öffnen der Seite');
+// Der Zeitauftrag kommt nur einige Male am Tag. Die Seite holt deshalb selbst ab, was bereitliegt.
+aktion(['aktion' => 'ki_schalter', 'an' => false]);
+gleich(false, Verwaltung::start('admin')['abholen_noetig'], 'es liegt nichts bereit');
+$laeufe = (int) Ablage::wert('SELECT COUNT(*) FROM sb_lauf');
+$r = Verwaltung::fuehreAus(['aktion' => 'abholen'], 'admin')['daten'];
+gleich([true, false], [$r['ok'], $r['getan']], 'ohne Anlass passiert nichts');
+gleich($laeufe, (int) Ablage::wert('SELECT COUNT(*) FROM sb_lauf'), 'und es startet kein Lauf');
+test_auftrag('KZP-20261203-PPP5', 'adressaenderung', [['zb1', ['kennzeichen' => 'MU-PP 55', 'fin' => 'WVWZZZ1KZ9W005501']]]);
+gleich(true, Verwaltung::start('admin')['abholen_noetig'], 'ein neuer Eingang liegt bereit');
+gleich(0, auftrag_id('KZP-20261203-PPP5'), 'er ist noch nicht einsortiert');
+$r = Verwaltung::fuehreAus(['aktion' => 'abholen'], 'admin')['daten'];
+gleich(true, $r['getan'] ?? false, 'die Seite holt ihn ab – ohne Zeitauftrag und ohne dass jemand einen Namen eintragen muss');
+enthaelt('abgeholt', (string) $r['meldung'], 'mit Rückmeldung');
+pruefe(auftrag_id('KZP-20261203-PPP5') > 0, 'der Auftrag steht in der Liste');
+gleich('seite', (string) Ablage::wert('SELECT ausloeser FROM sb_lauf ORDER BY id DESC LIMIT 1'), 'der Lauf ist als „von der Seite angestoßen“ vermerkt');
+gleich(1, (int) Ablage::dateien(auftrag_id('KZP-20261203-PPP5'))[0]['hat_arbeitsbild'], 'das Dokument lässt sich gleich ansehen');
+gleich(false, Verwaltung::start('admin')['abholen_noetig'], 'danach liegt nichts mehr bereit (die KI ist aus: die Datei wartet vorbereitet)');
+// Höchstens alle 30 Sekunden – auch wenn mehrere Leute die Seite offen haben.
+test_auftrag('KZP-20261203-PPP6', 'adressaenderung', [['zb1', ['kennzeichen' => 'MU-PP 66', 'fin' => 'WVWZZZ1KZ9W005502']]]);
+$r = Verwaltung::fuehreAus(['aktion' => 'abholen'], 'admin')['daten'];
+gleich(false, $r['getan'], 'gleich darauf wird nicht noch einmal abgeholt');
+gleich(0, auftrag_id('KZP-20261203-PPP6'), 'der zweite Eingang wartet kurz');
+stelle_uhr(mktime(10, 1, 0, 12, 3, 2026));
+$r = Verwaltung::fuehreAus(['aktion' => 'abholen'], 'admin')['daten'];
+gleich(true, $r['getan'], 'eine Minute später schon');
+pruefe(auftrag_id('KZP-20261203-PPP6') > 0, 'dann ist auch der zweite einsortiert');
+// Mit eingeschalteter KI gehören wartende Dateien zum Abholen dazu.
+aktion(['aktion' => 'ki_schalter', 'an' => true]);
+gleich(true, Verwaltung::start('admin')['abholen_noetig'], 'KI an: die beiden vorbereiteten Dateien warten auf die Auswertung');
+Ablage::loescheAuftrag(auftrag_id('KZP-20261203-PPP5'), 'test', 'Test');
+Ablage::loescheAuftrag(auftrag_id('KZP-20261203-PPP6'), 'test', 'Test');
+gleich(false, Verwaltung::start('admin')['abholen_noetig'], 'ohne wartende Dateien wieder nichts');
+stelle_uhr(mktime(10, 0, 0, 12, 3, 2026));
+$zeitauftrag = array_column(Verwaltung::selbsttest()['punkte'], null, 'punkt')['Zeitauftrag'];
+enthaelt('beim Öffnen', $zeitauftrag['meldung'], 'der Selbsttest sagt, dass die Seite selbst abholt');
+
 abschnitt('Admin: Einstellungen und Schalter');
 gleich(null, Verwaltung::pruefeEinstellung('sb_limit_monat_usd', '51'), 'Monatslimit über 50 USD wird abgelehnt (geteiltes Guthaben)');
 gleich('2.5', Verwaltung::pruefeEinstellung('sb_limit_monat_usd', '2,50'), 'Betrag mit Komma');
