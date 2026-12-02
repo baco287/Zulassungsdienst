@@ -1,0 +1,120 @@
+{
+  "version": "2026-12-02.2",
+  "stand": "2026-12-02",
+  "grundlage": "Fahrzeug-Zulassungsverordnung (FZV) vom 20.07.2023, zuletzt geändert durch Gesetz vom 12.05.2026; § 13 KraftStG; § 29 StVZO; § 14 VwVfG. Abgeglichen am 02.12.2026 mit den Unterlagenlisten der Zulassungsbehörden Berlin, Hamburg, München, Köln und Stuttgart. Wo die Behörden voneinander abweichen oder es auf den Einzelfall ankommt, ist die Unterlage als fallabhaengig eingestuft und geht an einen Mitarbeiter. Nachweise mit Fundstellen: docs/ki-sachbearbeiter/ANFORDERUNGEN.md.",
+  "vorgaenge": {
+    "neuzulassung": {
+      "name": "Neuzulassung",
+      "leistungen": ["neuzulassung", "Neuzulassung"],
+      "halter_ist_kunde": false,
+      "hu_pruefen": false,
+      "sicherheitscodes": false,
+      "angaben": ["fin", "evb_nummer", "iban"],
+      "unterlagen": [
+        { "id": "fahrzeugnachweis", "titel": "Zulassungsbescheinigung Teil II und/oder CoC-Papier", "arten": ["zb2", "coc"], "pflicht": "erforderlich", "hinweis": "Die Behörden verlangen beim Neufahrzeug in der Regel beides: die Teil II (soweit der Hersteller sie ausgegeben hat) und das CoC-Papier. Liegt nur eines vor, bitte prüfen.", "quelle": "§ 6 Abs. 3 FZV (Teil II vorlegen oder Ausfertigung beantragen), § 6 Abs. 4 FZV (Übereinstimmungsbescheinigung bei Erstzulassung); alle fünf Behörden listen beides" },
+        { "id": "evb", "titel": "eVB-Nummer der Kfz-Haftpflichtversicherung", "arten": ["evb"], "pflicht": "erforderlich", "hinweis": "", "quelle": "§ 3 Abs. 1 Satz 2 Nr. 2 und § 49 Abs. 1 FZV; alle fünf Behörden" },
+        { "id": "sepa", "titel": "SEPA-Lastschriftmandat für die Kfz-Steuer", "arten": ["sepa"], "pflicht": "erforderlich", "hinweis": "Entfällt nur bei Steuerbefreiung oder Härtefallbescheinigung.", "quelle": "§ 13 Abs. 1 Satz 2 KraftStG; alle fünf Behörden" },
+        { "id": "ausweis", "titel": "Personalausweis oder Reisepass des Halters", "arten": ["ausweis"], "pflicht": "erforderlich", "hinweis": "Bei Vertretung genügt den meisten Behörden eine Kopie.", "quelle": "§ 6 Abs. 1 FZV (Halterdaten sind auf Verlangen nachzuweisen); alle fünf Behörden" },
+        { "id": "meldebescheinigung", "titel": "Meldebescheinigung", "arten": ["meldebescheinigung"], "pflicht": "fallabhaengig", "hinweis": "Zum Reisepass verlangen Berlin und Hamburg sie ausdrücklich; andere Behörden nennen sie nicht.", "quelle": "§ 6 Abs. 1 FZV; Behördenpraxis unterschiedlich" },
+        { "id": "vollmacht", "titel": "Zulassungsvollmacht mit Einverständniserklärung zur Kfz-Steuer", "arten": ["vollmacht"], "pflicht": "erforderlich", "hinweis": "Wir handeln als Vertreter des Halters. Die Vollmacht muss das Einverständnis zur Auskunft über die Kfz-Steuer enthalten; in Baden-Württemberg auch zu Gebührenrückständen.", "quelle": "§ 14 Abs. 1 VwVfG (Vollmacht auf Verlangen schriftlich nachweisen), § 13 Abs. 2 KraftStG (Einverständniserklärung bei Zulassung durch Dritte); alle fünf Behörden" },
+        { "id": "gewerbe", "titel": "Gewerbeanmeldung und/oder Handelsregisterauszug", "arten": ["gewerbe"], "pflicht": "bedingt", "bedingung": "gewerbe", "hinweis": "Ob eines genügt, ob beides nötig ist und wie alt der Nachweis sein darf, regelt jede Behörde anders (Hamburg: höchstens 3 Monate).", "quelle": "§ 6 Abs. 1 Satz 2 und 3 FZV; Behördenpraxis unterschiedlich" },
+        { "id": "hu", "titel": "Nachweis der Hauptuntersuchung (HU)", "arten": ["hu"], "pflicht": "fallabhaengig", "hinweis": "Beim fabrikneuen Fahrzeug nicht nötig. Bei einem bereits gefahrenen oder importierten Fahrzeug gelten § 8 Abs. 2 und 3 FZV.", "quelle": "§ 27 Abs. 2 Nr. 3 FZV (bei Erstzulassung nicht erforderlich), § 8 FZV (Fahrzeuge aus dem Ausland)" },
+        { "id": "kaufvertrag", "titel": "Kaufvertrag oder Rechnung", "arten": ["kaufvertrag"], "pflicht": "nicht_erforderlich", "hinweis": "Die FZV verlangt ihn nicht; einzelne Behörden bei Wohnmobilen oder Importen.", "quelle": "§ 14 Abs. 1 und 7 FZV; Behördenabgleich" }
+      ]
+    },
+    "wiederzulassung": {
+      "name": "Wiederzulassung",
+      "leistungen": ["wiederzulassung", "Wiederzulassung"],
+      "halter_ist_kunde": false,
+      "hu_pruefen": true,
+      "sicherheitscodes": false,
+      "angaben": ["fin", "evb_nummer", "iban"],
+      "unterlagen": [
+        { "id": "zb1", "titel": "Zulassungsbescheinigung Teil I (mit Vermerk der Außerbetriebsetzung)", "arten": ["zb1"], "pflicht": "erforderlich", "hinweis": "", "quelle": "§ 16 Abs. 2 Satz 1 FZV; alle fünf Behörden" },
+        { "id": "zb2", "titel": "Zulassungsbescheinigung Teil II", "arten": ["zb2"], "pflicht": "erforderlich", "hinweis": "Rechtlich entbehrlich, wenn derselbe Halter das bisherige Kennzeichen behält – Berlin, Hamburg, München und Stuttgart verlangen sie trotzdem.", "quelle": "§ 16 Abs. 2 Satz 1 und 3 FZV; Behördenpraxis unterschiedlich" },
+        { "id": "evb", "titel": "eVB-Nummer der Kfz-Haftpflichtversicherung", "arten": ["evb"], "pflicht": "erforderlich", "hinweis": "", "quelle": "§ 49 Abs. 1 Satz 2 FZV; alle fünf Behörden" },
+        { "id": "sepa", "titel": "SEPA-Lastschriftmandat für die Kfz-Steuer", "arten": ["sepa"], "pflicht": "erforderlich", "hinweis": "", "quelle": "§ 13 Abs. 1 Satz 2 KraftStG; alle fünf Behörden" },
+        { "id": "ausweis", "titel": "Personalausweis oder Reisepass des Halters", "arten": ["ausweis"], "pflicht": "erforderlich", "hinweis": "", "quelle": "§ 16 Abs. 2 Satz 2 in Verbindung mit § 6 Abs. 1 FZV" },
+        { "id": "meldebescheinigung", "titel": "Meldebescheinigung", "arten": ["meldebescheinigung"], "pflicht": "fallabhaengig", "hinweis": "Zum Reisepass verlangen Berlin und Hamburg sie ausdrücklich.", "quelle": "§ 6 Abs. 1 FZV; Behördenpraxis unterschiedlich" },
+        { "id": "vollmacht", "titel": "Zulassungsvollmacht mit Einverständniserklärung zur Kfz-Steuer", "arten": ["vollmacht"], "pflicht": "erforderlich", "hinweis": "Wir handeln als Vertreter des Halters.", "quelle": "§ 14 Abs. 1 VwVfG, § 13 Abs. 2 KraftStG" },
+        { "id": "hu", "titel": "Nachweis der gültigen Hauptuntersuchung (HU)", "arten": ["hu"], "pflicht": "fallabhaengig", "hinweis": "Nötig, wenn die HU während der Stilllegung fällig wurde. Den Prüfbericht verlangen Berlin, München und Köln nur, wenn der Termin nicht aus der Teil I hervorgeht; Hamburg und Stuttgart verlangen ihn.", "quelle": "§ 16 Abs. 2 Satz 4 FZV, § 29 Abs. 10 Satz 4 StVZO; Behördenpraxis unterschiedlich" },
+        { "id": "gewerbe", "titel": "Gewerbeanmeldung und/oder Handelsregisterauszug", "arten": ["gewerbe"], "pflicht": "bedingt", "bedingung": "gewerbe", "hinweis": "Umfang und Höchstalter regelt jede Behörde anders.", "quelle": "§ 6 Abs. 1 Satz 2 und 3 FZV; Behördenpraxis unterschiedlich" },
+        { "id": "kaufvertrag", "titel": "Kaufvertrag", "arten": ["kaufvertrag"], "pflicht": "nicht_erforderlich", "hinweis": "Nur, wenn die Verfügungsberechtigung nachzuweisen ist (fehlende Papiere).", "quelle": "§ 14 Abs. 1 und 7 FZV; Behördenabgleich" }
+      ]
+    },
+    "ummeldung": {
+      "name": "Ummeldung",
+      "leistungen": ["ummeldung", "Ummeldung"],
+      "halter_ist_kunde": true,
+      "hu_pruefen": true,
+      "sicherheitscodes": false,
+      "angaben": ["fin", "kennzeichen"],
+      "unterlagen": [
+        { "id": "zb1", "titel": "Zulassungsbescheinigung Teil I", "arten": ["zb1"], "pflicht": "erforderlich", "hinweis": "", "quelle": "§ 15 Abs. 4 Satz 1 Nr. 1 und 2 FZV; alle fünf Behörden" },
+        { "id": "ausweis", "titel": "Personalausweis mit neuer Adresse", "arten": ["ausweis"], "pflicht": "erforderlich", "hinweis": "Der neue Wohnsitz muss gemeldet sein. Ersatzweise Reisepass mit Meldebescheinigung.", "quelle": "§ 15 Abs. 4 in Verbindung mit § 6 Abs. 1 FZV; Berlin, Hamburg, München, Stuttgart" },
+        { "id": "meldebescheinigung", "titel": "Meldebescheinigung", "arten": ["meldebescheinigung"], "pflicht": "fallabhaengig", "hinweis": "Nötig, wenn der Ausweis die neue Anschrift noch nicht zeigt.", "quelle": "§ 6 Abs. 1 FZV; Behördenpraxis unterschiedlich" },
+        { "id": "vollmacht", "titel": "Zulassungsvollmacht mit Einverständniserklärung zur Kfz-Steuer", "arten": ["vollmacht"], "pflicht": "erforderlich", "hinweis": "Wir handeln als Vertreter des Halters.", "quelle": "§ 14 Abs. 1 VwVfG, § 13 Abs. 2 KraftStG" },
+        { "id": "zb2", "titel": "Zulassungsbescheinigung Teil II", "arten": ["zb2"], "pflicht": "fallabhaengig", "hinweis": "Nötig bei neuem Kennzeichen. Bei Kennzeichenmitnahme verlangen Berlin, Hamburg, Köln und Stuttgart sie nicht, München schon.", "quelle": "§ 15 Abs. 4 Satz 1 Nr. 1 und 2 FZV; Behördenpraxis unterschiedlich" },
+        { "id": "sepa", "titel": "SEPA-Lastschriftmandat für die Kfz-Steuer", "arten": ["sepa"], "pflicht": "fallabhaengig", "hinweis": "Hamburg, München, Köln und Stuttgart verlangen es; Berlin verzichtet bei beibehaltenem Kennzeichen.", "quelle": "§ 13 Abs. 1 KraftStG, § 30 Abs. 3 Satz 1 FZV; Behördenpraxis unterschiedlich" },
+        { "id": "evb", "titel": "eVB-Nummer", "arten": ["evb"], "pflicht": "fallabhaengig", "hinweis": "Köln und Stuttgart verlangen sie immer, Hamburg nur bei neuem Kennzeichen, Berlin und München beim reinen Umzug nicht.", "quelle": "§ 15 Abs. 4 und § 30 Abs. 3 Satz 1 FZV; Behördenpraxis unterschiedlich" },
+        { "id": "hu", "titel": "Nachweis der gültigen Hauptuntersuchung (HU)", "arten": ["hu"], "pflicht": "fallabhaengig", "hinweis": "Meist genügt der Termin in der Teil I; Hamburg verlangt die Prüfbescheinigung.", "quelle": "§ 29 Abs. 10 Satz 4 StVZO; Behördenpraxis unterschiedlich" },
+        { "id": "gewerbe", "titel": "Gewerbeanmeldung und/oder Handelsregisterauszug", "arten": ["gewerbe"], "pflicht": "bedingt", "bedingung": "gewerbe", "hinweis": "Zugleich Nachweis der neuen Anschrift; Umfang und Höchstalter regelt jede Behörde anders.", "quelle": "§ 6 Abs. 1 Satz 2 und 3 FZV; Behördenpraxis unterschiedlich" }
+      ]
+    },
+    "halterwechsel": {
+      "name": "Halterwechsel / Umschreibung",
+      "leistungen": ["halterwechsel", "Halterwechsel / Umschreibung", "Halterwechsel"],
+      "halter_ist_kunde": false,
+      "hu_pruefen": true,
+      "sicherheitscodes": false,
+      "angaben": ["fin", "kennzeichen", "evb_nummer", "iban"],
+      "unterlagen": [
+        { "id": "zb1", "titel": "Zulassungsbescheinigung Teil I", "arten": ["zb1"], "pflicht": "erforderlich", "hinweis": "", "quelle": "§ 15 Abs. 1 Satz 1 und Abs. 5 Satz 4 Nr. 2 FZV; alle fünf Behörden" },
+        { "id": "zb2", "titel": "Zulassungsbescheinigung Teil II", "arten": ["zb2"], "pflicht": "erforderlich", "hinweis": "Bei Finanzierung oder Leasing sendet die Bank sie oft direkt an die Behörde.", "quelle": "§ 15 Abs. 5 Satz 4 Nr. 3 FZV; alle fünf Behörden" },
+        { "id": "evb", "titel": "eVB-Nummer der Versicherung des neuen Halters", "arten": ["evb"], "pflicht": "erforderlich", "hinweis": "", "quelle": "§ 15 Abs. 5 Satz 4 Nr. 2 und § 49 FZV; alle fünf Behörden" },
+        { "id": "sepa", "titel": "SEPA-Lastschriftmandat für die Kfz-Steuer", "arten": ["sepa"], "pflicht": "erforderlich", "hinweis": "", "quelle": "§ 13 Abs. 1 Satz 2 KraftStG; alle fünf Behörden" },
+        { "id": "ausweis", "titel": "Personalausweis oder Reisepass des neuen Halters", "arten": ["ausweis"], "pflicht": "erforderlich", "hinweis": "", "quelle": "§ 15 Abs. 5 Satz 4 Nr. 1 FZV (neue Halterdaten auf Verlangen nachweisen)" },
+        { "id": "meldebescheinigung", "titel": "Meldebescheinigung", "arten": ["meldebescheinigung"], "pflicht": "fallabhaengig", "hinweis": "Zum Reisepass verlangen Berlin und Hamburg sie ausdrücklich.", "quelle": "§ 6 Abs. 1 FZV; Behördenpraxis unterschiedlich" },
+        { "id": "vollmacht", "titel": "Zulassungsvollmacht mit Einverständniserklärung zur Kfz-Steuer", "arten": ["vollmacht"], "pflicht": "erforderlich", "hinweis": "Wir handeln als Vertreter des neuen Halters.", "quelle": "§ 14 Abs. 1 VwVfG, § 13 Abs. 2 KraftStG" },
+        { "id": "hu", "titel": "Nachweis der gültigen Hauptuntersuchung (HU)", "arten": ["hu"], "pflicht": "fallabhaengig", "hinweis": "Berlin, München und Köln lassen den Termin in der Teil I genügen; Hamburg und Stuttgart verlangen den Prüfbericht.", "quelle": "§ 29 Abs. 10 Satz 4 StVZO, § 26 Abs. 2 Nr. 4 FZV; Behördenpraxis unterschiedlich" },
+        { "id": "gewerbe", "titel": "Gewerbeanmeldung und/oder Handelsregisterauszug", "arten": ["gewerbe"], "pflicht": "bedingt", "bedingung": "gewerbe", "hinweis": "Umfang und Höchstalter regelt jede Behörde anders.", "quelle": "§ 6 Abs. 1 Satz 2 und 3 FZV; Behördenpraxis unterschiedlich" },
+        { "id": "kaufvertrag", "titel": "Kaufvertrag oder Übergabeprotokoll", "arten": ["kaufvertrag"], "pflicht": "nicht_erforderlich", "hinweis": "Keine der fünf verglichenen Behörden verlangt ihn im Regelfall. Liegt er vor, wird der Käufer mit dem Auftraggeber verglichen.", "quelle": "§ 14 Abs. 7 FZV (die Behörde entscheidet keine privatrechtlichen Sachverhalte); Behördenabgleich" }
+      ]
+    },
+    "adressaenderung": {
+      "name": "Adressänderung",
+      "leistungen": ["adressaenderung", "Adressänderung"],
+      "halter_ist_kunde": true,
+      "hu_pruefen": false,
+      "sicherheitscodes": false,
+      "angaben": ["fin", "kennzeichen"],
+      "unterlagen": [
+        { "id": "zb1", "titel": "Zulassungsbescheinigung Teil I", "arten": ["zb1"], "pflicht": "erforderlich", "hinweis": "", "quelle": "§ 15 Abs. 1 Satz 1 Nr. 1 FZV; Berlin, Hamburg, Stuttgart" },
+        { "id": "ausweis", "titel": "Personalausweis mit neuer Adresse", "arten": ["ausweis"], "pflicht": "erforderlich", "hinweis": "Die Ummeldung beim Einwohnermeldeamt muss vorher erfolgt sein. Ersatzweise Meldebescheinigung.", "quelle": "§ 6 Abs. 1 FZV; Berlin, Hamburg, Stuttgart" },
+        { "id": "meldebescheinigung", "titel": "Meldebescheinigung", "arten": ["meldebescheinigung"], "pflicht": "fallabhaengig", "hinweis": "Nötig, wenn der Ausweis die neue Anschrift noch nicht zeigt.", "quelle": "§ 6 Abs. 1 FZV; Behördenpraxis unterschiedlich" },
+        { "id": "vollmacht", "titel": "Vollmacht", "arten": ["vollmacht"], "pflicht": "erforderlich", "hinweis": "Wir handeln als Vertreter des Halters.", "quelle": "§ 14 Abs. 1 VwVfG; Berlin, Hamburg, Stuttgart" },
+        { "id": "hu", "titel": "Nachweis der gültigen Hauptuntersuchung (HU)", "arten": ["hu"], "pflicht": "fallabhaengig", "hinweis": "Hamburg verlangt ihn auch bei der reinen Adressänderung; Berlin und Stuttgart nicht.", "quelle": "§ 26 Abs. 2 Nr. 4 FZV; Behördenpraxis unterschiedlich" },
+        { "id": "gewerbe", "titel": "Gewerbeanmeldung und/oder Handelsregisterauszug", "arten": ["gewerbe"], "pflicht": "bedingt", "bedingung": "gewerbe", "hinweis": "Dient als Nachweis der neuen Firmenanschrift.", "quelle": "§ 6 Abs. 1 Satz 2 und 3 FZV; Berlin, Hamburg, Stuttgart" },
+        { "id": "zb2", "titel": "Zulassungsbescheinigung Teil II", "arten": ["zb2"], "pflicht": "nicht_erforderlich", "hinweis": "Bei alleiniger Änderung der Anschrift nicht vorzulegen – außer es liegen noch alte Papiere (Fahrzeugschein und Fahrzeugbrief) vor.", "quelle": "§ 15 Abs. 1 Satz 7 FZV" },
+        { "id": "evb", "titel": "eVB-Nummer", "arten": ["evb"], "pflicht": "nicht_erforderlich", "hinweis": "", "quelle": "§ 30 Abs. 3 Satz 1 FZV; in keiner Behördenliste" },
+        { "id": "sepa", "titel": "SEPA-Lastschriftmandat", "arten": ["sepa"], "pflicht": "nicht_erforderlich", "hinweis": "", "quelle": "§ 30 Abs. 3 Satz 1 FZV; in keiner Behördenliste" }
+      ]
+    },
+    "abmeldung": {
+      "name": "Abmeldung (Außerbetriebsetzung)",
+      "leistungen": ["abmeldung", "Abmeldung"],
+      "halter_ist_kunde": true,
+      "hu_pruefen": false,
+      "sicherheitscodes": true,
+      "angaben": ["fin", "kennzeichen"],
+      "unterlagen": [
+        { "id": "zb1", "titel": "Zulassungsbescheinigung Teil I mit freigelegtem Sicherheitscode", "arten": ["zb1"], "pflicht": "erforderlich", "hinweis": "Online erst möglich bei Bescheinigungen, die ab 01.01.2015 ausgestellt wurden.", "quelle": "§ 16 Abs. 1 Satz 1 Nr. 1 FZV, online § 24 Abs. 2 FZV (Sicherheitscode der Teil I)" },
+        { "id": "kennzeichen", "titel": "Fotos beider Kennzeichen mit freigelegten Sicherheitscodes der Stempelplaketten", "arten": ["kennzeichen_foto"], "pflicht": "erforderlich", "hinweis": "", "quelle": "§ 16 Abs. 1 Satz 1 FZV, online § 24 Abs. 2 und § 21 Abs. 2 Nr. 1 FZV (Sicherheitscodes der Stempelplaketten)" },
+        { "id": "verwertungsnachweis", "titel": "Verwertungsnachweis", "arten": ["verwertungsnachweis"], "pflicht": "fallabhaengig", "hinweis": "Nur, wenn das Fahrzeug (Klasse M1, N1 oder L5e) einem anerkannten Verwerter überlassen wurde. Dann wird auch die Teil II gebraucht.", "quelle": "§ 17 Abs. 1 und § 24 Abs. 3 FZV" },
+        { "id": "zb2", "titel": "Zulassungsbescheinigung Teil II", "arten": ["zb2"], "pflicht": "nicht_erforderlich", "hinweis": "Nur bei Verwertung oder alten Papieren nötig.", "quelle": "§ 16 Abs. 1 und § 17 Abs. 1 Satz 3 FZV" },
+        { "id": "vollmacht", "titel": "Vollmacht", "arten": ["vollmacht"], "pflicht": "nicht_erforderlich", "hinweis": "Wer alle Unterlagen vorlegt, gilt als vom Halter bevollmächtigt.", "quelle": "§ 16 Abs. 1 Satz 2 FZV" },
+        { "id": "ausweis", "titel": "Personalausweis oder Reisepass", "arten": ["ausweis"], "pflicht": "nicht_erforderlich", "hinweis": "Nur bei unvollständigen Unterlagen (eidesstattliche Versicherung) nötig.", "quelle": "§ 24 Abs. 4 FZV (online keine Identifizierung, wenn die Sicherheitscodes erfasst werden)" }
+      ]
+    }
+  }
+}

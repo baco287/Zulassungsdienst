@@ -6,6 +6,10 @@ name: KI-Assistent – Postfach abrufen
 # im Admin-Bereich. Betrieb und schnellere Alternative (Cronjob im all-inkl-KAS):
 # docs/ki-assistent/BETRIEB.md.
 #
+# Danach derselbe Anstoß für den KI-Sachbearbeiter (public/assistent/sachbearbeiter/lauf.php):
+# eingegangene Aufträge einsortieren, hochgeladene Unterlagen vorprüfen, Löschfristen.
+# Ist er ausgeschaltet, tut der Lauf nichts. Betrieb: docs/ki-sachbearbeiter/BETRIEB.md.
+#
 # Hinweise:
 # - GitHub startet geplante Läufe oft einige Minuten verspätet und schaltet sie ab,
 #   wenn im Repository 60 Tage lang nichts geändert wurde.
@@ -44,10 +48,11 @@ jobs:
 
           # Die Anmeldung geht über die Standardeingabe an curl, damit sie weder in der
           # Befehlszeile noch im Log erscheint. Der Antwortkörper wird verworfen.
+          ADRESSE='https://kfz-zulassungsprofis.de/assistent/lauf.php'
           abruf() {
             printf 'Authorization: Basic %s\n' "$(printf '%s:%s' "$NUTZER" "$PASSWORT" | base64 | tr -d '\n')" \
               | curl --silent --output /dev/null --write-out '%{http_code}' --max-time 55 \
-                  --header @- 'https://kfz-zulassungsprofis.de/assistent/lauf.php' 2>/dev/null
+                  --header @- "$ADRESSE" 2>/dev/null
           }
 
           CODE=0
@@ -89,4 +94,34 @@ jobs:
             *)
               echo "::warning::Unerwartete Antwort des Servers (HTTP $STATUS)."
               ;;
+          esac
+
+      # KI-Sachbearbeiter: eigener Schritt, eigenes Ergebnis. Er läuft auch dann, wenn der Abruf oben
+      # gescheitert ist (if: always()) – eine Störung beim E-Mail-Assistenten soll weder die Vorprüfung
+      # der Unterlagen noch deren Löschfristen aufhalten. Umgekehrt färbt er den Lauf nie rot: Ein
+      # Fehler erscheint als Warnung, der nächste Lauf holt alles nach.
+      - name: KI-Sachbearbeiter anstoßen
+        if: always()
+        env:
+          NUTZER: ${{ secrets.ANALYTICS_USER }}
+          PASSWORT: ${{ secrets.ANALYTICS_PASSWORD }}
+        run: |
+          if [ -z "$NUTZER" ] || [ -z "$PASSWORT" ]; then
+            echo "Kein Login hinterlegt – Abruf übersprungen."
+            exit 0
+          fi
+
+          CODE=0
+          STATUS="$(printf 'Authorization: Basic %s\n' "$(printf '%s:%s' "$NUTZER" "$PASSWORT" | base64 | tr -d '\n')" \
+            | curl --silent --output /dev/null --write-out '%{http_code}' --max-time 55 \
+                --header @- 'https://kfz-zulassungsprofis.de/assistent/sachbearbeiter/lauf.php' 2>/dev/null)" || CODE=$?
+          if [ "$CODE" -ne 0 ]; then
+            echo "::warning::KI-Sachbearbeiter: Der Server war nicht erreichbar (curl-Code $CODE)."
+            exit 0
+          fi
+          echo "KI-Sachbearbeiter – HTTP-Status: $STATUS"
+          case "$STATUS" in
+            2??) ;;
+            404) echo "KI-Sachbearbeiter ist auf dem Server (noch) nicht vorhanden." ;;
+            *)   echo "::warning::KI-Sachbearbeiter: unerwartete Antwort des Servers (HTTP $STATUS)." ;;
           esac

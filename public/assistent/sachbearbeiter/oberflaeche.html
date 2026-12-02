@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="format-detection" content="telephone=no, email=no, address=no">
+<meta name="referrer" content="no-referrer">
+<title>KI-Sachbearbeiter · KFZ-Zulassungsprofis</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../admin.css">
+<link rel="stylesheet" href="sachbearbeiter.css">
+<script src="sachbearbeiter.js" defer></script>
+</head>
+<body>
+
+<header class="kopf">
+  <div class="kopf__innen">
+    <div class="marke">
+      <span class="marke__schild" aria-hidden="true"><b>KI</b></span>
+      <span class="marke__text">
+        <strong>KI-Sachbearbeiter</strong>
+        <small>KFZ-Zulassungsprofis · Vorprüfung der Unterlagen</small>
+      </span>
+    </div>
+    <nav class="kopf__nav" aria-label="Bereiche des Assistenten">
+      <a class="kopf__link" href="../">E-Mail-Assistent</a>
+    </nav>
+    <button type="button" class="wer" id="wer-knopf" title="Namen ändern">
+      <span class="wer__frage">Es bearbeitet</span>
+      <span class="wer__name" id="wer-name">noch niemand</span>
+    </button>
+  </div>
+</header>
+
+<main class="seite">
+
+  <section class="stand" id="stand" data-art="laden" aria-label="Zustand des KI-Sachbearbeiters">
+    <div class="stand__text">
+      <p class="stand__satz" id="stand-satz" role="status">Wird geladen …</p>
+      <p class="stand__zusatz" id="stand-zusatz"></p>
+    </div>
+    <div class="schalterpaar">
+      <button type="button" class="schalter" id="annahme-schalter" role="switch" aria-checked="false" disabled>
+        <span class="schalter__bahn" aria-hidden="true"><span class="schalter__knopf"></span></span>
+        <span class="schalter__wort" id="annahme-wort">Annahme aus</span>
+      </button>
+      <button type="button" class="schalter" id="ki-schalter" role="switch" aria-checked="false" disabled>
+        <span class="schalter__bahn" aria-hidden="true"><span class="schalter__knopf"></span></span>
+        <span class="schalter__wort" id="ki-wort">KI-Auswertung aus</span>
+      </button>
+    </div>
+    <dl class="stand__zahlen">
+      <div class="zahl">
+        <dt>Verbrauch heute</dt>
+        <dd>
+          <span class="zahl__wert" id="heute-wert">–</span>
+          <span class="balken" id="heute-balken" aria-hidden="true"><i></i></span>
+        </dd>
+      </div>
+      <div class="zahl">
+        <dt>Verbrauch im Monat</dt>
+        <dd>
+          <span class="zahl__wert" id="monat-wert">–</span>
+          <span class="balken" id="monat-balken" aria-hidden="true"><i></i></span>
+        </dd>
+      </div>
+      <div class="zahl zahl--wartend">
+        <dt>Aufträge offen</dt>
+        <dd><span class="zahl__gross" id="offen-zahl">–</span></dd>
+      </div>
+    </dl>
+  </section>
+
+  <div class="reiter" role="tablist" aria-label="Bereiche">
+    <button type="button" role="tab" class="reiter__knopf" id="tab-auftraege" data-reiter="auftraege" aria-controls="bereich-auftraege" aria-selected="true">Aufträge</button>
+    <button type="button" role="tab" class="reiter__knopf" id="tab-kosten" data-reiter="kosten" aria-controls="bereich-kosten" aria-selected="false" tabindex="-1">Kosten</button>
+    <button type="button" role="tab" class="reiter__knopf" id="tab-einstellungen" data-reiter="einstellungen" aria-controls="bereich-einstellungen" aria-selected="false" tabindex="-1">Einstellungen</button>
+  </div>
+
+  <!-- Aufträge -->
+  <section class="bereich" id="bereich-auftraege" role="tabpanel" aria-labelledby="tab-auftraege">
+    <div id="liste-ansicht">
+      <div class="filter" id="filter" role="group" aria-label="Welche Aufträge zeigen"></div>
+      <ul class="liste" id="liste"></ul>
+      <p class="leer" id="liste-leer" hidden></p>
+      <div class="blaettern" id="blaettern" hidden>
+        <button type="button" class="knopf knopf--klein" id="liste-neuere">Neuere</button>
+        <span id="liste-seite"></span>
+        <button type="button" class="knopf knopf--klein" id="liste-aeltere">Ältere</button>
+      </div>
+      <div class="knoepfe knoepfe--unten">
+        <button type="button" class="knopf knopf--klein" id="k-jetzt">Jetzt prüfen</button>
+        <span class="klein" id="lauf-info"></span>
+      </div>
+    </div>
+
+    <div id="akte-ansicht" hidden>
+      <button type="button" class="knopf knopf--klein knopf--leise" id="akte-zurueck">Zurück zur Liste</button>
+      <div id="akte" tabindex="-1"></div>
+    </div>
+  </section>
+
+  <!-- Kosten -->
+  <section class="bereich" id="bereich-kosten" role="tabpanel" aria-labelledby="tab-kosten" hidden>
+    <div id="kosten"><p class="leer">Wird geladen …</p></div>
+  </section>
+
+  <!-- Einstellungen -->
+  <section class="bereich" id="bereich-einstellungen" role="tabpanel" aria-labelledby="tab-einstellungen" hidden>
+
+    <form class="gruppe" id="f-grenzen" novalidate>
+      <h2>Kosten begrenzen</h2>
+      <p class="klein">Das Claude-Guthaben teilen sich mehrere Projekte. Ist eine Grenze erreicht, geht nichts mehr an die KI: Die Aufträge erscheinen dann als „noch nicht analysiert“ und werden von Hand bearbeitet. Verloren geht nichts.</p>
+      <div class="felder">
+        <label class="feld">
+          <span class="feld__name">Höchstens im Monat (US-Dollar)</span>
+          <input class="eingabe" type="text" inputmode="decimal" autocomplete="off" data-einstellung="sb_limit_monat_usd">
+        </label>
+        <label class="feld">
+          <span class="feld__name">Höchstens am Tag (US-Dollar)</span>
+          <input class="eingabe" type="text" inputmode="decimal" autocomplete="off" data-einstellung="sb_limit_tag_usd">
+        </label>
+        <label class="feld">
+          <span class="feld__name">Modell für die Auswertung</span>
+          <select class="eingabe" data-einstellung="sb_modell" id="modell-wahl"></select>
+        </label>
+      </div>
+      <div class="schaltzeile">
+        <label class="wahl"><input type="checkbox" data-einstellung="sb_nachlesen"> <span>Unsichere Kernangaben (FIN, Kennzeichen, eVB, IBAN) einmal mit dem genaueren Modell nachlesen</span></label>
+      </div>
+      <div class="gruppe__fuss">
+        <button type="submit" class="knopf knopf--haupt">Speichern</button>
+        <span class="rueckmeldung" id="grenzen-rueckmeldung" role="status"></span>
+      </div>
+    </form>
+
+    <form class="gruppe" id="f-schutz" novalidate>
+      <h2>Datenschutz</h2>
+      <p class="klein">Ausweise werden nie ausgelesen. Mit dem Vorfilter geht ein Foto zuerst nur als winziges Kleinbild an die KI (Schrift ist darauf nicht lesbar); erkennt sie einen Ausweis, bleibt das Foto in voller Größe hier. Dokumente und Angaben werden nach Ablauf der Frist vollständig gelöscht.</p>
+      <div class="schaltzeile">
+        <label class="wahl"><input type="checkbox" data-einstellung="sb_vorfilter"> <span>Vorfilter: Ausweise am Kleinbild erkennen und nicht an die KI geben</span></label>
+      </div>
+      <div class="schaltzeile">
+        <label class="wahl"><input type="checkbox" data-einstellung="sb_pdf_ki"> <span>PDF-Dateien an die KI geben</span></label>
+      </div>
+      <p class="klein">Für PDF-Dateien gibt es keinen Vorfilter: Eine PDF geht entweder ganz an die KI oder gar nicht. Enthält sie einen eingescannten Ausweis, bekäme die KI ihn zu sehen (ausgelesen und gespeichert wird er auch dann nicht). Ausgeschaltet erscheinen PDFs unter „Mitarbeiter prüft“ und werden von Hand bearbeitet.</p>
+      <div class="felder">
+        <label class="feld">
+          <span class="feld__name">Akte löschen nach (Tage ab Eingang)</span>
+          <input class="eingabe" type="text" inputmode="numeric" autocomplete="off" data-einstellung="sb_aufbewahrung_tage">
+        </label>
+        <label class="feld">
+          <span class="feld__name">… spätestens so viele Tage nach Abschluss</span>
+          <input class="eingabe" type="text" inputmode="numeric" autocomplete="off" data-einstellung="sb_nach_abschluss_tage">
+        </label>
+      </div>
+      <div class="gruppe__fuss">
+        <button type="submit" class="knopf knopf--haupt">Speichern</button>
+        <span class="rueckmeldung" id="schutz-rueckmeldung" role="status"></span>
+      </div>
+    </form>
+
+    <div class="gruppe">
+      <h2>Ausprobieren ohne Kundendaten</h2>
+      <p class="klein">Der Testauftrag besteht aus künstlichen Dokumenten („Muster – kein echtes Dokument“) mit einem eingebauten Widerspruch und einer fehlenden Vollmacht. Er läuft durch dieselbe Prüfung wie ein echter Auftrag und kostet bei eingeschalteter KI rund einen Cent. Die Annahme echter Aufträge muss dafür nicht eingeschaltet sein.</p>
+      <div class="knoepfe">
+        <button type="button" class="knopf" id="k-testauftrag">Testauftrag anlegen</button>
+        <button type="button" class="knopf" id="k-selbsttest">Selbsttest starten</button>
+      </div>
+      <p class="rueckmeldung" id="test-rueckmeldung" role="status"></p>
+      <ul class="pruefliste" id="selbsttest" aria-live="polite"></ul>
+    </div>
+
+    <p class="klein technik" id="technik"></p>
+  </section>
+
+</main>
+
+<dialog class="dialog" id="dialog" aria-labelledby="dialog-titel">
+  <form method="dialog" id="dialog-form">
+    <h2 id="dialog-titel"></h2>
+    <div class="dialog__inhalt" id="dialog-inhalt"></div>
+    <div class="dialog__knoepfe" id="dialog-knoepfe"></div>
+  </form>
+</dialog>
+
+<div class="meldung" id="meldung" role="status" aria-live="polite" hidden></div>
+
+<noscript>
+  <p class="ohne-js">Diese Seite braucht JavaScript. Bitte im Browser einschalten und die Seite neu laden.</p>
+</noscript>
+
+</body>
+</html>

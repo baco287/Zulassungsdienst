@@ -163,6 +163,30 @@ all-inkl-Webspace (`public/assistent/`), die Bibliotheken stehen in `server/assi
 | `node scripts/assistent-bauen.mjs out` | nach `npm run build`: Wissensbasis prüfen, Assistent aus `out/` entfernen |
 | `bash scripts/ki-schluessel-einrichten.sh` | Claude-Schlüssel hinterlegen oder tauschen, danach neu veröffentlichen |
 
+## KI-Sachbearbeiter (Vorprüfung der Unterlagen)
+
+Prüft die im Bestellformular hochgeladenen Unterlagen vor: erkennt die Dokumente, liest Fahrzeug-
+und Auftragsdaten mit Fundstelle ab, zeigt, was fehlt oder sich widerspricht, und legt je Auftrag
+eine Akte in den Admin-Bereich (`/assistent/sachbearbeiter/`, gleicher Login). Die KI liest nur ab;
+ob etwas fehlt, rechnen feste Regeln; bestätigen und abschließen kann nur ein Mensch – und erst,
+wenn jede Pflichtunterlage und jede Kernangabe von einem Mitarbeiter bestätigt ist. Ausweise
+werden nie ausgelesen. **Ausgeliefert ausgeschaltet** – Annahme, KI-Auswertung und die Weitergabe
+von PDF-Dateien an die KI werden im Admin-Bereich einzeln eingeschaltet.
+
+- Betrieb in einfachen Worten, auch „Vor dem Echtbetrieb“: `docs/ki-sachbearbeiter/BETRIEB.md`
+- Aufbau, Datenfluss, Festlegungen: `docs/ki-sachbearbeiter/BAUPLAN.md`
+- Regeln je Vorgang mit Quellen: `public/assistent/intern/sachbearbeiter/anforderungen.json`,
+  Nachweise in `docs/ki-sachbearbeiter/ANFORDERUNGEN.md`
+- Code: `public/assistent/sachbearbeiter/` (Oberfläche, Endpunkte) und
+  `public/assistent/intern/sachbearbeiter/` (Klassen); Anbindung des Formulars in
+  `public/api/auftrag.php` (`sachbearbeiterAnnahme`)
+
+| Befehl | Zweck |
+|---|---|
+| `php tests/sachbearbeiter/regeln-test.php` | kostenlose Tests mit künstlichen Dokumenten, ohne Netz und ohne KI (laufen auch im Deploy) |
+| `php tests/sachbearbeiter/modell-test.php` | echte Aufrufe mit zwölf künstlichen Dokumenten (von Hand, rund 2 Cent) |
+| `KZP_ASSISTENT_DIR=<Ordner> php tests/sachbearbeiter/vorschau-fuellen.php` | lokale Vorschau mit einem Testauftrag füllen, ohne Kosten |
+
 ## SEO-Autopilot
 
 Prüft jeden Morgen automatisch die Live-Website (Erreichbarkeit, Indexierung, Titel,

@@ -137,7 +137,8 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: "8.5"
-          extensions: pdo_sqlite, mbstring, iconv, zip
+          # gd und exif: Bildaufbereitung und künstliche Testdokumente des KI-Sachbearbeiters.
+          extensions: pdo_sqlite, mbstring, iconv, zip, gd, exif
           tools: composer
           coverage: none
 
@@ -151,13 +152,18 @@ jobs:
           # Bewusst unter anderem Namen: Composer und die Tests sollen den Schlüssel nicht
           # vorfinden (sie rufen die KI nie auf) – nur das Bau-Skript bekommt ihn.
           KI_SCHLUESSEL: ${{ secrets.ANTHROPIC_API_KEY }}
+          # KI-Sachbearbeiter (docs/ki-sachbearbeiter/): freiwilliger Schlüssel für die verschlüsselte
+          # Ablage der Kundendokumente. Fehlt das Secret, legt der Server selbst einen an.
+          AKTEN_SCHLUESSEL_SECRET: ${{ secrets.AKTEN_SCHLUESSEL }}
         run: |
           set -euo pipefail
           php -r 'exit(PHP_VERSION_ID >= 80500 ? 0 : 1);' || { echo "PHP 8.5 steht nicht bereit (gefunden: $(php -r 'echo PHP_VERSION;'))."; exit 1; }
           composer install --no-dev --no-interaction --optimize-autoloader --working-dir=server/assistent
-          find public/assistent tests/assistent -type f -name '*.php' -print0 | xargs -0 -r -n 1 php -l
+          find public/assistent public/api/auftrag.php tests/assistent tests/sachbearbeiter -type f -name '*.php' -print0 | xargs -0 -r -n 1 php -l
           php tests/assistent/regeln-test.php
-          ANTHROPIC_API_KEY="$KI_SCHLUESSEL" node scripts/assistent-bauen.mjs out --produktion
+          # KI-Sachbearbeiter: kostenlose Tests mit künstlichen Dokumenten (kein Netz, kein KI-Aufruf).
+          php tests/sachbearbeiter/regeln-test.php
+          ANTHROPIC_API_KEY="$KI_SCHLUESSEL" AKTEN_SCHLUESSEL="$AKTEN_SCHLUESSEL_SECRET" node scripts/assistent-bauen.mjs out --produktion
 
       # Zugangsdaten für den Mailversand des Formulars (public/api/auftrag.php).
       # Nur in diesem Job, nie im GitHub-Pages-Build – sonst wären sie öffentlich.
@@ -304,12 +310,13 @@ jobs:
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
           SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          AKTEN_SCHLUESSEL: ${{ secrets.AKTEN_SCHLUESSEL }}
         run: |
           [ -f /tmp/lftp.log ] || echo 'Kein lftp.log – Fehler vor dem Deploy (Build oder Preisprüfung), siehe Actions-Log.' > /tmp/lftp.log
           python3 - <<'PYEOF'
           import os
           text = open('/tmp/lftp.log', encoding='utf-8', errors='replace').read()
-          for key in ('FTP_PASSWORD', 'FTP_USERNAME', 'FTP_SERVER', 'SMTP_PASSWORD', 'ANTHROPIC_API_KEY'):
+          for key in ('FTP_PASSWORD', 'FTP_USERNAME', 'FTP_SERVER', 'SMTP_PASSWORD', 'ANTHROPIC_API_KEY', 'AKTEN_SCHLUESSEL'):
               val = os.environ.get(key, '')
               if val:
                   text = text.replace(val, f'<{key}>')
