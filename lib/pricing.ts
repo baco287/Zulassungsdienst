@@ -211,7 +211,7 @@ export const AKTION_TEXT = AKTION
   : null;
 
 /** Hinweistext, der neben Preisangaben erscheint. */
-export const priceDisclaimer =`${aktionsHinweis ? `${aktionsHinweis} ` : ""}Alle Preise inkl. MwSt. Bei Komplettpreisen sind amtliche Gebühren und versicherter Versand bereits enthalten. Neue Kennzeichenschilder liefern wir auf Wunsch für ${P.kennzeichen} pro Paar mit – bei Kennzeichenmitnahme oder eigenem Schildermacher entfällt das. Sonderfälle (z. B. Sondergrößen, Express, auswärtige Behörden) weisen wir vorab transparent aus – Sie erhalten immer eine verbindliche Festpreis-Bestätigung, bevor wir starten.`;
+export const priceDisclaimer =`${aktionsHinweis ? `${aktionsHinweis} ` : ""}Alle Preise inkl. MwSt. Bei Komplettpreisen sind amtliche Gebühren und versicherter Versand bereits enthalten. Neue Kennzeichenschilder liefern wir auf Wunsch für ${P.kennzeichen} pro Paar mit – bei Kennzeichenmitnahme oder eigenem Schildermacher entfällt das. Sonderfälle (z. B. Sondergrößen, auswärtige Behörden) weisen wir vorab transparent aus – Sie erhalten immer eine verbindliche Festpreis-Bestätigung, bevor wir starten.`;
 
 /* ─────────────────────────── Bestellpreis ─────────────────────────── */
 

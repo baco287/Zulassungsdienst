@@ -132,7 +132,7 @@ export const guides: Guide[] = [
       {
         heading: "Versteckte Kosten vermeiden",
         paragraphs: [
-          "Achten Sie beim Vergleich von Anbietern darauf, ob amtliche Gebühren und Kennzeichen im Preis enthalten sind oder zusätzlich berechnet werden – hier unterscheiden sich die Angebote erheblich. Seriöse Anbieter bestätigen den Endpreis verbindlich, bevor Sie beauftragen. Zusatzkosten können bei Sonderfällen entstehen, etwa bei Sondergrößen der Kennzeichen, Express-Abwicklung oder wenn eine Behörde Originaldokumente verlangt.",
+          "Achten Sie beim Vergleich von Anbietern darauf, ob amtliche Gebühren und Kennzeichen im Preis enthalten sind oder zusätzlich berechnet werden – hier unterscheiden sich die Angebote erheblich. Seriöse Anbieter bestätigen den Endpreis verbindlich, bevor Sie beauftragen. Zusatzkosten können bei Sonderfällen entstehen, etwa bei Sondergrößen der Kennzeichen, besonders eiligen Aufträgen oder wenn eine Behörde Originaldokumente verlangt.",
         ],
       },
     ],
@@ -642,7 +642,7 @@ export const guides: Guide[] = [
         ],
       },
       {
-        heading: "Option 4: Für Eilige – Express-Abwicklung",
+        heading: "Option 4: Für Eilige – vorrangige Einreichung",
         paragraphs: [
           "Wenn es besonders schnell gehen muss – etwa für eine Fahrzeugübergabe oder einen Auslieferungstermin –, kennzeichnen Sie den Auftrag bei uns als eilig. Eilige Vorgänge reichen wir vorrangig ein; wie schnell die Behörde dann entscheidet, können wir nicht beeinflussen.",
         ],

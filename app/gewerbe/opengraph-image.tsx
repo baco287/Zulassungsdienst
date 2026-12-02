@@ -9,6 +9,6 @@ export default function OgImage() {
     kicker: "Für Gewerbekunden",
     title: "Zulassungen im Volumen – planbar und zuverlässig",
     subtitle:
-      "Sammelabwicklung, feste Ansprechpartner und Express – für Autohäuser, Händler & Fuhrparks.",
+      "Sammelabwicklung und feste Ansprechpartner – für Autohäuser, Händler & Fuhrparks.",
   });
 }

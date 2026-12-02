@@ -177,7 +177,7 @@ export const services: Service[] = [
     teaser:
       "Für Überführungs- und Probefahrten: 5 Tage gültiges Kurzzeitkennzeichen, schnell organisiert.",
     description:
-      "Sie möchten ein Fahrzeug überführen oder Probe fahren, das nicht zugelassen ist? Wir beantragen Ihr Kurzzeitkennzeichen (5-Tages-Kennzeichen) inklusive Schilder – auf Wunsch mit Express-Versand oder Abholung.",
+      "Sie möchten ein Fahrzeug überführen oder Probe fahren, das nicht zugelassen ist? Wir beantragen Ihr Kurzzeitkennzeichen (5-Tages-Kennzeichen) inklusive Schilder. Versand oder Abholung stimmen wir mit Ihnen ab.",
     price: {
       serviceFee: null,
       verified: false,
@@ -189,7 +189,7 @@ export const services: Service[] = [
       "Fahrzeugdokumente (ZB I/II oder CoC), falls vorhanden",
       "Nachweis gültige HU (für Fahrten über die Probefahrt hinaus)",
     ],
-    duration: `${ZEIT.kurzzeitkennzeichen}, Express möglich`,
+    duration: ZEIT.kurzzeitkennzeichen,
     order: 7,
   },
   {

@@ -37,15 +37,15 @@ export const gewerbeSegments: GewerbeSegment[] = [
     name: "Autohäuser",
     title: "Zulassungsservice für Autohäuser",
     description:
-      "Express-Zulassungen für Auslieferungstermine, tägliche Abholung und ein fester Ansprechpartner: der Zulassungsdienst für Autohäuser – bundesweit und planbar.",
+      "Eilige Vorgänge reichen wir vorrangig ein, dazu tägliche Abholung und ein fester Ansprechpartner: der Zulassungsdienst für Autohäuser – bundesweit und planbar.",
     intro: [
       "Jede Auslieferung hängt an der Zulassung: Steht der Übergabetermin, müssen Kennzeichen und Papiere fertig sein – sonst platzt der Termin und die Kundschaft wartet. Gleichzeitig bindet der Weg zur Zulassungsstelle Personal, das im Verkauf oder in der Disposition fehlt.",
-      "Wir übernehmen Ihre Neuzulassungen, Tageszulassungen und Umschreibungen im festen Rhythmus: Ihre Zulassungsabteilung übermittelt die Vorgänge digital oder gibt sie unserer täglichen Abholung mit – wir liefern gestempelte Kennzeichen und Papiere termingerecht zurück. Express-Vorgänge für kurzfristige Auslieferungen kennzeichnen Sie einfach als eilig.",
+      "Wir übernehmen Ihre Neuzulassungen, Tageszulassungen und Umschreibungen im festen Rhythmus: Ihre Zulassungsabteilung übermittelt die Vorgänge digital oder gibt sie unserer täglichen Abholung mit – wir liefern gestempelte Kennzeichen und Papiere termingerecht zurück. Vorgänge für kurzfristige Auslieferungen kennzeichnen Sie einfach als eilig – wir reichen sie vorrangig ein, über die Dauer entscheidet die Behörde.",
     ],
     benefits: [
       {
-        title: "Termingerecht zur Auslieferung",
-        text: "Express-Abwicklung für eilige Kundenfahrzeuge – damit Übergabetermine halten, auch wenn es kurzfristig wird.",
+        title: "Vorrang für eilige Auslieferungen",
+        text: "Eilige Kundenfahrzeuge reichen wir vorrangig ein. Wie schnell die Behörde entscheidet, liegt nicht in unserer Hand – sprechen Sie Übergabetermine deshalb früh mit uns ab.",
       },
       {
         title: "Tageszulassungen im Block",
@@ -63,7 +63,7 @@ export const gewerbeSegments: GewerbeSegment[] = [
     services: ["neuzulassung", "halterwechsel", "wunschkennzeichen", "abmeldung"],
     faq: [
       {
-        question: "Wie läuft eine Express-Zulassung für eine Auslieferung ab?",
+        question: "Was passiert, wenn eine Zulassung für eine Auslieferung eilt?",
         answer:
           "Als eilig gekennzeichnete Vorgänge reichen wir vorrangig ein. Wie schnell die Behörde entscheidet, können wir nicht beeinflussen – sprechen Sie Auslieferungstermine deshalb früh mit uns ab, dann planen wir den Vorgang entsprechend ein.",
       },

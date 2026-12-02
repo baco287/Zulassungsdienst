@@ -118,7 +118,7 @@
       "slug": "kurzzeitkennzeichen",
       "name": "Kurzzeitkennzeichen",
       "kurz": "Für Überführungs- und Probefahrten: 5 Tage gültiges Kurzzeitkennzeichen, schnell organisiert.",
-      "beschreibung": "Sie möchten ein Fahrzeug überführen oder Probe fahren, das nicht zugelassen ist? Wir beantragen Ihr Kurzzeitkennzeichen (5-Tages-Kennzeichen) inklusive Schilder – auf Wunsch mit Express-Versand oder Abholung.",
+      "beschreibung": "Sie möchten ein Fahrzeug überführen oder Probe fahren, das nicht zugelassen ist? Wir beantragen Ihr Kurzzeitkennzeichen (5-Tages-Kennzeichen) inklusive Schilder. Versand oder Abholung stimmen wir mit Ihnen ab.",
       "preis": "",
       "preis_hinweis": "Preis auf Anfrage – abhängig von Behörde, Versicherung und Versandart.",
       "preis_auf_anfrage": true,
@@ -128,7 +128,7 @@
         "Fahrzeugdokumente (ZB I/II oder CoC), falls vorhanden",
         "Nachweis gültige HU (für Fahrten über die Probefahrt hinaus)"
       ],
-      "dauer": "1–2 Werktage, Express möglich, zuzüglich Versand"
+      "dauer": "1–2 Werktage, zuzüglich Versand"
     },
     {
       "slug": "saisonkennzeichen",
@@ -229,7 +229,7 @@
       "wiederzulassung"
     ]
   },
-  "preis_hinweis": "Alle Preise inkl. MwSt. Bei Komplettpreisen sind amtliche Gebühren und versicherter Versand bereits enthalten. Neue Kennzeichenschilder liefern wir auf Wunsch für 29,00 € pro Paar mit – bei Kennzeichenmitnahme oder eigenem Schildermacher entfällt das. Sonderfälle (z. B. Sondergrößen, Express, auswärtige Behörden) weisen wir vorab transparent aus – Sie erhalten immer eine verbindliche Festpreis-Bestätigung, bevor wir starten.",
+  "preis_hinweis": "Alle Preise inkl. MwSt. Bei Komplettpreisen sind amtliche Gebühren und versicherter Versand bereits enthalten. Neue Kennzeichenschilder liefern wir auf Wunsch für 29,00 € pro Paar mit – bei Kennzeichenmitnahme oder eigenem Schildermacher entfällt das. Sonderfälle (z. B. Sondergrößen, auswärtige Behörden) weisen wir vorab transparent aus – Sie erhalten immer eine verbindliche Festpreis-Bestätigung, bevor wir starten.",
   "zeiten": {
     "bearbeitung": "meist 10–30 Minuten",
     "kennzeichen_versand": "in der Regel 1–3 Werktage",

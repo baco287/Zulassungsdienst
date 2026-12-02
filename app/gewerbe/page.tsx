@@ -109,7 +109,7 @@ export default function GewerbePage() {
               <p className="mt-5 max-w-xl text-lg leading-relaxed text-ink-600">
                 Autohäuser, Händler, Fuhrparks und Leasing-Anbieter lagern ihre
                 Kfz-Zulassungen an uns aus: Sammelabwicklung, feste Ansprechperson
-                und Express für eilige Auslieferungen – deutschlandweit.
+                und vorrangige Einreichung eiliger Vorgänge – deutschlandweit.
               </p>
               <ul className="mt-6 space-y-2.5">
                 {[

@@ -76,8 +76,8 @@ export default function ServicebedingungenPage() {
           (Stand {new Date(PRICE_DATE).toLocaleDateString("de-DE")}), jeweils inklusive Mehrwertsteuer. Bei
           Zulassungsleistungen ({P.zulassung}) sind die amtlichen Gebühren und der Versand der Dokumente enthalten, die
           Abmeldung kostet {P.abmeldung} komplett. Kennzeichenschilder ({P.kennzeichen} pro Paar) und der
-          Wunschkennzeichen-Service ({P.wunschkennzeichen}) sind optional. Sonderfälle wie Sondergrößen oder
-          Express-Wünsche nennen wir Ihnen vorab. Bevor wir starten, erhalten Sie eine verbindliche Festpreis-Bestätigung.
+          Wunschkennzeichen-Service ({P.wunschkennzeichen}) sind optional. Mehrkosten für Sonderfälle wie
+          Sondergrößen nennen wir Ihnen vorab. Bevor wir starten, erhalten Sie eine verbindliche Festpreis-Bestätigung.
         </p>
       </section>
 

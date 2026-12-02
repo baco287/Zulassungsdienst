@@ -69,7 +69,7 @@ export const serviceContent: Record<string, ServiceContent> = {
       {
         question: "Wie lange dauert eine Neuzulassung?",
         answer:
-          `In der Regel ${ZEIT.zulassung} ab vollständigen Unterlagen, zuzüglich Versand. Bei Eilbedarf sprechen Sie uns an – oft ist eine Express-Abwicklung möglich.`,
+          `In der Regel ${ZEIT.zulassung} ab vollständigen Unterlagen, zuzüglich Versand. Bei Eilbedarf sprechen Sie uns an: Eilige Vorgänge reichen wir vorrangig ein, über die Dauer entscheidet die Behörde.`,
       },
       {
         question: "Brauche ich für die Neuzulassung einen Termin bei der Zulassungsstelle?",
@@ -480,7 +480,7 @@ export const serviceContent: Record<string, ServiceContent> = {
         heading: "Zulassungen im Volumen – planbar und zuverlässig",
         paragraphs: [
           "Für Autohäuser, Gebrauchtwagenhändler, Leasinggesellschaften und Fuhrparkbetreiber ist die Zulassung ein täglicher Kostenfaktor. Wir bieten feste Staffelkonditionen, Sammelabwicklung mehrerer Fahrzeuge und auf Wunsch die tägliche Abholung Ihrer Zulassungsunterlagen. Ihre Vorgänge laufen über eine Rahmenvollmacht – ohne dass für jedes Fahrzeug neue Formulare nötig sind.",
-          "Ein fester Ansprechpartner kennt Ihre Abläufe und Prioritäten. Eilige Kundenfahrzeuge kennzeichnen Sie einfach als Express – wir reichen sie vorrangig ein. Wie schnell die Behörde entscheidet, können wir nicht beeinflussen.",
+          "Ein fester Ansprechpartner kennt Ihre Abläufe und Prioritäten. Eilige Kundenfahrzeuge kennzeichnen Sie einfach als eilig – wir reichen sie vorrangig ein. Wie schnell die Behörde entscheidet, können wir nicht beeinflussen.",
         ],
       },
     ],
