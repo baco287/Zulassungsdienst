@@ -119,8 +119,11 @@ export function cityIndexable(c: City): boolean {
  * sich amtlich belegen lässt (mehrere ausgebende Behörden oder eine Erläuterung aus offizieller Quelle).
  * `true` öffnet zusätzlich rund 210 Seiten, deren Mehrwert allein auf der Wikipedia-Erläuterung beruht –
  * das ist eine Entscheidung der Geschäftsführung (siehe docs/seo/local-seo-audit.md, Abschnitt 10 Nr. 5).
+ *
+ * Entscheidung: Sezer hat die Freigabe am 02.12.2026 erteilt („Ja, freigeben“). Die Seiten weisen die
+ * Quelle der Erläuterung weiterhin offen aus. Zurücknehmen: hier wieder `false` setzen und veröffentlichen.
  */
-export const ERLAEUTERUNG_INOFFIZIELL_ZAEHLT = false;
+export const ERLAEUTERUNG_INOFFIZIELL_ZAEHLT = true;
 
 /** K1–K3: offizielle Kürzel-Quelle, gate-fähige Behörden, eigener Mehrwert. */
 export function kennzeichenIndexable(k: KennzeichenEintrag): boolean {

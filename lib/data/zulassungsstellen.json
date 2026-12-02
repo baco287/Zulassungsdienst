@@ -8980,7 +8980,7 @@
         "Do 08:00–11:30 und 14:00–17:30 Uhr",
         "Fr 07:30–11:30 Uhr"
       ],
-      "hinweis": "Annahmezeiten. Bis 30.11.2026 ohne Termin; ab 01.12.2026 nur noch mit vorher vereinbartem Termin (online ab 02.11.2026 oder am Terminal im Eingangsbereich buchbar). Der Annahmeschluss kann um eine Stunde vorverlegt werden",
+      "hinweis": "Annahmezeiten. Seit 01.12.2026 nur noch mit vorher vereinbartem Termin (online oder am Terminal im Eingangsbereich buchbar). Der Annahmeschluss kann um eine Stunde vorverlegt werden",
       "quelle": "https://www.lra-aoe.de/themen/fahrzeug-verkehr/kfz-zulassungsbehoerde/"
     },
     "zustaendigkeit": {
@@ -9002,7 +9002,7 @@
     ],
     "besonderheiten": [
       {
-        "wert": "Ab 01.12.2026 gilt für persönliche Vorsprachen in der Zulassungs- und Fahrerlaubnisbehörde Terminpflicht. Termine gibt es online (ab 02.11.2026) oder am Terminal im Eingangsbereich.",
+        "wert": "Seit 01.12.2026 gilt für persönliche Vorsprachen in der Zulassungs- und Fahrerlaubnisbehörde Terminpflicht. Termine gibt es online oder am Terminal im Eingangsbereich.",
         "quelle": "https://www.lra-aoe.de/themen/fahrzeug-verkehr/kfz-zulassungsbehoerde/"
       },
       {
