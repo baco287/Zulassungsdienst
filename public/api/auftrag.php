@@ -20,10 +20,14 @@
  * Antwort des Mailservers) außerhalb des Web-Ordners in formular-protokoll/ –
  * ohne Namen, Kontaktdaten oder Inhalte.
  *
- * DATENSCHUTZ: Hochgeladene Dateien werden NICHT auf dem Webspace gespeichert.
- * Sie gehen direkt in die Anhänge der E-Mail; PHP räumt die Temp-Dateien am
- * Ende des Requests selbst auf. Damit entsteht kein Dokumentenarchiv auf dem
- * Webserver, das gesichert oder turnusmäßig gelöscht werden müsste.
+ * DATENSCHUTZ: Hochgeladene Dateien werden von diesem Skript NICHT auf dem Webspace
+ * gespeichert. Sie gehen direkt in die Anhänge der E-Mail; PHP räumt die Temp-Dateien am
+ * Ende des Requests selbst auf.
+ * Einzige Ausnahme, und nur wenn sie im Admin-Bereich ausdrücklich eingeschaltet wurde: die
+ * Annahme des KI-Sachbearbeiters (sachbearbeiterAnnahme() unten). Dann liegt eine verschlüsselte
+ * Kopie außerhalb des Web-Ordners, mit Löschfrist. Ausgeliefert wird sie ausgeschaltet; vor dem
+ * Einschalten müssen Datenschutzerklärung und die Seite „Datensicherheit“ angepasst sein
+ * (docs/ki-sachbearbeiter/BETRIEB.md).
  *
  * Antwortformat: application/json
  *   Erfolg:  { "ok": true,  "reference": "KZP-20261120-A7F3" }
@@ -229,6 +233,11 @@ analyseEreignis($sent, $kind, $f['audience'], count($files), $antwort);
 if (!$sent) {
     fail(500, 'Ihre Anfrage konnte gerade nicht zugestellt werden. Bitte schreiben Sie uns direkt per WhatsApp oder an ' . RECIPIENT . '.');
 }
+
+// KI-Sachbearbeiter (docs/ki-sachbearbeiter/): Kopie für die Vorprüfung der Unterlagen. Erst NACH
+// der Zustellung, nur wenn die Annahme im Admin-Bereich eingeschaltet ist (ausgeliefert: aus), und
+// ohne Einfluss auf die Antwort an den Kunden.
+sachbearbeiterAnnahme($ref, $kind, $f, $message, $files);
 
 respond(['ok' => true, 'reference' => $ref]);
 
@@ -680,6 +689,48 @@ function analyseEreignis(bool $sent, string $kind, string $audience, int $dateie
         ]);
     } catch (Throwable $e) {
         // Analyse ist Nebensache – die Anfrage ist bereits zugestellt bzw. protokolliert.
+    }
+}
+
+/**
+ * Übergibt die zugestellte Anfrage an den KI-Sachbearbeiter (assistent/intern/sachbearbeiter/Annahme.php).
+ *
+ * Ist dessen Annahme ausgeschaltet – das ist der Auslieferungszustand – oder fehlt die Datei,
+ * geschieht nichts, und es bleibt beim bisherigen Verhalten: Unterlagen werden nicht auf dem
+ * Webspace gespeichert. Ist sie eingeschaltet, legt die Annahme Angaben und Dateien verschlüsselt
+ * in einen Ordner außerhalb des Web-Ordners; alles Weitere (Auswertung, Löschfrist) erledigt später
+ * der Verarbeitungslauf. Hier wird keine Datenbank geöffnet und keine KI aufgerufen.
+ *
+ * Darf die Anfrage nie stören: Sie ist zu diesem Zeitpunkt bereits per E-Mail zugestellt. Fehler
+ * werden verschluckt, Ausgaben verworfen.
+ */
+function sachbearbeiterAnnahme(string $ref, string $kind, array $f, string $message, array $files): void
+{
+    $lib = dirname(__DIR__) . '/assistent/intern/sachbearbeiter/Annahme.php';
+    if (!is_file($lib)) {
+        return;
+    }
+    ob_start();
+    try {
+        require_once $lib;
+        \KZP\Assistent\Sachbearbeiter\Annahme::uebernimm([
+            'referenz'      => $ref,
+            'art'           => $kind,
+            'leistung'      => $f['service'],
+            'leistung_slug' => (string) ($_POST['analyse_service'] ?? ''),
+            'kundenart'     => $f['audience'],
+            'name'          => $f['name'],
+            'email'         => $f['email'],
+            'telefon'       => $f['phone'],
+            'plz'           => $f['zip'],
+            'ort'           => $f['city'],
+            'fahrzeug'      => $f['vehicle'],
+            'anmerkung'     => $message,
+        ], $files);
+    } catch (Throwable $e) {
+        // Bewusst leer: siehe oben.
+    } finally {
+        ob_end_clean();
     }
 }
 

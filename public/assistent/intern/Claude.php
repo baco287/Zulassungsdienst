@@ -77,6 +77,46 @@ final class Claude
      */
     public static function rufe(string $modell, string $system, string $nutzer, array $schema, bool $cache): array
     {
+        return self::fuehreAus($modell, $system, $nutzer, $schema, $cache, []);
+    }
+
+    /**
+     * Wie rufe(), aber mit Inhaltsblöcken statt eines Textes – ein Bild oder eine PDF plus eine
+     * kurze Textzeile. Für den KI-Sachbearbeiter (intern/sachbearbeiter/Leser.php); der
+     * E-Mail-Assistent nutzt das nicht (dort gehen Anhänge nie an die KI).
+     *
+     * $optionen (alle freiwillig):
+     *   max_tokens  Obergrenze der Ausgabe (Standard MAX_TOKENS)
+     *   zeitlimit   Sekunden für den ganzen Aufruf (Standard ZEITLIMIT_SEK, höchstens 60)
+     *   aufwand     outputConfig.effort: low | medium | high (Standard: self::$aufwand)
+     *   denken      false = ohne Nachdenken (nur beim Standardmodell möglich; das starke Modell
+     *               lehnt das Abschalten ab und bekommt die Angabe deshalb nicht)
+     *   cache       '5m' = Systemtext fünf Minuten zwischenspeichern (lohnt bei mehreren Aufrufen
+     *               in kurzer Folge); leer = ohne Cache
+     *
+     * Das Ergebnis hat dieselbe Form wie bei rufe(). Verschachtelte Teile des Schemas (Listen,
+     * Objekte) werden hier nur durchgereicht – der Aufrufer prüft sie selbst.
+     *
+     * @param list<array<string, mixed>> $inhalt  Inhaltsblöcke in der Schreibweise des SDK
+     * @param array<string, mixed> $schema
+     * @param array{max_tokens?: int, zeitlimit?: int, aufwand?: string, denken?: bool, cache?: string} $optionen
+     * @return array<string, mixed>
+     */
+    public static function rufeMitInhalt(string $modell, string $system, array $inhalt, array $schema, array $optionen = []): array
+    {
+        return self::fuehreAus($modell, $system, $inhalt, $schema, ($optionen['cache'] ?? '') === '5m', $optionen);
+    }
+
+    /**
+     * Gemeinsamer Ablauf von rufe() und rufeMitInhalt().
+     *
+     * @param string|list<array<string, mixed>> $nutzer
+     * @param array<string, mixed> $schema
+     * @param array<string, mixed> $optionen
+     * @return array<string, mixed>
+     */
+    private static function fuehreAus(string $modell, string $system, string|array $nutzer, array $schema, bool $cache, array $optionen): array
+    {
         if (self::$ersatz !== null) {
             $ergebnis = (self::$ersatz)($modell, $system, $nutzer, $schema, $cache);
             return self::ergebnis(is_array($ergebnis)
@@ -93,11 +133,12 @@ final class Claude
             return self::ergebnis(['fehler' => 'Bibliotheken fehlen.', 'fehler_art' => 'anfrage']);
         }
 
+        $zeitlimit = (float) max(5, min(60, (int) ($optionen['zeitlimit'] ?? self::ZEITLIMIT_SEK)));
         $start = hrtime(true);
-        $leitung = self::leitung((float) self::ZEITLIMIT_SEK);
+        $leitung = self::leitung($zeitlimit);
         try {
-            $client = self::client($schluessel, $leitung, 1, (float) self::ZEITLIMIT_SEK);
-            $antwort = self::sende($client, $modell, $system, $nutzer, $schema, $cache);
+            $client = self::client($schluessel, $leitung, 1, $zeitlimit);
+            $antwort = self::sende($client, $modell, $system, $nutzer, $schema, $cache, $optionen);
             return self::werteAus($antwort, $schema, $leitung, $start);
         } catch (\Throwable $e) {
             return self::fehler($e, $leitung, $start);
@@ -211,15 +252,18 @@ final class Claude
      * Schickt die Anfrage ab. Für das starke Modell über den Beta-Endpunkt mit den
      * Ausweichmodellen des Servers, sofern das installierte SDK ihn anbietet.
      *
+     * @param string|list<array<string, mixed>> $nutzer Text oder Inhaltsblöcke (Bild, PDF, Text)
      * @param array<string, mixed> $schema
+     * @param array<string, mixed> $optionen siehe rufeMitInhalt()
      */
     private static function sende(
         \Anthropic\Client $client,
         string $modell,
         string $system,
-        string $nutzer,
+        string|array $nutzer,
         array $schema,
         bool $cache,
+        array $optionen = [],
     ): object {
         $systemBlock = ['type' => 'text', 'text' => $system];
         if ($cache) {
@@ -227,20 +271,26 @@ final class Claude
             // oder später) – ein 5-Minuten-Eintrag wäre beim nächsten Aufruf meist schon weg.
             // Sonnet bleibt bei fünf Minuten: Das 1-Stunden-Schreiben kostet dort das Doppelte der
             // Eingabe, und Eskalationen sind zu selten, als dass es sich lohnte.
-            $systemBlock['cacheControl'] = $modell === self::MODELL_STANDARD
+            $systemBlock['cacheControl'] = ($modell === self::MODELL_STANDARD && ($optionen['cache'] ?? '') !== '5m')
                 ? ['type' => 'ephemeral', 'ttl' => '1h']
                 : ['type' => 'ephemeral'];
         }
+        $aufwand = is_string($optionen['aufwand'] ?? null) ? $optionen['aufwand'] : self::$aufwand;
         $parameter = [
-            'maxTokens' => self::MAX_TOKENS,
+            'maxTokens' => max(64, min(16000, (int) ($optionen['max_tokens'] ?? self::MAX_TOKENS))),
             'messages' => [['role' => 'user', 'content' => $nutzer]],
             'model' => $modell,
             'system' => [$systemBlock],
             'outputConfig' => [
-                'effort' => in_array(self::$aufwand, self::AUFWAND_STUFEN, true) ? self::$aufwand : 'medium',
+                'effort' => in_array($aufwand, self::AUFWAND_STUFEN, true) ? $aufwand : 'medium',
                 'format' => ['type' => 'json_schema', 'schema' => $schema],
             ],
         ];
+        // Ohne Nachdenken nur auf ausdrücklichen Wunsch und nur beim Standardmodell: Das starke
+        // Modell beantwortet „disabled“ mit HTTP 400.
+        if (($optionen['denken'] ?? null) === false && $modell === self::MODELL_STANDARD) {
+            $parameter['thinking'] = ['type' => 'disabled'];
+        }
 
         if ($modell === self::MODELL_STARK && self::kenntAusweichmodelle($client)) {
             try {

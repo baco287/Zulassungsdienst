@@ -369,6 +369,15 @@ function schreibeZugang() {
   if (Boolean(mailUser) !== Boolean(mailPass)) {
     warnungen.push("ASSISTENT_MAIL_USER und ASSISTENT_MAIL_PASS gehören zusammen – nur eines von beiden ist gesetzt.");
   }
+  // KI-Sachbearbeiter: Schlüssel für die verschlüsselte Ablage der Kundendokumente (64 Hex-Zeichen,
+  // GitHub-Secret AKTEN_SCHLUESSEL). Freiwillig – ohne ihn legt der Server einen eigenen Schlüssel
+  // im Datenordner an (public/assistent/intern/sachbearbeiter/Tresor.php). Ein einmal benutzter
+  // Schlüssel darf nicht verloren gehen: Mit ihm abgelegte Dokumente wären sonst nicht mehr lesbar.
+  let aktenSchluessel = (process.env.AKTEN_SCHLUESSEL ?? "").replace(/\s+/g, "").toLowerCase();
+  if (aktenSchluessel && !/^[a-f0-9]{64}$/.test(aktenSchluessel)) {
+    warnungen.push("AKTEN_SCHLUESSEL ist kein Schlüssel aus 64 Hex-Zeichen und wird nicht verwendet (erzeugen: openssl rand -hex 32).");
+    aktenSchluessel = "";
+  }
 
   const inhalt = `<?php
 // Automatisch beim Deploy erzeugt (scripts/assistent-bauen.mjs). Nicht bearbeiten, nicht einchecken.
@@ -377,12 +386,14 @@ return [
     'mail_user' => ${php(mailUser)},
     'mail_pass' => ${php(mailPass)},
     'mail_host' => ${php(mailHost)},
+    'akten_schluessel' => ${php(aktenSchluessel)},
 ];
 `;
   writeFileSync(join(INTERN, "zugang-daten.php"), inhalt, { mode: 0o600 });
   console.log(
     `Zugang geschrieben (assistent/intern/zugang-daten.php, Claude-Schlüssel: ${schluessel ? "vorhanden" : "fehlt"}, ` +
-      `eigenes Postfach: ${mailUser && mailPass ? "ja" : "nein, wie das Formular"}).`,
+      `eigenes Postfach: ${mailUser && mailPass ? "ja" : "nein, wie das Formular"}, ` +
+      `Schlüssel für die Akten: ${aktenSchluessel ? "vom Deploy" : "legt der Server selbst an"}).`,
   );
 }
 

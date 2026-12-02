@@ -1,0 +1,3 @@
+Lexend (Regular 400, SemiBold 600) – Kopie aus assets/fonts.
+Copyright The Lexend Project Authors, lizenziert unter der SIL Open Font License 1.1 (https://openfontlicense.org).
+Hier nur für die gezeichneten Musterdokumente des KI-Sachbearbeiters (Testdaten.php): Tests und Testauftrag.

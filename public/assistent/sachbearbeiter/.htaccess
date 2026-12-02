@@ -1,0 +1,18 @@
+# KI-Sachbearbeiter: Admin-Bereich (nur mit Login, siehe intern/Admin.php).
+# Schutz, Kopfzeilen und die strenge Content-Security-Policy erbt dieser Ordner von ../.htaccess.
+DirectoryIndex index.php
+
+# Die Oberfläche wird nur über index.php (nach dem Login) ausgeliefert.
+<Files "oberflaeche.html">
+  Require all denied
+</Files>
+
+<IfModule mod_headers.c>
+  # Dokumente aus der Akte: Die eigene Oberfläche darf sie einbetten (PDF-Ansicht neben den
+  # Angaben), sonst niemand. Ersetzt für diese eine Datei die Richtlinie aus ../.htaccess
+  # (dort „frame-ancestors 'none'“). Dieselbe Zeile sendet dokument.php selbst.
+  <Files "dokument.php">
+    Header always set Content-Security-Policy "default-src 'none'; object-src 'self'; img-src 'self' data:; style-src 'unsafe-inline'; frame-ancestors 'self'"
+    Header always set Referrer-Policy "no-referrer"
+  </Files>
+</IfModule>

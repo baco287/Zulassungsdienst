@@ -2354,7 +2354,7 @@ final class Kern
      * Vergleicht die ausgelieferten Dateien mit intern/manifest.json (vom Deploy geschrieben).
      * null = kein Manifest (lokal), true = alles passt, false = mindestens eine Datei weicht ab.
      */
-    private static function manifestStimmt(): ?bool
+    public static function manifestStimmt(): ?bool
     {
         // Nur ein gutes Ergebnis merken: Ein laufender Deploy kann im selben Prozess fertig werden.
         static $gut = false;
