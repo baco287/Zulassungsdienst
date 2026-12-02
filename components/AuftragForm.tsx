@@ -35,6 +35,7 @@ import Haken from "./ui/Haken";
 import SchildErledigt from "./ui/SchildErledigt";
 import Streichpreis from "./ui/Streichpreis";
 import PaymentMethods from "./checkout/PaymentMethods";
+import { onlineZahlungAktiv } from "@/lib/payment";
 import WhatsAppIcon from "./WhatsAppIcon";
 
 /**
@@ -110,7 +111,7 @@ function schreibeEntwurf(e: Entwurf | null) {
 }
 const LAST = stepLabels.length - 1;
 
-type ErrorKey = keyof OrderRequest | "contact" | "dateien";
+type ErrorKey = keyof OrderRequest | "contact" | "dateien" | "sofortbeginn";
 type Errors = Partial<Record<ErrorKey, string>>;
 
 function validateStep(step: number, v: OrderRequest): Errors {
@@ -156,6 +157,7 @@ const FIELD_STEP: Record<string, number> = {
   city: 1,
   dateien: 2,
   consent: 3,
+  sofortbeginn: 3,
 };
 
 /** Feld, das bei einem Fehler den Fokus erhält. */
@@ -167,8 +169,9 @@ const FOCUS_ID: Partial<Record<ErrorKey, string>> = {
   zip: "zip",
   city: "city",
   consent: "consent",
+  sofortbeginn: "sofortbeginn",
 };
-const ERROR_ORDER: ErrorKey[] = ["serviceSlug", "name", "phone", "contact", "email", "zip", "city", "consent"];
+const ERROR_ORDER: ErrorKey[] = ["serviceSlug", "name", "phone", "contact", "email", "zip", "city", "consent", "sofortbeginn"];
 
 const serviceLabels: Record<string, string> = Object.fromEntries(
   sortedServices.map((s) => [s.slug, s.shortName ?? s.name])
@@ -229,6 +232,11 @@ export default function AuftragForm({ children }: { children?: ReactNode }) {
   /** Gewählte Dateien werden noch eingelesen – so lange nicht zum nächsten Schritt. */
   const [uploadBusy, setUploadBusy] = useState(false);
   const [result, setResult] = useState<SubmitResult | null>(null);
+  /** Online-Zahlung (Stripe) für diesen Besuch verfügbar – siehe lib/payment.ts. */
+  const [zahlungMoeglich, setZahlungMoeglich] = useState(false);
+  /** § 356 Abs. 4 BGB: ausdrücklicher Wunsch nach sofortigem Beginn. */
+  const [sofortbeginn, setSofortbeginn] = useState(false);
+  useEffect(() => setZahlungMoeglich(onlineZahlungAktiv()), []);
   const [copied, setCopied] = useState(false);
   const [mehrOffen, setMehrOffen] = useState(false);
   /** true, sobald ein gespeicherter Entwurf gelesen wurde – vorher nichts überschreiben. */
@@ -338,6 +346,9 @@ export default function AuftragForm({ children }: { children?: ReactNode }) {
         : null,
     [cfg, values.serviceSlug, extras]
   );
+  // Online bezahlt wird nur von Privatkunden mit Festpreis-Leistung; Autohäuser und Gewerbe
+  // bleiben bei der Anfrage mit Festpreis-Bestätigung und Rechnung.
+  const zahlOnline = zahlungMoeglich && Boolean(price) && values.audience === "privat";
   const sendValues = useMemo(() => mitExtras(values, extras, wunsch), [values, extras, wunsch]);
   const messageText = useMemo(
     () => buildMessage(sendValues, result?.reference),
@@ -413,6 +424,9 @@ export default function AuftragForm({ children }: { children?: ReactNode }) {
   async function send() {
     track("order_submit_attempt", { step: LAST + 1, service: values.serviceSlug, ...dateiAngaben(files) });
     const e = validateStep(LAST, values);
+    if (zahlOnline && !sofortbeginn) {
+      e.sofortbeginn = "Bitte bestätigen Sie, dass wir sofort mit der Bearbeitung beginnen sollen.";
+    }
     if (Object.keys(e).length > 0) {
       track("order_error", { step: LAST + 1, reason: "validierung", fields: Object.keys(e).join(",") });
       showErrors(e);
@@ -426,8 +440,17 @@ export default function AuftragForm({ children }: { children?: ReactNode }) {
       values: sendValues,
       files,
       startedAt: startedAt.current,
+      zahlung: zahlOnline
+        ? {
+            leistung: values.serviceSlug,
+            schilder: extras.schilder,
+            wunschkennzeichen: extras.wunschkennzeichen,
+            sofortbeginn,
+          }
+        : undefined,
     });
-    setSending(false);
+    // Weiterleitung zur Zahlungsseite: Der Knopf bleibt im Ladezustand, bis Stripe geöffnet ist.
+    if (!(outcome.ok && outcome.checkoutUrl)) setSending(false);
     setResult(outcome);
 
     if (!outcome.ok) {
@@ -461,6 +484,12 @@ export default function AuftragForm({ children }: { children?: ReactNode }) {
       });
       if (values.audience === "gewerblich") {
         track("b2b_inquiry", { method: "formular", service: values.serviceSlug });
+      }
+      if (outcome.checkoutUrl) {
+        track("payment_redirect", { service: values.serviceSlug });
+        window.location.assign(outcome.checkoutUrl);
+      } else if (outcome.zahlungFehler) {
+        track("order_error", { step: LAST + 1, reason: "zahlung", service: values.serviceSlug });
       }
     }
   }
@@ -617,13 +646,17 @@ export default function AuftragForm({ children }: { children?: ReactNode }) {
       )}
 
       <p className="mt-4 border-t border-line pt-3 text-sm leading-relaxed text-ink-600">
-        Verbindlich wird der Preis mit unserer Festpreis-Bestätigung.
+        {zahlOnline || (zahlungMoeglich && !service)
+          ? "Festpreis. Sie bezahlen direkt bei der Bestellung."
+          : "Verbindlich wird der Preis mit unserer Festpreis-Bestätigung."}
       </p>
     </section>
   );
 
   // ── Erfolg: Anfrage ist im Posteingang, Kunde wechselt in den Chat ────────
   if (result?.ok && result.reference) {
+    // Online-Bestellung: kein Festpreis-Angebot mehr, der Kunde zahlt direkt bei Stripe.
+    const onlineBestellung = Boolean(result.checkoutUrl || result.zahlungFehler);
     return (
       <motion.div
         {...(reduced ? {} : { initial: { opacity: 0, y: 12 }, animate: { opacity: 1, y: 0 } })}
@@ -635,13 +668,34 @@ export default function AuftragForm({ children }: { children?: ReactNode }) {
           tabIndex={-1}
           className="h-abschnitt mt-4 text-navy focus:outline-none focus-visible:outline-none sm:text-[2.75rem]"
         >
-          Ihre Anfrage ist eingegangen
+          {onlineBestellung ? "Ihre Bestellung ist eingegangen" : "Ihre Anfrage ist eingegangen"}
         </h2>
-        <p className="mx-auto mt-4 max-w-[50rem] text-[1.0625rem] leading-relaxed text-ink-600 sm:text-[1.1875rem]">
-          Wir haben Ihre Anfrage erhalten und melden uns innerhalb unserer Servicezeiten{" "}
-          <span className="whitespace-nowrap">({site.contact.hours})</span> mit der verbindlichen Festpreis-Bestätigung. Erst danach starten wir
-          mit der Bearbeitung.
-        </p>
+        {result.checkoutUrl && (
+          <p className="mx-auto mt-4 max-w-[50rem] text-[1.0625rem] font-semibold leading-relaxed text-navy sm:text-[1.1875rem]">
+            Sie werden zur sicheren Zahlungsseite weitergeleitet.{" "}
+            <a href={result.checkoutUrl} className="link">
+              Falls nicht, hier klicken
+            </a>
+            .
+          </p>
+        )}
+        {result.zahlungFehler && (
+          <p className="mx-auto mt-4 max-w-[50rem] rounded-lg border-2 border-hinweis-300 bg-hinweis-50 p-4 text-[1.0625rem] leading-relaxed text-hinweis-900" role="alert">
+            Die Online-Zahlung konnte gerade nicht gestartet werden. Ihre Bestellung ist trotzdem bei
+            uns eingegangen. Wir senden Ihnen den Zahlungslink persönlich zu.
+          </p>
+        )}
+        {onlineBestellung ? (
+          <p className="mx-auto mt-4 max-w-[50rem] text-[1.0625rem] leading-relaxed text-ink-600 sm:text-[1.1875rem]">
+            Wir haben Ihre Bestellung erhalten. Sobald Ihre Zahlung eingegangen ist, beginnen wir mit der Bearbeitung.
+          </p>
+        ) : (
+          <p className="mx-auto mt-4 max-w-[50rem] text-[1.0625rem] leading-relaxed text-ink-600 sm:text-[1.1875rem]">
+            Wir haben Ihre Anfrage erhalten und melden uns innerhalb unserer Servicezeiten{" "}
+            <span className="whitespace-nowrap">({site.contact.hours})</span> mit der verbindlichen Festpreis-Bestätigung. Erst danach starten wir
+            mit der Bearbeitung.
+          </p>
+        )}
 
         <div className="mt-7 inline-flex items-center gap-3 rounded-xl border border-line bg-canvas px-4 py-3.5 text-left sm:gap-5 sm:px-8 sm:py-4">
           <FileText className="h-8 w-8 shrink-0 text-brand-600 sm:h-10 sm:w-10" strokeWidth={1.6} aria-hidden />
@@ -661,7 +715,9 @@ export default function AuftragForm({ children }: { children?: ReactNode }) {
         <ol className="mx-auto mt-8 max-w-[49.5rem] text-left">
           {[
             { Icon: Search, titel: "Wir prüfen Ihre Angaben.", text: "Wir prüfen Ihre Unterlagen und Angaben auf Vollständigkeit." },
-            { Icon: Mail, titel: "Sie erhalten die Festpreis-Bestätigung.", text: "Sie bekommen unsere verbindliche Festpreis-Bestätigung mit allen Details." },
+            ...(onlineBestellung
+              ? []
+              : [{ Icon: Mail, titel: "Sie erhalten die Festpreis-Bestätigung.", text: "Sie bekommen unsere verbindliche Festpreis-Bestätigung mit allen Details." }]),
             { Icon: CircleCheck, titel: "Wir reichen den Antrag ein.", text: "Wir reichen den Antrag bei der zuständigen Behörde ein und halten Sie auf dem Laufenden." },
           ].map(({ Icon, titel, text }, i, alle) => (
             <li key={titel} className="flex gap-4 sm:gap-5">
@@ -877,7 +933,9 @@ export default function AuftragForm({ children }: { children?: ReactNode }) {
           {step === 1 && (
             <div>
               <StepHeading title="Ihre Angaben">
-                {service ? `${service.name}: ` : ""}Damit wir Ihnen die Festpreis-Bestätigung senden können. Felder mit * sind Pflichtfelder.
+                {service ? `${service.name}: ` : ""}
+                {zahlOnline ? "Damit wir Ihren Auftrag bearbeiten können." : "Damit wir Ihnen die Festpreis-Bestätigung senden können."} Felder
+                mit * sind Pflichtfelder.
               </StepHeading>
 
               <fieldset className="mt-6">
@@ -1095,7 +1153,9 @@ export default function AuftragForm({ children }: { children?: ReactNode }) {
           {step === LAST && (
             <div>
               <StepHeading title="Auftrag abschließen">
-                Bitte prüfen Sie Ihre Angaben. Mit dem Absenden entstehen noch keine Kosten.
+                {zahlOnline
+                  ? "Bitte prüfen Sie Ihre Angaben. Nach der Bestellung bezahlen Sie sicher online."
+                  : "Bitte prüfen Sie Ihre Angaben. Mit dem Absenden entstehen noch keine Kosten."}
               </StepHeading>
 
               <dl className="liste mt-6">
@@ -1163,7 +1223,7 @@ export default function AuftragForm({ children }: { children?: ReactNode }) {
               <div className="mt-5 lg:hidden">{summary}</div>
 
               <div className="mt-5">
-                <PaymentMethods />
+                <PaymentMethods online={zahlOnline} />
               </div>
 
               <label
@@ -1194,14 +1254,50 @@ export default function AuftragForm({ children }: { children?: ReactNode }) {
               </label>
               <FieldError id="err-consent" message={errors.consent} />
 
+              {zahlOnline && (
+                <>
+                  <label
+                    htmlFor="sofortbeginn"
+                    className={`mt-3 flex cursor-pointer items-start gap-3 rounded-lg border p-4 text-[15px] leading-relaxed text-ink-800 ${
+                      errors.sofortbeginn ? "border-danger bg-danger-50" : "border-ink-300 bg-white"
+                    }`}
+                  >
+                    <input
+                      id="sofortbeginn"
+                      type="checkbox"
+                      required
+                      aria-required="true"
+                      checked={sofortbeginn}
+                      onChange={(e) => {
+                        setSofortbeginn(e.target.checked);
+                        setErrors((x) => ({ ...x, sofortbeginn: undefined }));
+                      }}
+                      aria-invalid={!!errors.sofortbeginn}
+                      aria-describedby={errors.sofortbeginn ? "err-sofortbeginn" : undefined}
+                      className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer accent-navy"
+                    />
+                    <span>
+                      Ich verlange, dass Sie sofort beginnen. Mir ist bekannt, dass mein{" "}
+                      <Link href="/widerruf/" className="link">
+                        Widerrufsrecht
+                      </Link>{" "}
+                      mit vollständiger Ausführung erlischt. *
+                    </span>
+                  </label>
+                  <FieldError id="err-sofortbeginn" message={errors.sofortbeginn} />
+                </>
+              )}
+
               <BehoerdenHinweis className="mt-5" />
 
               <button type="button" onClick={send} disabled={sending} className="btn btn-primary btn-lg btn-block mt-6">
                 {sending ? (
                   <>
                     <Loader2 className="h-5 w-5 animate-spin" aria-hidden />
-                    {files.length > 0 ? "Unterlagen werden übertragen…" : "Wird gesendet…"}
+                    {files.length > 0 ? "Unterlagen werden übertragen…" : zahlOnline ? "Zahlung wird vorbereitet…" : "Wird gesendet…"}
                   </>
+                ) : zahlOnline ? (
+                  <>Zahlungspflichtig bestellen</>
                 ) : (
                   <>
                     Anfrage kostenlos absenden
@@ -1211,10 +1307,17 @@ export default function AuftragForm({ children }: { children?: ReactNode }) {
 
               <p className="mt-3 flex items-start justify-center gap-2 text-center text-sm leading-relaxed text-ink-600">
                 <Lock className="mt-0.5 h-4 w-4 shrink-0 text-accent-600" aria-hidden />
-                <span>
-                  Sichere Datenübermittlung und persönliche Prüfung Ihrer Unterlagen. Der Auftrag
-                  entsteht erst, wenn Sie unsere Festpreis-Bestätigung annehmen – bezahlt wird erst danach.
-                </span>
+                {zahlOnline && price ? (
+                  <span>
+                    Gesamtbetrag {centsToEuro(price.totalCents)} inkl. MwSt. Sie zahlen im nächsten Schritt
+                    über Stripe.
+                  </span>
+                ) : (
+                  <span>
+                    Sichere Datenübermittlung und persönliche Prüfung Ihrer Unterlagen. Der Auftrag
+                    entsteht erst, wenn Sie unsere Festpreis-Bestätigung annehmen – bezahlt wird erst danach.
+                  </span>
+                )}
               </p>
               <p className="mt-2 text-center text-sm leading-relaxed text-ink-600">
                 Informationen zu Ihrem{" "}

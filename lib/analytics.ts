@@ -55,7 +55,13 @@ export type AnalyticsEvent =
    * Absenden gescheitert (reason: server | netz | antwort | vorschau | unbestaetigt, fields).
    * Dazu die technischen Angaben aus lib/order.ts (SubmitDiagnose): files, mb, ms, code, msg.
    */
-  | "order_error";
+  | "order_error"
+  /** Online-Zahlung: Weiterleitung zur Stripe-Zahlungsseite nach zugestellter Bestellung. */
+  | "payment_redirect"
+  /** Rückkehr von Stripe nach abgeschlossener Zahlung (/auftrag/bezahlt/). Kein Zahlungsbeweis. */
+  | "payment_returned"
+  /** Rückkehr von Stripe ohne Zahlung (Kunde hat die Zahlungsseite verlassen). */
+  | "payment_cancelled";
 
 export type AnalyticsProps = Partial<Record<(typeof ALLOWED_PROPS)[number], string | number>>;
 

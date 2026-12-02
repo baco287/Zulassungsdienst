@@ -66,8 +66,8 @@ Vor dem ersten Livegang im all-inkl-KAS zu prüfen:
 4. **Testlauf**: einmal über das Formular absenden und prüfen, ob die Mail mit
    Anhang in `info@` ankommt und der Absender nicht im Spam landet.
 
-Empfängeradresse und Limits stehen als Konstanten am Kopf von
-`public/api/auftrag.php`.
+Empfängeradresse und SMTP-Server stehen in `public/api/mail-lib.php`, die Limits am
+Kopf von `public/api/auftrag.php`.
 
 ## KI-Assistent für eingehende E-Mails
 
@@ -97,7 +97,7 @@ Betrieb: `docs/ki-assistent/BETRIEB.md` · Aufbau: `docs/ki-assistent/BAUPLAN.md
 |---|---|---|
 | WhatsApp Business API | `whatsapp.ts` | Auftragsbestätigungen, Statusbenachrichtigungen |
 | E-Mail-Versand | `email.ts` | Transaktionsmails (Bestätigung, Status, Rechnung) |
-| Zahlungen | `payment.ts` | Online-Bezahlung (z. B. Stripe/PayPal/Mollie) |
+| Zahlungen | `payment.ts` | Online-Bezahlung mit Stripe Checkout – gebaut, siehe `docs/STRIPE-ZAHLUNG.md` |
 | Auftrags-Backend | `orders.ts` | Persistenz, Status-Workflow, Kundenkonto |
 | CRM | `crm.ts` | Kunden- und Händlerverwaltung |
 

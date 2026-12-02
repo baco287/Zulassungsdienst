@@ -38,6 +38,8 @@ const KZP_EVENTS = [
     // Auftrags-Assistent
     'order_start', 'order_step', 'order_step_error', 'order_abandon',
     'order_submit_attempt', 'order_error', 'order_submitted', 'documents_uploaded', 'contact_form_submit',
+    // Online-Zahlung (Stripe): Weiterleitung und Rückkehr – bezahlt ist erst, was der Webhook meldet
+    'payment_redirect', 'payment_returned', 'payment_cancelled',
     // Kennzeichenassistent (lib/kennzeichen/statistik.ts) – nie mit der Kombination selbst
     'kza_start', 'kza_vorschlaege', 'kza_pruefung', 'kza_merken', 'kza_teilen', 'kza_auswahl', 'kza_uebergabe',
     // nur serverseitig (api/auftrag.php nach Antwort des Mailservers)

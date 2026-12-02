@@ -16,7 +16,7 @@
  *                Antwort, die weder 250 noch ein Fehlercode ist) – ein Mensch muss nachsehen,
  *                nie automatisch wiederholen
  *
- * Die SMTP-Sitzung folgt smtpSitzung() in public/api/auftrag.php (STARTTLS, Zertifikats-
+ * Die SMTP-Sitzung folgt smtpSitzung() in public/api/mail-lib.php (STARTTLS, Zertifikats-
  * prüfung, Anmeldung). Die Mail selbst baut symfony/mime: nur Text, UTF-8, mit Bezug auf
  * die Kundenmail (In-Reply-To, References), damit sie im Mailprogramm im selben Verlauf
  * erscheint. Kein „Auto-Submitted“ – hier antwortet ein Mensch.

@@ -16,6 +16,9 @@ mail-zugang.php
 # Zugang zum Analytics-Dashboard, vom Deploy erzeugt – nie einchecken
 public/api/analytics-zugang.php
 analytics-zugang.php
+# Stripe-Schlüssel für die Online-Zahlung, vom Deploy erzeugt – nie einchecken
+public/api/stripe-zugang.php
+stripe-zugang.php
 # API-Schlüssel für die KI-Ideen des Kennzeichenassistenten, vom Deploy erzeugt – nie einchecken
 public/api/ki-zugang.php
 ki-zugang.php

@@ -115,6 +115,10 @@ jobs:
         env:
           # Vorschau: Seiten tragen noindex, das Formular funktioniert trotzdem.
           NEXT_PUBLIC_NOINDEX: ${{ steps.mig.outputs.stufe == 'live' && '0' || '1' }}
+          # Online-Zahlung für alle Besucher: GitHub-Variable STRIPE_AKTIV = 1 (Settings →
+          # Secrets and variables → Actions → Variables). Ohne sie nur zum Testen per
+          # /auftrag/?zahlungstest=1. Erst einschalten, wenn docs/STRIPE-ZAHLUNG.md Abschnitt 5 erledigt ist.
+          NEXT_PUBLIC_STRIPE: ${{ vars.STRIPE_AKTIV == '1' && '1' || '0' }}
 
       # ── KI-Assistent für E-Mail (public/assistent/, docs/ki-assistent/BETRIEB.md) ──
       # Grundsatz: Der Assistent darf die Website nie aufhalten. Beide Schritte laufen
@@ -176,6 +180,16 @@ jobs:
           SMTP_HOST: ${{ secrets.SMTP_HOST }}
           SMTP_PORT: ${{ secrets.SMTP_PORT }}
         run: node scripts/mail-zugang.mjs out/api/mail-zugang.php
+
+      # Online-Zahlung (public/api/zahlung-lib.php, stripe-webhook.php – docs/STRIPE-ZAHLUNG.md).
+      # Schreibt die Stripe-Schlüssel und legt die Preisliste für die Betragsberechnung ab.
+      # Ohne Secrets bleibt die Online-Zahlung aus; das Formular funktioniert wie bisher.
+      - name: Stripe-Zugang und Preisliste für die Online-Zahlung ablegen
+        if: env.HAS_FTP != ''
+        env:
+          STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
+          STRIPE_WEBHOOK_SECRET: ${{ secrets.STRIPE_WEBHOOK_SECRET }}
+        run: node scripts/stripe-zugang.mjs out/api/stripe-zugang.php
 
       # Login für das Analytics-Dashboard (https://kfz-zulassungsprofis.de/analytics/).
       # Ohne Secrets bleibt das Dashboard gesperrt; die Erfassung der Besuche läuft trotzdem.
@@ -311,12 +325,14 @@ jobs:
           SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           AKTEN_SCHLUESSEL: ${{ secrets.AKTEN_SCHLUESSEL }}
+          STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
+          STRIPE_WEBHOOK_SECRET: ${{ secrets.STRIPE_WEBHOOK_SECRET }}
         run: |
           [ -f /tmp/lftp.log ] || echo 'Kein lftp.log – Fehler vor dem Deploy (Build oder Preisprüfung), siehe Actions-Log.' > /tmp/lftp.log
           python3 - <<'PYEOF'
           import os
           text = open('/tmp/lftp.log', encoding='utf-8', errors='replace').read()
-          for key in ('FTP_PASSWORD', 'FTP_USERNAME', 'FTP_SERVER', 'SMTP_PASSWORD', 'ANTHROPIC_API_KEY', 'AKTEN_SCHLUESSEL'):
+          for key in ('FTP_PASSWORD', 'FTP_USERNAME', 'FTP_SERVER', 'SMTP_PASSWORD', 'ANTHROPIC_API_KEY', 'AKTEN_SCHLUESSEL', 'STRIPE_SECRET_KEY', 'STRIPE_WEBHOOK_SECRET'):
               val = os.environ.get(key, '')
               if val:
                   text = text.replace(val, f'<{key}>')

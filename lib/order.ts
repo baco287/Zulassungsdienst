@@ -58,6 +58,10 @@ export interface SubmitResult {
   ok: boolean;
   /** Referenznummer, z. B. "KZP-20261120-A7F3". Nur bei ok: true. */
   reference?: string;
+  /** Online-Zahlung: Adresse der Stripe-Zahlungsseite, auf die weitergeleitet wird. */
+  checkoutUrl?: string;
+  /** Online-Zahlung angefordert, aber Stripe hat keine Zahlungsseite geliefert. Die Anfrage ist trotzdem eingegangen. */
+  zahlungFehler?: boolean;
   error?: string;
   /** Feldname, auf den sich der Fehler bezieht (für die Fehleranzeige). */
   field?: string;
@@ -209,6 +213,17 @@ interface SubmitInput {
   startedAt: number;
   /** Vorhandene Referenz, wenn Unterlagen nachgereicht werden. */
   reference?: string;
+  /**
+   * Online-Zahlung (Stripe): nur die Auswahl, nie der Betrag – den berechnet der Server
+   * selbst aus config/preise.json. Siehe docs/STRIPE-ZAHLUNG.md.
+   */
+  zahlung?: {
+    leistung: string;
+    schilder: boolean;
+    wunschkennzeichen: boolean;
+    /** Ausdrücklicher Wunsch nach sofortigem Beginn (§ 356 Abs. 4 BGB). */
+    sofortbeginn: boolean;
+  };
 }
 
 /**
@@ -217,6 +232,7 @@ interface SubmitInput {
  * immer einen brauchbaren Fallback anbieten kann.
  */
 export async function submitOrder({
+  zahlung,
   kind,
   values,
   files,
@@ -254,6 +270,13 @@ export async function submitOrder({
   if (sid) {
     body.set("analyse_sid", sid);
     body.set("analyse_service", values.serviceSlug);
+  }
+  if (zahlung) {
+    body.set("zahlung", "online");
+    body.set("leistung", zahlung.leistung);
+    body.set("schilder", zahlung.schilder ? "lieferung" : "behalten");
+    body.set("wunschkennzeichen", zahlung.wunschkennzeichen ? "ja" : "nein");
+    body.set("sofortbeginn", zahlung.sofortbeginn ? "ja" : "nein");
   }
   for (const file of files) body.append("dateien[]", file, file.name);
 
@@ -304,7 +327,16 @@ export async function submitOrder({
   // Referenznummer. auftrag.php meldet ok erst, nachdem der Mailserver die Nachricht angenommen
   // hat. HTTP 200 allein (z. B. Fehlerseite des Hosters) zählt nicht.
   if (response.ok && data.ok === true && typeof data.reference === "string" && data.reference !== "") {
-    return { ok: true, reference: data.reference };
+    return {
+      ok: true,
+      reference: data.reference,
+      // Nur eine echte Stripe-Adresse übernehmen – nie auf eine beliebige Seite weiterleiten.
+      checkoutUrl:
+        typeof data.checkoutUrl === "string" && data.checkoutUrl.startsWith("https://checkout.stripe.com/")
+          ? data.checkoutUrl
+          : undefined,
+      zahlungFehler: data.zahlungFehler === true,
+    };
   }
   if (response.ok) {
     return {

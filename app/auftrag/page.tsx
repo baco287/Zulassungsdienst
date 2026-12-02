@@ -7,6 +7,7 @@ import WhatsAppIcon from "@/components/WhatsAppIcon";
 import { site, whatsAppLink } from "@/lib/site";
 import { ZEIT } from "@/lib/betrieb";
 import { fitTitle } from "@/lib/seo";
+import { STRIPE_ENABLED } from "@/lib/payment";
 
 export const metadata: Metadata = {
   title: fitTitle("Online-Auftrag – Zulassung jetzt beauftragen"),
@@ -22,8 +23,9 @@ export default function AuftragPage() {
           Online-Auftrag
         </h1>
         <p className="mt-3 max-w-2xl text-lg leading-relaxed text-ink-700">
-          {ZEIT.anfrage.replace("ca. ", "Ca. ")}, unverbindlich: Wir melden uns mit Ihrer Festpreis-Bestätigung
-          und der Liste der nächsten Schritte.
+          {STRIPE_ENABLED
+            ? `${ZEIT.anfrage.replace("ca. ", "Ca. ")}: Leistung wählen, Angaben machen, sicher online bezahlen. Den Rest übernehmen wir.`
+            : `${ZEIT.anfrage.replace("ca. ", "Ca. ")}, unverbindlich: Wir melden uns mit Ihrer Festpreis-Bestätigung und der Liste der nächsten Schritte.`}
         </p>
         {/* Der wichtigste Einwand zuerst: Es geht auch ohne Online-Ausweis. */}
         <p className="mt-4 flex max-w-[52rem] items-baseline gap-2.5 text-[0.96875rem] leading-relaxed text-ink-700">

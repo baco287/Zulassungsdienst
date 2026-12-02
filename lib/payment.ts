@@ -94,3 +94,38 @@ export async function startPayment({ reference, method }: StartPaymentInput): Pr
     return { ok: false, error: "Die Verbindung zum Zahlungsdienst kam nicht zustande." };
   }
 }
+
+/* ──────────────────────────────────────────────────────────────────────────
+ * Stripe Checkout (seit 30.11.2026) – Bezahlung direkt bei der Bestellung.
+ *
+ * Ablauf: api/auftrag.php stellt die Anfrage zu, berechnet den Betrag selbst aus
+ * config/preise.json und liefert die Adresse der Stripe-Zahlungsseite zurück.
+ * Bezahlt ist ein Auftrag erst, wenn api/stripe-webhook.php die Zahlung meldet.
+ * Architektur und Inbetriebnahme: docs/STRIPE-ZAHLUNG.md
+ *
+ * Eingeschaltet für alle Besucher nur mit NEXT_PUBLIC_STRIPE=1 (GitHub-Variable
+ * STRIPE_AKTIV beim Produktiv-Build). Zum Testen vorher: /auftrag/?zahlungstest=1
+ * schaltet die Online-Zahlung nur in diesem Browser-Tab ein (?zahlungstest=0 aus).
+ * ────────────────────────────────────────────────────────────────────────── */
+
+/** Für alle Besucher eingeschaltet (Build-Variable). */
+export const STRIPE_ENABLED = process.env.NEXT_PUBLIC_STRIPE === "1";
+
+const ZAHLUNGSTEST_KEY = "kzp-zahlungstest";
+
+/**
+ * Ob im Formular „Zahlungspflichtig bestellen“ mit Online-Zahlung angeboten wird.
+ * Nur im Browser aufrufen (useEffect) – liest Adresszeile und sessionStorage.
+ */
+export function onlineZahlungAktiv(): boolean {
+  if (process.env.NEXT_PUBLIC_STAGING === "1") return false; // GitHub Pages: kein PHP
+  if (STRIPE_ENABLED) return true;
+  try {
+    const test = new URLSearchParams(window.location.search).get("zahlungstest");
+    if (test === "1") sessionStorage.setItem(ZAHLUNGSTEST_KEY, "1");
+    if (test === "0") sessionStorage.removeItem(ZAHLUNGSTEST_KEY);
+    return sessionStorage.getItem(ZAHLUNGSTEST_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
