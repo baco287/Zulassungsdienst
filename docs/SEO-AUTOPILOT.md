@@ -54,7 +54,11 @@ Der Autopilot läuft bei GitHub (Actions), nicht auf dem Webspace.
 
 Gut zu wissen:
 
-- GitHub startet Zeitpläne oft einige Minuten später. Das ist normal.
+- GitHub startet Zeitpläne in diesem Repository oft viele Stunden später (meist nachmittags, am 01.12.2026
+  erst kurz vor Mitternacht). Ausgefallen ist bisher kein Lauf.
+- Damit dabei kein Bericht verloren geht, zählt nicht das Startdatum: Fehlt in diesem Kalendermonat noch
+  der Monatslauf, läuft er beim nächsten Start – auch wenn es schon der 2. ist. Fehlt seit Montag der
+  Wochenlauf, wird er ebenso nachgeholt.
 - Läuft gerade ein Deploy der Website, wartet der Autopilot bis zu 25 Minuten. Während
   eines Deploys liegen alte und neue Dateien gemischt auf dem Server, eine Prüfung in
   diesem Moment würde Fehlalarme melden.

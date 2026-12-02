@@ -6,6 +6,7 @@
 //   node seo-autopilot/bin/autopilot.js monthly   # wie weekly, dazu die Monatsauswertung im Bericht
 //   node seo-autopilot/bin/autopilot.js crawl     # nur crawlen: page-cache.json + last-crawl.json (keine Regeln, keine Mails)
 //   node seo-autopilot/bin/autopilot.js status    # Kurzstatus (ohne Adressen und Zugangsdaten)
+//   node seo-autopilot/bin/autopilot.js art       # welcher Lauf ist fällig? (daily | weekly | monthly, aus dem Verlauf – holt verspätete Wochen-/Monatsläufe nach)
 //   node seo-autopilot/bin/autopilot.js gsc       # nur Search-Console-Abruf
 //   node seo-autopilot/bin/autopilot.js gsc-check # Verbindung und Berechtigung des Dienstkontos prüfen
 // SEO_OFFLINE=1: kein Netz – das Crawl-Ergebnis kommt aus page-cache.json des letzten echten Laufs.
@@ -297,7 +298,9 @@ async function main() {
   else if (cmd === 'gsc-check') { const v = await require('../lib/gsc').verify(cfg); console.log(JSON.stringify({ ok: !!v.ok, ...(v.reason ? { grund: maskiere(v.reason) } : {}), ...(v.property ? { property: v.property } : {}), ...(Array.isArray(v.sites) ? { freigegebeneProperties: v.sites.length } : {}) }, null, 1)); process.exitCode = v.ok ? 0 : 1; }
   else if (cmd === 'gsc') { const d = await require('../lib/gsc').fetchPerformance(cfg); if (d.connected) W('gsc.json', d); console.log(JSON.stringify(d.connected ? { connected: true, zeitraeume: Object.keys(d.periods) } : { connected: false, grund: maskiere((d.status && d.status.reason) || '') }, null, 1)); }
   else if (cmd === 'status') status();
-  else { console.error('Unbekannter Befehl:', cmd, '– erlaubt: daily | weekly | monthly | crawl | status | gsc | gsc-check'); process.exitCode = 2; }
+  // Art des fälligen Laufs aus dem Verlauf (crawl-history.json) – gibt nur das eine Wort aus
+  else if (cmd === 'art') console.log(require('../lib/art').bestimme(J('crawl-history.json', []), new Date()));
+  else { console.error('Unbekannter Befehl:', cmd, '– erlaubt: daily | weekly | monthly | art | crawl | status | gsc | gsc-check'); process.exitCode = 2; }
 }
 
 if (require.main === module) main().catch(e => { console.error('[autopilot] Fehler:', maskiere(e && e.code === 'ISSUES_BESCHAEDIGT' ? e.message : (e && e.stack) || e)); process.exit(1); });

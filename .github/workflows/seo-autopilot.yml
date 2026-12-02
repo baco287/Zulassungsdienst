@@ -18,7 +18,7 @@ on:
   workflow_dispatch:
     inputs:
       art:
-        description: "Art des Prüflaufs (auto: am 1. des Monats monthly, montags weekly, sonst daily)"
+        description: "Art des Prüflaufs (auto: Monats- bzw. Wochenlauf, wenn er in diesem Monat bzw. dieser Woche noch fehlt, sonst daily)"
         type: choice
         default: auto
         options:
@@ -52,34 +52,22 @@ jobs:
       # Datumsangaben (Art des Laufs, Fristen in den Prüfregeln) nach deutscher Zeit.
       TZ: Europe/Berlin
     steps:
-      # auto → am 1. des Monats monthly, sonst montags weekly, sonst daily.
-      # Der Monats- und der Wochenlauf enthalten alle Prüfungen des Tageslaufs.
-      - name: Art bestimmen
-        id: art
+      # Nur die Eingabe prüfen. Bei „auto“ fällt die Entscheidung erst nach „Stand holen“
+      # (Schritt „Art festlegen“), weil sie vom Verlauf der bisherigen Läufe abhängt.
+      - name: Eingabe prüfen
+        id: eingabe
         env:
           EINGABE: ${{ inputs.art }}
         run: |
           ART="${EINGABE:-auto}"
-          if [ "$ART" = "auto" ]; then
-            TAG=$(TZ=Europe/Berlin date +%d)
-            WOCHENTAG=$(TZ=Europe/Berlin date +%u)
-            if [ "$TAG" = "01" ]; then
-              ART=monthly
-            elif [ "$WOCHENTAG" = "1" ]; then
-              ART=weekly
-            else
-              ART=daily
-            fi
-          fi
           case "$ART" in
-            daily | weekly | monthly) ;;
+            auto | daily | weekly | monthly) ;;
             *)
               echo "::error::Unbekannte Art des Prüflaufs. Erlaubt sind auto, daily, weekly und monthly."
               exit 1
               ;;
           esac
           echo "art=$ART" >> "$GITHUB_OUTPUT"
-          echo "Art des Prüflaufs: $ART"
 
       # Der Prüfstand liegt auf dem Webspace hinter demselben Login wie /analytics/.
       # Ohne die beiden Secrets kann der Lauf weder den Vorstand holen noch das Ergebnis ablegen.
@@ -152,6 +140,30 @@ jobs:
         run: |
           [ -n "$SEO_CENTER_URL" ] || unset SEO_CENTER_URL
           node seo-autopilot/bin/sync.js pull
+
+      # auto → Monatslauf, wenn in diesem Kalendermonat noch keiner lief; sonst Wochenlauf, wenn seit
+      # Montag noch kein Wochen- oder Monatslauf lief; sonst Tageslauf (seo-autopilot/lib/art.js).
+      # Nicht das Startdatum entscheidet: GitHub startet geplante Läufe hier oft viele Stunden zu spät.
+      # Rutscht der Lauf vom Montag oder vom 1. über Mitternacht, wird der Wochen- bzw. Monatsbericht
+      # so trotzdem nachgeholt. Der Monats- und der Wochenlauf enthalten alle Prüfungen des Tageslaufs.
+      - name: Art festlegen
+        id: art
+        env:
+          EINGABE: ${{ steps.eingabe.outputs.art }}
+        run: |
+          ART="$EINGABE"
+          if [ "$ART" = "auto" ]; then
+            ART=$(node seo-autopilot/bin/autopilot.js art)
+          fi
+          case "$ART" in
+            daily | weekly | monthly) ;;
+            *)
+              echo "::error::Die Art des Prüflaufs ließ sich nicht bestimmen."
+              exit 1
+              ;;
+          esac
+          echo "art=$ART" >> "$GITHUB_OUTPUT"
+          echo "Art des Prüflaufs: $ART"
 
       # Crawlt die Live-Website (nur GET/HEAD), wendet die Prüfregeln an, schreibt Berichte
       # nach seo-autopilot/data/ und verschickt – nur mit SEO_NOTIFY=1 – die Zusammenfassung.
