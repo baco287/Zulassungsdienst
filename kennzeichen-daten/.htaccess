@@ -1,8 +1,10 @@
 # Daten des Kennzeichenassistenten (bezirke.json, behoerden.json, regeln.json).
-# Öffentlich, aber keine Seiten: nicht indexieren, komprimiert ausliefern, einen Tag cachen.
+# Öffentlich, aber keine Seiten: nicht indexieren, komprimiert ausliefern.
+# Zwischenspeicher wie bei allen Seiten: vor jeder Nutzung nachfragen (siehe public/.htaccess),
+# damit z. B. neue Links zu Reservierungsportalen sofort ankommen.
 <IfModule mod_headers.c>
   Header set X-Robots-Tag "noindex, nofollow"
-  Header set Cache-Control "public, max-age=86400"
+  Header set Cache-Control "no-cache"
 </IfModule>
 <IfModule mod_deflate.c>
   AddOutputFilterByType DEFLATE application/json
