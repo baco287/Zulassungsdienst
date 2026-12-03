@@ -11,6 +11,7 @@
  * eine Stelle oder ein Kürzel dazu, kennt der Assistent sie beim nächsten Build.
  */
 import anbindungen from "@/config/kennzeichen-anbindungen.json";
+import reservierungsportale from "@/config/kennzeichen-reservierungsportale.json";
 import { isOfficial } from "@/lib/indexGate";
 import { publishedStellen, splitBedeutung, type Zulassungsstelle } from "@/lib/zulassungsstellen";
 import type { Behoerde, Bezirk } from "./typen";
@@ -19,6 +20,13 @@ import type { Behoerde, Bezirk } from "./typen";
 const ECHTZEIT = new Set<string>(
   (anbindungen.anbieter as { aktiv: boolean; bezirke: string[] }[]).filter((a) => a.aktiv).flatMap((a) => a.bezirke),
 );
+
+/** Reservierungsportale, auf die die Behörde selbst verweist. Nur https-Adressen. */
+const PORTALE = Object.fromEntries(
+  Object.entries(reservierungsportale.portale as Record<string, { url: string; quelle: string }>).filter(([, p]) =>
+    p.url.startsWith("https://"),
+  ),
+) as Record<string, { url: string; quelle: string }>;
 
 /** Belegter Satz der Behörde zum Wunschkennzeichen, wenn die Recherche einen ergeben hat. */
 function wunschHinweis(z: Zulassungsstelle): Behoerde["wunschHinweis"] {
@@ -55,6 +63,7 @@ export const behoerden: Record<string, Behoerde> = Object.fromEntries(
       name: z.behoerde.wert,
       website: z.website && isOfficial(z.website.wert) ? z.website.wert : null,
       wunschHinweis: wunschHinweis(z),
+      reservierung: PORTALE[z.slug]?.url ?? null,
     },
   ]),
 );

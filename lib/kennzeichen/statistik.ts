@@ -13,7 +13,7 @@ export type KzaEreignis =
   | "kza_start"
   /** Vorschläge wurden angezeigt (n = Anzahl, modus = Suchoption, quelle = generator | ki | cache). */
   | "kza_vorschlaege"
-  /** „Verfügbarkeit prüfen“ geöffnet bzw. Weg gewählt (method = oeffnen | behoerde | service | echtzeit). */
+  /** Verfügbarkeit: Portal bzw. Website der Behörde geöffnet (method = behoerde) oder angebundene Quelle gefragt (echtzeit). Ältere Einträge: oeffnen | service. */
   | "kza_pruefung"
   | "kza_merken"
   | "kza_teilen"

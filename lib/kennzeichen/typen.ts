@@ -158,6 +158,8 @@ export interface Behoerde {
   website: string | null;
   /** Belegter Hinweis der Behörde zum Wunschkennzeichen (Text + Quelle), falls recherchiert. */
   wunschHinweis: { text: string; quelle: string } | null;
+  /** Offizielles Reservierungsportal, wenn die Behörde selbst darauf verweist (config/kennzeichen-reservierungsportale.json). */
+  reservierung: string | null;
 }
 
 /* ─────────────────────────── Verfügbarkeit ─────────────────────────── */

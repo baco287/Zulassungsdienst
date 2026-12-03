@@ -7,7 +7,7 @@ import type { Behoerde, Bezirk } from "./typen";
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
 type BezirkRoh = [string, string, number, [string, string][], string[], 0 | 1, string[]?, string?];
-type BehoerdeRoh = [string, string | null, string | null, string | null];
+type BehoerdeRoh = [string, string | null, string | null, string | null, (string | null)?];
 
 let bezirkeLaden: Promise<Bezirk[]> | null = null;
 let behoerdenLaden: Promise<Record<string, Behoerde>> | null = null;
@@ -44,9 +44,9 @@ export function ladeBehoerde(slug: string): Promise<Behoerde | null> {
   behoerdenLaden ??= json<Record<string, BehoerdeRoh>>("/kennzeichen-daten/behoerden.json")
     .then((d) =>
       Object.fromEntries(
-        Object.entries(d).map(([s, [name, website, text, quelle]]) => [
+        Object.entries(d).map(([s, [name, website, text, quelle, reservierung]]) => [
           s,
-          { name, website, wunschHinweis: text && quelle ? { text, quelle } : null },
+          { name, website, wunschHinweis: text && quelle ? { text, quelle } : null, reservierung: reservierung ?? null },
         ]),
       ),
     )

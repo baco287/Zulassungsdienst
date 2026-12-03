@@ -79,7 +79,7 @@ export default function KennzeichenTeaser() {
         </div>
         <div>
           <KennzeichenSchild {...BEISPIELE[i]} wechsel={String(i)} dekorativ />
-          <p className="mt-2.5 text-[0.875rem] text-ink-600">Beispiel einer Idee – ob sie frei ist, zeigt erst die Prüfung bei der Behörde.</p>
+          <p className="mt-2.5 text-[0.875rem] text-ink-600">Beispiel einer Idee aus dem Assistenten.</p>
         </div>
       </div>
     </section>

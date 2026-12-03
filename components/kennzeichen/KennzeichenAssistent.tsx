@@ -52,8 +52,8 @@ const KI_PAUSE_MS = 5 * 60 * 1000;
 const THEMA_TEXT: Record<NonNullable<Verstanden["thema"]>, string> = {
   preis: `Ideen finden kostet nichts. Für Reservierung und Zuteilung verlangt die Zulassungsbehörde amtlich ${euro(officialFees.customPlate[0])}. Mit unserem Wunschkennzeichen-Service (${P.wunschkennzeichen} zusätzlich zur Zulassung, amtliche Gebühr enthalten) erledigen wir das für dich.`,
   verfuegbarkeit:
-    "Ob eine Kombination frei ist, zeigt nur die Zulassungsbehörde – ich behaupte da nichts. Tipp bei einem Vorschlag auf „Verfügbarkeit prüfen“: Dort findest du den Weg zur Behörde, oder wir reservieren für dich.",
-  auswahl: "Tipp beim gewünschten Kennzeichen auf „Dieses Kennzeichen auswählen“ – oder auf „Merken“, um mehrere zu vergleichen.",
+    "Ob eine Kombination frei ist, weiß nur die Zulassungsstelle – ich behaupte da nichts. Tipp bei einem Vorschlag auf „Nehmen“: Darunter kannst du selbst beim Amt prüfen, oder wir prüfen und reservieren für dich.",
+  auswahl: "Tipp beim gewünschten Kennzeichen auf „Nehmen“ – oder aufs Herz, um mehrere zu vergleichen.",
   reaktion: "Gern! Sag mir, was auf dein Schild soll – Initialen, eine Zahl, ein Datum – oder tipp unten auf einen Vorschlag.",
 };
 
@@ -84,8 +84,7 @@ export default function KennzeichenAssistent() {
   const [verlauf, setVerlauf] = useState<Nachricht[]>([]);
   const [vorschlaege, setVorschlaege] = useState<Vorschlag[]>([]);
   const [status, setStatus] = useState<Record<string, Verfuegbarkeit>>({});
-  const [pruefung, setPruefung] = useState<string | null>(null);
-  const [prueft, setPrueft] = useState<string | null>(null);
+  const [prueft, setPrueft] = useState(false);
   const [auswahl, setAuswahl] = useState<Kombination | null>(null);
   const [service, setService] = useState(false);
   const [merkliste, setMerkliste] = useState<Gemerkt[]>([]);
@@ -168,7 +167,7 @@ export default function KennzeichenAssistent() {
       kiFrage.current = null;
       setAuswahl(null);
       schreibeUebergabe(null);
-      setPruefung(null);
+      setPrueft(false);
       setStatus({});
       gezeigt.current = new Set();
       saat.current = 1;
@@ -479,9 +478,9 @@ export default function KennzeichenAssistent() {
    * auch „Zulassung starten“ oben oder die Leiste am Handy – das gewählte Kennzeichen mit.
    */
   const merkeAuswahl = useCallback(
-    (k: Kombination, b: Bezirk, mitService: boolean) => {
+    (k: Kombination, b: Bezirk, mitService: boolean, neuerStatus?: Verfuegbarkeit) => {
       const auswahlNeu = { kuerzel: k.kuerzel, buchstaben: k.buchstaben, ziffern: k.ziffern, zusatz: k.zusatz };
-      const s = status[kombiId(k)] ?? IDEE;
+      const s = neuerStatus ?? status[kombiId(k)] ?? IDEE;
       setAuswahl(auswahlNeu);
       schreibeUebergabe({
         ...auswahlNeu,
@@ -511,26 +510,25 @@ export default function KennzeichenAssistent() {
     [bezirk, service, merkeAuswahl],
   );
 
-  const oeffnePruefung = useCallback(
-    async (v: Vorschlag) => {
-      if (!bezirk) return;
-      if (pruefung === v.id) return setPruefung(null);
-      setPruefung(v.id);
-      zaehle("kza_pruefung", { bezirk: bezirk.slug, method: bezirk.echtzeit ? "echtzeit" : "oeffnen" });
-      if (bezirk.echtzeit) {
-        setPrueft(v.id);
-        const ergebnis = await pruefeVerfuegbarkeit(bezirk, v);
-        setPrueft(null);
-        setStatus((s) => ({ ...s, [v.id]: ergebnis }));
-      } else {
-        setStatus((s) => ({ ...s, [v.id]: { status: "pruefung_erforderlich" } }));
-      }
-    },
-    [bezirk, pruefung],
-  );
+  /**
+   * Nur mit angebundener Quelle: das gewählte Kennzeichen prüfen – ein Kennzeichen, ein Aufruf.
+   * Ohne Quelle gibt es diesen Weg nicht; der Abschluss zeigt dann die zwei Wege zur Behörde.
+   */
+  const pruefeAuswahl = useCallback(async () => {
+    if (!bezirk?.echtzeit || !auswahl || prueft) return;
+    const b = bezirk;
+    const k = auswahl;
+    zaehle("kza_pruefung", { bezirk: b.slug, method: "echtzeit" });
+    setPrueft(true);
+    const ergebnis = await pruefeVerfuegbarkeit(b, k);
+    setPrueft(false);
+    setStatus((s) => ({ ...s, [kombiId(k)]: ergebnis }));
+    // Die Übergabe an den Auftrag trägt das Ergebnis mit Quelle und Zeitpunkt.
+    merkeAuswahl(k, b, service, ergebnis);
+  }, [bezirk, auswahl, prueft, service, merkeAuswahl]);
 
   const zeigeAehnliche = useCallback(
-    (v: Vorschlag) => {
+    (v: Kombination) => {
       if (!bezirk) return;
       const liste = aehnliche(v, bezirk.bundesland, gezeigt.current, 6);
       zeige(liste, "voran", "aehnliche", "generator", bezirk);
@@ -596,8 +594,8 @@ export default function KennzeichenAssistent() {
               {!bezirk
                 ? "Beispiel. So sehen deine Vorschläge gleich aus."
                 : auswahl
-                  ? "Deine Auswahl – als Vorschau, noch nicht reserviert."
-                  : "Vorschau des ersten Vorschlags. Das amtliche Schild trägt zusätzlich die Plaketten der Behörde."}
+                  ? "Deine Auswahl"
+                  : "Vorschau des ersten Vorschlags"}
             </p>
           </div>
 
@@ -616,7 +614,6 @@ export default function KennzeichenAssistent() {
                 setVorschlaege([]);
                 setAuswahl(null);
                 schreibeUebergabe(null);
-                setPruefung(null);
               }}
               start={startOrt}
             />
@@ -722,12 +719,9 @@ export default function KennzeichenAssistent() {
 
       {bezirk && (
         <div ref={ergebnisse} className="mt-8 scroll-mt-24" aria-busy={laedt}>
-          <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-            <h2 className="font-display text-[1.5rem] font-bold text-navy">
-              {vorschlaege.length} {vorschlaege.length === 1 ? "Idee" : "Ideen"} für {kuerzel}
-            </h2>
-            <p className="text-[0.9375rem] text-ink-600">Alle Vorschläge sind Ideen – ob sie frei sind, zeigt erst die Prüfung.</p>
-          </div>
+          <h2 className="font-display text-[1.5rem] font-bold text-navy">
+            {vorschlaege.length} {vorschlaege.length === 1 ? "Idee" : "Ideen"} für {kuerzel}
+          </h2>
 
           {vorschlaege.length > 0 ? (
             <ul className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -735,19 +729,12 @@ export default function KennzeichenAssistent() {
                 <VorschlagKarte
                   key={v.id}
                   v={v}
-                  bezirk={bezirk}
                   status={status[v.id] ?? IDEE}
                   gemerkt={gemerktIds.has(v.id)}
                   gewaehlt={auswahlId === v.id}
-                  pruefungOffen={pruefung === v.id}
-                  behoerde={behoerde}
-                  prueft={prueft === v.id}
-                  onPruefen={() => void oeffnePruefung(v)}
                   onAehnliche={() => zeigeAehnliche(v)}
                   onMerken={() => merken(v)}
                   onWaehlen={() => waehle(v)}
-                  onService={() => waehle(v, true)}
-                  onBehoerdeGeoeffnet={() => zaehle("kza_pruefung", { bezirk: bezirk.slug, method: "behoerde" })}
                 />
               ))}
             </ul>
@@ -774,9 +761,14 @@ export default function KennzeichenAssistent() {
               ref={abschlussTitel}
               auswahl={auswahl}
               bezirk={bezirk}
+              behoerde={behoerde}
               status={status[auswahlId!] ?? IDEE}
+              prueft={prueft}
               gemerkt={gemerktIds.has(auswahlId!)}
               service={service}
+              onPruefen={() => void pruefeAuswahl()}
+              onBehoerdeGeoeffnet={() => zaehle("kza_pruefung", { bezirk: bezirk.slug, method: "behoerde" })}
+              onAehnliche={() => zeigeAehnliche(auswahl)}
               onService={(an) => {
                 setService(an);
                 // Die Übergabe an den Auftrag folgt der Entscheidung sofort.
@@ -794,8 +786,7 @@ export default function KennzeichenAssistent() {
                 Ideen des Tages für {kuerzel}
               </h2>
               <p className="mt-1.5 max-w-[46em] text-[0.9375rem] leading-relaxed text-ink-600">
-                Jeden Tag drei neue Einfälle aus unserem Generator. Es sind reine Ideen: nicht geprüft, nicht reserviert,
-                und ob sie frei sind, weiß nur die Zulassungsbehörde.
+                Jeden Tag drei neue Einfälle aus unserem Generator.
               </p>
               <ul className="mt-4 grid gap-3 sm:grid-cols-3">
                 {tagesideen.map((v) => (

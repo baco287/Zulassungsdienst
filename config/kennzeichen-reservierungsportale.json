@@ -1,0 +1,42 @@
+{
+  "stand": "2026-12-03",
+  "hinweis": "Offizielle Reservierungsportale, auf die die Zulassungsbehörde selbst verweist (quelle). Adresse am Stand-Datum aufgerufen. Fehlt ein Bezirk, verlinkt der Assistent die Website der Behörde.",
+  "portale": {
+    "bremerhaven": {
+      "url": "https://wunschkennzeichen.bremerhaven.de/wkz/",
+      "quelle": "https://www.bremerhaven.de/de/verwaltung-politik-sicherheit/buergerservice/dienstleistungen/wunschkennzeichen-reservieren.36519.html"
+    },
+    "cottbus": {
+      "url": "https://wunschkennzeichen.cottbus.de/",
+      "quelle": "https://cottbus.de/verwaltung/gb-3/dz-3-1/fb-33-buergerservice/kfz-zulassungsbehoerde-zulassungsstelle/"
+    },
+    "hanau": {
+      "url": "https://kfzonline.ekom21.de/kfzonline.public/start.html?oe=00.00.06.435100",
+      "quelle": "https://www.hanau.de/rathaus/online-terminvereinbarung/stadtladen/index.html"
+    },
+    "hannover": {
+      "url": "https://wunschkennzeichen.hannover-stadt.de/",
+      "quelle": "https://www.hannover.de/Leben-in-der-Region-Hannover/Verwaltungen-Kommunen/Die-Verwaltung-der-Landeshauptstadt-Hannover/Dezernate-und-Fachbereiche-der-LHH/Finanzen,-Ordnung-und-Feuerwehr/Fachbereich-%C3%96ffentliche-Ordnung/Kraftfahrzeug%C2%ADzulassungs%C2%AD%C2%ADbeh%C3%B6rde"
+    },
+    "st-ingbert": {
+      "url": "https://www.buergerservice-portal.de/saarland/stingbert/bsp-ikfz-kennzeichenreservierung/",
+      "quelle": "https://www.st-ingbert.de/meinst-ingbert-digital/infokampagne-zu-meinst-ingbert-digital/"
+    },
+    "landkreis-weimarer-land": {
+      "url": "https://ekol.lecos.de/wkz/?LICENSEIDENTIFIER=weimarer-land_kreis",
+      "quelle": "https://www.weimarerland.de/de/kfz-zulassungsbehoerde.html"
+    },
+    "offenbach": {
+      "url": "https://kfzonline.ekom21.de/kfzonline.public/start.html?oe=00.00.06.413000",
+      "quelle": "https://www.offenbach.de/vv/produkte/tsabus/kfz-zulassung_erstzulassung.php"
+    },
+    "landkreis-osterholz": {
+      "url": "https://wunschkennzeichen.kdo.de/",
+      "quelle": "https://www.landkreis-osterholz.de/fuer-buerger/dienstleistungen/auto-und-verkehr/kfz-zulassung/"
+    },
+    "landkreis-wesermarsch": {
+      "url": "https://wunschkennzeichen.kdo.de/",
+      "quelle": "https://wesermarsch.de/services/fahrzeug-und-verkehr/fahrzeugzulassung-_zulassung/"
+    }
+  }
+}

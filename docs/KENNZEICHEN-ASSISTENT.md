@@ -115,8 +115,12 @@ hessischen Landtagsdrucksache.
   gefunden. Die Portale haben Schutzmaßnahmen (CAPTCHA, Pflichtangaben, Mengenlimits).
 - **Diese Portale werden nicht ausgelesen.** Kein Scraping, keine CAPTCHA-Umgehung.
 
-Deshalb zeigt der Assistent heute für jeden Bezirk „Prüfung erforderlich“ und bietet zwei Wege:
-den Link zur Zulassungsbehörde oder unseren Wunschkennzeichen-Service.
+Deshalb sagt der Assistent zur Verfügbarkeit nichts, bis jemand ein Kennzeichen nimmt. Die Karten
+zeigen nur Kennzeichen, Idee und „Nehmen / Merken / Ähnliche“. Erst der Abschluss fragt einmal
+„Ist … noch frei?“ und bietet zwei Wege: unseren Wunschkennzeichen-Service (Kästchen, nie vorbelegt)
+oder „Selbst prüfen“. Dieser Knopf führt zum offiziellen Reservierungsportal, wenn die Behörde selbst
+darauf verweist (`config/kennzeichen-reservierungsportale.json`, Adresse und Quellseite je Bezirk),
+sonst zur Website der Behörde. Neue Portale dort eintragen – nur Adressen, die die Behörde selbst nennt.
 
 ### Wege zu einer echten Prüfung (alle brauchen einen Vertrag oder eine Zusage)
 
@@ -149,9 +153,11 @@ den Link zur Zulassungsbehörde oder unseren Wunschkennzeichen-Service.
 
 3. Zugangsdaten wie bei der KI über ein GitHub-Secret und eine beim Deploy erzeugte Datei – nie ins Repository.
 
-Der Rest ist vorbereitet: Der Assistent fragt für diese Bezirke den Endpunkt, zeigt „Verfügbar“
-oder „Nicht verfügbar“ mit Quelle und Uhrzeit und sagt dazu, dass auch ein freies Kennzeichen erst
-mit der Reservierung sicher ist. Wirft der Adapter, bleibt es bei „Prüfung erforderlich“.
+Der Rest ist vorbereitet: Für diese Bezirke zeigt der Abschluss „Jetzt prüfen“. Geprüft wird nur das
+gewählte Kennzeichen, ein Aufruf je Klick (das hält kostenpflichtige Abfragen klein). Die Antwort
+erscheint als „Ja, frei“ oder „Leider vergeben“ mit Quelle und Uhrzeit, dazu der Satz, dass auch ein
+freies Kennzeichen erst mit der Reservierung sicher ist. Wirft der Adapter oder ist die Antwort
+unklar, sagt der Abschluss das und bietet wieder die zwei Wege an.
 
 ## KI einrichten
 

@@ -25,7 +25,7 @@ export const SEITE = {
 export const zusagen = [
   { titel: "Kostenlos und ohne Anmeldung", text: "einfach loslegen" },
   { titel: "Nach den Regeln geprüft", text: "jede Kombination, bevor du sie siehst" },
-  { titel: "Ehrlich bei der Verfügbarkeit", text: "frei ist nur, was die Behörde bestätigt" },
+  { titel: "Auf Wunsch reservieren wir", text: "Prüfung und Reservierung bei deiner Zulassungsstelle" },
 ];
 
 export const schritte = [
@@ -141,7 +141,7 @@ export const faq: { question: string; answer: string }[] = [
   {
     question: "Wie prüfe ich, ob mein Wunschkennzeichen verfügbar ist?",
     answer:
-      "Verbindlich geht das nur bei der zuständigen Zulassungsbehörde, in der Regel über deren Online-Portal. Eine bundesweite Abfrage für alle Bezirke gibt es nicht. Unter jedem Vorschlag findest du „Verfügbarkeit prüfen“: Dort steht der Link zur richtigen Behörde. Alternativ fragen wir die Kombination für dich an, wenn du den Wunschkennzeichen-Service dazubuchst.",
+      "Verbindlich geht das nur bei der zuständigen Zulassungsbehörde, in der Regel über deren Online-Portal. Eine bundesweite Abfrage für alle Bezirke gibt es nicht. Sobald du im Assistenten ein Kennzeichen nimmst, zeigt er dir den Link zur richtigen Zulassungsstelle. Alternativ prüfen und reservieren wir die Kombination für dich, wenn du den Wunschkennzeichen-Service dazubuchst.",
   },
   {
     question: "Welche Kombinationen sind bei einem Wunschkennzeichen erlaubt?",

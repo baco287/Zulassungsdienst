@@ -123,8 +123,7 @@ export default function WunschkennzeichenGeneratorPage() {
       <section className="bg-canvas py-12 lg:py-16" aria-labelledby="kza-ideen">
         <div className="container-page">
           <SectionHeading id="kza-ideen" title="Ideen für persönliche und kreative Kennzeichen">
-            Sechs Wege zur eigenen Kombination. Die Schilder sind Beispiele – ob eine Kombination in deinem Bezirk frei
-            ist, zeigt erst die Prüfung bei der Behörde.
+            Sechs Wege zur eigenen Kombination. Die Schilder sind Beispiele.
           </SectionHeading>
           <ul className="mt-8 grid gap-x-8 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
             {ideen.map((idee) => (
@@ -180,19 +179,22 @@ export default function WunschkennzeichenGeneratorPage() {
       <section className="bg-canvas py-12 lg:py-16" aria-labelledby="kza-verfuegbar">
         <div className="container-page">
           <SectionHeading id="kza-verfuegbar" title="Wunschkennzeichen online prüfen und reservieren">
-            Ob eine Kombination frei ist, weiß nur deine Zulassungsbehörde. Deshalb unterscheidet der Assistent klar
-            zwischen Idee, Prüfung und Reservierung.
+            Ob eine Kombination frei ist, weiß nur deine Zulassungsstelle. Jede Behörde hat ihr eigenes
+            Reservierungsportal – eine bundesweite Abfrage gibt es nicht.
           </SectionHeading>
           <div className="mt-8 grid gap-x-12 gap-y-8 lg:grid-cols-2">
             <div>
-              <h3 className="text-[1.1875rem] font-semibold text-navy">Die fünf Zustände eines Kennzeichens</h3>
+              <h3 className="text-[1.1875rem] font-semibold text-navy">Zwei Wege zu deinem Kennzeichen</h3>
               <dl className="liste mt-3 text-[0.96875rem] leading-relaxed">
                 {[
-                  ["Idee", "Vom Assistenten vorgeschlagen, noch nicht geprüft."],
-                  ["Prüfung erforderlich", "Für diesen Bezirk ist keine Echtzeitprüfung angebunden. Du prüfst bei der Behörde – oder wir für dich."],
-                  ["Verfügbar", "Von einer angebundenen Quelle als frei bestätigt, mit Zeitpunkt der Prüfung. Noch nicht reserviert."],
-                  ["Nicht verfügbar", "Von einer angebundenen Quelle als vergeben oder gesperrt bestätigt."],
-                  ["Reserviert", "Die Reservierung wurde vom zuständigen System bestätigt."],
+                  [
+                    "Wir erledigen es",
+                    `Du buchst den Wunschkennzeichen-Service (${P.wunschkennzeichen} zusätzlich zur Zulassung, amtliche Gebühr inklusive). Wir prüfen, reservieren und lassen zuteilen. Ist die Kombination vergeben, stimmen wir eine Alternative mit dir ab.`,
+                  ],
+                  [
+                    "Du prüfst selbst",
+                    "Im Reservierungsportal deiner Zulassungsstelle. Ist das Kennzeichen frei, reservierst du es dort auf deinen Namen und gibst uns die Reservierung im Auftrag mit.",
+                  ],
                 ].map(([name, text]) => (
                   <div key={name} className="grid gap-x-6 py-3 sm:grid-cols-[11rem_minmax(0,1fr)]">
                     <dt className="font-semibold text-navy">{name}</dt>
@@ -201,9 +203,8 @@ export default function WunschkennzeichenGeneratorPage() {
                 ))}
               </dl>
               <p className="mt-4 max-w-[44em] text-[0.9375rem] leading-relaxed text-ink-600">
-                Eine bundesweite Abfrage für alle Zulassungsbezirke gibt es nicht; jede Behörde betreibt ihr eigenes
-                Reservierungsportal. Solange keine Quelle angebunden ist, zeigen wir „Prüfung erforderlich“ und den Link
-                zur richtigen Behörde – „Verfügbar“ steht hier nie auf Verdacht.
+                Der Assistent zeigt dir nach der Auswahl beide Wege – und den Link zur richtigen Zulassungsstelle. Ob ein
+                Kennzeichen frei ist, behaupten wir nie auf Verdacht.
               </p>
             </div>
             <div>
@@ -245,12 +246,11 @@ export default function WunschkennzeichenGeneratorPage() {
                 Anschrift ab. Lässt du das Fahrzeug innerhalb der Frist nicht zu, verfällt die Reservierung.
               </p>
               <p className="mt-4 max-w-[44em] text-[0.96875rem] leading-relaxed text-ink-700">
-                Du möchtest dich nicht selbst durch das Portal klicken? Mit dem{" "}
+                Die Zulassung selbst kostet {P.zulassung} inklusive amtlicher Gebühren. Mehr zum{" "}
                 <Link href="/leistungen/wunschkennzeichen/" className="link">
                   Wunschkennzeichen-Service
-                </Link>{" "}
-                ({P.wunschkennzeichen} zusätzlich zur Zulassung, amtliche Gebühr enthalten) prüfen, reservieren und
-                lassen wir für dich zuteilen. Die Zulassung selbst kostet {P.zulassung} inklusive amtlicher Gebühren.
+                </Link>
+                .
               </p>
             </div>
           </div>
