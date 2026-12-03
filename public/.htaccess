@@ -80,4 +80,18 @@ AddCharset utf-8 .txt
   <FilesMatch "\.(js|css|woff2)$">
     Header set Cache-Control "public, max-age=31536000, immutable"
   </FilesMatch>
+
+  # ── Caching: Seiten und Daten vor jeder Nutzung beim Server nachfragen ──
+  # Ohne Angabe raten Browser selbst und zeigen nach einem Update mitunter stundenlang
+  # die alte Fassung. "no-cache" heißt: speichern ja, aber vorher per ETag nachfragen –
+  # unverändert kommt nur eine kurze 304-Antwort, nach einem Deploy sofort die neue Fassung.
+  # .txt umfasst auch die Seitendaten von Next.js (index.txt neben jeder index.html).
+  # PHP-Antworten (.php) setzen ihre Angaben selbst und sind hier nicht betroffen.
+  # Komprimiert hängt Apache "-br" bzw. "-gzip" an das ETag und erkennt es bei der
+  # Nachfrage nicht wieder (immer 200 statt 304). Die zweite Zeile ergänzt deshalb das
+  # ETag ohne Endung. Kein Risiko: Ändert sich die Datei, ändert sich auch dieser Teil.
+  <FilesMatch "\.(html|txt|json|xml|webmanifest)$">
+    Header set Cache-Control "no-cache"
+    RequestHeader edit "If-None-Match" "^\"((.*)-(gzip|br))\"$" "\"$1\", \"$2\""
+  </FilesMatch>
 </IfModule>
