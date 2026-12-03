@@ -19,6 +19,7 @@ import { faqItems } from "@/lib/faq";
 import { P, PRICE_CONFIG, priceDisclaimer } from "@/lib/pricing";
 import { UPLOAD_LIMITS } from "@/lib/order";
 import { site } from "@/lib/site";
+import { STRIPE_ENABLED } from "@/lib/payment";
 
 /* ───────────────────────── Leistungsauswahl ───────────────────────── */
 
@@ -81,7 +82,10 @@ export const vertrauen: { items: TrustItem[]; betreiber: string } = {
   items: [
     { title: "Bundesweite Dienstleistung", text: "Über die jeweils zuständige Zulassungsbehörde" },
     { title: "Persönliche Dokumentenprüfung", text: "Wir prüfen Ihre Unterlagen vor der Einreichung" },
-    { title: "Transparente Preise", text: "Festpreis-Bestätigung, bevor wir starten" },
+    {
+      title: "Transparente Preise",
+      text: STRIPE_ENABLED ? "Festpreis steht vor der Bestellung fest" : "Festpreis-Bestätigung, bevor wir starten",
+    },
     { title: "Direkter Kontakt", text: "Per WhatsApp, E-Mail und Telefon" },
     { title: "Sichere Datenübermittlung", text: "Verschlüsselte Übertragung" },
   ],
@@ -100,11 +104,13 @@ export const ablauf = {
     },
     {
       title: "Angaben und Unterlagen übermitteln",
-      text: "Kontaktdaten eintragen und Unterlagen als Foto oder PDF hochladen – oder später per WhatsApp nachreichen.",
+      text: STRIPE_ENABLED
+        ? "Kontaktdaten eintragen und Unterlagen als Foto oder PDF hochladen oder später per WhatsApp nachreichen. Privatkunden bezahlen direkt online."
+        : "Kontaktdaten eintragen und Unterlagen als Foto oder PDF hochladen – oder später per WhatsApp nachreichen.",
     },
     {
       title: "Wir prüfen und bearbeiten den Auftrag",
-      text: "Unser Team prüft alles persönlich und bestätigt Ihnen den Festpreis. Für die Vollmacht bestätigen Sie einmalig digital Ihre Identität; danach reichen wir den Antrag bei der zuständigen Behörde ein.",
+      text: `Unser Team prüft alles persönlich${STRIPE_ENABLED ? "." : " und bestätigt Ihnen den Festpreis."} Für die Vollmacht bestätigen Sie einmalig digital Ihre Identität; danach reichen wir den Antrag bei der zuständigen Behörde ein.`,
     },
     {
       title: "Bestätigung und Unterlagen erhalten",
@@ -158,7 +164,9 @@ export const ohneEid = {
 
 export const preise = {
   title: "Festpreise ohne Überraschungen",
-  lead: "Sie sehen den Preis, bevor Sie etwas eingeben – und erhalten vor dem Start eine verbindliche Festpreis-Bestätigung.",
+  lead: STRIPE_ENABLED
+    ? "Sie sehen den Preis, bevor Sie etwas eingeben. Bei der Online-Bestellung zahlen Sie genau diesen Festpreis."
+    : "Sie sehen den Preis, bevor Sie etwas eingeben – und erhalten vor dem Start eine verbindliche Festpreis-Bestätigung.",
   hinweise: [
     {
       title: "Im Preis enthalten",

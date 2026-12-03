@@ -1,6 +1,7 @@
 import type { ContentSection, QA } from "./serviceContent";
 import { P, euroRange, officialFees } from "./pricing";
 import { ZEIT } from "@/lib/betrieb";
+import { PREIS_VORAB, STRIPE_ENABLED } from "./payment";
 
 /**
  * Themen-Landingpages auf oberster URL-Ebene (z. B. /kfz-zulassung-ohne-eid/).
@@ -143,7 +144,7 @@ export const landingPages: LandingPage[] = [
         },
         {
           title: "Auftrag senden",
-          text: "Sie beauftragen über das Online-Formular – auf Wunsch gleich mit den Fotos – oder per WhatsApp bzw. E-Mail und erhalten vorab eine verbindliche Festpreis-Bestätigung.",
+          text: `Sie beauftragen über das Online-Formular – auf Wunsch gleich mit den Fotos – oder per WhatsApp bzw. E-Mail und ${PREIS_VORAB}.`,
         },
         {
           title: "Vollmacht erteilen",
@@ -281,7 +282,7 @@ export const landingPages: LandingPage[] = [
         },
         {
           title: "Auftrag senden",
-          text: "Sie beauftragen über das Online-Formular oder per WhatsApp bzw. E-Mail und erhalten vorab eine verbindliche Festpreis-Bestätigung. Eine eID oder einen Termin brauchen Sie nicht.",
+          text: `Sie beauftragen über das Online-Formular oder per WhatsApp bzw. E-Mail und ${PREIS_VORAB}. Eine eID oder einen Termin brauchen Sie nicht.`,
         },
         {
           title: "Bestätigung erhalten",
@@ -470,7 +471,7 @@ export const landingPages: LandingPage[] = [
         heading: "Wann ein Zulassungsdienst die bessere Lösung ist",
         paragraphs: [
           "Lässt sich die Ursache in wenigen Minuten beheben, lohnt ein zweiter Versuch – i-Kfz bleibt der günstigste Weg. Braucht die Lösung dagegen einen Termin bei der Ausweisbehörde, neue Papiere oder ist Ihr Vorgang online nicht vorgesehen, kann ein Zulassungsdienst den Antrag für Sie stellen.",
-          `Bei KFZ-Zulassungsprofis beauftragen Sie über das Online-Formular oder per WhatsApp und erhalten vorab eine verbindliche Festpreis-Bestätigung; eine eID brauchen Sie nicht. Eine Zulassung kostet ${P.zulassung} inklusive amtlicher Gebühren und Versand und dauert in der Regel ${ZEIT.zulassung} ab vollständigen Unterlagen, zuzüglich Versand. Offene Steuer- oder Gebührenrückstände klärt allerdings auch ein Dienst nicht für Sie.`,
+          `Bei KFZ-Zulassungsprofis beauftragen Sie über das Online-Formular oder per WhatsApp und ${PREIS_VORAB}; eine eID brauchen Sie nicht. Eine Zulassung kostet ${P.zulassung} inklusive amtlicher Gebühren und Versand und dauert in der Regel ${ZEIT.zulassung} ab vollständigen Unterlagen, zuzüglich Versand. Offene Steuer- oder Gebührenrückstände klärt allerdings auch ein Dienst nicht für Sie.`,
         ],
       },
     ],
@@ -664,7 +665,7 @@ export const landingPages: LandingPage[] = [
         heading: "Wann ein weiterer Versuch nichts bringt",
         paragraphs: [
           "Wiederholt sich dieselbe Meldung trotz Korrektur oder betrifft sie etwas, das Sie nicht selbst ändern können – beschädigte Codes, zu alte Papiere, eine nicht aktivierte Online-Ausweisfunktion –, sollten Sie den Weg wechseln. Ansprechpartner ist dann die Zulassungsbehörde, oder Sie lassen den Antrag von einem Zulassungsdienst stellen.",
-          `Bei KFZ-Zulassungsprofis brauchen Sie dafür keine eID: Fotos der Unterlagen genügen. Sie beauftragen über das Online-Formular oder per WhatsApp und erhalten vorab eine verbindliche Festpreis-Bestätigung; eine Zulassung kostet ${P.zulassung} inklusive amtlicher Gebühren und Versand. Daten, die die Behörde beanstandet – etwa Steuerrückstände –, ändert allerdings auch ein Dienst nicht.`,
+          `Bei KFZ-Zulassungsprofis brauchen Sie dafür keine eID: Fotos der Unterlagen genügen. Sie beauftragen über das Online-Formular oder per WhatsApp und ${PREIS_VORAB}; eine Zulassung kostet ${P.zulassung} inklusive amtlicher Gebühren und Versand. Daten, die die Behörde beanstandet – etwa Steuerrückstände –, ändert allerdings auch ein Dienst nicht.`,
         ],
       },
     ],
@@ -750,7 +751,7 @@ export const landingPages: LandingPage[] = [
         },
         {
           title: "Auftrag senden",
-          text: "Sie beauftragen über das Online-Formular, auf Wunsch mit Handyfotos der Unterlagen, oder per WhatsApp bzw. E-Mail und erhalten vorab eine verbindliche Festpreis-Bestätigung.",
+          text: `Sie beauftragen über das Online-Formular, auf Wunsch mit Handyfotos der Unterlagen, oder per WhatsApp bzw. E-Mail und ${PREIS_VORAB}.`,
         },
         {
           title: "Vollmacht erteilen",
@@ -915,8 +916,10 @@ export const landingPages: LandingPage[] = [
           text: "Sie beauftragen über das Online-Formular – auf Wunsch gleich mit Dokumenten-Upload – oder per WhatsApp bzw. E-Mail.",
         },
         {
-          title: "Festpreis-Bestätigung",
-          text: "Bevor es losgeht, erhalten Sie von unserem Team eine verbindliche Festpreis-Bestätigung.",
+          title: STRIPE_ENABLED ? "Festpreis und Bezahlung" : "Festpreis-Bestätigung",
+          text: STRIPE_ENABLED
+            ? "Den Festpreis sehen Sie vor der Bestellung. Privatkunden bezahlen im Online-Formular direkt bei der Bestellung. Autohäuser und Gewerbekunden erhalten von unserem Team eine verbindliche Festpreis-Bestätigung mit Rechnung."
+            : "Bevor es losgeht, erhalten Sie von unserem Team eine verbindliche Festpreis-Bestätigung.",
         },
         {
           title: "Vollmacht und Einreichung",
@@ -990,7 +993,7 @@ export const landingPages: LandingPage[] = [
       {
         heading: "So setzt KFZ-Zulassungsprofis diese Punkte um",
         paragraphs: [
-          "KFZ-Zulassungsprofis ist ein privater Zulassungsdienst mit Sitz in Berlin und bundesweit tätig. Sie beauftragen über das Online-Formular oder per WhatsApp und erhalten vorab eine verbindliche Festpreis-Bestätigung.",
+          `KFZ-Zulassungsprofis ist ein privater Zulassungsdienst mit Sitz in Berlin und bundesweit tätig. Sie beauftragen über das Online-Formular oder per WhatsApp und ${PREIS_VORAB}.`,
           `Eine Zulassung kostet ${P.zulassung} inklusive amtlicher Gebühren und Versand, eine Abmeldung ${P.abmeldung} inklusive Gebühren. Kennzeichenschilder für ${P.kennzeichen} pro Paar und den Wunschkennzeichen-Service für ${P.wunschkennzeichen} (amtliche Gebühr enthalten) wählen Sie nur, wenn Sie sie brauchen.`,
           `Ihre feste Ansprechperson erreichen Sie Mo–Fr von 8:00 bis 18:00 Uhr per WhatsApp, Telefon und E-Mail. Und weil die Entscheidung bei der Behörde liegt, nennen wir einen Erfahrungswert statt einer Garantie: in der Regel ${ZEIT.zulassung} ab vollständigen Unterlagen, ${ZEIT.versand}.`,
         ],

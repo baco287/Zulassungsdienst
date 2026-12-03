@@ -12,7 +12,9 @@ import { STRIPE_ENABLED } from "@/lib/payment";
 export const metadata: Metadata = {
   title: fitTitle("Online-Auftrag – Zulassung jetzt beauftragen"),
   description:
-    `Beauftragen Sie Ihre Kfz-Zulassung online: Leistung wählen, Daten eingeben, absenden – wir übernehmen den Rest. Unverbindliche Anfrage in ${ZEIT.anfrage}.`,
+    STRIPE_ENABLED
+      ? `Beauftragen Sie Ihre Kfz-Zulassung online: Leistung wählen, Daten eingeben, sicher online bezahlen. Den Rest übernehmen wir. Bestellung in ${ZEIT.anfrage}.`
+      : `Beauftragen Sie Ihre Kfz-Zulassung online: Leistung wählen, Daten eingeben, absenden – wir übernehmen den Rest. Unverbindliche Anfrage in ${ZEIT.anfrage}.`,
 };
 
 export default function AuftragPage() {

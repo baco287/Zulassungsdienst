@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import LegalPage from "@/components/LegalPage";
 import { site } from "@/lib/site";
+import { STRIPE_ENABLED } from "@/lib/payment";
 
 export const metadata: Metadata = {
   title: "Widerrufsbelehrung",
@@ -60,6 +61,21 @@ export default function WiderrufPage() {
           Vertragserfüllung durch uns verlieren (§ 356 Abs. 4 BGB).
         </p>
       </section>
+      {STRIPE_ENABLED && (
+        <section>
+          <h2>Beginn vor Ablauf der Widerrufsfrist bei Online-Bestellung</h2>
+          <p>
+            Wenn Sie im Online-Formular zahlungspflichtig bestellen, beginnen wir auf Ihren ausdrücklichen Wunsch schon
+            vor Ablauf der Widerrufsfrist mit der Ausführung. Diesen Wunsch erklären Sie bei der Bestellung mit dem
+            entsprechenden Häkchen. Damit bestätigen Sie zugleich, dass Ihnen bekannt ist, dass Ihr Widerrufsrecht mit
+            vollständiger Ausführung erlischt.
+          </p>
+          <p>
+            Widerrufen Sie, nachdem wir begonnen haben, zahlen Sie für die bis dahin erbrachten Dienstleistungen
+            einen angemessenen Betrag, wie im Abschnitt „Folgen des Widerrufs“ beschrieben (§ 357a Abs. 2 BGB).
+          </p>
+        </section>
+      )}
       <section>
         <h2>Muster-Widerrufsformular</h2>
         <p>

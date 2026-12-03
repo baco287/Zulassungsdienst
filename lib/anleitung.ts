@@ -8,6 +8,7 @@
  */
 
 import { ZEIT } from "@/lib/betrieb";
+import { ERSTATTUNG_KURZ, STRIPE_ENABLED } from "@/lib/payment";
 
 export interface AnleitungStep {
   title: string;
@@ -57,10 +58,14 @@ export const anleitungSteps: AnleitungStep[] = [
     },
   },
   {
-    title: "Festpreis bestätigen, Identität bestätigen, Vollmacht signieren",
+    title: STRIPE_ENABLED
+      ? "Identität bestätigen, Vollmacht signieren"
+      : "Festpreis bestätigen, Identität bestätigen, Vollmacht signieren",
     meta: "einige Minuten · Sie",
-    text: "Wir prüfen Ihre Unterlagen auf Vollständigkeit und senden Ihnen die verbindliche Festpreis-Bestätigung. Für die Vollmacht schreibt das Gesetz eine qualifizierte elektronische Signatur vor (§ 38 FZV): Sie bestätigen einmalig digital Ihre Identität mit Ihrem Ausweis und unterschreiben – den Link dazu schicken wir Ihnen. Damit dürfen wir den Vorgang für Sie bei der Behörde durchführen.",
-    tip: "Bis hierhin ist alles unverbindlich und kostenlos. Der Auftrag entsteht erst mit Ihrer Bestätigung.",
+    text: `${STRIPE_ENABLED ? "Wir prüfen Ihre Unterlagen auf Vollständigkeit." : "Wir prüfen Ihre Unterlagen auf Vollständigkeit und senden Ihnen die verbindliche Festpreis-Bestätigung."} Für die Vollmacht schreibt das Gesetz eine qualifizierte elektronische Signatur vor (§ 38 FZV): Sie bestätigen einmalig digital Ihre Identität mit Ihrem Ausweis und unterschreiben – den Link dazu schicken wir Ihnen. Damit dürfen wir den Vorgang für Sie bei der Behörde durchführen.`,
+    tip: STRIPE_ENABLED
+      ? `Bei der Online-Bestellung haben Sie den Festpreis bereits bezahlt. ${ERSTATTUNG_KURZ}`
+      : "Bis hierhin ist alles unverbindlich und kostenlos. Der Auftrag entsteht erst mit Ihrer Bestätigung.",
     image: {
       src: "/images/anleitung-vollmacht-unterschrift.webp",
       alt: "Finger unterschreibt eine digitale Vollmacht auf dem Smartphone",

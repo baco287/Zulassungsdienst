@@ -3,6 +3,7 @@
  * Datenquelle für die Ablaufliste auf /ablauf/ (components/ProcessTimeline.tsx).
  */
 import { ZEIT } from "@/lib/betrieb";
+import { STRIPE_ENABLED } from "@/lib/payment";
 export const processSteps = [
   {
     title: "Dienstleistung auswählen",
@@ -14,7 +15,7 @@ export const processSteps = [
   },
   {
     title: "Auftrag digital bestätigen",
-    text: "Sie erhalten unsere Festpreis-Bestätigung. Bei Zulassungen bestätigen Sie einmalig digital Ihre Identität und signieren die Vollmacht qualifiziert elektronisch – den Link schicken wir Ihnen. Danach legen wir los.",
+    text: `${STRIPE_ENABLED ? "Privatkunden bezahlen den Festpreis im Online-Formular direkt bei der Bestellung, Gewerbekunden erhalten unsere Festpreis-Bestätigung." : "Sie erhalten unsere Festpreis-Bestätigung."} Bei Zulassungen bestätigen Sie einmalig digital Ihre Identität und signieren die Vollmacht qualifiziert elektronisch – den Link schicken wir Ihnen. Danach legen wir los.`,
   },
   {
     title: "Wir prüfen Ihre Unterlagen",

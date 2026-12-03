@@ -111,6 +111,36 @@ export async function startPayment({ reference, method }: StartPaymentInput): Pr
 /** Für alle Besucher eingeschaltet (Build-Variable). */
 export const STRIPE_ENABLED = process.env.NEXT_PUBLIC_STRIPE === "1";
 
+/*
+ * Seitentexte zum Zahlungsablauf. Mit STRIPE_ENABLED bezahlen Privatkunden im Online-Formular
+ * direkt bei der Bestellung (Leistungen mit Festpreis aus config/preise.json). Autohäuser und
+ * Gewerbe sowie Leistungen ohne festen Preis bleiben bei Anfrage, Festpreis-Bestätigung und
+ * Rechnung. Ohne Schalter stehen hier wortgleich die bisherigen Texte. Weitere Stellen wechseln
+ * den Text direkt mit `STRIPE_ENABLED ? neu : alt`.
+ */
+
+/** Satzende nach „Sie beauftragen über das Online-Formular oder per WhatsApp und …“. */
+export const PREIS_VORAB = STRIPE_ENABLED
+  ? "kennen den Festpreis schon vor der Bestellung"
+  : "erhalten vorab eine verbindliche Festpreis-Bestätigung";
+
+/** Eigenständiger Satz: wann der Kunde den verbindlichen Preis kennt. */
+export const PREIS_VORAB_SATZ = STRIPE_ENABLED
+  ? "Den Festpreis sehen Sie schon vor der Bestellung."
+  : "Vorab erhalten Sie eine verbindliche Festpreis-Bestätigung.";
+
+/**
+ * Erstattung, wenn ein bezahlter Auftrag nicht ausgeführt werden kann (Entscheidung Mehmet, 03.12.2026):
+ * voller Betrag aufs ursprüngliche Zahlungsmittel, Stripe-Gebühren tragen wir, keine Bearbeitungsgebühr.
+ * Einzige Ausnahme: amtliche Gebühren, die die Behörde erhoben hat und nicht zurückzahlt.
+ */
+export const ERSTATTUNG_SATZ =
+  "Kann ein Auftrag nicht ausgeführt werden, weil Unterlagen fehlen, das Fahrzeug nicht online zugelassen werden kann oder die Behörde den Antrag ablehnt oder nicht bearbeiten kann, erstatten wir Ihnen den vollen Betrag auf das ursprüngliche Zahlungsmittel. Wir ziehen weder Zahlungsgebühren noch einen Servicepreis ab. Ausgenommen sind nur amtliche Gebühren, die die Behörde bereits erhoben hat und nicht zurückzahlt. Die Erstattung veranlassen wir innerhalb von fünf Werktagen, sobald feststeht, dass der Auftrag nicht ausgeführt werden kann.";
+
+/** Kurzfassung der Erstattung für Listen und Hinweise. */
+export const ERSTATTUNG_KURZ =
+  "Kann Ihr Auftrag nicht ausgeführt werden, erhalten Sie den vollen Betrag zurück, ohne Abzug von Gebühren für Zahlung oder Service. Ausgenommen sind nur amtliche Gebühren, die die Behörde bereits erhoben hat und nicht zurückzahlt.";
+
 const ZAHLUNGSTEST_KEY = "kzp-zahlungstest";
 
 /**

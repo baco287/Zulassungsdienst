@@ -7,6 +7,7 @@ import { euro, euroRange, officialFees, P, plateCosts, plateFee, PRICE_DATE, pri
 import Streichpreis from "@/components/ui/Streichpreis";
 import PriceCalculator from "@/components/PriceCalculator";
 import { ZEIT } from "@/lib/betrieb";
+import { STRIPE_ENABLED } from "@/lib/payment";
 import type { ServiceCategory } from "@/lib/types";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import BehoerdenHinweis from "@/components/BehoerdenHinweis";
@@ -44,8 +45,10 @@ export default function PreisePage() {
           <BehoerdenHinweis className="max-w-3xl" />
           <PriceCalculator />
           <p className="-mt-6 text-sm text-ink-500">
-            Preisstand: {new Date(PRICE_DATE).toLocaleDateString("de-DE")}. Den verbindlichen Endpreis bestätigen wir
-            Ihnen vor Beginn der Bearbeitung.
+            Preisstand: {new Date(PRICE_DATE).toLocaleDateString("de-DE")}.{" "}
+            {STRIPE_ENABLED
+              ? "Im Online-Formular sehen Sie den Endpreis, bevor Sie bestellen."
+              : "Den verbindlichen Endpreis bestätigen wir Ihnen vor Beginn der Bearbeitung."}
           </p>
           {order.map((cat) => {
             const items = sortedServices.filter((s) => s.category === cat);

@@ -7,6 +7,7 @@ import CTASection from "@/components/CTASection";
 import { anleitungSteps } from "@/lib/anleitung";
 import { site } from "@/lib/site";
 import { ZEIT } from "@/lib/betrieb";
+import { STRIPE_ENABLED } from "@/lib/payment";
 import { fitTitle } from "@/lib/seo";
 import Haken from "@/components/ui/Haken";
 
@@ -149,7 +150,9 @@ export default function AnleitungPage() {
               {[
                 "Kein Behördentermin, kein Personalausweis mit Online-Funktion nötig",
                 "Fotos der Unterlagen genügen – per Formular oder WhatsApp",
-                "Festpreis-Bestätigung vor dem Auftrag, bezahlt wird erst danach",
+                STRIPE_ENABLED
+                  ? "Festpreis vorab sichtbar, online bezahlen Sie direkt bei der Bestellung"
+                  : "Festpreis-Bestätigung vor dem Auftrag, bezahlt wird erst danach",
                 "Kennzeichen prägen Sie beim Schildermacher vor Ort (ca. 20–35 € pro Paar) – ohne Wartezeit auf Versand",
                 "Plaketten und Fahrzeugschein kommen per Post, bis dahin fahren Sie mit dem vorläufigen Nachweis",
                 "Ihre Ansprechperson bleibt per WhatsApp erreichbar – vor, während und nach dem Vorgang",

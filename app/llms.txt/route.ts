@@ -7,6 +7,7 @@ import { publishedStellen } from "@/lib/zulassungsstellen";
 import { aktionsHinweis, P, PRICE_DATE } from "@/lib/pricing";
 import { site } from "@/lib/site";
 import { ZEIT } from "@/lib/betrieb";
+import { ERSTATTUNG_SATZ, PREIS_VORAB, STRIPE_ENABLED } from "@/lib/payment";
 import { cityIndexable, stelleIndexable } from "@/lib/indexGate";
 
 /**
@@ -37,7 +38,7 @@ export function GET() {
     ""
   );
   lines.push(
-    `Kundinnen und Kunden beauftragen über das Online-Formular (Unterlagen als Foto hochladen) oder per WhatsApp, erhalten vorab eine verbindliche Festpreis-Bestätigung, erteilen eine Vollmacht und erhalten Papiere per versichertem Versand. Typische Dauer: ${ZEIT.zulassung} ab vollständigen Unterlagen, Abmeldungen meist ${ZEIT.abmeldung}. Neue Kennzeichenschilder kommen per Post, in der Regel in ${ZEIT.kennzeichenDativ}. Die Entscheidung über jede Zulassung trifft immer die zuständige Zulassungsbehörde.`,
+    `Kundinnen und Kunden beauftragen über das Online-Formular (Unterlagen als Foto hochladen) oder per WhatsApp, ${PREIS_VORAB}, erteilen eine Vollmacht und erhalten Papiere per versichertem Versand. Typische Dauer: ${ZEIT.zulassung} ab vollständigen Unterlagen, Abmeldungen meist ${ZEIT.abmeldung}. Neue Kennzeichenschilder kommen per Post, in der Regel in ${ZEIT.kennzeichenDativ}. Die Entscheidung über jede Zulassung trifft immer die zuständige Zulassungsbehörde.${STRIPE_ENABLED ? ` Privatkunden bezahlen bei der Online-Bestellung direkt über Stripe (Karte, PayPal, Apple Pay, Google Pay, Klarna); Autohäuser und Gewerbekunden erhalten eine Festpreis-Bestätigung und eine Rechnung. ${ERSTATTUNG_SATZ}` : ""}`,
     ""
   );
 

@@ -5,6 +5,7 @@ import { P, PRICE_DATE } from "@/lib/pricing";
 import { site } from "@/lib/site";
 import { SERVICEBEDINGUNGEN_FREIGEGEBEN } from "@/lib/features";
 import { ZEIT } from "@/lib/betrieb";
+import { STRIPE_ENABLED } from "@/lib/payment";
 
 export const metadata: Metadata = {
   title: "Servicebedingungen – verständlich erklärt",
@@ -77,25 +78,67 @@ export default function ServicebedingungenPage() {
           Zulassungsleistungen ({P.zulassung}) sind die amtlichen Gebühren und der Versand der Dokumente enthalten, die
           Abmeldung kostet {P.abmeldung} komplett. Kennzeichenschilder ({P.kennzeichen} pro Paar) und der
           Wunschkennzeichen-Service ({P.wunschkennzeichen}) sind optional. Mehrkosten für Sonderfälle wie
-          Sondergrößen nennen wir Ihnen vorab. Bevor wir starten, erhalten Sie eine verbindliche Festpreis-Bestätigung.
+          Sondergrößen nennen wir Ihnen vorab.{" "}
+          {STRIPE_ENABLED
+            ? "Im Online-Formular sehen Sie den Gesamtpreis, bevor Sie bestellen. Für Autohäuser und Gewerbekunden sowie für Leistungen ohne festen Preis erhalten Sie vor dem Start eine verbindliche Festpreis-Bestätigung."
+            : "Bevor wir starten, erhalten Sie eine verbindliche Festpreis-Bestätigung."}
         </p>
       </section>
 
-      <section>
-        <h2>5. Bezahlung</h2>
-        <p>
-          Mit der Festpreis-Bestätigung erhalten Sie unsere Rechnung. Sie zahlen per Überweisung. Nach Zahlungseingang
-          reichen wir den Vorgang bei der Behörde ein beziehungsweise versenden Kennzeichen und Dokumente.
-        </p>
-      </section>
+      {STRIPE_ENABLED ? (
+        <section>
+          <h2>5. Bestellung und Bezahlung</h2>
+          <p>
+            <strong>Privatkunden:</strong> Leistungen mit Festpreis bestellen Sie im Online-Formular und bezahlen direkt
+            online. Der Vertrag kommt zustande, wenn Sie auf „Zahlungspflichtig bestellen“ klicken und die Zahlung
+            abschließen. Die Zahlung wickelt unser Zahlungsdienstleister Stripe ab. Auf der Zahlungsseite wählen Sie
+            zum Beispiel Karte, PayPal, Apple Pay, Google Pay oder Klarna.
+          </p>
+          <p>
+            Auf Ihren ausdrücklichen Wunsch beginnen wir sofort mit der Ausführung, also schon vor Ablauf der
+            Widerrufsfrist. Diesen Wunsch bestätigen Sie bei der Bestellung. Mit der Bearbeitung beginnen wir, sobald
+            Ihre Zahlung bei uns eingegangen ist.
+          </p>
+          <p>
+            <strong>Autohäuser, Gewerbekunden und Leistungen ohne festen Preis:</strong> Mit der Festpreis-Bestätigung
+            erhalten Sie unsere Rechnung. Sie zahlen per Überweisung. Nach Zahlungseingang reichen wir den Vorgang bei
+            der Behörde ein beziehungsweise versenden Kennzeichen und Dokumente.
+          </p>
+        </section>
+      ) : (
+        <section>
+          <h2>5. Bezahlung</h2>
+          <p>
+            Mit der Festpreis-Bestätigung erhalten Sie unsere Rechnung. Sie zahlen per Überweisung. Nach Zahlungseingang
+            reichen wir den Vorgang bei der Behörde ein beziehungsweise versenden Kennzeichen und Dokumente.
+          </p>
+        </section>
+      )}
 
-      <section>
-        <h2>6. Wenn die Behörde ablehnt</h2>
-        <p>
-          Ist ein Vorgang trotz vollständiger Mitwirkung nicht durchführbar, berechnen wir keinen Servicepreis. Einen
-          bereits gezahlten Betrag erstatten wir abzüglich der nachweislich an die Behörde gezahlten amtlichen Gebühren.
-        </p>
-      </section>
+      {STRIPE_ENABLED ? (
+        <section>
+          <h2>6. Wenn der Auftrag nicht ausgeführt werden kann</h2>
+          <p>
+            Kann ein Auftrag nicht ausgeführt werden, weil Unterlagen fehlen, das Fahrzeug nicht online zugelassen
+            werden kann oder die Behörde den Antrag ablehnt oder nicht bearbeiten kann, berechnen wir keinen
+            Servicepreis. Einen bereits gezahlten Betrag erstatten wir vollständig auf das ursprüngliche Zahlungsmittel.
+            Wir ziehen weder Zahlungsgebühren noch eine Bearbeitungsgebühr ab.
+          </p>
+          <p>
+            Ausgenommen sind nur amtliche Gebühren, die die Behörde bereits erhoben hat und nicht zurückzahlt. Diese
+            weisen wir Ihnen nach. Die Erstattung veranlassen wir innerhalb von fünf Werktagen, sobald feststeht, dass
+            der Auftrag nicht ausgeführt werden kann.
+          </p>
+        </section>
+      ) : (
+        <section>
+          <h2>6. Wenn die Behörde ablehnt</h2>
+          <p>
+            Ist ein Vorgang trotz vollständiger Mitwirkung nicht durchführbar, berechnen wir keinen Servicepreis. Einen
+            bereits gezahlten Betrag erstatten wir abzüglich der nachweislich an die Behörde gezahlten amtlichen Gebühren.
+          </p>
+        </section>
+      )}
 
       <section>
         <h2>7. Widerruf</h2>
@@ -107,6 +150,13 @@ export default function ServicebedingungenPage() {
           </Link>
           .
         </p>
+        {STRIPE_ENABLED && (
+          <p>
+            Bei der Online-Bestellung verlangen Sie ausdrücklich, dass wir vor Ablauf der Widerrufsfrist beginnen. Ihr
+            Widerrufsrecht erlischt, sobald wir die Leistung vollständig erbracht haben. Widerrufen Sie vorher, zahlen
+            Sie einen angemessenen Betrag für den bis dahin erbrachten Teil der Leistung.
+          </p>
+        )}
       </section>
 
       <section>

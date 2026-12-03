@@ -2,6 +2,7 @@ import type { QA, ContentSection } from "./serviceContent";
 import { addRanges, euroRange, officialFees, P, plateCosts, wunschkennzeichenHinweis } from "./pricing";
 import { BETRIEB, KENNZEICHEN_HINWEIS, ZEIT } from "@/lib/betrieb";
 import { isOfficial } from "./indexGate";
+import { PREIS_VORAB, STRIPE_ENABLED } from "./payment";
 import {
   gepruefteStellen,
   samstagsMitTermin,
@@ -859,7 +860,7 @@ export const guides: Guide[] = [
         heading: "Sicherheitscodes und Zulassungsdienst",
         paragraphs: [
           `Wenn Sie KFZ-Zulassungsprofis beauftragen, brauchen Sie keinen Personalausweis mit Online-Funktion. Sie senden Handyfotos Ihrer Unterlagen und erteilen uns eine Vollmacht; wir reichen den Vorgang bei der zuständigen Behörde ein, die über die Zulassung entscheidet. Für die Abmeldung genügen in der Regel Fotos der ZB I und der Plakettencodes. Sie kostet ${P.abmeldung} inklusive amtlicher Gebühren und ist meist ${ZEIT.abmeldung} erledigt.`,
-          "Unsicher, ob Ihre Papiere einen Code haben oder ob Sie ihn schon freilegen sollten? Fragen Sie uns vorher – Montag bis Freitag von 8 bis 18 Uhr. Sie beauftragen über das Online-Formular oder per WhatsApp und erhalten vorab eine verbindliche Festpreis-Bestätigung.",
+          `Unsicher, ob Ihre Papiere einen Code haben oder ob Sie ihn schon freilegen sollten? Fragen Sie uns vorher – Montag bis Freitag von 8 bis 18 Uhr. Sie beauftragen über das Online-Formular oder per WhatsApp und ${PREIS_VORAB}.`,
         ],
       },
     ],
@@ -982,7 +983,7 @@ export const guides: Guide[] = [
       {
         heading: "Umschreibung ohne Behördentermin",
         paragraphs: [
-          "Sie können die Umschreibung auch KFZ-Zulassungsprofis übertragen. Sie beauftragen über das Online-Formular oder per WhatsApp und erhalten vorab eine verbindliche Festpreis-Bestätigung. Handyfotos der Unterlagen genügen für den Start, eine Vollmacht regelt die Vertretung bei der Behörde, und einen Personalausweis mit Online-Funktion brauchen Sie nicht.",
+          `Sie können die Umschreibung auch KFZ-Zulassungsprofis übertragen. Sie beauftragen über das Online-Formular oder per WhatsApp und ${PREIS_VORAB}. Handyfotos der Unterlagen genügen für den Start, eine Vollmacht regelt die Vertretung bei der Behörde, und einen Personalausweis mit Online-Funktion brauchen Sie nicht.`,
           `Der Halterwechsel kostet ${P.zulassung} inklusive amtlicher Gebühren und Versand. In der Regel ist er ${ZEIT.zulassung} nach Eingang der vollständigen Unterlagen erledigt, dazu kommt die Versanddauer. Über die Zulassung selbst entscheidet die Behörde.`,
         ],
       },
@@ -1101,7 +1102,7 @@ export const guides: Guide[] = [
         heading: "Kurzzeitkennzeichen: So kommt der Käufer nach Hause",
         paragraphs: [
           "Haben Sie vor dem Verkauf abgemeldet, ist das Kurzzeitkennzeichen für den Käufer die naheliegende Lösung. Es ist für Probe- und Überführungsfahrten gedacht, gilt nur für das Fahrzeug, für das es zugeteilt wurde, und läuft spätestens am Ende des fünften Tages nach der Zuteilung ab (§ 42 FZV). Voraussetzung sind eine Haftpflichtversicherung – in der Praxis eine eigene eVB für Kurzzeitkennzeichen – und grundsätzlich eine gültige Hauptuntersuchung. Ohne HU sind nur eng begrenzte Fahrten erlaubt, etwa zur Prüfstelle.",
-          `Alternativ lässt der Käufer das Auto mit den übergebenen Papieren direkt auf sich zu und holt es mit gestempelten Kennzeichen ab. Auch das kann er über KFZ-Zulassungsprofis erledigen: Die Wiederzulassung auf den neuen Halter kostet ${P.zulassung} inklusive amtlicher Gebühren und Versand; Kurzzeitkennzeichen organisieren wir auf Anfrage. Sie beauftragen über das Online-Formular oder per WhatsApp und erhalten vorab eine verbindliche Festpreis-Bestätigung.`,
+          `Alternativ lässt der Käufer das Auto mit den übergebenen Papieren direkt auf sich zu und holt es mit gestempelten Kennzeichen ab. Auch das kann er über KFZ-Zulassungsprofis erledigen: Die Wiederzulassung auf den neuen Halter kostet ${P.zulassung} inklusive amtlicher Gebühren und Versand; Kurzzeitkennzeichen organisieren wir auf Anfrage. Sie beauftragen über das Online-Formular oder per WhatsApp und ${PREIS_VORAB}.`,
         ],
       },
     ],
@@ -1220,7 +1221,7 @@ export const guides: Guide[] = [
         heading: "Wunschkennzeichen über KFZ-Zulassungsprofis",
         paragraphs: [
           "Sie können das Wunschkennzeichen als Zusatz zu einer Neuzulassung, Umschreibung, Ummeldung oder Wiederzulassung bei KFZ-Zulassungsprofis buchen. Wir prüfen die Verfügbarkeit, reservieren die Kombination und kümmern uns im Rahmen der Zulassung um die Zuteilung. Nennen Sie uns dafür am besten zwei oder drei Alternativen.",
-          `${wunschkennzeichenHinweis} Hinzu kommt der Preis der jeweiligen Zulassung; Schilder liefern wir auf Wunsch für ${P.kennzeichen} pro Paar mit. Sie beauftragen über das Online-Formular oder per WhatsApp und erhalten vorab eine verbindliche Festpreis-Bestätigung.`,
+          `${wunschkennzeichenHinweis} Hinzu kommt der Preis der jeweiligen Zulassung; Schilder liefern wir auf Wunsch für ${P.kennzeichen} pro Paar mit. Sie beauftragen über das Online-Formular oder per WhatsApp und ${PREIS_VORAB}.`,
         ],
       },
     ],
@@ -1452,7 +1453,7 @@ export const guides: Guide[] = [
         paragraphs: [
           `Bei einem Zulassungsdienst stellen nicht Sie den Antrag, sondern der Dienst mit Ihrer Vollmacht. Bei KFZ-Zulassungsprofis erteilen Sie den Auftrag online in ${ZEIT.auftrag}. Die Bearbeitung dauert meist ${ZEIT.zulassung} – ${ZEIT.bezug}, innerhalb unserer Servicezeiten (${SERVICEZEITEN}). Über den Antrag entscheidet auch hier die zuständige Zulassungsbehörde; wie schnell sie das tut, können wir nicht beeinflussen.`,
           `${KENNZEICHEN_HINWEIS.vorhanden} Neue Kennzeichenschilder, die Sie bei uns mitbestellen, kommen per Post – in der Regel in ${ZEIT.kennzeichenDativ}. ${KENNZEICHEN_HINWEIS.fahren} ${KENNZEICHEN_HINWEIS.eilig}`,
-          `Eine Zulassung kostet bei uns ${P.zulassung} inklusive amtlicher Gebühren und Versand; neue Kennzeichenschilder kommen mit ${P.kennzeichen} pro Paar dazu. Vor dem Start erhalten Sie eine verbindliche Festpreis-Bestätigung.`,
+          `Eine Zulassung kostet bei uns ${P.zulassung} inklusive amtlicher Gebühren und Versand; neue Kennzeichenschilder kommen mit ${P.kennzeichen} pro Paar dazu. ${STRIPE_ENABLED ? "Den Festpreis sehen Sie schon vor der Bestellung." : "Vor dem Start erhalten Sie eine verbindliche Festpreis-Bestätigung."}`,
         ],
       },
       {

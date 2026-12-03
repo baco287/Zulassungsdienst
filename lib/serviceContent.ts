@@ -1,5 +1,6 @@
 import { P, wunschkennzeichenHinweis } from "./pricing";
 import { ZEIT } from "@/lib/betrieb";
+import { STRIPE_ENABLED } from "@/lib/payment";
 /**
  * Vertiefende Inhalte für die Leistungs-Detailseiten (SEO/GEO).
  *
@@ -448,7 +449,9 @@ export const serviceContent: Record<string, ServiceContent> = {
         heading: "Ihr persönlicher Zulassungsservice",
         paragraphs: [
           "Behördengänge kosten Zeit, Nerven und oft einen halben Urlaubstag. Bei KFZ-Zulassungsprofis reichen Sie alles bequem digital ein – per Formular oder WhatsApp – und haben eine feste Ansprechperson, die Ihren Auftrag von der ersten Prüfung bis zur Zustellung begleitet. Keine Warteschleife, kein Ticketsystem: Sie schreiben einfach der Person, die Ihren Fall kennt.",
-          "Alle Leistungen gelten deutschlandweit zum transparenten Komplettpreis. Vor Beauftragung erhalten Sie immer eine verbindliche Festpreis-Bestätigung – Überraschungen ausgeschlossen.",
+          STRIPE_ENABLED
+            ? "Alle Leistungen gelten deutschlandweit zum transparenten Komplettpreis. Den Festpreis sehen Sie, bevor Sie bestellen, und bezahlen ihn direkt im Online-Formular. Für Leistungen ohne festen Preis erhalten Sie vorab eine verbindliche Festpreis-Bestätigung."
+            : "Alle Leistungen gelten deutschlandweit zum transparenten Komplettpreis. Vor Beauftragung erhalten Sie immer eine verbindliche Festpreis-Bestätigung – Überraschungen ausgeschlossen.",
         ],
       },
     ],

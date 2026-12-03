@@ -4,6 +4,7 @@ import { site } from "@/lib/site";
 import { analyticsProvider, gadsId } from "@/lib/analytics";
 import { ConsentReset } from "@/components/Analytics";
 import { eigeneAnalyseAktiv } from "@/lib/eigeneAnalyse";
+import { STRIPE_ENABLED } from "@/lib/payment";
 
 export const metadata: Metadata = {
   title: "Datenschutzerklärung",
@@ -327,6 +328,31 @@ export default function DatenschutzPage() {
           Abs. 1 lit. f DSGVO). Ihre weiteren Rechte stehen in Abschnitt 7.
         </p>
       </section>
+      {STRIPE_ENABLED && (
+        <section id="stripe" className="scroll-mt-24">
+          <h2>3d. Online-Zahlung über Stripe</h2>
+          <p>
+            Wenn Sie online bezahlen, leiten wir Sie zur Zahlungsseite der Stripe Payments Europe, Ltd., 1 Grand Canal
+            Street Lower, Dublin 2, Irland, weiter. Stripe verarbeitet Ihre Zahlungsdaten (z. B. Karten- oder
+            PayPal-Daten), Ihre E-Mail-Adresse sowie den Betrag und unsere Auftragsreferenz, um die Zahlung abzuwickeln
+            und Betrug zu verhindern. Wir erhalten keine vollständigen Karten- oder Kontodaten, nur die Bestätigung der
+            Zahlung.
+          </p>
+          <p>
+            Auch Zahlungen mit PayPal oder Klarna wickeln wir über Stripe ab. Wählen Sie PayPal, Klarna, Apple Pay oder
+            Google Pay, verarbeitet zusätzlich der jeweilige Anbieter die für die Zahlung nötigen Daten nach seinen
+            eigenen Datenschutzbestimmungen.
+          </p>
+          <p>
+            Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (Vertragserfüllung) sowie Art. 6 Abs. 1 lit. c DSGVO
+            (gesetzliche Aufbewahrungspflichten). Stripe kann Daten in die USA übermitteln. Stripe ist unter dem EU-US
+            Data Privacy Framework zertifiziert. Weitere Informationen:{" "}
+            <a href="https://stripe.com/de/privacy" className="font-semibold text-brand-700 underline" rel="noopener noreferrer" target="_blank">
+              https://stripe.com/de/privacy
+            </a>
+          </p>
+        </section>
+      )}
       <section>
         <h2>4. WhatsApp-Kommunikation</h2>
         <p>
@@ -353,6 +379,9 @@ export default function DatenschutzPage() {
           <li>das Kraftfahrt-Bundesamt, das Anträge über seine
             Großkundenschnittstelle an die Zulassungsbehörde weiterleitet,</li>
           <li>die zuständige Zulassungsbehörde sowie</li>
+          {STRIPE_ENABLED && (
+            <li>bei Online-Zahlung den Zahlungsdienstleister Stripe (Abschnitt 3d),</li>
+          )}
           <li>gegebenenfalls Versanddienstleister und Kennzeichenhersteller.</li>
         </ul>
         <p>

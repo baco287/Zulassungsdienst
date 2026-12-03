@@ -9,6 +9,7 @@ import TrackedLink from "@/components/TrackedLink";
 import WhatsAppIcon from "@/components/WhatsAppIcon";
 import { euro, euroRange, leistungsPreis, officialFees, streichpreisText } from "@/lib/pricing";
 import { whatsAppLink } from "@/lib/site";
+import { PREIS_VORAB_SATZ } from "@/lib/payment";
 import { useToolUsed } from "@/lib/useToolUsed";
 import { vorgaenge } from "@/lib/vorgaenge";
 import {
@@ -319,7 +320,7 @@ function ServiceKasten({ ergebnis, zurueckhaltend = false }: { ergebnis: Ergebni
         {abmeldung
           ? "Sie senden uns Fotos von Fahrzeugschein und Plaketten mit freigelegten Codes, wir melden das Fahrzeug bei der zuständigen Zulassungsbehörde ab. Legen Sie die Codes erst frei, wenn das Fahrzeug auf privatem Grund steht."
           : "Sie senden uns Fotos Ihrer Unterlagen und erteilen uns eine Vollmacht, die wir Ihnen digital bereitstellen. Wir reichen den Antrag bei der zuständigen Zulassungsbehörde ein; sie entscheidet über die Zulassung."}{" "}
-        Vorab erhalten Sie eine verbindliche Festpreis-Bestätigung.
+        {PREIS_VORAB_SATZ}
       </p>
       {ergebnis.ohneCodes && !abmeldung && (
         <p className="mt-2 text-sm leading-relaxed text-ink-700">

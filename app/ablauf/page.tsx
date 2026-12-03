@@ -6,6 +6,7 @@ import FaqAccordion from "@/components/FaqAccordion";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import { faqItems } from "@/lib/faq";
 import { KENNZEICHEN_HINWEIS } from "@/lib/betrieb";
+import { STRIPE_ENABLED } from "@/lib/payment";
 
 export const metadata: Metadata = {
   title: "Ablauf der Online-Zulassung in 7 Schritten",
@@ -46,9 +47,10 @@ export default function AblaufPage() {
               Wann es losgeht und wie lange es dauert
             </h2>
             <p className="mt-4 leading-relaxed text-ink-700">
-              Wir starten, sobald drei Dinge vorliegen: Ihre Bestätigung des Festpreises, der
-              Zahlungseingang und die vollständigen, lesbaren Unterlagen – samt Vollmacht, wo sie
-              nötig ist. {KENNZEICHEN_HINWEIS.text}
+              {STRIPE_ENABLED
+                ? "Wir starten, sobald Ihre Zahlung eingegangen ist und die vollständigen, lesbaren Unterlagen vorliegen, samt Vollmacht, wo sie nötig ist."
+                : "Wir starten, sobald drei Dinge vorliegen: Ihre Bestätigung des Festpreises, der Zahlungseingang und die vollständigen, lesbaren Unterlagen – samt Vollmacht, wo sie nötig ist."}{" "}
+              {KENNZEICHEN_HINWEIS.text}
             </p>
             <p className="mt-4 leading-relaxed text-ink-700">
               {KENNZEICHEN_HINWEIS.eilig} Über jeden Antrag entscheidet die zuständige

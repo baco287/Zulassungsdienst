@@ -2,6 +2,7 @@ import type { FaqItem } from "./types";
 import { P } from "./pricing";
 import { KENNZEICHEN_HINWEIS, ZEIT } from "@/lib/betrieb";
 import { mailDomain, site } from "@/lib/site";
+import { ERSTATTUNG_SATZ, STRIPE_ENABLED } from "@/lib/payment";
 
 /**
  * Solange das Postfach noch auf der früheren Domain liegt, nennt die Antwort
@@ -45,8 +46,9 @@ export const faqItems: FaqItem[] = [
   },
   {
     question: "Wie und wann bezahle ich?",
-    answer:
-      "Mit Ihrer Festpreis-Bestätigung erhalten Sie unsere Rechnung. Sie zahlen bequem per Überweisung; erst nach Zahlungseingang reichen wir den Vorgang bei der Behörde ein bzw. versenden Kennzeichen und Dokumente. Alle Preise inkl. MwSt.",
+    answer: STRIPE_ENABLED
+      ? `Privatkunden bezahlen im Online-Formular direkt bei der Bestellung, sicher über Stripe: per Karte, PayPal, Apple Pay, Google Pay oder Klarna. Autohäuser und Gewerbekunden erhalten mit der Festpreis-Bestätigung unsere Rechnung und zahlen per Überweisung. Erst nach Zahlungseingang reichen wir den Vorgang bei der Behörde ein bzw. versenden Kennzeichen und Dokumente. ${ERSTATTUNG_SATZ} Alle Preise inkl. MwSt.`
+      : "Mit Ihrer Festpreis-Bestätigung erhalten Sie unsere Rechnung. Sie zahlen bequem per Überweisung; erst nach Zahlungseingang reichen wir den Vorgang bei der Behörde ein bzw. versenden Kennzeichen und Dokumente. Alle Preise inkl. MwSt.",
     category: "preise",
   },
   {
@@ -103,14 +105,18 @@ export const faqItems: FaqItem[] = [
   },
   {
     question: "Muss ich einen Termin vereinbaren oder persönlich zur Zulassungsstelle?",
-    answer:
-      "Nein. Sie buchen keinen Termin und müssen nicht persönlich erscheinen. Ihre Unterlagen reichen Sie als Foto oder Scan ein, den Antrag stellen wir mit Ihrer Vollmacht bei der zuständigen Zulassungsbehörde. Sollte Ihr Vorgang ausnahmsweise nicht auf diesem Weg möglich sein, sagen wir Ihnen das, bevor Sie etwas beauftragen.",
+    answer: `Nein. Sie buchen keinen Termin und müssen nicht persönlich erscheinen. Ihre Unterlagen reichen Sie als Foto oder Scan ein, den Antrag stellen wir mit Ihrer Vollmacht bei der zuständigen Zulassungsbehörde. ${
+      STRIPE_ENABLED
+        ? "Sollte Ihr Vorgang ausnahmsweise nicht auf diesem Weg möglich sein, sagen wir Ihnen das sofort und erstatten Ihnen den vollen Betrag. Sind Sie unsicher, schreiben Sie uns vor der Bestellung kurz per WhatsApp."
+        : "Sollte Ihr Vorgang ausnahmsweise nicht auf diesem Weg möglich sein, sagen wir Ihnen das, bevor Sie etwas beauftragen."
+    }`,
     category: "ablauf",
   },
   {
     question: "Wann beginnt die Bearbeitung meines Auftrags?",
-    answer:
-      "Sobald drei Dinge vorliegen: Ihre Bestätigung des Festpreises, der Zahlungseingang und die vollständigen, lesbaren Unterlagen – samt Vollmacht, wo sie nötig ist. Erst dann reichen wir den Vorgang bei der Behörde ein. Ab diesem Zeitpunkt gelten auch unsere Zeitangaben.",
+    answer: STRIPE_ENABLED
+      ? "Sobald Ihre Zahlung eingegangen ist und die vollständigen, lesbaren Unterlagen vorliegen, samt Vollmacht, wo sie nötig ist. Erst dann reichen wir den Vorgang bei der Behörde ein. Ab diesem Zeitpunkt gelten auch unsere Zeitangaben."
+      : "Sobald drei Dinge vorliegen: Ihre Bestätigung des Festpreises, der Zahlungseingang und die vollständigen, lesbaren Unterlagen – samt Vollmacht, wo sie nötig ist. Erst dann reichen wir den Vorgang bei der Behörde ein. Ab diesem Zeitpunkt gelten auch unsere Zeitangaben.",
     category: "ablauf",
   },
   {
@@ -133,8 +139,9 @@ export const faqItems: FaqItem[] = [
   },
   {
     question: "Kann ich meinen Auftrag stornieren?",
-    answer:
-      "Ihre Anfrage ist kostenlos und unverbindlich – ein Auftrag entsteht erst, wenn Sie unsere Festpreis-Bestätigung annehmen. Danach haben Sie als Verbraucherin oder Verbraucher ein gesetzliches Widerrufsrecht von vierzehn Tagen. Haben wir auf Ihren Wunsch schon vor Ablauf dieser Frist begonnen, zahlen Sie nur den bis dahin erbrachten Teil; ist der Vorgang vollständig erledigt, kann das Widerrufsrecht vorzeitig erlöschen. Einzelheiten und ein Musterformular stehen in unserer Widerrufsbelehrung. Melden Sie sich am besten sofort, wenn sich bei Ihnen etwas ändert.",
+    answer: STRIPE_ENABLED
+      ? "Als Verbraucherin oder Verbraucher haben Sie nach der Online-Bestellung ein gesetzliches Widerrufsrecht von vierzehn Tagen. Mit der Bestellung verlangen Sie ausdrücklich, dass wir sofort beginnen. Widerrufen Sie danach, zahlen Sie nur den bis dahin erbrachten Teil. Ist der Vorgang vollständig erledigt, erlischt das Widerrufsrecht. Für Autohäuser und Gewerbekunden bleibt die Anfrage kostenlos, ein Auftrag entsteht dort erst mit der Annahme unserer Festpreis-Bestätigung. Einzelheiten und ein Musterformular stehen in unserer Widerrufsbelehrung. Melden Sie sich am besten sofort, wenn sich bei Ihnen etwas ändert."
+      : "Ihre Anfrage ist kostenlos und unverbindlich – ein Auftrag entsteht erst, wenn Sie unsere Festpreis-Bestätigung annehmen. Danach haben Sie als Verbraucherin oder Verbraucher ein gesetzliches Widerrufsrecht von vierzehn Tagen. Haben wir auf Ihren Wunsch schon vor Ablauf dieser Frist begonnen, zahlen Sie nur den bis dahin erbrachten Teil; ist der Vorgang vollständig erledigt, kann das Widerrufsrecht vorzeitig erlöschen. Einzelheiten und ein Musterformular stehen in unserer Widerrufsbelehrung. Melden Sie sich am besten sofort, wenn sich bei Ihnen etwas ändert.",
     category: "preise",
   },
   {
@@ -164,7 +171,11 @@ export const faqItems: FaqItem[] = [
   {
     question: "Welche Fahrzeuge können Sie zulassen?",
     answer:
-      "Pkw, Transporter, Anhänger und Krafträder laufen bei uns über denselben digitalen Ablauf. Bei einer Zulassung auf eine Firma benötigen wir zusätzlich den Handelsregisterauszug oder die Gewerbeanmeldung. Bei Importfahrzeugen oder anderen Besonderheiten fragen Sie am besten vorab kurz an – wir sagen Ihnen, ob und wie der Vorgang möglich ist.",
+      `Pkw, Transporter, Anhänger und Krafträder laufen bei uns über denselben digitalen Ablauf. Bei einer Zulassung auf eine Firma benötigen wir zusätzlich den Handelsregisterauszug oder die Gewerbeanmeldung. ${
+      STRIPE_ENABLED
+        ? "Bei Importfahrzeugen oder anderen Besonderheiten schreiben Sie uns vor der Bestellung kurz per WhatsApp. Wir sagen Ihnen, ob und wie der Vorgang möglich ist."
+        : "Bei Importfahrzeugen oder anderen Besonderheiten fragen Sie am besten vorab kurz an – wir sagen Ihnen, ob und wie der Vorgang möglich ist."
+    }`,
     category: "allgemein",
   },
   {

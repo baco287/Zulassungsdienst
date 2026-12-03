@@ -11,6 +11,7 @@ import { euroRange, officialFees, P } from "@/lib/pricing";
 import { getGuide } from "@/lib/ratgeber";
 import { fitTitle } from "@/lib/seo";
 import { site } from "@/lib/site";
+import { PREIS_VORAB_SATZ } from "@/lib/payment";
 import { vorgaenge } from "@/lib/vorgaenge";
 import { CODE_UEBERSICHT, IKFZ_GRENZEN } from "@/lib/zulassungsCheck";
 
@@ -203,7 +204,7 @@ export default function ZulassungsCheckPage() {
                 Fehlt eine Voraussetzung oder möchten Sie den Vorgang abgeben, stellen wir den Antrag mit Ihrer Vollmacht
                 bei der zuständigen Behörde. Bei KFZ-Zulassungsprofis kostet eine Zulassung {P.zulassung}, die
                 Adressänderung {P.adressaenderung} und die Abmeldung {P.abmeldung} – jeweils inklusive amtlicher
-                Gebühren. Vorab erhalten Sie eine verbindliche Festpreis-Bestätigung.
+                Gebühren. {PREIS_VORAB_SATZ}
               </p>
               <BehoerdenHinweis className="mt-6" />
             </div>

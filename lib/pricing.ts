@@ -12,6 +12,7 @@
  * `npm run check:preise` findet vergessene, fest eingetragene Altpreise.
  */
 import preise from "@/config/preise.json";
+import { STRIPE_ENABLED } from "@/lib/payment";
 
 export type ZulassungsLeistung = keyof typeof preise.leistungen;
 
@@ -211,7 +212,7 @@ export const AKTION_TEXT = AKTION
   : null;
 
 /** Hinweistext, der neben Preisangaben erscheint. */
-export const priceDisclaimer =`${aktionsHinweis ? `${aktionsHinweis} ` : ""}Alle Preise inkl. MwSt. Bei Komplettpreisen sind amtliche Gebühren und versicherter Versand bereits enthalten. Neue Kennzeichenschilder liefern wir auf Wunsch für ${P.kennzeichen} pro Paar mit – bei Kennzeichenmitnahme oder eigenem Schildermacher entfällt das. Sonderfälle (z. B. Sondergrößen, auswärtige Behörden) weisen wir vorab transparent aus – Sie erhalten immer eine verbindliche Festpreis-Bestätigung, bevor wir starten.`;
+export const priceDisclaimer =`${aktionsHinweis ? `${aktionsHinweis} ` : ""}Alle Preise inkl. MwSt. Bei Komplettpreisen sind amtliche Gebühren und versicherter Versand bereits enthalten. Neue Kennzeichenschilder liefern wir auf Wunsch für ${P.kennzeichen} pro Paar mit – bei Kennzeichenmitnahme oder eigenem Schildermacher entfällt das. Sonderfälle (z. B. Sondergrößen, auswärtige Behörden) weisen wir vorab transparent aus${STRIPE_ENABLED ? "." : " – Sie erhalten immer eine verbindliche Festpreis-Bestätigung, bevor wir starten."}`;
 
 /* ─────────────────────────── Bestellpreis ─────────────────────────── */
 
