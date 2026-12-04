@@ -238,6 +238,8 @@ function einmalEinrichten(): void {
         const t = ev.target as Element | null;
         const a = t && t.closest ? t.closest("a[href]") : null;
         if (!a) return;
+        // Kontaktwege zu Dritten (z. B. QonteX auf /qontex/) sind keine Kontaktaufnahme mit uns.
+        if (a.closest("[data-kein-kontakt]")) return;
         const href = String(a.getAttribute("href") || "");
         // wa.me ohne Rufnummer („wa.me/?text=…“) ist Teilen an Dritte, keine Kontaktaufnahme mit uns.
         const typ = /^tel:/i.test(href)

@@ -45,6 +45,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/zulassungsstelle",
     "/kennzeichen",
     "/wunschkennzeichen-generator",
+    "/qontex",
   ].map((path) => ({
     url: `${site.url}${path}/`,
     lastModified: contentUpdated,

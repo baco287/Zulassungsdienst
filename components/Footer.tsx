@@ -139,8 +139,17 @@ export default function Footer() {
       {/* Betreiber und Rechtliches */}
       <div className="border-t border-white/25">
         <div className="container-page flex flex-col gap-4 py-7 text-sm text-white/80 lg:flex-row lg:items-center lg:justify-between">
-          <p className="max-w-[60em] leading-relaxed">
+          <p className="flex max-w-[60em] flex-wrap items-center leading-relaxed">
             © {new Date().getFullYear()} {site.name}
+            <span aria-hidden className="mx-2.5 text-white/40">
+              |
+            </span>
+            <Link
+              href="/qontex/"
+              className="inline-flex min-h-9 items-center underline decoration-white/40 decoration-1 underline-offset-4 hover:text-white hover:decoration-white"
+            >
+              Website von QonteX
+            </Link>
           </p>
           <nav aria-label="Rechtliches" className="flex flex-wrap gap-x-5 gap-y-1">
             {[
