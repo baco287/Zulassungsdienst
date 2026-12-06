@@ -1,33 +1,40 @@
 import Link from "next/link";
+import { BadgeEuro, FileCheck2, Headset, MapPin, ShieldCheck, type LucideIcon } from "lucide-react";
 import { vertrauen } from "@/lib/homepage";
 
+/** Ein schlichtes Linien-Symbol je Eigenschaft, in der Reihenfolge von vertrauen.items. */
+const SYMBOLE: LucideIcon[] = [MapPin, FileCheck2, BadgeEuro, Headset, ShieldCheck];
+
 /**
- * Vertrauensbereich direkt nach dem Kopf: fünf belegbare Eigenschaften als
- * Textspalten mit Linien, darunter die Betreiberangabe. Bewusst ohne Sterne,
- * Siegel, Zahlen oder Icons.
+ * Vertrauensleiste direkt unter dem Kopf (Neugestaltung Dezember 2026): fünf belegbare
+ * Eigenschaften mit Linien-Symbol, Titel und Kurztext, auf breiten Bildschirmen in einer
+ * Reihe mit Trennlinien. Darunter die Betreiberangabe. Bewusst ohne Sterne, Siegel oder Zahlen.
  */
 export default function TrustBar() {
   return (
-    <section className="border-b border-line bg-white" aria-labelledby="trust-title">
-      <div className="container-page py-9 lg:py-12">
+    <section className="border-b border-[var(--sp-linie)] bg-white" aria-labelledby="trust-title">
+      <div className="container-page py-8 lg:py-9">
         <h2 id="trust-title" className="sr-only">
           Darauf können Sie sich verlassen
         </h2>
-        <ul className="grid sm:grid-cols-2 sm:gap-x-10 xl:grid-cols-5 xl:gap-x-0">
-          {vertrauen.items.map(({ title, text }) => (
-            <li
-              key={title}
-              className="border-t border-line py-3.5 text-[0.9375rem] leading-snug text-ink-600 first:border-t-0 first:pt-0 sm:[&:nth-child(2)]:border-t-0 sm:[&:nth-child(2)]:pt-0 xl:border-l xl:border-t-0 xl:px-6 xl:py-0.5 xl:first:border-l-0 xl:first:pl-0"
-            >
-              <strong className="mb-1 block hyphens-auto text-[1.03125rem] font-semibold leading-snug text-navy">
-                {title}
-              </strong>
-              {text}
-            </li>
-          ))}
+        <ul className="sp-vertrauen-liste">
+          {vertrauen.items.map(({ title, text }, i) => {
+            const Symbol = SYMBOLE[i] ?? ShieldCheck;
+            return (
+              <li key={title} className="flex items-start gap-3.5">
+                <Symbol className="mt-0.5 h-7 w-7 shrink-0 text-navy" strokeWidth={1.6} aria-hidden />
+                <p className="text-[0.90625rem] leading-snug text-ink-500">
+                  <strong className="block hyphens-auto text-[0.96875rem] font-semibold leading-snug text-navy">
+                    {title}
+                  </strong>
+                  {text}
+                </p>
+              </li>
+            );
+          })}
         </ul>
 
-        <p className="mt-7 max-w-[62em] border-t border-line pt-5 text-[0.9375rem] leading-relaxed text-ink-600 xl:mt-9">
+        <p className="mt-7 max-w-[62em] border-t border-[var(--sp-linie)] pt-5 text-[0.875rem] leading-relaxed text-ink-500">
           {vertrauen.betreiber}{" "}
           <Link href="/ueber-uns/" className="link">
             Über uns

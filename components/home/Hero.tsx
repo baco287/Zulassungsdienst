@@ -1,6 +1,6 @@
+import { ArrowRight, Check } from "lucide-react";
 import TrackedLink from "@/components/TrackedLink";
 import TrackView from "@/components/TrackView";
-import Haken from "@/components/ui/Haken";
 import SchildAuswahl, { type SchildOption } from "@/components/home/SchildAuswahl";
 import { dauerKurz } from "@/lib/betrieb";
 import { getCatalogEntry } from "@/lib/catalog";
@@ -22,6 +22,7 @@ const options: SchildOption[] = vorgaenge.flatMap((v) => {
     e.versand.enthalten ? "Versand" : null,
     "19 % MwSt.",
   ].filter((t): t is string => t !== null);
+  const schilder = e.kennzeichen.moeglich && e.kennzeichen.preis !== null ? kurz(euro(e.kennzeichen.preis)) : null;
   return [
     {
       slug: v.slug,
@@ -30,74 +31,118 @@ const options: SchildOption[] = vorgaenge.flatMap((v) => {
       streichpreis: e.streichpreisText ? kurz(e.streichpreisText) : null,
       enthalten: `Festpreis inklusive ${aufzaehlung(teile)}`,
       dauer: dauerKurz(v.slug),
-      zusatz:
-        e.kennzeichen.moeglich && e.kennzeichen.preis !== null
-          ? `Kennzeichenschilder auf Wunsch zzgl. ${euro(e.kennzeichen.preis)} pro Paar.`
-          : null,
+      zusatz: schilder ? `Kennzeichenschilder auf Wunsch zzgl. ${schilder} pro Paar.` : null,
+      schilder,
       href: e.ctaHref,
     },
   ];
 });
 
 /**
- * Kopf der Startseite (Designsystem v6 „Das Schild“): links Überschrift, Einleitung,
- * Schaltflächen und drei Zusagen auf der grauen Fläche, rechts das große Kennzeichen
- * mit der Leistungsauswahl. Die vollständige Preistafel steht im Preisabschnitt.
+ * Bilder der 3D-Szene (public/images/startseite/): statisch, kein WebGL. Bühne ab 1280 px in
+ * 1600/2200/3000 px Breite, Ausschnitt für Handy und Tablet in 480/720/936 px, je AVIF und WebP.
+ * Die Originale liegen außerhalb des Repos.
+ */
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+const bild = (name: string) => `${basePath}/images/startseite/${name}`;
+const srcset = (name: string, breiten: number[], typ: "avif" | "webp") =>
+  breiten.map((w) => `${bild(`${name}-${w}.${typ}`)} ${w}w`).join(", ");
+const BUEHNE = [1600, 2200, 3000];
+const KOMPAKT = [480, 720, 936];
+/** Breite der Bühne ab 1280 px: 4,2 × Mittelspalte (min(29vw, 26rem)), siehe .sp-hero in globals.css */
+const BUEHNE_SIZES = "min(121.8vw, 109.2rem)";
+const KOMPAKT_SIZES = "(min-width: 1024px) 32rem, (min-width: 640px) 34rem, 100vw";
+
+/** Letztes Wort der Überschrift bekommt den mintgrünen Strich (wie in der Vorlage). */
+function titelTeile(titel: string): [string, string] {
+  const i = titel.lastIndexOf(" ");
+  return i < 0 ? ["", titel] : [titel.slice(0, i + 1), titel.slice(i + 1)];
+}
+
+/**
+ * Kopf der Startseite (Neugestaltung Dezember 2026 nach Bildvorlage): links Überschrift,
+ * Einleitung und drei Zusagen, in der Mitte die 3D-Szene (Kennzeichen „KFZ·PROFIS“ auf
+ * einem Podest im hellen Showroom, statisches Bild), rechts die Bestellkarte mit der
+ * Leistungsauswahl. Texte aus lib/homepage.ts, Preise aus config/preise.json.
+ *
+ * Reihenfolge am Handy: Überschrift und Einleitung → kompakte Szene → Bestellkarte →
+ * Zusagen, Links und Pflichthinweis. Der Textblock ist dort „display: contents“, seine
+ * Teile ordnen sich über grid-template-areas ein (siehe .sp-hero in globals.css).
  */
 export default function Hero() {
+  const [vorne, letztes] = titelTeile(hero.title);
   return (
-    <section className="bg-canvas" aria-labelledby="hero-title">
-      {/* Am Handy: Überschrift → Kennzeichen → Schaltflächen und Zusagen. Der linke
-          Block ist dort „contents“; seine zwei Teile ordnen sich per order ins Raster.
-          Ab 1100 px: links der Text als ein Block, rechts das Kennzeichen. */}
-      <div className="container-page grid gap-y-7 pb-9 pt-7 sm:gap-y-9 sm:pb-12 sm:pt-10 min-[1100px]:grid-cols-[minmax(0,5.2fr)_minmax(0,6.8fr)] min-[1100px]:items-center min-[1100px]:gap-x-14 min-[1100px]:pb-[4.5rem] min-[1100px]:pt-16">
-        <div className="contents min-[1100px]:block min-[1100px]:max-w-[40rem]">
-          <div className="max-w-[40rem]">
-            <h1 id="hero-title" className="h-kopf">
-              {hero.title}
+    <section className="sp-hero" aria-labelledby="hero-title">
+      <div className="sp-hero-raster">
+        <div className="sp-hero-text">
+          <div className="sp-hero-kopf">
+            <h1 id="hero-title" className="sp-h1">
+              {vorne}
+              <span className="sp-unterstrich">{letztes}</span>
             </h1>
-            <p className="mt-4 max-w-[31em] text-[1.09375rem] leading-normal text-ink-600 sm:mt-5 sm:text-[1.21875rem]">
-              {hero.lead}
-            </p>
+            <p className="sp-lead">{hero.lead}</p>
           </div>
 
-          <div className="order-3 max-w-[40rem] min-[1100px]:mt-7">
-            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-              <TrackedLink
-                href={hero.primary.href}
-                event="cta_click"
-                props={{ position: "hero" }}
-                className="btn btn-primary whitespace-nowrap"
-              >
-                {hero.primary.label}
-              </TrackedLink>
-              <a href={hero.secondary.href} className="btn btn-secondary whitespace-nowrap">
-                {hero.secondary.label}
-              </a>
-            </div>
-            <ul className="mt-7 grid gap-2.5 text-[1rem] leading-snug sm:text-[1.03125rem]">
+          <div className="sp-hero-rest lg:mt-2 min-[1280px]:mt-7">
+            <ul className="sp-vorteile">
               {hero.vorteile.map((v) => (
-                <li key={v.title} className="flex items-baseline gap-3">
-                  <Haken className="h-[0.8125rem] w-[1.0625rem] translate-y-px" />
+                <li key={v.title} className="sp-vorteil">
+                  <span className="sp-haken" aria-hidden>
+                    <Check className="h-3.5 w-3.5" strokeWidth={3} />
+                  </span>
                   <span>
                     <strong className="font-semibold">{v.title}</strong>{" "}
                     {/* „E-Mail“ nicht am Bindestrich umbrechen */}
-                    <span className="text-ink-600">– {v.text.replace("E-Mail", "E\u2011Mail")}</span>
+                    <span className="text-ink-500">– {v.text.replace("E-Mail", "E‑Mail")}</span>
                   </span>
                 </li>
               ))}
             </ul>
-            <p className="mt-6 max-w-[36em] text-[0.875rem] leading-normal text-ink-600">{hero.hinweis}</p>
+
+            <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2">
+              <TrackedLink
+                href={hero.primary.href}
+                event="cta_click"
+                props={{ position: "hero" }}
+                className="group inline-flex min-h-11 items-center gap-2 font-semibold text-brand-600 hover:text-brand-700"
+              >
+                {hero.primary.label}
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
+              </TrackedLink>
+              <a href={hero.secondary.href} className="link inline-flex min-h-11 items-center">
+                {hero.secondary.label}
+              </a>
+            </div>
+            <p className="mt-3 max-w-[34em] text-[0.875rem] leading-normal text-ink-500">{hero.hinweis}</p>
           </div>
         </div>
 
-        <TrackView
-          event="price_box_view"
-          props={{ position: "hero_schild" }}
-          className="order-2 w-full max-w-[46rem] min-[1100px]:max-w-none"
-        >
+        {/* Die Szene ist Dekoration (alt=""); Marke und Leistungen stehen als Text daneben. */}
+        <picture className="sp-hero-bild">
+          <source media="(min-width: 1280px)" type="image/avif" srcSet={srcset("hero-szene", BUEHNE, "avif")} sizes={BUEHNE_SIZES} width={3000} height={1700} />
+          <source media="(min-width: 1280px)" type="image/webp" srcSet={srcset("hero-szene", BUEHNE, "webp")} sizes={BUEHNE_SIZES} width={3000} height={1700} />
+          <source type="image/avif" srcSet={srcset("hero-szene-kompakt", KOMPAKT, "avif")} sizes={KOMPAKT_SIZES} width={936} height={520} />
+          <source type="image/webp" srcSet={srcset("hero-szene-kompakt", KOMPAKT, "webp")} sizes={KOMPAKT_SIZES} width={936} height={520} />
+          {/* Bewusst <picture>/<img> statt next/image: Bildvarianten (AVIF/WebP, Breiten) liegen fertig vor */}
+          <img
+            src={bild("hero-szene-kompakt-720.webp")}
+            alt=""
+            width={936}
+            height={520}
+            fetchPriority="high"
+            decoding="async"
+          />
+        </picture>
+
+        <TrackView event="price_box_view" props={{ position: "hero_schild" }} className="sp-hero-karte">
           <section id="leistungen" aria-label={hero.auswahl.title} className="scroll-mt-24">
-            <SchildAuswahl options={options} title="Leistung wählen" alle={hero.auswahl.alle} />
+            <SchildAuswahl
+              options={options}
+              title="Leistung wählen"
+              ueberschrift={hero.auswahl.title.replace(" – ", " ")}
+              untertitel={hero.auswahl.untertitel}
+              alle={hero.auswahl.alle}
+            />
           </section>
         </TrackView>
       </div>

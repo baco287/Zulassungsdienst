@@ -2,6 +2,7 @@
 
 import { useRef, useState, type KeyboardEvent } from "react";
 import Link from "next/link";
+import { ArrowRight, Plus } from "lucide-react";
 import TrackedLink from "@/components/TrackedLink";
 import { track } from "@/lib/analytics";
 import Streichpreis from "@/components/ui/Streichpreis";
@@ -10,7 +11,7 @@ import { AktionHinweis } from "@/components/AktionHinweis";
 export interface SchildOption {
   slug: string;
   label: string;
-  /** Kurzer Preis für Auswahl und Schild (glatte Beträge ohne „,00“). */
+  /** Kurzer Preis für die Auswahl (glatte Beträge ohne „,00“). */
   preis: string;
   /** Durchgestrichener Vergleichspreis während einer Aktion (kurz, ohne „,00“), sonst null. */
   streichpreis: string | null;
@@ -20,37 +21,39 @@ export interface SchildOption {
   dauer: string | null;
   /** Hinweis auf optionale Kennzeichenschilder (nur wo möglich). */
   zusatz: string | null;
+  /** Preis eines Paars Kennzeichenschilder (kurz), wenn bei dieser Leistung wählbar, sonst null. */
+  schilder: string | null;
   /** Einstieg in den Auftrag mit vorausgewählter Leistung. */
   href: string;
 }
 
 /**
- * Schriftgröße auf dem Schild nach Wortlänge: Die schmale Archivo braucht etwa
- * 0,5 em je Großbuchstabe; der Text darf rund 42 % der Schildbreite füllen, damit
- * zwischen Wort, Haken und Schraubenpunkten Luft bleibt. Höchstens 7,4 cqw.
- */
-const schriftgroesse = (wort: string) => `${Math.min(7.4, 42 / (0.5 * wort.length)).toFixed(2)}cqw`;
-
-/**
- * Das Erkennungsstück der Startseite: Das große Kennzeichen im Stil des Logos zeigt
- * die gewählte Leistung. Darunter die sechs Leistungen als Auswahl (Pfeiltasten wie
- * bei Optionsfeldern), Festpreis, Bearbeitungszeit und der direkte Start.
+ * Bestellkarte im Kopf der Startseite (Neugestaltung Dezember 2026): sechs Leistungen
+ * als Auswahlzeilen mit Festpreis (Pfeiltasten wie bei Optionsfeldern), darunter der
+ * Hinweis auf optionale Kennzeichenschilder, der direkte Start und was im Preis steckt.
+ *
+ * Die Kennzeichenschilder sind hier bewusst nur ein Hinweis und kein Häkchen: Der
+ * Auftragsassistent übernimmt nur ?leistung=… aus der Adresse, die Schilder wählt man
+ * dort im nächsten Schritt.
  *
  * Ohne JavaScript steht die erste Leistung fest da und der Start-Link funktioniert.
- * Das Schild selbst ist Dekoration (aria-hidden) – Name und Preis stehen als Text daneben.
  */
 export default function SchildAuswahl({
   options,
   title,
+  ueberschrift,
+  untertitel,
   alle,
 }: {
   options: SchildOption[];
   /** Name der Auswahl für Screenreader. */
   title: string;
+  /** Sichtbarer Titel der Karte (keine Überschrift im Sinne der Gliederung). */
+  ueberschrift: string;
+  untertitel: string;
   alle: { label: string; href: string };
 }) {
   const [slug, setSlug] = useState(options[0].slug);
-  const [gewechselt, setGewechselt] = useState(false);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
   const index = Math.max(
     0,
@@ -63,7 +66,6 @@ export default function SchildAuswahl({
     if (!neu) return;
     if (neu.slug !== slug) {
       setSlug(neu.slug);
-      setGewechselt(true);
       track("service_selected", { position: "hero_schild", service: neu.slug });
     }
     if (fokus) tabs.current[i]?.focus();
@@ -81,31 +83,12 @@ export default function SchildAuswahl({
     waehle(ziel, true);
   };
 
-  const animiert = gewechselt ? "schild-wechsel" : "";
-
   return (
-    <div className="buehne">
-      <div className="schild-huelle">
-        <div className="schild" aria-hidden>
-          <div className="schild-band">D</div>
-          <div className="schild-feld">
-            <span key={`t-${o.slug}`} className={`schild-text ${animiert}`} style={{ fontSize: schriftgroesse(o.label) }}>
-              {o.label}
-            </span>
-            <svg key={`h-${o.slug}`} className={`schild-haken ${animiert}`} viewBox="0 0 160 140" fill="none">
-              <path
-                d="M18 78l44 46 82-104"
-                stroke="#0058f8"
-                strokeWidth="26"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </div>
-        </div>
-      </div>
+    <div className="sp-karte">
+      <p className="sp-karte-titel">{ueberschrift}</p>
+      <p className="mt-1 text-[0.9375rem] text-ink-500">{untertitel}</p>
 
-      <div className="schild-tabs" role="radiogroup" aria-label={title}>
+      <div className="sp-wahl" role="radiogroup" aria-label={title}>
         {options.map((x, i) => {
           const an = x.slug === o.slug;
           return (
@@ -118,12 +101,13 @@ export default function SchildAuswahl({
               role="radio"
               aria-checked={an}
               tabIndex={an ? 0 : -1}
-              className="schild-tab"
+              className="sp-wahl-zeile"
               onClick={() => waehle(i)}
               onKeyDown={onKey}
             >
-              {x.label}
-              <span className="schild-tab-preis">
+              <span className="sp-wahl-punkt" aria-hidden />
+              <span className="sp-wahl-name">{x.label}</span>
+              <span className="sp-wahl-preis">
                 <Streichpreis betrag={x.streichpreis} />
                 {x.preis}
               </span>
@@ -132,40 +116,49 @@ export default function SchildAuswahl({
         })}
       </div>
 
-      <div className="mt-5 grid gap-x-6 gap-y-2 sm:mt-6 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-center" aria-live="polite">
-        <p className="font-display text-[2.375rem] font-bold leading-none tracking-[-0.02em] tabular-nums [font-variation-settings:'wdth'_108] sm:text-[2.875rem]">
-          <span className="sr-only">{o.label}: Festpreis </span>
-          <Streichpreis betrag={o.streichpreis} className="text-[0.55em] tracking-normal" />
-          {o.preis}
-        </p>
-        <p className="text-[0.9375rem] leading-snug text-ink-600">
-          {o.enthalten}
-          {o.dauer && (
-            <>
-              <br />
-              Bearbeitung {o.dauer}.
-            </>
+      <div aria-live="polite">
+        <p className="sp-zusatz" data-moeglich={o.schilder ? "true" : "false"}>
+          <span className="sp-zusatz-symbol" aria-hidden>
+            <Plus className="h-3 w-3" strokeWidth={3} />
+          </span>
+          <span className="flex-1">
+            <span className="font-semibold">Kennzeichenschilder</span>{" "}
+            {o.schilder ? (
+              <span className="text-ink-500">(optional, im Auftrag wählbar)</span>
+            ) : (
+              <span>– bei {o.label} nicht wählbar</span>
+            )}
+          </span>
+          {o.schilder && (
+            <span className="whitespace-nowrap font-bold tabular-nums">
+              <span className="sr-only">zuzüglich </span>
+              <span aria-hidden>+ </span>
+              {o.schilder}
+              <span className="sr-only"> pro Paar</span>
+            </span>
           )}
         </p>
+
+        <TrackedLink
+          href={o.href}
+          event="cta_click"
+          props={{ position: "hero_schild", service: o.slug }}
+          className="btn btn-primary btn-lg btn-block sp-start mt-4 min-h-[3.375rem] px-4 text-[1rem] sm:px-7 sm:text-[1.0625rem]"
+        >
+          {o.label} jetzt starten
+          <ArrowRight className="h-5 w-5" aria-hidden />
+        </TrackedLink>
+
+        <p className="mt-3 text-[0.8125rem] leading-snug text-ink-500">
+          {o.enthalten}
+          {o.dauer && <> · Bearbeitung {o.dauer}.</>}{" "}
+          <Link href={alle.href} className="link whitespace-nowrap py-1">
+            {alle.label}
+          </Link>
+        </p>
       </div>
 
-      <AktionHinweis slug={o.slug} className="mt-4" />
-
-      <TrackedLink
-        href={o.href}
-        event="cta_click"
-        props={{ position: "hero_schild", service: o.slug }}
-        className="btn btn-primary btn-lg btn-block mt-5 min-h-[3.625rem] text-[1.09375rem]"
-      >
-        {o.label} jetzt starten
-      </TrackedLink>
-
-      <div className="mt-3.5 flex flex-col gap-x-6 gap-y-1 text-[0.875rem] leading-snug text-ink-600 sm:flex-row sm:items-baseline sm:justify-between">
-        <p className="min-h-[1.2em]">{o.zusatz}</p>
-        <Link href={alle.href} className="link inline-flex min-h-11 shrink-0 items-center self-start sm:min-h-0">
-          {alle.label}
-        </Link>
-      </div>
+      <AktionHinweis slug={o.slug} kompakt className="mt-3" />
     </div>
   );
 }

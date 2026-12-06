@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChevronDown, Menu, X } from "lucide-react";
+import { ArrowRight, ChevronDown, Menu, X } from "lucide-react";
 import { site, whatsAppLink } from "@/lib/site";
 import { track } from "@/lib/analytics";
 import WhatsAppIcon from "./WhatsAppIcon";
@@ -191,17 +191,16 @@ export default function HeaderNav({ services }: { services: HeaderService[] }) {
             aria-label="Per WhatsApp schreiben"
             className="flex h-11 min-w-11 items-center justify-center gap-2 text-[15.5px] font-medium text-navy decoration-2 underline-offset-[7px] hover:underline"
           >
-            <WhatsAppIcon className="h-[26px] w-[26px] min-[1180px]:h-[22px] min-[1180px]:w-[22px]" color="brand" />
-            <span aria-hidden className="hidden min-[1360px]:inline">WhatsApp</span>
+            <WhatsAppIcon className="h-[26px] w-[26px] min-[1180px]:h-7 min-[1180px]:w-7" color="brand" />
           </a>
           <Link
             href="/auftrag"
             onClick={() => track("cta_click", { position: "header" })}
             aria-label="Jetzt Zulassung starten"
-            className="btn btn-primary btn-sm hidden whitespace-nowrap md:inline-flex"
+            className="btn btn-primary btn-sm group hidden whitespace-nowrap md:inline-flex xl:min-h-12 xl:px-5"
           >
-            <span aria-hidden className="xl:hidden">Zulassung starten</span>
-            <span aria-hidden className="hidden xl:inline">Jetzt Zulassung starten</span>
+            <span aria-hidden>Zulassung starten</span>
+            <ArrowRight className="h-[1.125rem] w-[1.125rem] transition-transform group-hover:translate-x-0.5" aria-hidden />
           </Link>
           <button
             ref={menuButton}

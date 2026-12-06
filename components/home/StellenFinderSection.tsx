@@ -23,7 +23,7 @@ export const finderStadtSeiten = cities.filter(cityIndexable).map((c) => c.slug)
  */
 export default function StellenFinderSection() {
   return (
-    <section id="zulassungsstelle-finden" className="scroll-mt-24 border-b border-line bg-canvas py-12 lg:py-16" aria-labelledby="finder-title">
+    <section id="zulassungsstelle-finden" className="scroll-mt-24 border-b border-[var(--sp-linie)] bg-[var(--color-flaeche)] py-12 lg:py-16" aria-labelledby="finder-title">
       <div className="container-page grid gap-x-14 gap-y-9 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:items-start">
         <div>
           <SectionHeading id="finder-title" title={finder.title}>

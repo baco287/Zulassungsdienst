@@ -47,6 +47,8 @@ export const hero = {
   /** Die Preistafel im Kopf: sechs Leistungen mit Festpreis und direktem Einstieg. */
   auswahl: {
     title: "Ihre Zulassung – jetzt online beauftragen",
+    /** Zeile unter dem Titel der Bestellkarte im Kopf */
+    untertitel: "Leistung auswählen und bequem starten.",
     cta: "Jetzt starten",
     fussnote: `${
       alleMitGebuehren
@@ -118,6 +120,35 @@ export const ablauf = {
     },
   ],
   mehr: { label: "Ablauf im Detail", href: "/ablauf/" },
+} as const;
+
+/* ───────────────────────── Warum wir ───────────────────────── */
+
+/**
+ * Drei Gründe als Karten (Neugestaltung Dezember 2026). Nur Aussagen, die an
+ * anderer Stelle belegt sind: Ablauf mit Vollmacht, verschlüsselte Übertragung und
+ * persönliche Prüfung (Datensicherheit), Festpreis vor dem Start (Preise),
+ * Kontaktwege und Servicezeiten (lib/site.ts). Keine Zahlen, Siegel oder Tempo-Zusagen.
+ */
+export const warum = {
+  title: "Warum die KFZ-Zulassungsprofis?",
+  gruende: [
+    {
+      key: "einfach",
+      title: "Einfach & bequem",
+      text: "Online beauftragen, Unterlagen hochladen – den Weg zur Behörde übernehmen wir mit Ihrer Vollmacht.",
+    },
+    {
+      key: "sicher",
+      title: "Sicher & transparent",
+      text: "Verschlüsselte Übertragung, persönliche Prüfung Ihrer Unterlagen und ein Festpreis, der vor dem Start feststeht.",
+    },
+    {
+      key: "persoenlich",
+      title: "Persönlich & erreichbar",
+      text: "Ein Team, das Ihre Fragen per WhatsApp, E-Mail und Telefon beantwortet – innerhalb unserer Servicezeiten.",
+    },
+  ],
 } as const;
 
 /* ───────────────────────── Ohne eID ───────────────────────── */

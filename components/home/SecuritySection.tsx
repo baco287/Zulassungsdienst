@@ -5,7 +5,7 @@ import { sicherheit } from "@/lib/homepage";
 /** Kompakte Sicherheitssektion – ohne erfundene Siegel oder Zertifikate. */
 export default function SecuritySection() {
   return (
-    <section id="sicherheit" className="border-y border-line bg-canvas py-14 sm:py-20" aria-labelledby="sicherheit-title">
+    <section id="sicherheit" className="border-y border-[var(--sp-linie)] bg-[var(--color-flaeche)] py-14 sm:py-20" aria-labelledby="sicherheit-title">
       <div className="container-page grid gap-x-16 gap-y-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <div>
           <h2 id="sicherheit-title" className="h-abschnitt text-navy">

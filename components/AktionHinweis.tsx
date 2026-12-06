@@ -73,20 +73,23 @@ export function AktionsLeiste() {
 export function AktionHinweis({
   slug,
   flaeche = "grau",
+  kompakt = false,
   className = "",
 }: {
   slug: string;
   /** Fläche des Kastens: „grau“ auf Weiß, „weiss“ auf grauer Fläche */
   flaeche?: "grau" | "weiss";
+  /** Kleinere Schrift und weniger Innenabstand (Bestellkarte im Kopf der Startseite); Text unverändert */
+  kompakt?: boolean;
   className?: string;
 }) {
   const tage = useAktionsTage();
   if (!AKTION || !AKTION_TEXT || !AKTION.leistungen.includes(slug) || tage === -1) return null;
   return (
     <p
-      className={`rounded-control px-3.5 py-2.5 text-[0.9375rem] leading-snug text-ink-700 ${
-        flaeche === "weiss" ? "border border-line bg-white" : "bg-canvas"
-      } ${className}`}
+      className={`rounded-control leading-snug text-ink-700 ${
+        kompakt ? "px-3 py-2 text-[0.8125rem]" : "px-3.5 py-2.5 text-[0.9375rem]"
+      } ${flaeche === "weiss" ? "border border-line bg-white" : "bg-canvas"} ${className}`}
     >
       <strong className="font-semibold text-brand-700">
         {AKTION_TEXT.titel} – nur bis {aktionBisText}

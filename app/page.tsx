@@ -4,6 +4,7 @@ import TrustBar from "@/components/home/TrustBar";
 import KennzeichenTeaser from "@/components/home/KennzeichenTeaser";
 import StellenFinderSection from "@/components/home/StellenFinderSection";
 import ProcessSection from "@/components/home/ProcessSection";
+import WarumSection from "@/components/home/WarumSection";
 import EidSection from "@/components/home/EidSection";
 import PricingSection from "@/components/home/PricingSection";
 import SecuritySection from "@/components/home/SecuritySection";
@@ -35,7 +36,7 @@ export const metadata: Metadata = {
  *
  * Reihenfolge = Entscheidungsweg: Nutzen und Kennzeichen-Auswahl → Vertrauen →
  * Zulassungsstellen-Finder („Geht das bei meiner Behörde?“) → Kennzeichenassistent
- * (unser Erkennungsmerkmal) → Ablauf → „ohne eID“ → Preistafel
+ * (unser Erkennungsmerkmal) → Ablauf → Warum wir → „ohne eID“ → Preistafel
  * und was im Preis steckt → Datensicherheit → Fragen → Abschluss.
  */
 export default function HomePage() {
@@ -46,6 +47,7 @@ export default function HomePage() {
       <StellenFinderSection />
       <KennzeichenTeaser />
       <ProcessSection />
+      <WarumSection />
       <EidSection />
       <PricingSection />
       <SecuritySection />
