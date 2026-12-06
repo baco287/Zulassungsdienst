@@ -865,9 +865,11 @@ export default function AuftragForm({ children }: { children?: ReactNode }) {
                       >
                         <span className="auswahl-punkt" aria-hidden />
                         <span className="min-w-0 flex-1">
-                          <span className="flex items-baseline justify-between gap-4">
+                          {/* Umbrechen statt abschneiden: Passt der Preis (mit Streichpreis) auf dem Handy
+                              nicht neben den Namen, rutscht er rechtsbündig in die nächste Zeile. */}
+                          <span className="flex flex-wrap items-baseline gap-x-4 gap-y-0.5">
                             <span className="text-[1.0625rem] font-semibold text-navy">{v.label}</span>
-                            <span className="shrink-0 text-[1.0625rem] font-semibold tabular-nums text-navy">
+                            <span className="ml-auto shrink-0 text-[1.0625rem] font-semibold tabular-nums text-navy">
                               <Streichpreis betrag={streichpreisText(s.slug)} />
                               {s.price.serviceFee !== null ? euro(s.price.serviceFee) : "auf Anfrage"}
                             </span>
@@ -907,9 +909,9 @@ export default function AuftragForm({ children }: { children?: ReactNode }) {
                           className="auswahl-zeile"
                         >
                           <span className="auswahl-punkt" aria-hidden />
-                          <span className="flex min-w-0 flex-1 items-baseline justify-between gap-4">
+                          <span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-4 gap-y-0.5">
                             <span className="text-[0.96875rem] font-semibold text-navy">{s.shortName ?? s.name}</span>
-                            <span className="shrink-0 text-[0.9375rem] text-ink-600">
+                            <span className="ml-auto shrink-0 text-[0.9375rem] text-ink-600">
                               {s.price.serviceFee !== null && s.slug === "wunschkennzeichen"
                                 ? `+ ${euro(s.price.serviceFee)}`
                                 : "auf Anfrage"}

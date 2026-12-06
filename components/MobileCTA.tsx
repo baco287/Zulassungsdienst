@@ -22,6 +22,8 @@ export default function MobileCTA() {
 
   // Auf Leistungsseiten die Leistung gleich mitgeben.
   const seitenLeistung = pathname.match(/^\/leistungen\/([^/]+)/)?.[1] ?? null;
+  // Gewerbekunden wollen ein Angebot, keinen Privatauftrag: Sprung zum Anfrageblock der Seite.
+  const gewerbe = pathname.startsWith("/gewerbe");
 
   return (
     <>
@@ -43,13 +45,23 @@ export default function MobileCTA() {
             <WhatsAppIcon className="h-5 w-5" />
             WhatsApp
           </a>
-          <Link
-            href={seitenLeistung ? `/auftrag/?leistung=${seitenLeistung}` : "/auftrag/"}
-            onClick={() => track("cta_click", { position: "mobile_leiste" })}
-            className="btn btn-primary btn-sm flex-1"
-          >
-            Auftrag starten
-          </Link>
+          {gewerbe ? (
+            <a
+              href="#gewerbe-anfrage"
+              onClick={() => track("cta_click", { position: "mobile_leiste_gewerbe" })}
+              className="btn btn-primary btn-sm flex-1"
+            >
+              Angebot anfordern
+            </a>
+          ) : (
+            <Link
+              href={seitenLeistung ? `/auftrag/?leistung=${seitenLeistung}` : "/auftrag/"}
+              onClick={() => track("cta_click", { position: "mobile_leiste" })}
+              className="btn btn-primary btn-sm flex-1"
+            >
+              Auftrag starten
+            </Link>
+          )}
         </div>
       </nav>
     </>

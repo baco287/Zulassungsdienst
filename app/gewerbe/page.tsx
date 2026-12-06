@@ -123,6 +123,9 @@ export default function GewerbePage() {
                   </li>
                 ))}
               </ul>
+              <a href="#gewerbe-anfrage" className="btn btn-primary btn-lg mt-8">
+                Angebot anfordern
+              </a>
             </div>
             <Reveal>
               <div className="relative overflow-hidden rounded-3xl border border-ink-200">

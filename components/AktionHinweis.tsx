@@ -37,6 +37,19 @@ function tageText(tage: number): string {
   return `noch ${tage} Tage`;
 }
 
+/**
+ * Restzeit hinter dem Stichtag. Vor dem ersten Rendern im Browser steht ein unsichtbarer
+ * Platzhalter gleicher Länge da: So rutscht nichts nach unten, wenn der Countdown erscheint
+ * (sonst verschiebt die Leiste über der Kopfzeile die ganze Seite, Layout-Verschiebung/CLS).
+ */
+function Restzeit({ tage }: { tage: number | null }) {
+  return (
+    <span className={`whitespace-nowrap ${tage === null ? "invisible" : ""}`}>
+      , {tage === null ? "noch 00 Tage" : tageText(tage)}
+    </span>
+  );
+}
+
 /** Glatte Beträge ohne „,00“ */
 const kurz = (text: string) => text.replace(/,00(?=\s*€)/, "");
 
@@ -47,16 +60,16 @@ export function AktionsLeiste() {
   return (
     <aside aria-label={AKTION_TEXT.titel} className="no-print bg-brand-600 text-white">
       <div className="container-page py-2 text-center text-[0.875rem] leading-snug sm:text-[0.9375rem]">
-        <p className="[&_.streichpreis]:text-white/80 [&_.streichpreis]:decoration-white">
+        <p className="[&_.streichpreis]:text-white [&_.streichpreis]:decoration-white">
           <strong className="font-semibold">{AKTION_TEXT.titel}:</strong> Zulassung{" "}
           <Streichpreis betrag={streichpreisText(AKTION.leistungen[0], true)} />
           <strong className="font-semibold">{kurz(P.zulassung)}</strong> – nur bis {aktionBisText}
-          {tage !== null && <span className="whitespace-nowrap">, {tageText(tage)}</span>}.{" "}
+          <Restzeit tage={tage} />.{" "}
           <TrackedLink
             href="/auftrag/"
             event="cta_click"
             props={{ position: "aktionsleiste" }}
-            className="ml-1 whitespace-nowrap py-1 font-semibold underline decoration-2 underline-offset-[0.2em] hover:decoration-white/60"
+            className="ml-1 inline-block whitespace-nowrap py-0.5 font-semibold underline decoration-2 underline-offset-[0.2em] hover:decoration-[3px]"
           >
             Jetzt sichern
           </TrackedLink>
@@ -93,7 +106,7 @@ export function AktionHinweis({
     >
       <strong className="font-semibold text-brand-700">
         {AKTION_TEXT.titel} – nur bis {aktionBisText}
-        {tage !== null && <span className="whitespace-nowrap">, {tageText(tage)}</span>}.
+        <Restzeit tage={tage} />.
       </strong>{" "}
       {AKTION_TEXT.grund} {AKTION_TEXT.danach}
     </p>

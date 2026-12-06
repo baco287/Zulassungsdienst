@@ -126,7 +126,7 @@ export default function ChatMockup() {
                 <p>{msg.text}</p>
                 <p
                   className={`mt-1 flex items-center justify-end gap-1 text-[10px] ${
-                    own ? "text-white/80" : "text-ink-500"
+                    own ? "text-white" : "text-ink-500"
                   }`}
                 >
                   {msg.time}

@@ -292,7 +292,11 @@ export default async function ServiceDetailPage({
                   </dd>
                 </div>
                 {p.inclusive ? (
-                  <ul className="space-y-1.5 rounded-xl bg-brand-50 p-3 text-ink-700">
+                  <div>
+                    {/* Im <dl> nur dt/dd-Gruppen erlaubt: die Liste der Inklusivleistungen als Beschreibung */}
+                    <dt className="sr-only">Im Preis enthalten</dt>
+                    <dd>
+                    <ul className="space-y-1.5 rounded-xl bg-brand-50 p-3 text-ink-700">
                     {(() => {
                       // Zeilen aus config/preise.json – nur, was für diese Leistung wirklich gilt.
                       const cfg = leistungsPreis(service.slug);
@@ -316,6 +320,8 @@ export default async function ServiceDetailPage({
                       ));
                     })()}
                   </ul>
+                    </dd>
+                  </div>
                 ) : (
                   <>
                     {p.officialFeeRange && (

@@ -80,9 +80,10 @@ export default function Footer() {
 
   return (
     <footer className="bg-navy text-white/80">
-      <div className="container-page grid gap-x-8 gap-y-10 py-12 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1fr] lg:py-16">
+      {/* Auf dem Handy zwei Linkspalten nebeneinander statt drei Bildschirme Linkliste */}
+      <div className="container-page grid grid-cols-2 gap-x-5 gap-y-10 py-12 sm:gap-x-8 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1fr] lg:py-16">
         {/* Marke und Kontakt */}
-        <div className="sm:col-span-2 lg:col-span-1 lg:pr-6">
+        <div className="col-span-2 lg:col-span-1 lg:pr-6">
           <Logo tone="dark" />
           <p className="mt-5 max-w-xs text-[0.9375rem] leading-relaxed">
             Kfz-Zulassung ohne eID-PIN und ohne Behördentermin – bundesweit, persönlich geprüft.

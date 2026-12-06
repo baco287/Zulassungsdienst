@@ -67,7 +67,7 @@ export default function WunschkennzeichenGeneratorPage() {
         <div className="container-page flex flex-col pb-10 pt-6 sm:pb-14 sm:pt-9">
           <Breadcrumbs items={[{ name: "Kennzeichen", href: "/kennzeichen/" }, { name: "Wunschkennzeichen-Generator" }]} />
           <div className="mt-5 max-w-[52rem]">
-            <h1 id="kza-titel" className="h-seite text-navy">
+            <h1 id="kza-titel" className="h-seite text-navy max-sm:text-[1.75rem]">
               {SEITE.h1}
             </h1>
             <p className="mt-4 max-w-[38em] text-[1.125rem] leading-normal text-ink-600 sm:text-[1.21875rem]">{SEITE.lead}</p>
@@ -157,7 +157,7 @@ export default function WunschkennzeichenGeneratorPage() {
                   <p className="max-w-[44em] text-[0.96875rem] leading-relaxed text-ink-700">{r.text}</p>
                   <p className="mt-1.5 text-[0.875rem] text-ink-600">
                     {r.geltung} ·{" "}
-                    <a href={r.quelle} target="_blank" rel="noopener noreferrer" className="underline">
+                    <a href={r.quelle} target="_blank" rel="noopener noreferrer" className="py-1 underline hover:decoration-2">
                       Quelle
                     </a>
                   </p>
@@ -211,7 +211,7 @@ export default function WunschkennzeichenGeneratorPage() {
               <h3 className="text-[1.1875rem] font-semibold text-navy">Kosten und Fristen</h3>
               <p className="mt-3 max-w-[44em] text-[0.96875rem] leading-relaxed text-ink-700">
                 Die amtliche Gebühr für Reservierung und Zuteilung beträgt bundesweit {euro(officialFees.customPlate[0])} (
-                <a href={REGELN.reservierung.gebuehrQuelle} target="_blank" rel="noopener noreferrer" className="underline">
+                <a href={REGELN.reservierung.gebuehrQuelle} target="_blank" rel="noopener noreferrer" className="py-1 underline hover:decoration-2">
                   Gebührenordnung
                 </a>
                 ). Wie lange eine Reservierung gilt, legt jede Behörde selbst fest:

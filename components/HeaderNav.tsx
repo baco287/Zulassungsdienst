@@ -45,6 +45,13 @@ const mobileExtra = [
 const telHref = `tel:${site.contact.phone.replace(/\s/g, "")}`;
 const waHref = whatsAppLink("Hallo KFZ-Zulassungsprofis, ich habe eine Frage zur Kfz-Zulassung.");
 
+/** Aktiv nur auf der Seite selbst und ihren Unterseiten: „/kfz-zulassung“ darf nicht auf
+ *  „/kfz-zulassung-ohne-eid/“ leuchten. */
+const istAktiv = (pathname: string, href: string) => {
+  const pfad = pathname.replace(/\/+$/, "");
+  return pfad === href || pfad.startsWith(`${href}/`);
+};
+
 /* Navigation als schlichter Text: aktive Seite und Hover bekommen eine Unterstreichung. */
 const navLink = (active: boolean) =>
   `flex min-h-11 items-center whitespace-nowrap px-1.5 text-[15px] font-medium text-navy decoration-2 underline-offset-[7px] hover:underline xl:px-2.5 xl:text-[15.5px] ${
@@ -167,7 +174,7 @@ export default function HeaderNav({ services }: { services: HeaderService[] }) {
           </div>
 
           {nav.map((item) => {
-            const active = pathname.startsWith(item.href);
+            const active = istAktiv(pathname, item.href);
             return (
               <Link
                 key={item.href}
@@ -249,7 +256,7 @@ export default function HeaderNav({ services }: { services: HeaderService[] }) {
                   <Link
                     href={item.href}
                     onClick={() => setMobileOpen(false)}
-                    aria-current={pathname.startsWith(item.href) ? "page" : undefined}
+                    aria-current={istAktiv(pathname, item.href) ? "page" : undefined}
                     className="flex min-h-11 items-center text-base font-medium text-navy decoration-2 underline-offset-4 aria-[current=page]:underline"
                   >
                     {item.label}

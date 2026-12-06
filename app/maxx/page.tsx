@@ -210,17 +210,15 @@ export default function MaxxPage() {
 
           <ol className="mt-14 grid gap-6 sm:grid-cols-3">
             {steps.map((step, i) => (
-              <Reveal key={step.title} delay={i * 0.07} className="h-full">
-                <li className="relative flex h-full flex-col items-center rounded-3xl border-2 border-ink-200 bg-white px-6 pb-7 pt-10 text-center">
-                  <span className="absolute -top-5 flex h-10 w-10 items-center justify-center rounded-full border-4 border-white bg-brand-600 font-display text-base font-bold text-white">
-                    {i + 1}
-                  </span>
-                  <Maxx pose={step.pose} className="h-20 w-auto" />
-                  <h3 className="mt-4 font-display text-xl font-bold text-ink-900">
-                    {step.title}
-                  </h3>
-                  <p className="mt-2 text-ink-600">{step.text}</p>
-                </li>
+              <Reveal key={step.title} delay={i * 0.07} as="li" className="relative flex h-full flex-col items-center rounded-3xl border-2 border-ink-200 bg-white px-6 pb-7 pt-10 text-center">
+                <span className="absolute -top-5 flex h-10 w-10 items-center justify-center rounded-full border-4 border-white bg-brand-600 font-display text-base font-bold text-white">
+                  {i + 1}
+                </span>
+                <Maxx pose={step.pose} className="h-20 w-auto" />
+                <h3 className="mt-4 font-display text-xl font-bold text-ink-900">
+                  {step.title}
+                </h3>
+                <p className="mt-2 text-ink-600">{step.text}</p>
               </Reveal>
             ))}
           </ol>

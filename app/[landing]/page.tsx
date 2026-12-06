@@ -241,7 +241,7 @@ export default async function LandingPageView({ params }: { params: Promise<{ la
                     <Info className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" aria-hidden />
                     <span>
                       Für den Start genügen Handyfotos.{" "}
-                      <Link href="/vorlagen/checkliste-zulassung/" className="font-semibold text-brand-700 underline">
+                      <Link href="/vorlagen/checkliste-zulassung/" className="py-1 font-semibold text-brand-700 underline hover:decoration-2">
                         Checkliste zum Ausdrucken
                       </Link>
                     </span>

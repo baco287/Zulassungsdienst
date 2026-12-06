@@ -176,7 +176,7 @@ export default function WhatsAppZulassungPage() {
                 <p className="max-w-[12rem] text-sm leading-snug text-ink-600">
                   <Link
                     href="/maxx/"
-                    className="font-display font-bold text-ink-900 underline underline-offset-2 hover:text-brand-800"
+                    className="inline-block py-1 font-display font-bold text-ink-900 underline underline-offset-2 hover:text-brand-800 hover:decoration-2"
                   >
                     Maxx
                   </Link>{" "}
@@ -201,13 +201,11 @@ export default function WhatsAppZulassungPage() {
 
           <ul className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {benefits.map((b, i) => (
-              <Reveal key={b.title} delay={Math.min((i % 3) * 0.05, 0.2)} className="h-full">
-                <li className="flex h-full flex-col border-t-2 border-navy pt-4 pb-2">
-                  <h3 className="mt-4 font-display text-lg font-bold text-ink-900">
-                    {b.title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-ink-600">{b.text}</p>
-                </li>
+              <Reveal key={b.title} delay={Math.min((i % 3) * 0.05, 0.2)} as="li" className="flex h-full flex-col border-t-2 border-navy pt-4 pb-2">
+                <h3 className="mt-4 font-display text-lg font-bold text-ink-900">
+                  {b.title}
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-ink-600">{b.text}</p>
               </Reveal>
             ))}
           </ul>
@@ -222,20 +220,18 @@ export default function WhatsAppZulassungPage() {
           </h2>
           <ol className="mt-10 space-y-4">
             {whatsappSteps.map((step, i) => (
-              <Reveal key={step.title} delay={Math.min(i * 0.05, 0.2)}>
-                <li className="flex gap-5 rounded-2xl border border-ink-200 bg-white p-6">
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center font-display text-lg font-bold text-brand-600">
-                    {i + 1}
-                  </span>
-                  <div>
-                    <h3 className="font-display text-lg font-bold text-ink-900">
-                      {step.title}
-                    </h3>
-                    <p className="mt-1.5 text-sm leading-relaxed text-ink-600">
-                      {step.text}
-                    </p>
-                  </div>
-                </li>
+              <Reveal key={step.title} delay={Math.min(i * 0.05, 0.2)} as="li" className="flex gap-5 rounded-2xl border border-ink-200 bg-white p-6">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center font-display text-lg font-bold text-brand-600">
+                  {i + 1}
+                </span>
+                <div>
+                  <h3 className="font-display text-lg font-bold text-ink-900">
+                    {step.title}
+                  </h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-ink-600">
+                    {step.text}
+                  </p>
+                </div>
               </Reveal>
             ))}
           </ol>
@@ -299,7 +295,7 @@ export default function WhatsAppZulassungPage() {
         <Reveal className="container-page *:max-w-3xl">
           <Maxx
             pose="phone"
-            className="mx-auto h-24 w-auto"
+            className="h-24 w-auto"
             label="Maxx hält ein Smartphone bereit"
           />
           <h2 className="mt-6 font-display text-3xl font-bold text-white sm:text-4xl">
@@ -309,7 +305,7 @@ export default function WhatsAppZulassungPage() {
             Schreiben Sie uns, worum es geht. Wir sagen Ihnen genau, was wir
             brauchen, und kümmern uns um den Behördengang.
           </p>
-          <div className="mt-8 flex justify-center">
+          <div className="mt-8 flex">
             <a
               href={chatCta}
               target="_blank"
@@ -320,7 +316,7 @@ export default function WhatsAppZulassungPage() {
               Chat starten
             </a>
           </div>
-          <p className="mt-10 max-w-xl text-xs leading-relaxed text-ink-500">
+          <p className="mt-10 max-w-xl text-xs leading-relaxed text-white/75">
             WhatsApp ist eine Marke der Meta Platforms, Inc. {site.name} steht in
             keiner Verbindung zu Meta und nutzt den Messenger ausschließlich als
             Kommunikationsweg.
