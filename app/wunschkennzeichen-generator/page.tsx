@@ -157,7 +157,7 @@ export default function WunschkennzeichenGeneratorPage() {
                   <p className="max-w-[44em] text-[0.96875rem] leading-relaxed text-ink-700">{r.text}</p>
                   <p className="mt-1.5 text-[0.875rem] text-ink-600">
                     {r.geltung} ·{" "}
-                    <a href={r.quelle} target="_blank" rel="noopener noreferrer" className="py-1 underline hover:decoration-2">
+                    <a href={r.quelle} target="_blank" rel="noopener noreferrer" className="py-1.5 underline hover:decoration-2">
                       Quelle
                     </a>
                   </p>
@@ -211,7 +211,7 @@ export default function WunschkennzeichenGeneratorPage() {
               <h3 className="text-[1.1875rem] font-semibold text-navy">Kosten und Fristen</h3>
               <p className="mt-3 max-w-[44em] text-[0.96875rem] leading-relaxed text-ink-700">
                 Die amtliche Gebühr für Reservierung und Zuteilung beträgt bundesweit {euro(officialFees.customPlate[0])} (
-                <a href={REGELN.reservierung.gebuehrQuelle} target="_blank" rel="noopener noreferrer" className="py-1 underline hover:decoration-2">
+                <a href={REGELN.reservierung.gebuehrQuelle} target="_blank" rel="noopener noreferrer" className="py-1.5 underline hover:decoration-2">
                   Gebührenordnung
                 </a>
                 ). Wie lange eine Reservierung gilt, legt jede Behörde selbst fest:
@@ -231,8 +231,8 @@ export default function WunschkennzeichenGeneratorPage() {
                 <tbody>
                   {reservierungsDauer.map((d) => (
                     <tr key={d.behoerde} className="border-b border-line">
-                      <th scope="row" className="py-2 pr-4 font-normal text-ink-700">
-                        <a href={d.quelle} target="_blank" rel="noopener noreferrer" className="underline decoration-ink-300 underline-offset-4 hover:decoration-navy">
+                      <th scope="row" className="py-1 pr-4 font-normal text-ink-700">
+                        <a href={d.quelle} target="_blank" rel="noopener noreferrer" className="inline-block py-1 underline decoration-ink-300 underline-offset-4 hover:decoration-navy">
                           {d.behoerde}
                         </a>
                       </th>

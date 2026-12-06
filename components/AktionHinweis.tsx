@@ -69,7 +69,7 @@ export function AktionsLeiste() {
             href="/auftrag/"
             event="cta_click"
             props={{ position: "aktionsleiste" }}
-            className="ml-1 inline-block whitespace-nowrap py-0.5 font-semibold underline decoration-2 underline-offset-[0.2em] hover:decoration-[3px]"
+            className="ml-1 inline-block whitespace-nowrap py-1 font-semibold underline decoration-2 underline-offset-[0.2em] hover:decoration-[3px]"
           >
             Jetzt sichern
           </TrackedLink>
