@@ -138,7 +138,7 @@ export default function PriceCalculator() {
               <Link
                 href={`/auftrag/?leistung=${leistung}`}
                 onClick={() => track("cta_click", { position: "preisrechner", service: leistung })}
-                className="mt-5 flex items-center justify-center gap-2 rounded-control bg-brand-600 px-5 py-3.5 font-display font-semibold text-white transition-colors duration-200 hover:bg-brand-700"
+                className="btn-band mt-5 flex items-center justify-center gap-2 rounded-control bg-brand-600 px-5 py-3.5 font-display font-semibold text-white transition-colors duration-200 hover:bg-brand-700"
               >
                 {labels[leistung]} beauftragen
               </Link>

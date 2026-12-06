@@ -1,6 +1,6 @@
 import type { QA, ContentSection } from "./serviceContent";
 import { addRanges, euroRange, officialFees, P, plateCosts, wunschkennzeichenHinweis } from "./pricing";
-import { BETRIEB, KENNZEICHEN_HINWEIS, ZEIT } from "@/lib/betrieb";
+import { ABMELDUNG_GLEICH, BETRIEB, KENNZEICHEN_HINWEIS, ZEIT } from "@/lib/betrieb";
 import { isOfficial } from "./indexGate";
 import { PREIS_VORAB, STRIPE_ENABLED } from "./payment";
 import {
@@ -638,7 +638,7 @@ export const guides: Guide[] = [
       {
         heading: "Option 3: Zulassungsdienst – der Weg, der immer funktioniert",
         paragraphs: [
-          `Ein Zulassungsdienst braucht weder Ihren Termin noch Ihre eID: Sie fotografieren die Unterlagen, erteilen eine digitale Vollmacht, und der Dienst führt den Vorgang bei der Behörde durch – über eigene Zugänge, unabhängig von der öffentlichen Terminvergabe. Bei KFZ-Zulassungsprofis startet Ihr Vorgang sofort nach Auftragseingang; die Zulassung ist in der Regel in ${ZEIT.zulassungDativ} erledigt, Abmeldungen meist ${ZEIT.abmeldung}.`,
+          `Ein Zulassungsdienst braucht weder Ihren Termin noch Ihre eID: Sie fotografieren die Unterlagen, erteilen eine digitale Vollmacht, und der Dienst führt den Vorgang bei der Behörde durch – über eigene Zugänge, unabhängig von der öffentlichen Terminvergabe. Bei KFZ-Zulassungsprofis startet Ihr Vorgang sofort nach Auftragseingang; ${ABMELDUNG_GLEICH ? `Zulassungen und Abmeldungen sind in der Regel ${ZEIT.abmeldung} erledigt` : `die Zulassung ist in der Regel in ${ZEIT.zulassungDativ} erledigt, Abmeldungen meist ${ZEIT.abmeldung}`}.`,
           `Das kostet mit ${P.zulassung} zzgl. ggf. ${P.kennzeichen} für Kennzeichen mehr als der Schalter – dafür entfallen Terminsuche, Anfahrt und Wartezeit vollständig. Gerade wenn das neue Auto schon bezahlt vor der Tür steht, ist das oft der Unterschied zwischen „fährt diese Woche“ und „steht noch einen Monat“.`,
         ],
       },

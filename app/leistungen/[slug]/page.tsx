@@ -98,7 +98,7 @@ export default async function ServiceDetailPage({
                 href={eintrag.ctaHref}
                 event="cta_click"
                 props={{ position: "leistung_hero", service: service.slug }}
-                className="inline-flex min-h-[52px] shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-control bg-brand-600 px-7 font-display text-lg font-bold text-white transition-colors duration-150 hover:bg-brand-700"
+                className="btn-band inline-flex min-h-[52px] shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-control bg-brand-600 px-7 font-display text-lg font-bold text-white transition-colors duration-150 hover:bg-brand-700"
               >
                 Auftrag starten
               </TrackedLink>
@@ -193,7 +193,7 @@ export default async function ServiceDetailPage({
                   <p className="leading-relaxed text-ink-700">{content.ctaLink.text}</p>
                   <Link
                     href={content.ctaLink.href}
-                    className="mt-4 inline-flex items-center gap-2 rounded-control bg-brand-600 px-5 py-3 font-display font-semibold text-white transition-colors duration-200 hover:bg-brand-700"
+                    className="btn-band mt-4 inline-flex items-center gap-2 rounded-control bg-brand-600 px-5 py-3 font-display font-semibold text-white transition-colors duration-200 hover:bg-brand-700"
                   >
                     {content.ctaLink.label}
                   </Link>
@@ -354,7 +354,7 @@ export default async function ServiceDetailPage({
               <div className="mt-6 space-y-3">
                 <Link
                   href={`/auftrag/?leistung=${service.slug}`}
-                  className="flex w-full items-center justify-center gap-2 rounded-control bg-brand-600 px-5 py-3.5 font-display font-semibold text-white transition-colors duration-200 hover:bg-brand-700"
+                  className="btn-band flex w-full items-center justify-center gap-2 rounded-control bg-brand-600 px-5 py-3.5 font-display font-semibold text-white transition-colors duration-200 hover:bg-brand-700"
                 >
                   Auftrag starten
                 </Link>

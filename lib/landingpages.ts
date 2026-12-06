@@ -1,6 +1,6 @@
 import type { ContentSection, QA } from "./serviceContent";
 import { P, euroRange, officialFees } from "./pricing";
-import { ZEIT } from "@/lib/betrieb";
+import { ABMELDUNG_GLEICH, ZEIT } from "@/lib/betrieb";
 import { PREIS_VORAB, STRIPE_ENABLED } from "./payment";
 
 /**
@@ -927,7 +927,7 @@ export const landingPages: LandingPage[] = [
         },
         {
           title: "Versand",
-          text: `In der Regel ${ZEIT.zulassung} ab vollständigen Unterlagen zuzüglich Versand; Abmeldungen meist ${ZEIT.abmeldung}.`,
+          text: `In der Regel ${ZEIT.zulassung} ab vollständigen Unterlagen zuzüglich Versand; ${ABMELDUNG_GLEICH ? "Abmeldungen gehen genauso schnell, ganz ohne Versand" : `Abmeldungen meist ${ZEIT.abmeldung}`}.`,
         },
       ],
     },
@@ -1022,7 +1022,7 @@ export const landingPages: LandingPage[] = [
       {
         question: "Wie lange dauert es über KFZ-Zulassungsprofis?",
         answer:
-          `In der Regel ${ZEIT.zulassung} ab vollständigen Unterlagen zuzüglich Versand; Abmeldungen meist ${ZEIT.abmeldung}.`,
+          `In der Regel ${ZEIT.zulassung} ab vollständigen Unterlagen zuzüglich Versand; ${ABMELDUNG_GLEICH ? "Abmeldungen gehen genauso schnell, ganz ohne Versand" : `Abmeldungen meist ${ZEIT.abmeldung}`}.`,
       },
     ],
     relatedServices: ["neuzulassung", "privatkunden", "gewerbekunden", "abmeldung"],

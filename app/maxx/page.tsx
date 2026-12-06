@@ -155,7 +155,7 @@ export default function MaxxPage() {
                 </a>
                 <Link
                   href="/auftrag"
-                  className="flex items-center justify-center gap-2 rounded-control bg-brand-600 px-7 py-4 font-display text-base font-semibold text-white transition-colors duration-200 hover:bg-brand-700"
+                  className="btn-band flex items-center justify-center gap-2 rounded-control bg-brand-600 px-7 py-4 font-display text-base font-semibold text-white transition-colors duration-200 hover:bg-brand-700"
                 >
                   Auftrag starten
                 </Link>

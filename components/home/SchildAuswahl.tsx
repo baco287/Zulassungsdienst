@@ -152,7 +152,7 @@ export default function SchildAuswahl({
         <p className="mt-3 text-[0.8125rem] leading-snug text-ink-500">
           {o.enthalten}
           {o.dauer && <> · Bearbeitung {o.dauer}.</>}{" "}
-          <Link href={alle.href} className="link whitespace-nowrap py-1">
+          <Link href={alle.href} className="link inline-block whitespace-nowrap py-1">
             {alle.label}
           </Link>
         </p>

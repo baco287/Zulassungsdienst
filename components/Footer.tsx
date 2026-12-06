@@ -131,10 +131,7 @@ export default function Footer() {
         <Col title="Leistungen" links={leistungen} more={{ href: "/leistungen", label: "Alle Leistungen" }} />
         <Col title="Service" links={service} />
         <Col title="Ratgeber & Wissen" links={wissen} />
-        <div className="space-y-10">
-          <Col title="Standorte" links={standorte} more={{ href: "/kfz-zulassung", label: "Alle Standorte" }} />
-          <Col title="Unternehmen" links={unternehmen} />
-        </div>
+        <Col title="Standorte" links={standorte} more={{ href: "/kfz-zulassung", label: "Alle Standorte" }} />
       </div>
 
       {/* Betreiber und Rechtliches */}
@@ -152,8 +149,11 @@ export default function Footer() {
               Website von QonteX
             </Link>
           </p>
-          <nav aria-label="Rechtliches" className="flex flex-wrap gap-x-5 gap-y-1">
+          {/* „Über uns“ und „Kontakt“ stehen hier statt als eigene Spalte: Eine sechste Spalte
+              rutschte am Desktop allein in eine zweite Reihe unter „Standorte“. */}
+          <nav aria-label="Unternehmen und Rechtliches" className="flex flex-wrap gap-x-5 gap-y-1">
             {[
+              ...unternehmen,
               { href: "/impressum", label: "Impressum" },
               { href: "/datenschutz", label: "Datenschutz" },
               { href: "/widerruf", label: "Widerruf" },

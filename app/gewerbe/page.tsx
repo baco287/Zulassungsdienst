@@ -13,7 +13,7 @@ import GewerbeCTA from "@/components/GewerbeCTA";
 import Reveal from "@/components/Reveal";
 import { gewerbeSegments, gewerbeHubFaq } from "@/lib/gewerbe";
 import { site } from "@/lib/site";
-import { ZEIT } from "@/lib/betrieb";
+import { ABMELDUNG_GLEICH, ZEIT } from "@/lib/betrieb";
 import { ORG_ID } from "@/lib/catalog";
 import Haken from "@/components/ui/Haken";
 import { fitTitle } from "@/lib/seo";
@@ -115,7 +115,9 @@ export default function GewerbePage() {
                 {[
                   "Abrechnung pro Vorgang – keine Grundgebühr, keine Vertragsbindung",
                   "Tägliche Abholung Ihrer Unterlagen möglich",
-                  `Abmeldungen meist ${ZEIT.abmeldung}, Zulassungen in ${ZEIT.zulassungDativ}`,
+                  ABMELDUNG_GLEICH
+                    ? `Zulassungen und Abmeldungen meist ${ZEIT.abmeldung}`
+                    : `Abmeldungen meist ${ZEIT.abmeldung}, Zulassungen in ${ZEIT.zulassungDativ}`,
                 ].map((item) => (
                   <li key={item} className="flex items-start gap-3 text-ink-700">
                     <Haken className="mt-[0.4375rem] h-[0.75rem] w-[1rem]" />

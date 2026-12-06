@@ -1371,3 +1371,13 @@ h1, h2, h3, h4 {
     }
   }
 }
+
+/* Ältere, frei gestylte blaue Schaltflächen (ohne .btn) bekommen über .btn-band dasselbe
+   Hover-Band wie .btn. Bewusst außerhalb der Layer, damit transition-colors aus den
+   Utilities das Band nicht vom Übergang ausnimmt; reduzierte Bewegung greift weiter (!important). */
+.btn-band {
+  transition-property: color, background-color, border-color, box-shadow, transform;
+  transition-duration: 0.18s;
+}
+.btn-band:not([disabled]):not([aria-disabled="true"]):hover { box-shadow: inset 0.4375rem 0 0 var(--color-navy); }
+.btn-band:not([disabled]):not([aria-disabled="true"]):active { transform: translateY(1px); }

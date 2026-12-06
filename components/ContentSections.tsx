@@ -21,12 +21,12 @@ export function TableOfContents({ sections }: { sections: ContentSection[] }) {
   return (
     <nav aria-label="Inhaltsverzeichnis" className="rounded-2xl border border-ink-200 bg-ink-50/60 p-5">
       <p className="font-display text-sm font-bold text-ink-600">Inhalt</p>
-      <ol className="mt-3 space-y-1.5 text-sm">
+      <ol className="mt-3 space-y-0.5 text-sm">
         {sections.map((section, i) => (
           <li key={section.heading}>
             <a
               href={`#${headingId(section.heading)}`}
-              className="flex gap-2 text-ink-700 transition-colors duration-200 hover:text-brand-700"
+              className="flex gap-2 py-1 text-ink-700 transition-colors duration-200 hover:text-brand-700 hover:underline"
             >
               <span className="font-semibold text-brand-700">{i + 1}.</span>
               {section.heading}
@@ -147,14 +147,14 @@ export function SourceList({ sources }: { sources?: { label: string; href: strin
   return (
     <section className="rounded-2xl border border-ink-200 bg-ink-50/60 p-5">
       <h2 className="font-display text-sm font-bold text-ink-600">Offizielle Quellen</h2>
-      <ul className="mt-3 space-y-1.5 text-sm">
+      <ul className="mt-3 space-y-0.5 text-sm">
         {sources.map((source) => (
           <li key={source.href}>
             <a
               href={source.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-brand-700 underline underline-offset-2 hover:text-brand-800"
+              className="inline-block py-1 text-brand-700 underline underline-offset-2 hover:text-brand-800 hover:decoration-2"
             >
               {source.label}
             </a>

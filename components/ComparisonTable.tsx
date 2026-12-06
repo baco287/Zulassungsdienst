@@ -43,11 +43,19 @@ const rows: Row[] = [
   },
 ];
 
-function Cell({ mark, text, highlight }: { mark: Mark; text: string; highlight?: boolean }) {
+function Cell({ weg, mark, text, highlight }: { weg: string; mark: Mark; text: string; highlight?: boolean }) {
   const Icon = mark === "yes" ? Check : mark === "no" ? X : Minus;
   const color = mark === "yes" ? "text-accent-600" : mark === "no" ? "text-danger" : "text-ink-500";
   return (
-    <td className={`px-4 py-3 align-top text-sm ${highlight ? "bg-canvas text-navy" : "text-ink-700"}`}>
+    <td
+      className={`align-top text-sm max-sm:mt-3 max-sm:block sm:px-4 sm:py-3 ${
+        highlight
+          ? "bg-canvas text-navy max-sm:rounded-lg max-sm:px-3 max-sm:py-2.5 max-sm:shadow-[inset_0.25rem_0_0_var(--color-navy)]"
+          : "text-ink-700"
+      }`}
+    >
+      {/* Auf dem Handy steht der Weg über dem Text, weil dort keine Spaltenköpfe sichtbar sind */}
+      <span className="mb-1 block font-display text-[0.8125rem] font-semibold text-ink-900 sm:hidden">{weg}</span>
       <span className="flex gap-2">
         <Icon className={`mt-0.5 h-4 w-4 shrink-0 ${color}`} aria-hidden />
         <span>{text}</span>
@@ -63,12 +71,14 @@ function Cell({ mark, text, highlight }: { mark: Mark; text: string; highlight?:
 export default function ComparisonTable() {
   return (
     <div>
-      <div className="overflow-x-auto rounded-2xl border border-ink-200 bg-white">
-        <table className="w-full min-w-[640px] border-collapse text-left">
+      {/* Ab 640 px eine Tabelle; darunter eine Karte je Kriterium mit den drei Wegen untereinander,
+          damit die eigene Spalte nicht aus dem Bild geschoben wird (gleiches Markup, kein doppelter Text) */}
+      <div className="sm:overflow-x-auto sm:rounded-2xl sm:border sm:border-ink-200 sm:bg-white">
+        <table className="w-full border-collapse text-left max-sm:block sm:min-w-[640px]">
           <caption className="sr-only">
             Vergleich: Zulassungsstelle, i-Kfz selbst und KFZ-Zulassungsprofis
           </caption>
-          <thead>
+          <thead className="max-sm:sr-only">
             <tr className="border-b border-ink-200 font-display text-sm text-ink-900">
               <th scope="col" className="w-1/4 px-4 py-3 font-semibold">
                 <span className="sr-only">Kriterium</span>
@@ -78,15 +88,18 @@ export default function ComparisonTable() {
               <th scope="col" className="bg-navy px-4 py-3 font-semibold text-white">KFZ-Zulassungsprofis</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-ink-100">
+          <tbody className="max-sm:block max-sm:space-y-3 sm:divide-y sm:divide-ink-100">
             {rows.map((r) => (
-              <tr key={r.label}>
-                <th scope="row" className="px-4 py-3 align-top text-sm font-semibold text-ink-900">
+              <tr key={r.label} className="max-sm:block max-sm:rounded-2xl max-sm:border max-sm:border-ink-200 max-sm:bg-white max-sm:p-4">
+                <th
+                  scope="row"
+                  className="align-top text-sm font-semibold text-ink-900 max-sm:block max-sm:font-display max-sm:text-[0.9375rem] sm:px-4 sm:py-3"
+                >
                   {r.label}
                 </th>
-                <Cell mark={r.schalter[0]} text={r.schalter[1]} />
-                <Cell mark={r.ikfz[0]} text={r.ikfz[1]} />
-                <Cell mark={r.wir[0]} text={r.wir[1]} highlight />
+                <Cell weg="Zulassungsstelle" mark={r.schalter[0]} text={r.schalter[1]} />
+                <Cell weg="i-Kfz selbst" mark={r.ikfz[0]} text={r.ikfz[1]} />
+                <Cell weg="KFZ-Zulassungsprofis" mark={r.wir[0]} text={r.wir[1]} highlight />
               </tr>
             ))}
           </tbody>

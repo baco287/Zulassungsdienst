@@ -68,7 +68,7 @@ export default function AnleitungPage() {
                 </a>
                 <Link
                   href="/auftrag/"
-                  className="inline-flex items-center gap-2 rounded-control bg-brand-600 px-5 py-3 font-display font-semibold text-white transition-colors duration-200 hover:bg-brand-700"
+                  className="btn-band inline-flex items-center gap-2 rounded-control bg-brand-600 px-5 py-3 font-display font-semibold text-white transition-colors duration-200 hover:bg-brand-700"
                 >
                   Auftrag starten
                 </Link>

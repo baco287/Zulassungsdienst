@@ -1,5 +1,5 @@
 import type { QA } from "./serviceContent";
-import { ZEIT } from "@/lib/betrieb";
+import { ABMELDUNG_GLEICH, ZEIT } from "@/lib/betrieb";
 
 /**
  * Gewerbe-Landingpages: Hub (/gewerbe) und Zielgruppen-Segmente
@@ -94,7 +94,7 @@ export const gewerbeSegments: GewerbeSegment[] = [
       "Umschreibungen, Abmeldungen beim Ankauf und Kurzzeitkennzeichen für Überführungen: der flexible Zulassungsdienst für Gebrauchtwagenhändler – ohne Fixkosten.",
     intro: [
       "Im Gebrauchtwagenhandel fällt Zulassungsarbeit unregelmäßig, aber ständig an: Ankäufe müssen abgemeldet, verkaufte Fahrzeuge auf Käufer umgeschrieben, Überführungen mit Kurzzeitkennzeichen organisiert werden. Für ein eigenes Zulassungspersonal reicht das Volumen oft nicht – für ständige Behördengänge ist es zu viel.",
-      `Genau für diese Schwankungen sind wir gebaut: Sie zahlen pro Vorgang, ohne Grundgebühr und ohne Mindestmenge. Ob zwei Vorgänge pro Woche oder zwanzig – Abmeldungen erledigen wir meist ${ZEIT.abmeldung} digital, Umschreibungen in ${ZEIT.zulassungDativ}, deutschlandweit bei jeder Zulassungsbehörde.`,
+      `Genau für diese Schwankungen sind wir gebaut: Sie zahlen pro Vorgang, ohne Grundgebühr und ohne Mindestmenge. Ob zwei Vorgänge pro Woche oder zwanzig – ${ABMELDUNG_GLEICH ? `Abmeldungen und Umschreibungen erledigen wir meist ${ZEIT.abmeldung} digital` : `Abmeldungen erledigen wir meist ${ZEIT.abmeldung} digital, Umschreibungen in ${ZEIT.zulassungDativ}`}, deutschlandweit bei jeder Zulassungsbehörde.`,
     ],
     benefits: [
       {

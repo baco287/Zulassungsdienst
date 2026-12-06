@@ -151,7 +151,7 @@ export default function UnterlagenForm() {
           href={followUpWhatsAppLink(result.reference ?? reference)}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-7 flex w-full items-center justify-center gap-2 rounded-control bg-brand-600 px-6 py-4 font-display font-semibold text-white transition-colors duration-200 hover:bg-brand-700"
+          className="btn-band mt-7 flex w-full items-center justify-center gap-2 rounded-control bg-brand-600 px-6 py-4 font-display font-semibold text-white transition-colors duration-200 hover:bg-brand-700"
         >
           <WhatsAppIcon className="h-5 w-5" />
           Zurück in den WhatsApp-Chat
@@ -295,7 +295,7 @@ export default function UnterlagenForm() {
         type="button"
         onClick={send}
         disabled={sending || uploadBusy}
-        className="mt-6 flex w-full cursor-pointer items-center justify-center gap-2 rounded-control bg-brand-600 px-6 py-4 font-display text-base font-semibold text-white transition-colors duration-200 hover:bg-brand-700 disabled:cursor-wait disabled:bg-ink-400"
+        className="btn-band mt-6 flex w-full cursor-pointer items-center justify-center gap-2 rounded-control bg-brand-600 px-6 py-4 font-display text-base font-semibold text-white transition-colors duration-200 hover:bg-brand-700 disabled:cursor-wait disabled:bg-ink-400"
       >
         {sending ? (
           <>

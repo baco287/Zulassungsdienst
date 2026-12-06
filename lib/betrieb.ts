@@ -115,6 +115,12 @@ export const ZEIT = {
 
 const abmeldungGleich = bearbeitungsdauer("abmeldung") === ZEIT.zulassung;
 
+/**
+ * Dauern von Abmeldung und Zulassung sind gleich (derzeit beide 10–30 Minuten). Dann
+ * Sätze zusammenfassen statt „Abmeldungen meist in 10–30 Minuten, Zulassungen in 10–30 Minuten“.
+ */
+export const ABMELDUNG_GLEICH = abmeldungGleich;
+
 /** Übersichtszeile für Stadt- und Behördenseiten. */
 export const DAUER_UEBERSICHT = `Bearbeitung meist ${ZEIT.zulassung}, neue Kennzeichen per Post in ${ZEIT.kennzeichenDativ}${
   abmeldungGleich ? "" : `; Abmeldung meist ${ZEIT.abmeldung}`

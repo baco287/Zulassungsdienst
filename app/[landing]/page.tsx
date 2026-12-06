@@ -130,7 +130,7 @@ export default async function LandingPageView({ params }: { params: Promise<{ la
                   href={orderHref}
                   event="cta_click"
                   props={{ position: "landing", page: page.slug }}
-                  className="inline-flex items-center justify-center gap-2 rounded-control bg-brand-600 px-7 py-4 font-display text-base font-semibold text-white transition-colors duration-200 hover:bg-brand-700"
+                  className="btn-band inline-flex items-center justify-center gap-2 rounded-control bg-brand-600 px-7 py-4 font-display text-base font-semibold text-white transition-colors duration-200 hover:bg-brand-700"
                 >
                   {page.ctaLabel}
                 </TrackedLink>
@@ -173,13 +173,13 @@ export default async function LandingPageView({ params }: { params: Promise<{ la
                   href={orderHref}
                   event="cta_click"
                   props={{ position: "landing_aside", page: page.slug }}
-                  className="mt-5 flex items-center justify-center gap-2 rounded-control bg-brand-600 px-5 py-3 font-display text-sm font-semibold text-white transition-colors duration-200 hover:bg-brand-700"
+                  className="btn-band mt-5 flex items-center justify-center gap-2 rounded-control bg-brand-600 px-5 py-3 font-display text-sm font-semibold text-white transition-colors duration-200 hover:bg-brand-700"
                 >
                   Auftrag starten
                 </TrackedLink>
                 <Link
                   href="/preise/"
-                  className="mt-3 block text-center text-sm font-semibold text-brand-700 underline-offset-2 hover:underline"
+                  className="mt-2 block py-1.5 text-center text-sm font-semibold text-brand-700 underline-offset-2 hover:underline"
                 >
                   Alle Preise
                 </Link>
@@ -322,7 +322,7 @@ export default async function LandingPageView({ params }: { params: Promise<{ la
                     <li key={service.slug}>
                       <Link
                         href={`/leistungen/${service.slug}/`}
-                        className="flex items-center gap-2 rounded-control bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors duration-200 hover:bg-brand-700"
+                        className="btn-band flex items-center gap-2 rounded-control bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors duration-200 hover:bg-brand-700"
                       >
                         {service.shortName ?? service.name}
                       </Link>

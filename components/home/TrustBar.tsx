@@ -36,7 +36,7 @@ export default function TrustBar() {
 
         <p className="mt-7 max-w-[62em] border-t border-[var(--sp-linie)] pt-5 text-[0.875rem] leading-relaxed text-ink-500">
           {vertrauen.betreiber}{" "}
-          <Link href="/ueber-uns/" className="link">
+          <Link href="/ueber-uns/" className="link inline-block py-0.5">
             Über uns
           </Link>
         </p>
