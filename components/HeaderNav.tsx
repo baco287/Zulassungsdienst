@@ -117,7 +117,7 @@ export default function HeaderNav({ services }: { services: HeaderService[] }) {
   return (
     <header className="sticky top-0 z-50 border-b border-line bg-white">
       <div className="container-page flex h-16 items-center justify-between gap-3 lg:h-[4.75rem] lg:gap-6">
-        <Link href="/" aria-label={`${site.name} – Startseite`} className="flex min-h-11 shrink-0 items-center">
+        <Link href="/" aria-label={`${site.name} – Startseite`} className="logo-link flex min-h-11 shrink-0 items-center">
           <Logo />
         </Link>
 

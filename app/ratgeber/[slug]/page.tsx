@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CalendarDays } from "lucide-react";
+import { CalendarDays, ArrowRight } from "lucide-react";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import CTASection from "@/components/CTASection";
 import ContentSections, { SourceList, TableOfContents } from "@/components/ContentSections";
@@ -204,13 +204,14 @@ export default async function GuidePage({
                     <li key={rel.slug}>
                       <Link
                         href={`/ratgeber/${rel.slug}/`}
-                        className="group flex h-full flex-col border-t-2 border-navy pt-4 pb-2"
+                        className="karte-link group flex h-full flex-col border-t-2 border-navy pt-4 pb-2"
                       >
                         <span className="font-display font-semibold text-ink-900 group-hover:text-brand-800">
                           {rel.title}
                         </span>
                         <span className="mt-2 flex items-center gap-1 text-sm font-medium text-brand-700">
                           Artikel lesen
+                          <ArrowRight className="karte-pfeil h-4 w-4" aria-hidden />
                         </span>
                       </Link>
                     </li>

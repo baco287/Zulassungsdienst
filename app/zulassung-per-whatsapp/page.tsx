@@ -157,7 +157,7 @@ export default function WhatsAppZulassungPage() {
                 </a>
                 <Link
                   href="/auftrag"
-                  className="flex items-center justify-center gap-2 rounded-xl border border-ink-300 bg-white px-7 py-4 font-display text-base font-semibold text-ink-800 transition-colors duration-200 hover:border-brand-400 hover:bg-brand-50"
+                  className="btn-band flex items-center justify-center gap-2 rounded-xl border border-ink-300 bg-white px-7 py-4 font-display text-base font-semibold text-ink-800 transition-colors duration-200 hover:border-brand-400 hover:bg-brand-50"
                 >
                   Lieber per Formular
                 </Link>

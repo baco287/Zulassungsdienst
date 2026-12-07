@@ -1381,3 +1381,28 @@ h1, h2, h3, h4 {
 }
 .btn-band:not([disabled]):not([aria-disabled="true"]):hover { box-shadow: inset 0.4375rem 0 0 var(--color-navy); }
 .btn-band:not([disabled]):not([aria-disabled="true"]):active { transform: translateY(1px); }
+
+/* Logo im Kopf: Beim Darüberfahren wird der Name blau und der Haken zieht sich neu, wie
+   eine frisch erledigte Zulassung (die Animation nur ohne Wunsch nach reduzierter Bewegung). */
+.logo-wort { transition: color 0.18s; }
+.logo-link:hover .logo-wort { color: var(--color-brand-700); }
+@media (prefers-reduced-motion: no-preference) {
+  .logo-link:hover .logo-haken {
+    stroke-dasharray: 1;
+    animation: logo-haken 0.5s cubic-bezier(0.3, 0.7, 0.3, 1) both;
+  }
+}
+@keyframes logo-haken {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+/* Kartenlinks („Artikel lesen“, „Mehr erfahren“): die Linie oben wird blau, der Pfeil rückt vor. */
+.karte-link { transition: border-color 0.18s; }
+.karte-link:hover { border-color: var(--color-brand-600); }
+.karte-pfeil { transition: transform 0.18s; }
+.karte-link:hover .karte-pfeil { transform: translateX(0.25rem); }
+
+/* Überschriften, in denen ein langes Wort nicht getrennt werden soll (z. B. „Wunschkennzeichen“).
+   Unlayered wie die Grundregel für h1–h4 oben, sonst gewinnt deren hyphens: auto. */
+.ohne-trennung { hyphens: manual; }

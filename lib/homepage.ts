@@ -295,5 +295,5 @@ export const abschluss = {
   title: "Bereit für Ihre Zulassung? Wir übernehmen den Rest.",
   text: "Starten Sie den Auftrag online oder stellen Sie uns Ihre Frage direkt per WhatsApp.",
   primary: { label: "Jetzt Auftrag starten", href: "/auftrag/" },
-  secondary: { label: "Frage per WhatsApp stellen" },
+  secondary: { label: "Per WhatsApp fragen" },
 } as const;

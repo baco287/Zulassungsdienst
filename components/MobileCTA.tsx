@@ -49,7 +49,7 @@ export default function MobileCTA() {
             <a
               href="#gewerbe-anfrage"
               onClick={() => track("cta_click", { position: "mobile_leiste_gewerbe" })}
-              className="btn btn-primary btn-sm flex-1"
+              className="btn btn-primary btn-sm flex-1 whitespace-nowrap px-3"
             >
               Angebot anfordern
             </a>

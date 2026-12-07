@@ -30,7 +30,12 @@ export default function ServiceCard({ service }: { service: Service }) {
     >
       <h3 className="text-[1.1875rem] font-semibold leading-snug text-navy decoration-2 underline-offset-4 group-hover:underline">
         {service.shortName ?? service.name}
-        {service.popular && <span className="ml-2.5 inline-block whitespace-nowrap rounded-full bg-canvas px-2.5 py-0.5 align-middle text-[0.8125rem] font-medium text-ink-700">Häufig gebucht</span>}
+        {/* Eigene Zeile, bündig mit dem Namen; inline-block, damit die Hover-Unterstreichung des Namens nicht durchschlägt */}
+        {service.popular && (
+          <span className="mt-1.5 block">
+            <span className="inline-block whitespace-nowrap rounded-full bg-canvas px-2.5 py-0.5 text-[0.8125rem] font-medium text-ink-700">Häufig gebucht</span>
+          </span>
+        )}
       </h3>
       <p className="max-w-[44em] text-[0.96875rem] leading-relaxed text-ink-600">{service.teaser}</p>
       <p className="sm:text-right">

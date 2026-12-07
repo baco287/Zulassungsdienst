@@ -67,7 +67,7 @@ export default function WunschkennzeichenGeneratorPage() {
         <div className="container-page flex flex-col pb-10 pt-6 sm:pb-14 sm:pt-9">
           <Breadcrumbs items={[{ name: "Kennzeichen", href: "/kennzeichen/" }, { name: "Wunschkennzeichen-Generator" }]} />
           <div className="mt-5 max-w-[52rem]">
-            <h1 id="kza-titel" className="h-seite text-navy max-sm:text-[1.75rem]">
+            <h1 id="kza-titel" className="h-seite ohne-trennung text-navy max-sm:text-[1.75rem]">
               {SEITE.h1}
             </h1>
             <p className="mt-4 max-w-[38em] text-[1.125rem] leading-normal text-ink-600 sm:text-[1.21875rem]">{SEITE.lead}</p>
@@ -158,7 +158,7 @@ export default function WunschkennzeichenGeneratorPage() {
                   <p className="mt-1.5 text-[0.875rem] text-ink-600">
                     {r.geltung} ·{" "}
                     <a href={r.quelle} target="_blank" rel="noopener noreferrer" className="py-1.5 underline hover:decoration-2">
-                      Quelle
+                      Quelle<span className="sr-only">: {r.titel}</span>
                     </a>
                   </p>
                 </dd>
@@ -289,7 +289,7 @@ export default function WunschkennzeichenGeneratorPage() {
         title="Kennzeichen gefunden? Wir übernehmen die Zulassung."
         text="Anmelden, ummelden oder umschreiben ohne Behördentermin – dein Wunschkennzeichen nimmst du aus dem Assistenten direkt mit in den Auftrag."
         primaryLabel="Jetzt Zulassung starten"
-        secondaryLabel="Frage per WhatsApp stellen"
+        secondaryLabel="Per WhatsApp fragen"
         whatsAppText="Hallo KFZ-Zulassungsprofis, ich habe eine Frage zum Wunschkennzeichen."
       />
 

@@ -47,7 +47,7 @@ export default function KennzeichenTeaser() {
     <section className="border-b border-line bg-white" aria-labelledby={`${id}-titel`}>
       <div className="container-page grid gap-x-14 gap-y-8 py-12 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:items-center lg:py-16">
         <div>
-          <h2 id={`${id}-titel`} className="h-abschnitt text-navy">
+          <h2 id={`${id}-titel`} className="h-abschnitt ohne-trennung text-navy">
             {SEITE.h1}
           </h2>
           <p className="mt-4 max-w-[36em] text-lg leading-relaxed text-ink-600">{SEITE.lead}</p>

@@ -14,7 +14,7 @@ import type { Kombination } from "./typen";
 
 export const SEITE = {
   pfad: "/wunschkennzeichen-generator/",
-  h1: "Finde dein perfektes Wunschkennzeichen – mit KI.",
+  h1: "Finde dein perfektes Wunschkennzeichen\u00a0– mit KI.",
   lead: "Persönlich, kreativ und individuell. Unser intelligenter Kennzeichenassistent hilft dir, die passende Kombination zu entdecken.",
   titel: "Wunschkennzeichen-Generator mit KI: Ideen finden",
   beschreibung:

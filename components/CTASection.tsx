@@ -22,7 +22,7 @@ export default function CTASection({
   text = "Starten Sie den Auftrag online oder stellen Sie uns Ihre Frage direkt per WhatsApp – wir melden uns innerhalb unserer Servicezeiten.",
   primaryLabel = "Jetzt Auftrag starten",
   primaryHref = "/auftrag/",
-  secondaryLabel = "Frage per WhatsApp stellen",
+  secondaryLabel = "Per WhatsApp fragen",
   whatsAppText = "Hallo KFZ-Zulassungsprofis, ich habe eine Frage zur Kfz-Zulassung.",
 }: Props) {
   return (

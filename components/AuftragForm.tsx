@@ -209,7 +209,7 @@ function FieldError({ id, message }: { id: string; message?: string }) {
 function StepHeading({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <>
-      <h2 tabIndex={-1} className="text-2xl font-bold text-navy focus:outline-none focus-visible:outline-none">
+      <h2 tabIndex={-1} className="text-[1.375rem] font-bold leading-tight text-navy focus:outline-none focus-visible:outline-none sm:text-2xl">
         {title}
       </h2>
       {children && <p className="mt-2 text-[15px] leading-relaxed text-ink-600">{children}</p>}
@@ -787,7 +787,7 @@ export default function AuftragForm({ children }: { children?: ReactNode }) {
           </div>
         )}
         {/* Fortschrittsanzeige: vier Spalten mit Linie oben, wie der Ablauf auf der Startseite */}
-        <ol className="mb-8 grid grid-cols-4 gap-2 sm:gap-4" aria-label="Fortschritt">
+        <ol className="mb-6 grid grid-cols-4 gap-2 sm:mb-8 sm:gap-4" aria-label="Fortschritt">
           {stepLabels.map((label, i) => {
             const done = i < step;
             const current = i === step;
@@ -835,8 +835,9 @@ export default function AuftragForm({ children }: { children?: ReactNode }) {
           {/* ── Schritt 1: Service wählen ── */}
           {step === 0 && (
             <div>
+              {/* Am Handy ohne sichtbaren Untertitel, damit die erste Leistung ohne Scrollen zu sehen ist. */}
               <StepHeading title="Welche Zulassung möchten Sie beauftragen?">
-                Wählen Sie die gewünschte Leistung für Ihr Fahrzeug.
+                <span className="max-sm:sr-only">Wählen Sie die gewünschte Leistung für Ihr Fahrzeug.</span>
               </StepHeading>
 
               <div

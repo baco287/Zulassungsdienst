@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import {
   Clock,
   Info,
+  ArrowRight,
 } from "lucide-react";
 import BehoerdenHinweis from "@/components/BehoerdenHinweis";
 import Breadcrumbs from "@/components/Breadcrumbs";
@@ -225,13 +226,14 @@ export default async function ServiceDetailPage({
                       <li key={guide.slug}>
                         <Link
                           href={`/ratgeber/${guide.slug}/`}
-                          className="group flex h-full flex-col border-t-2 border-navy pt-4 pb-2"
+                          className="karte-link group flex h-full flex-col border-t-2 border-navy pt-4 pb-2"
                         >
                           <span className="font-display font-semibold text-ink-900 group-hover:text-brand-800">
                             {guide.title}
                           </span>
                           <span className="mt-2 flex items-center gap-1 text-sm font-medium text-brand-700">
                             Artikel lesen
+                            <ArrowRight className="karte-pfeil h-4 w-4" aria-hidden />
                           </span>
                         </Link>
                       </li>
@@ -362,7 +364,7 @@ export default async function ServiceDetailPage({
                   href={whatsAppLink(`Hallo KFZ-Zulassungsprofis, ich interessiere mich für: ${service.name}.`)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex w-full items-center justify-center gap-2 rounded-xl border border-ink-300 px-5 py-3.5 font-display font-semibold text-ink-800 transition-colors duration-200 hover:border-brand-400 hover:bg-brand-50"
+                  className="btn-band flex w-full items-center justify-center gap-2 rounded-xl border border-ink-300 px-5 py-3.5 font-display font-semibold text-ink-800 transition-colors duration-200 hover:border-brand-400 hover:bg-brand-50"
                 >
                   <WhatsAppIcon className="h-4 w-4 text-brand-700" />
                   Frage per WhatsApp

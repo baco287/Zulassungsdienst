@@ -1,3 +1,4 @@
+import { ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Breadcrumbs from "@/components/Breadcrumbs";
@@ -174,13 +175,14 @@ export default function KfzSteuerRechnerPage() {
                     <li key={guide.slug}>
                       <Link
                         href={`/ratgeber/${guide.slug}/`}
-                        className="group flex h-full flex-col border-t-2 border-navy pt-4 pb-2"
+                        className="karte-link group flex h-full flex-col border-t-2 border-navy pt-4 pb-2"
                       >
                         <span className="font-display font-semibold text-ink-900 group-hover:text-brand-800">
                           {guide.title}
                         </span>
                         <span className="mt-2 flex items-center gap-1 text-sm font-medium text-brand-700">
                           Artikel lesen
+                          <ArrowRight className="karte-pfeil h-4 w-4" aria-hidden />
                         </span>
                       </Link>
                     </li>

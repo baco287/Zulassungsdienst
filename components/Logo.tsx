@@ -40,7 +40,7 @@ export function LogoMark({ tone = "light", className }: { tone?: "light" | "dark
       {/* Z */}
       <path d="M356 58h155v35L402 216h109v34H354v-35L463 92H356V58Z" fill={logoColors.navy} />
       {/* Haken */}
-      <path d="M560 158l44 58 98-128" stroke={logoColors.blue} strokeWidth="31" strokeLinecap="round" strokeLinejoin="round" />
+      <path className="logo-haken" pathLength={1} d="M560 158l44 58 98-128" stroke={logoColors.blue} strokeWidth="31" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
@@ -57,7 +57,7 @@ export default function Logo({
     <span translate="no" className={`inline-flex items-center gap-2 sm:gap-2.5 ${className}`}>
       <LogoMark tone={tone} className="h-[1.375rem] w-auto shrink-0 min-[360px]:h-6 sm:h-7 min-[1180px]:h-[1.625rem] xl:h-7" />
       <span
-        className={`whitespace-nowrap font-wordmark text-[0.875rem] font-extrabold leading-none tracking-[-0.025em] min-[360px]:text-[1rem] min-[400px]:text-[1.125rem] min-[1180px]:text-[0.9375rem] xl:text-[1.25rem] ${
+        className={`logo-wort whitespace-nowrap font-wordmark text-[0.875rem] font-extrabold leading-none tracking-[-0.025em] min-[360px]:text-[1rem] min-[400px]:text-[1.125rem] min-[1180px]:text-[0.9375rem] xl:text-[1.25rem] ${
           tone === "dark" ? "text-white" : "text-[#04183f]"
         }`}
       >

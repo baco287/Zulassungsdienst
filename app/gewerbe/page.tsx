@@ -6,6 +6,7 @@ import {
   Layers,
   MapPinned,
   UserRound,
+  ArrowRight,
 } from "lucide-react";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import FaqAccordion from "@/components/FaqAccordion";
@@ -172,7 +173,7 @@ export default function GewerbePage() {
             {steps.map((s, i) => (
               <Reveal key={s.step} delay={i * 0.08}>
                 <div className="h-full border-t-2 border-navy pt-4 pb-2">
-                  <span className="flex h-10 w-10 items-center justify-center font-display font-bold text-brand-600">
+                  <span className="block font-display text-lg font-bold leading-none text-brand-600 tabular-nums">
                     {s.step}
                   </span>
                   <h3 className="mt-4 font-display text-lg font-bold text-ink-900">{s.title}</h3>
@@ -200,7 +201,7 @@ export default function GewerbePage() {
               <Reveal key={seg.slug} delay={i * 0.06} className="h-full">
                 <Link
                   href={`/gewerbe/${seg.slug}/`}
-                  className="group flex h-full flex-col border-t-2 border-navy pt-4 pb-2"
+                  className="karte-link group flex h-full flex-col border-t-2 border-navy pt-4 pb-2"
                 >
                   <h3 className="mt-4 font-display text-xl font-bold text-ink-900 group-hover:text-brand-800">
                     {seg.title}
@@ -208,6 +209,7 @@ export default function GewerbePage() {
                   <p className="mt-2 flex-1 text-sm leading-relaxed text-ink-600">{seg.description}</p>
                   <span className="mt-4 flex items-center gap-1.5 text-sm font-semibold text-brand-700">
                     Mehr erfahren
+                    <ArrowRight className="karte-pfeil h-4 w-4" aria-hidden />
                   </span>
                 </Link>
               </Reveal>
