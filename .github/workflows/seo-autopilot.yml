@@ -42,9 +42,10 @@ jobs:
     name: Prüflauf
     runs-on: ubuntu-latest
     # Obergrenze für den ganzen Job: bis zu 25 Minuten Warten auf einen Deploy
-    # plus höchstens 30 Minuten Prüflauf (eigene Grenze am Schritt) plus Holen und Hochladen
-    # (mit einem zweiten Versuch nach kurzer Pause): 25 + 30 + 5 + 10 + 12 Minuten und etwas Luft.
-    timeout-minutes: 90
+    # plus höchstens 20 Minuten Ladezeit-Messung (nur Wochen-/Monatslauf) plus höchstens 30 Minuten
+    # Prüflauf (eigene Grenzen an den Schritten) plus Holen und Hochladen (mit einem zweiten Versuch
+    # nach kurzer Pause): 25 + 20 + 30 + 5 + 10 + 12 Minuten und etwas Luft.
+    timeout-minutes: 110
     defaults:
       run:
         shell: bash
@@ -164,6 +165,15 @@ jobs:
           esac
           echo "art=$ART" >> "$GITHUB_OUTPUT"
           echo "Art des Prüflaufs: $ART"
+
+      # Ladezeit wie bei PageSpeed Insights: Lighthouse (feste Version, siehe seo-autopilot/config.js)
+      # misst ausgewählte Seiten mobil, je dreimal. Nur im Wochen- und Monatslauf. Scheitert die Messung,
+      # läuft der Prüflauf trotzdem; die Ladezeit-Regeln prüfen dann nichts und schließen keine Punkte.
+      - name: Ladezeit messen
+        if: steps.art.outputs.art == 'weekly' || steps.art.outputs.art == 'monthly'
+        continue-on-error: true
+        timeout-minutes: 20
+        run: node seo-autopilot/bin/autopilot.js ladezeit
 
       # Crawlt die Live-Website (nur GET/HEAD), wendet die Prüfregeln an, schreibt Berichte
       # nach seo-autopilot/data/ und verschickt – nur mit SEO_NOTIFY=1 – die Zusammenfassung.

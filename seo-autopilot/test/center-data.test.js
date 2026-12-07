@@ -110,16 +110,16 @@ test('Übersicht enthält keine Zugangsdaten, Adressen oder Schlüsselpfade', ()
 test('Regelgruppen kommen aus den Regelmodulen; fehlende oder defekte Module ergeben leere Gruppen', () => {
   const dir = tmp(); beispiel(dir);
   const u = centerData.buildOverview(cfg(dir), dir, { now: NOW, rulesDir: regelOrdner() });
-  assert.deepStrictEqual(u.ruleGroups, { technik: ['defekter-link', 'index-verlust'], meta: ['title-lang', 'description-fehlt', 'og-image', 'h2-fehlt'], schema: [], inhalt: ['werbeaussage'], faq: [], kfz: ['preis-abweichend', 'seite-geaendert'] });
-  assert.deepStrictEqual(u.ruleGroupLabels, { technik: 'Technik (Test)', meta: 'Meta-Angaben', schema: 'Strukturierte Daten', inhalt: 'Inhalte (Test)', faq: 'FAQ', kfz: 'Preise (Test)' });
+  assert.deepStrictEqual(u.ruleGroups, { technik: ['defekter-link', 'index-verlust'], meta: ['title-lang', 'description-fehlt', 'og-image', 'h2-fehlt'], schema: [], inhalt: ['werbeaussage'], faq: [], kfz: ['preis-abweichend', 'seite-geaendert'], ladezeit: [] });
+  assert.deepStrictEqual(u.ruleGroupLabels, { technik: 'Technik (Test)', meta: 'Meta-Angaben', schema: 'Strukturierte Daten', inhalt: 'Inhalte (Test)', faq: 'FAQ', kfz: 'Preise (Test)', ladezeit: 'Ladezeit' });
   assert.deepStrictEqual(u.ruleLabels, { werbeaussage: 'Werbeaussage ohne Beleg' }); assert.deepStrictEqual(u.ruleUngrouped, ['unbekannte-regel']);
-  assert.deepStrictEqual(centerData.loadRuleGroups(regelOrdner()).skipped, ['schema', 'faq']);
-  const leer = centerData.loadRuleGroups(path.join(tmp(), 'gibt-es-nicht')); assert.deepStrictEqual(Object.keys(leer.ruleGroups), ['technik', 'meta', 'schema', 'inhalt', 'faq', 'kfz']); assert.ok(Object.values(leer.ruleGroups).every(g => Array.isArray(g) && !g.length));
+  assert.deepStrictEqual(centerData.loadRuleGroups(regelOrdner()).skipped, ['schema', 'faq', 'ladezeit']);
+  const leer = centerData.loadRuleGroups(path.join(tmp(), 'gibt-es-nicht')); assert.deepStrictEqual(Object.keys(leer.ruleGroups), ['technik', 'meta', 'schema', 'inhalt', 'faq', 'kfz', 'ladezeit']); assert.ok(Object.values(leer.ruleGroups).every(g => Array.isArray(g) && !g.length));
 });
 
 test('echte Regelmodule in lib/rules/: lassen sich laden oder werden übersprungen – nie ein Absturz', t => {
   let g; assert.doesNotThrow(() => { g = centerData.loadRuleGroups(path.join(__dirname, '..', 'lib', 'rules')); });
-  assert.deepStrictEqual(Object.keys(g.ruleGroups), ['technik', 'meta', 'schema', 'inhalt', 'faq', 'kfz']);
+  assert.deepStrictEqual(Object.keys(g.ruleGroups), ['technik', 'meta', 'schema', 'inhalt', 'faq', 'kfz', 'ladezeit']);
   for (const [k, ids] of Object.entries(g.ruleGroups)) { assert.ok(Array.isArray(ids) && ids.every(id => typeof id === 'string' && id), k); assert.ok(typeof g.ruleGroupLabels[k] === 'string' && g.ruleGroupLabels[k]); }
   t.diagnostic('Regeln je Gruppe: ' + Object.entries(g.ruleGroups).map(([k, v]) => `${k} ${v.length}`).join(', ') + (g.skipped.length ? ' · übersprungen: ' + g.skipped.join(', ') : ''));
 });

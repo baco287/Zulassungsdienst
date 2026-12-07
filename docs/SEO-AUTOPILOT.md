@@ -82,6 +82,7 @@ Gut zu wissen:
 | Strukturierte Daten | fehlerhaftes JSON-LD, fehlende Felder, Bewertungen, Preise, FAQ, Brotkrumen, Firmendaten | wöchentlich |
 | Inhalte | Aussagen mit Rechtsrisiko (wirkt wie eine Behörde, Zeitversprechen, unbelegte Zahlen, Behauptungen über Wartezeiten), abweichende Zeitangaben, fehlender Hinweis „keine Behörde“, veraltete Jahreszahlen und Stände, abgelaufene Fristen, sehr kurze Seiten, doppelte Inhalte, zwei Seiten zum selben Thema, schwache interne Verlinkung, Tippfehler | wöchentlich |
 | FAQ | Widersprüche zwischen Seiten (Bearbeitungsdauer, Kennzeichen-Versand, Widerrufsfrist, Servicezeiten), FAQ passt nicht zur Widerrufsbelehrung, sehr knappe Antworten | wöchentlich |
+| Ladezeit | Acht Vertreterseiten (Startseite, Auftrag, Preise, Neuzulassung, je eine Behörden-, Stadt-, Kennzeichen- und Ratgeberseite) mobil mit Lighthouse gemessen – dieselbe Messung wie PageSpeed Insights, je Seite dreimal, gewertet wird der Mittelwert (Median). Gemeldet werden: Hauptinhalt lädt länger als 2,5 s (LCP), Layout springt (CLS über 0,1), Seite reagiert verzögert (Blockierzeit über 200 ms), Leistung unter 90, Barrierefreiheit oder Lighthouse-SEO unter 90. Seiten und Grenzwerte: `ladezeit` in `seo-autopilot/config.js` | wöchentlich |
 | Google | Klicks, Impressionen, Klickrate, Position (7, 30 und 90 Tage), Suchanfragen, Gewinner und Verlierer – nur wenn die Search Console verbunden ist | wöchentlich |
 
 Die Sollwerte für Preise und Zeiten stehen nicht im Autopiloten, sondern kommen aus der
@@ -92,6 +93,13 @@ Telefon, Register) stehen in `seo-autopilot/config.js`.
 
 Angaben der Behörden auf den Seiten unter `/zulassungsstelle/` (deren Gebühren,
 Öffnungszeiten, Zahlarten) gelten nicht als eigene Aussagen und werden nicht bemängelt.
+
+Die Ladezeit misst der Workflow im Schritt „Ladezeit messen“ (nur Wochen- und Monatslauf;
+lokal: `node seo-autopilot/bin/autopilot.js ladezeit`, mit `LIGHTHOUSE_BIN=<Pfad>` für eine
+lokale Lighthouse-Installation, sonst lädt `npx` die in `config.js` festgelegte Version).
+PageSpeed Insights selbst wird nicht abgefragt: Regelmäßige Abfragen brauchen dort einen
+eigenen API-Schlüssel aus einem Google-Cloud-Projekt. Scheitert die Messung oder ist sie
+älter als drei Tage, prüft das Modul nichts; offene Ladezeit-Punkte bleiben dann offen.
 
 Sind `config/preise.json` oder `config/betrieb.json` nicht lesbar, entfallen in diesem
 Lauf die Abgleiche mit Preisen und Zeiten (Hinweis „Sollwerte nicht lesbar“). Offene

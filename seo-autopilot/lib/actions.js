@@ -121,6 +121,13 @@ const RULE_ACTIONS = {
   'faq-agb-widerspruch': 'FAQ an die Widerrufsbelehrung angleichen (app/widerruf/)',
   'rechtsinfo-abweichend': 'Rechtliche Angaben an die geprüften Sollwerte angleichen',
   'faq-duenn': 'Sehr kurze FAQ-Antworten ausformulieren',
+  // Ladezeit (Lighthouse)
+  'ladezeit-lcp': 'Hauptinhalt schneller laden (LCP unter 2,5 s)',
+  'ladezeit-cls': 'Springendes Layout beim Laden beheben (CLS unter 0,1)',
+  'ladezeit-tbt': 'JavaScript reduzieren, damit die Seite schneller reagiert',
+  'ladezeit-leistung': 'Leistungsbewertung verbessern (größte Einsparungen laut Lighthouse umsetzen)',
+  'ladezeit-barrierefreiheit': 'Mängel bei der Barrierefreiheit beheben',
+  'ladezeit-seo': 'Nicht bestandene Lighthouse-SEO-Prüfungen beheben',
 };
 function actionText(g) {
   const base = RULE_ACTIONS[g.rule] || g.suggestion || 'Befund im SEO Center prüfen und beheben.';

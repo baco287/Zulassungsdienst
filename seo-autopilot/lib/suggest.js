@@ -76,6 +76,7 @@ const QUERSCHNITT = {
   zeiten: { was: 'Zeiten und Abläufe', files: ['config/betrieb.json', 'lib/betrieb.ts'], tipp: 'Zeit- und Ablaufangaben kommen aus config/betrieb.json; nach einer Änderung `npm run check:daten` ausführen.' },
   widerruf: { was: 'Widerrufsbelehrung', files: ['app/widerruf/page.tsx'] },
   seiteWeg: { was: 'Weiterleitungen', files: ['public/.htaccess'], tipp: 'Wurde die Seite absichtlich entfernt oder umbenannt, gehört eine dauerhafte Weiterleitung (301) auf die Nachfolgeseite in public/.htaccess; sonst die Seite wiederherstellen.' },
+  ladezeit: { was: 'Ladezeit (Lighthouse)', files: ['app/layout.tsx', 'app/globals.css', 'next.config.ts'], live: true, tipp: 'Gemessen wird die Live-Seite mobil mit Lighthouse (wie PageSpeed Insights). Die Einzelheiten zeigt Lighthouse in Chrome (Entwicklertools → Lighthouse) oder pagespeed.web.dev für dieselbe Adresse; nach dem Deploy bestätigt der nächste Wochenlauf die Verbesserung.' },
   server: { was: 'Antwortzeit des Servers', files: [], live: true, tipp: 'Die Website ist ein statischer Export – die Antwortzeit hängt fast nur vom Webspace ab. Bleibt die Seite auch im Browser wiederholt langsam, die Auslastung beim Hoster prüfen; die Seitenquelle ist nur bei ungewöhnlich großen Seiten die Ursache.', test: 'Am Build nicht prüfbar (Antwortzeiten misst erst der Server); der nächste Prüflauf zeigt, ob die Seite wieder schnell antwortet.' },
 };
 // Regel → [Thema, Modus]. nur = der Befund hängt an keiner einzelnen Seite; zuerst = zentrale Quelle vor der
@@ -90,6 +91,7 @@ const REGEL_QUELLE = {
   // Weiterleitungen und Antwort-Header
   'host-weiterleitung': nur('htaccess'), 'security-header': nur('htaccess'), 'redirect-loop': zuerst('htaccess'), 'redirect-kette': zuerst('htaccess'), https: zuerst('htaccess'), gesperrt: zuerst('htaccess'), serverfehler: danach('htaccess'),
   'alte-domain-weiterleitung': nur('altdomain'), 'erreichbarkeit-verlust': danach('seiteWeg'), langsam: danach('server'),
+  'ladezeit-lcp': danach('ladezeit'), 'ladezeit-cls': danach('ladezeit'), 'ladezeit-tbt': danach('ladezeit'), 'ladezeit-leistung': danach('ladezeit'), 'ladezeit-barrierefreiheit': danach('ladezeit'), 'ladezeit-seo': danach('ladezeit'),
   // index / noindex
   'vorschau-noindex': nur('vorschau'), 'noindex-wichtig': zuerst('gate'), 'index-verlust': zuerst('gate'), 'index-drift': nur('gateDaten'), 'entwurf-oeffentlich': zuerst('entwurf'),
   // Kopfangaben und Markup
@@ -108,7 +110,8 @@ const REGEL_QUELLE = {
 
 // ── Prüfbarkeit vor dem Deploy (dieselben Listen nutzt bin/local-check.js) ──
 // Regeln, die echte Serverantworten brauchen – am Build nicht bewertbar.
-const NUR_LIVE = ['host-weiterleitung', 'alte-domain-weiterleitung', 'serverfehler', 'gesperrt', 'redirect-loop', 'redirect-kette', 'langsam', 'security-header'];
+const NUR_LIVE = ['host-weiterleitung', 'alte-domain-weiterleitung', 'serverfehler', 'gesperrt', 'redirect-loop', 'redirect-kette', 'langsam', 'security-header',
+  'ladezeit-lcp', 'ladezeit-cls', 'ladezeit-tbt', 'ladezeit-leistung', 'ladezeit-barrierefreiheit', 'ladezeit-seo'];
 // Regeln, die am Build nur in eine Richtung aussagen: Ein Treffer ist echt („neu entstanden“), ein fehlender
 // Treffer heißt aber nicht „behoben“. Das sind Vergleichsregeln (melden die Veränderung zum Vorlauf) und
 // Regeln, die live zusätzlich von Weiterleitungen abhängen.

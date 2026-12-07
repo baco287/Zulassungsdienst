@@ -24,6 +24,7 @@ const SEVERITY = ['kritisch', 'hoch', 'mittel', 'niedrig', 'info'];
 const GROUPS = [
   ['technik', 'technical', 'Technisches SEO'], ['meta', 'meta', 'Meta-Angaben'], ['schema', 'schema', 'Strukturierte Daten'],
   ['inhalt', 'content', 'Inhalte'], ['faq', 'faq', 'FAQ'], ['kfz', 'kfz', 'Preise, Marke und Pflichtangaben'],
+  ['ladezeit', 'ladezeit', 'Ladezeit'],
 ];
 
 const readJson = (file, def) => { try { const t = fs.readFileSync(file, 'utf8'); return t.trim() ? JSON.parse(t) : def; } catch (_) { return def; } };

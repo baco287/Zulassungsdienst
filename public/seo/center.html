@@ -570,7 +570,7 @@ const brauchtFreigabe = i => !!(i.approval && i.approval !== 'auto');
 const apprPill = a => { const x = eigen(APPROVAL, a || 'auto'); return x ? `<span class="pill pill--${x.pill}">${x.kurz}</span>` : `<span class="pill pill--amber">${esc(a)}</span>`; };
 const ART = { daily: 'Tageslauf', weekly: 'Wochenlauf', monthly: 'Monatslauf' };
 const artLabel = k => eigen(ART, k) || String(k || '–');
-const GRUPPEN = { technik: 'Technik', meta: 'Meta-Daten', schema: 'Strukturierte Daten', inhalt: 'Inhalte', faq: 'FAQ', kfz: 'Preise & Marke', sonstige: 'Sonstige' };
+const GRUPPEN = { technik: 'Technik', meta: 'Meta-Daten', schema: 'Strukturierte Daten', inhalt: 'Inhalte', faq: 'FAQ', kfz: 'Preise & Marke', ladezeit: 'Ladezeit', sonstige: 'Sonstige' };
 const INHALT_GRUPPEN = ['inhalt', 'faq', 'kfz'];
 const SEITENTYP = { start: 'Startseite', leistung: 'Leistungen', ratgeber: 'Ratgeber', stadt: 'Stadtseiten', behoerde: 'Zulassungsstellen', kennzeichen: 'Kennzeichen', gewerbe: 'Gewerbe', rechner: 'Rechner', vorlage: 'Vorlagen', landing: 'Landingpages', recht: 'Rechtliches', hub: 'Übersichtsseiten', sonst: 'Sonstige' };
 /* Themen-Filter: reine Stichwortfilter über die Regel-ID (nicht ausschließend). Welche Regel in welche Ansicht
@@ -583,9 +583,10 @@ const THEMEN = {
     { k: 'canonical', label: 'Canonical', t: r => /canonical/.test(r) },
     { k: 'sitemap', label: 'Sitemap & robots.txt', t: r => /sitemap|^robots$/.test(r) },
     { k: 'server', label: 'Server & Weiterleitungen', t: r => /server|erreichbar|status|weiterleitung|langsam|header|geaendert/.test(r) },
+    { k: 'ladezeit', gruppe: 'ladezeit', t: (r, g) => g === 'ladezeit' },
     { k: 'schema', gruppe: 'schema', t: (r, g) => g === 'schema' },   // Namen der Gruppen-Chips kommen aus der Übersicht
     { k: 'meta', gruppe: 'meta', t: (r, g) => g === 'meta' },
-    { k: 'sonstige', label: 'Sonstige', opt: true, t: (r, g) => !['technik', 'meta', 'schema'].includes(g) },
+    { k: 'sonstige', label: 'Sonstige', opt: true, t: (r, g) => !['technik', 'meta', 'schema', 'ladezeit'].includes(g) },
     { k: 'weitere', label: 'Weitere Technik', opt: true, rest: true },
   ],
   inhalte: [

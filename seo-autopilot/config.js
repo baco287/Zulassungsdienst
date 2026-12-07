@@ -75,6 +75,13 @@ module.exports = {
   // Entwürfe: müssen noindex und außerhalb der Sitemap bleiben
   entwurfSeiten: ['/servicebedingungen/'],
   redirectChecks,
+  // Ladezeit (Lighthouse, mobil – dieselbe Messung wie PageSpeed Insights): je Seitentyp eine Vertreterseite.
+  // Grenzwerte: LCP/CLS nach Googles Einstufung „gut“ (2,5 s / 0,1) und „schlecht“ (4 s / 0,25), TBT nach Lighthouse.
+  ladezeit: {
+    seiten: ['/', '/auftrag/', '/preise/', '/leistungen/neuzulassung/', '/zulassungsstelle/koeln/', '/kfz-zulassung/berlin/', '/kennzeichen/', '/ratgeber/wie-lange-dauert-eine-kfz-zulassung/'],
+    laeufe: 3, lighthouse: 'lighthouse@13.6.0', timeoutMs: 120000, maxAlterTage: 3,
+    grenzen: { lcpMs: 2500, lcpMsSchlecht: 4000, cls: 0.1, clsSchlecht: 0.25, tbtMs: 200, tbtMsSchlecht: 600, leistung: 90, leistungSchlecht: 50, barrierefreiheit: 90, seo: 90 },
+  },
   // IndexNow (Meldung neuer/geänderter Seiten an Bing & Co.): aus, solange INDEXNOW_KEY leer ist – siehe lib/indexnow.js
   indexnow: { key: process.env.INDEXNOW_KEY || '', endpoint: 'https://api.indexnow.org/indexnow' },
   // Erwartete Unternehmensdaten (Abgleich mit Schema-Markup und Impressum)

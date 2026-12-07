@@ -6,6 +6,7 @@
 //   node seo-autopilot/bin/autopilot.js monthly   # wie weekly, dazu die Monatsauswertung im Bericht
 //   node seo-autopilot/bin/autopilot.js crawl     # nur crawlen: page-cache.json + last-crawl.json (keine Regeln, keine Mails)
 //   node seo-autopilot/bin/autopilot.js status    # Kurzstatus (ohne Adressen und Zugangsdaten)
+//   node seo-autopilot/bin/autopilot.js ladezeit  # Ladezeit mit Lighthouse messen (mobil, wie PageSpeed Insights) → data/ladezeit.json; wertet der nächste Wochen-/Monatslauf aus
 //   node seo-autopilot/bin/autopilot.js art       # welcher Lauf ist fällig? (daily | weekly | monthly, aus dem Verlauf – holt verspätete Wochen-/Monatsläufe nach)
 //   node seo-autopilot/bin/autopilot.js gsc       # nur Search-Console-Abruf
 //   node seo-autopilot/bin/autopilot.js gsc-check # Verbindung und Berechtigung des Dienstkontos prüfen
@@ -24,9 +25,9 @@ const W = (name, obj) => writeJsonAtomic(path.join(dataDir, name), obj);
 const offline = () => process.env.SEO_OFFLINE === '1';
 
 // Regelmodule: Schnittstelle { run(ctx) → Findings, rules: [Regel-IDs], gruppe?: Anzeigename }
-const MODULE = { technical: 'Technik', meta: 'Meta', kfz: 'Preise & Marke', schema: 'Schema', content: 'Inhalt', faq: 'FAQ' };
+const MODULE = { technical: 'Technik', meta: 'Meta', kfz: 'Preise & Marke', schema: 'Schema', content: 'Inhalt', faq: 'FAQ', ladezeit: 'Ladezeit' };
 const TAEGLICH = ['technical', 'meta', 'kfz'];
-const VOLL = ['technical', 'meta', 'kfz', 'schema', 'content', 'faq'];
+const VOLL = ['technical', 'meta', 'kfz', 'schema', 'content', 'faq', 'ladezeit'];
 const modulDatei = name => path.join(__dirname, '..', 'lib', 'rules', name + '.js');
 
 /** Hilfsmodul laden; fehlt es oder lässt es sich nicht laden, läuft der Autopilot ohne es weiter (Meldung im Log). */
@@ -151,7 +152,7 @@ async function runChecks(kind) {
   if (sollModul) { try { soll = sollModul.load(cfg); } catch (e) { soll = null; log(`Sollwerte nicht lesbar (${e.name}) – Preisprüfungen melden das als Befund`); } }
 
   // offen: offene Punkte vor diesem Lauf – Vergleichsregeln (z. B. erreichbarkeit-verlust) melden sie erneut, solange der Zustand anhält
-  const ctx = { crawl, prev, cfg, hostChecks, soll, offen: store.open() };
+  const ctx = { crawl, prev, cfg, hostChecks, soll, offen: store.open(), ladezeit: J('ladezeit.json', null) };
   const lauf = pruefen(kind === 'daily' ? TAEGLICH : VOLL, ctx);
   if (lauf.fehlend.length) hinweise.push(`Nicht vorhandene Prüfmodule (übersprungen): ${lauf.fehlend.join(', ')}`);
   if (lauf.defekt.length) hinweise.push(`⚠ Ausgefallene Prüfmodule: ${lauf.defekt.join(', ')} – deren Regeln wurden in diesem Lauf nicht geprüft`);
@@ -300,7 +301,14 @@ async function main() {
   else if (cmd === 'status') status();
   // Art des fälligen Laufs aus dem Verlauf (crawl-history.json) – gibt nur das eine Wort aus
   else if (cmd === 'art') console.log(require('../lib/art').bestimme(J('crawl-history.json', []), new Date()));
-  else { console.error('Unbekannter Befehl:', cmd, '– erlaubt: daily | weekly | monthly | art | crawl | status | gsc | gsc-check'); process.exitCode = 2; }
+  // Ladezeit messen (Lighthouse, mobil): schreibt data/ladezeit.json nur, wenn mindestens eine Seite messbar war
+  else if (cmd === 'ladezeit') {
+    if (offline()) { log('Ladezeit: offline – keine Messung'); return; }
+    const e = require('../lib/ladezeit').messen(cfg, log); const ok = e.seiten.filter(s => s.laeufe > 0).length;
+    if (ok) { W('ladezeit.json', e); log(`Ladezeit: ${ok}/${e.seiten.length} Seiten gemessen · ladezeit.json geschrieben`); }
+    else { log('Ladezeit: keine Seite messbar (Lighthouse/Chrome fehlt?) – ladezeit.json bleibt unverändert'); process.exitCode = 1; }
+  }
+  else { console.error('Unbekannter Befehl:', cmd, '– erlaubt: daily | weekly | monthly | ladezeit | art | crawl | status | gsc | gsc-check'); process.exitCode = 2; }
 }
 
 if (require.main === module) main().catch(e => { console.error('[autopilot] Fehler:', maskiere(e && e.code === 'ISSUES_BESCHAEDIGT' ? e.message : (e && e.stack) || e)); process.exit(1); });

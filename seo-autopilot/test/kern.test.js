@@ -711,7 +711,7 @@ test('Plausibilität: wenige URLs, Einbruch gegen Vorlauf, Fehlerquote, viele NE
   // Hinweis-Mail: ein einzelner unsicherer Lauf bleibt still, der zweite in Folge wird einmal gemeldet, danach wieder Ruhe
   assert.deepEqual([0, 1, 2, 5].map(n => !unsicherHinweis('daily-x', ['nur 20 URLs gecrawlt'], n).skip), [false, true, false, false]);
   const hinweis = unsicherHinweis('daily-x', ['nur 20 URLs gecrawlt'], 1); assert.equal(hinweis.channel, 'hinweis'); assert.deepEqual(hinweis.ids, []); assert.match(hinweis.subject, /zwei Prüfläufe in Folge/); assert.match(hinweis.body, /nur 20 URLs gecrawlt/);
-  assert.deepEqual(TAEGLICH, ['technical', 'meta', 'kfz']); assert.deepEqual(VOLL, ['technical', 'meta', 'kfz', 'schema', 'content', 'faq']);
+  assert.deepEqual(TAEGLICH, ['technical', 'meta', 'kfz']); assert.deepEqual(VOLL, ['technical', 'meta', 'kfz', 'schema', 'content', 'faq', 'ladezeit']);
 });
 test('Modulausfall: „Prüfmodul ausgefallen“ schließt nur ein Lauf, der das Modul ausgeführt hat (Tageslauf lässt Wochenmodule offen)', () => {
   const { pruefen, TAEGLICH, VOLL } = require('../bin/autopilot');
