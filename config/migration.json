@@ -17,6 +17,7 @@
     "/auto-online-zulassen-ohne-eid/": "/kfz-zulassung-ohne-eid/",
     "/kfz-zulassung-ohne-ausweisapp/": "/kfz-zulassung-ohne-eid/",
     "/online-zulassung-funktioniert-nicht/": "/ikfz-funktioniert-nicht/",
-    "/kfz-zulassung-kosten/": "/ratgeber/was-kostet-eine-kfz-zulassung/"
+    "/kfz-zulassung-kosten/": "/ratgeber/was-kostet-eine-kfz-zulassung/",
+    "/ratgeber/auto-abmelden-so-gehts/": "/leistungen/abmeldung/"
   }
 }

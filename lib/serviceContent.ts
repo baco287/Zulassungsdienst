@@ -1,4 +1,4 @@
-import { P, wunschkennzeichenHinweis } from "./pricing";
+import { P, euroRange, officialFees, wunschkennzeichenHinweis } from "./pricing";
 import { ZEIT } from "@/lib/betrieb";
 import { STRIPE_ENABLED } from "@/lib/payment";
 /**
@@ -151,9 +151,73 @@ export const serviceContent: Record<string, ServiceContent> = {
         ],
       },
       {
+        heading: "Auto online abmelden: drei Wege im Vergleich",
+        paragraphs: [
+          "Ein Auto können Sie auf drei Wegen abmelden: selbst im Online-Portal Ihrer Zulassungsbehörde (i-Kfz), am Schalter der Zulassungsstelle oder über einen Zulassungsdienst wie uns. Für die Online-Abmeldung brauchen Sie in beiden Fällen weder eine eID noch die AusweisApp – nur die Sicherheitscodes auf Fahrzeugschein und Kennzeichen.",
+          "Ehrlich gesagt: Wenn Sie mit dem Portal Ihrer Behörde zurechtkommen, ist die Selbst-Abmeldung der günstigste Weg. Unser Service lohnt sich, wenn Sie sich nicht durch das Portal klicken möchten, eine Fehlermeldung bekommen oder die Bestätigung einfach per E-Mail haben wollen.",
+        ],
+        table: {
+          headers: ["Weg", "Voraussetzungen", "Aufwand", "Kosten"],
+          rows: [
+            [
+              "Selbst online (i-Kfz-Portal)",
+              "Sicherheitscodes auf Fahrzeugschein (ab 2015) und beiden Kennzeichen",
+              "Portal der Behörde selbst ausfüllen",
+              `${euroRange(officialFees.deregistrationOnline)} amtliche Gebühr`,
+            ],
+            [
+              "Am Schalter der Zulassungsstelle",
+              "Fahrzeugschein und beide Kennzeichen im Original, je nach Behörde mit Termin",
+              "Termin, Anfahrt, Wartezeit",
+              `${euroRange(officialFees.deregistrationCounter)} amtliche Gebühr`,
+            ],
+            [
+              "Über KFZ-Zulassungsprofis",
+              "Fotos der Sicherheitscodes auf Fahrzeugschein (ab 2015) und beiden Kennzeichen",
+              `Fotos senden, Bestätigung meist ${ZEIT.abmeldung} per E-Mail`,
+              `${P.abmeldung} inkl. amtlicher Gebühr`,
+            ],
+          ],
+        },
+        links: [
+          { href: "/auto-abmelden-ohne-eid/", label: "Auto abmelden ohne eID – alle Wege im Detail" },
+        ],
+      },
+      {
+        heading: "Was braucht man zum Auto abmelden?",
+        paragraphs: [
+          "Für die Online-Abmeldung genügen zwei Dinge: die Zulassungsbescheinigung Teil I (Fahrzeugschein) und die beiden Kennzeichen – jeweils mit freigelegtem Sicherheitscode. Das Fahrzeug selbst, den Fahrzeugbrief (Teil II) und eine eVB-Nummer brauchen Sie für die Abmeldung nicht.",
+          "Wurde Ihr Fahrzeugschein vor 2015 ausgestellt, trägt er noch keinen Sicherheitscode. Dann ist keine Online-Abmeldung möglich – weder selbst noch über uns – und die Abmeldung läuft über den Schalter der Zulassungsstelle.",
+        ],
+        list: [
+          "Zulassungsbescheinigung Teil I (Fahrzeugschein) mit freigelegtem Sicherheitscode",
+          "Beide Kennzeichen mit freigelegten Sicherheitscodes der Stempelplaketten",
+          "Bei Verschrottung: Verwertungsnachweis des zertifizierten Demontagebetriebs",
+        ],
+      },
+      {
+        heading: "Schritt für Schritt: So melden Sie Ihr Auto online ab",
+        paragraphs: [
+          "Legen Sie die Codes erst frei, wenn das Fahrzeug wirklich abgemeldet werden soll – mit freigelegtem Code ist die Zulassung entwertet.",
+        ],
+        list: [
+          "Sicherheitscode auf dem Fahrzeugschein freilegen (Siegel vorsichtig abziehen)",
+          "Sicherheitscodes der Stempelplaketten auf beiden Kennzeichen freilegen",
+          "Fahrzeugschein und beide Plaketten gut lesbar fotografieren",
+          "Fotos über den Online-Auftrag oder per WhatsApp an uns senden",
+          `Abmeldebestätigung per E-Mail erhalten – meist ${ZEIT.abmeldung}`,
+        ],
+      },
+      {
         heading: "Typische Anlässe für eine Abmeldung",
         paragraphs: [
           "Ein Fahrzeug wird abgemeldet, wenn es verkauft, verschrottet, gestohlen, längere Zeit nicht genutzt oder ins Ausland überführt wird. Beim Verkauf empfehlen wir, das Fahrzeug vor der Übergabe abzumelden oder die Umschreibung durch den Käufer vertraglich abzusichern – so vermeiden Sie, für fremde Knöllchen oder Steuer aufzukommen. Bei der Verschrottung verlangt die Behörde den Verwertungsnachweis eines zertifizierten Demontagebetriebs.",
+        ],
+      },
+      {
+        heading: "Wichtig nach der Abmeldung",
+        paragraphs: [
+          "Ein abgemeldetes Fahrzeug darf im öffentlichen Verkehrsraum weder gefahren noch geparkt werden – es muss auf privatem Grund stehen. Die entstempelten Kennzeichen können Sie entsorgen, sofern Sie sie nicht für eine Wiederzulassung reservieren lassen. Beim Verkauf gilt: Händigen Sie dem Käufer die Abmeldebestätigung aus und vermerken Sie die Abmeldung im Kaufvertrag.",
         ],
       },
     ],
@@ -161,7 +225,17 @@ export const serviceContent: Record<string, ServiceContent> = {
       {
         question: "Was kostet es, ein Auto abzumelden?",
         answer:
-          `Bei KFZ-Zulassungsprofis kostet die Abmeldung ${P.abmeldung} inklusive amtlicher Gebühren. Da keine Kennzeichen versendet werden müssen, fallen keine Versandkosten an.`,
+          `Die amtliche Gebühr liegt online bei ${euroRange(officialFees.deregistrationOnline)} und am Schalter bei ${euroRange(officialFees.deregistrationCounter)}, je nach Behörde. Bei KFZ-Zulassungsprofis kostet die Abmeldung ${P.abmeldung} inklusive amtlicher Gebühren. Da keine Kennzeichen versendet werden müssen, fallen keine Versandkosten an.`,
+      },
+      {
+        question: "Kann ich mein Auto online abmelden, ohne eID oder AusweisApp?",
+        answer:
+          "Ja. Für die Abmeldung (Außerbetriebsetzung) ist keine Identifizierung per eID nötig – weder im i-Kfz-Portal der Behörde noch über uns. Entscheidend sind die Sicherheitscodes auf dem Fahrzeugschein und den Kennzeichen.",
+      },
+      {
+        question: "Was braucht man zum Auto abmelden?",
+        answer:
+          "Den Fahrzeugschein (Zulassungsbescheinigung Teil I) und beide Kennzeichen, jeweils mit freigelegtem Sicherheitscode. Bei Verschrottung zusätzlich den Verwertungsnachweis. Fahrzeugbrief und eVB-Nummer sind für die Abmeldung nicht nötig.",
       },
       {
         question: "Was sind die Sicherheitscodes und wo finde ich sie?",
@@ -178,14 +252,27 @@ export const serviceContent: Record<string, ServiceContent> = {
         answer:
           "Ja, die Außerbetriebsetzung kann auch ein Dritter veranlassen, wenn Fahrzeugschein und Kennzeichen mit Sicherheitscodes vorliegen. Als Käufer eines Fahrzeugs können Sie es also abmelden, ohne dass der Vorbesitzer mitwirken muss.",
       },
+      {
+        question: "Kann ich ein Auto ohne Kennzeichen abmelden?",
+        answer:
+          "Ja, etwa nach Diebstahl der Schilder. Ohne die Codes der Stempelplaketten ist aber keine Online-Abmeldung möglich: Die Zulassungsstelle verlangt dann zusätzlich eine Verlusterklärung bzw. die polizeiliche Diebstahlsanzeige.",
+      },
+      {
+        question: "Wie lange bleibt mein Kennzeichen nach der Abmeldung reserviert?",
+        answer:
+          "Auf Wunsch reserviert die Zulassungsstelle Ihr Kennzeichen in der Regel bis zu 12 Monate für eine Wiederzulassung. Sagen Sie uns einfach Bescheid, wenn Sie das möchten.",
+      },
     ],
     related: ["wiederzulassung", "halterwechsel", "ersatz-dokumente"],
-    guides: ["auto-abmelden-so-gehts", "auto-verkauft-abmelden", "fahrzeugpapiere-sicherheitscodes"],
+    guides: ["auto-verkauft-abmelden", "fahrzeugpapiere-sicherheitscodes", "was-kostet-eine-kfz-zulassung"],
     keywords: [
+      "Auto abmelden",
+      "Auto online abmelden",
       "Auto abmelden online",
-      "Kfz Außerbetriebsetzung",
+      "Auto abmelden ohne eID",
       "Auto abmelden Kosten",
-      "Fahrzeug stilllegen",
+      "Was braucht man zum Auto abmelden",
+      "Kfz Außerbetriebsetzung",
     ],
   },
 

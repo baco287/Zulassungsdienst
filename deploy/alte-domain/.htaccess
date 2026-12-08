@@ -20,6 +20,7 @@ RewriteRule ^auto-online-zulassen-ohne-eid/?$ https://kfz-zulassungsprofis.de/kf
 RewriteRule ^kfz-zulassung-ohne-ausweisapp/?$ https://kfz-zulassungsprofis.de/kfz-zulassung-ohne-eid/ [R=301,L]
 RewriteRule ^online-zulassung-funktioniert-nicht/?$ https://kfz-zulassungsprofis.de/ikfz-funktioniert-nicht/ [R=301,L]
 RewriteRule ^kfz-zulassung-kosten/?$ https://kfz-zulassungsprofis.de/ratgeber/was-kostet-eine-kfz-zulassung/ [R=301,L]
+RewriteRule ^ratgeber/auto-abmelden-so-gehts/?$ https://kfz-zulassungsprofis.de/leistungen/abmeldung/ [R=301,L]
 
 # 2) Formular-Endpunkt: 308 statt 301, damit eine Übermittlung (POST) aus einem
 #    noch geöffneten Formular nicht verloren geht.

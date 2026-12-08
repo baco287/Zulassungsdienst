@@ -70,6 +70,12 @@ export const services: Service[] = [
   {
     slug: "abmeldung",
     name: "Abmeldung",
+    // Suchwörter laut Semrush (DE, 12/2026): „auto online abmelden“ 22.200/Monat (KD 18),
+    // „auto abmelden“ 18.100 (KD 34), „auto abmelden online“ 12.100 (KD 32).
+    // Diese Seite ist die Zielseite des Abmelde-Clusters (docs/seo/keyword-map.csv).
+    metaTitle: `Auto abmelden online: ${P.abmeldung} inkl. Gebühren, ohne eID`,
+    metaDescription: `Auto online abmelden ohne eID und Termin: Sicherheitscodes fotografieren, senden, fertig. ${P.abmeldung} inkl. amtlicher Gebühren, Bestätigung per E-Mail.`,
+    h1: "Auto online abmelden – ohne eID und Behördengang",
     category: "zulassung",
     audience: "beide",
     teaser:

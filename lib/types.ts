@@ -37,6 +37,15 @@ export interface Service {
   slug: string;
   name: string;
   shortName?: string;
+  /**
+   * Optionaler Seitentitel für Suchmaschinen (Suchwort vorn). Ohne Angabe:
+   * „<Name> online beauftragen“. Siehe docs/seo/keyword-map.csv.
+   */
+  metaTitle?: string;
+  /** Optionale Meta-Description. Ohne Angabe wird `teaser` verwendet. */
+  metaDescription?: string;
+  /** Optionale H1 der Detailseite. Ohne Angabe wird `name` verwendet. */
+  h1?: string;
   category: ServiceCategory;
   audience: Audience;
   /** Kurzbeschreibung für Karten/Listen. */

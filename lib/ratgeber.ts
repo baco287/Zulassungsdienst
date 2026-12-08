@@ -308,72 +308,6 @@ export const guides: Guide[] = [
   },
 
   {
-    slug: "auto-abmelden-so-gehts",
-    title: "Auto abmelden: So geht es (auch online)",
-    description:
-      "Auto abmelden Schritt für Schritt: Unterlagen, Sicherheitscodes, Kosten und was mit Steuer und Versicherung passiert – auch ohne Behördengang.",
-    datePublished: "2026-08-13",
-    dateModified: "2026-11-03",
-    sections: [
-      {
-        heading: "Wann wird ein Fahrzeug abgemeldet?",
-        paragraphs: [
-          "Die Abmeldung – amtlich Außerbetriebsetzung – beendet die Zulassung eines Fahrzeugs. Typische Anlässe: Verkauf (wenn der Käufer nicht sofort umschreibt), Verschrottung, Diebstahl, längere Standzeit oder die Überführung ins Ausland. Ab dem Tag der Abmeldung enden Kfz-Steuer und Versicherungsbeitrag; beide werden tagesgenau erstattet, ohne dass Sie etwas beantragen müssen.",
-        ],
-      },
-      {
-        heading: "Schritt für Schritt: So melden Sie Ihr Auto ab",
-        paragraphs: [
-          "Für die Abmeldung brauchen Sie weder das Fahrzeug noch einen Termin – nur die Dokumente mit ihren Sicherheitscodes. Seit 2015 tragen Zulassungsbescheinigung Teil I und die Stempelplaketten der Kennzeichen verdeckte Codes, die für die digitale Abmeldung freigelegt werden:",
-        ],
-        list: [
-          "Sicherheitscode auf der Zulassungsbescheinigung Teil I freilegen (Siegel vorsichtig abziehen)",
-          "Sicherheitscodes der Stempelplaketten auf beiden Kennzeichen freilegen",
-          "Bei Verschrottung: Verwertungsnachweis des zertifizierten Demontagebetriebs bereithalten",
-          "Codes und Dokumente fotografieren und an den Zulassungsdienst übermitteln – oder selbst im i-Kfz-Portal abmelden",
-          `Abmeldebestätigung erhalten (bei KFZ-Zulassungsprofis in der Regel ${ZEIT.abmeldung} per E-Mail)`,
-        ],
-      },
-      {
-        heading: "Wichtig nach der Abmeldung",
-        paragraphs: [
-          "Ein abgemeldetes Fahrzeug darf im öffentlichen Verkehrsraum weder gefahren noch geparkt werden – es muss auf privatem Grund stehen. Die entstempelten Kennzeichen können Sie entsorgen, sofern Sie sie nicht für eine Wiederzulassung reservieren lassen. Beim Verkauf gilt: Händigen Sie dem Käufer die Abmeldebestätigung aus und vermerken Sie die Abmeldung im Kaufvertrag.",
-        ],
-      },
-    ],
-    faq: [
-      {
-        question: "Was kostet die Abmeldung eines Autos?",
-        answer:
-          `Die amtliche Gebühr liegt online bei ${euroRange(officialFees.deregistrationOnline)} und am Schalter bei ${euroRange(officialFees.deregistrationCounter)}, je nach Behörde. Über KFZ-Zulassungsprofis kostet die komplette Abwicklung ${P.abmeldung} inklusive Gebühren – meist ${ZEIT.abmeldung} erledigt.`,
-      },
-      {
-        question: "Kann ich ein Auto ohne Kennzeichen abmelden?",
-        answer:
-          "Ja, etwa nach Diebstahl der Schilder. Dann ist zusätzlich eine Verlusterklärung bzw. die polizeiliche Anzeige nötig. Wir bereiten die erforderlichen Erklärungen für Sie vor.",
-      },
-      {
-        question: "Bekomme ich Steuer und Versicherung nach der Abmeldung zurück?",
-        answer:
-          "Ja, beides endet mit dem Abmeldetag. Das Hauptzollamt erstattet zu viel gezahlte Kfz-Steuer automatisch, die Versicherung rechnet tagesgenau ab.",
-      },
-      {
-        question: "Wie lange bleibt mein Kennzeichen nach der Abmeldung reserviert?",
-        answer:
-          "Auf Wunsch reserviert die Zulassungsstelle Ihr Kennzeichen in der Regel bis zu 12 Monate für eine Wiederzulassung. Sagen Sie uns einfach Bescheid, wenn Sie das möchten.",
-      },
-    ],
-    relatedServices: ["abmeldung", "wiederzulassung"],
-    relatedGuides: ["was-kostet-eine-kfz-zulassung", "i-kfz-online-zulassung", "auto-verkauft-abmelden", "fahrzeugpapiere-sicherheitscodes"],
-    keywords: [
-      "Auto abmelden",
-      "Kfz abmelden online",
-      "Außerbetriebsetzung",
-      "Auto abmelden Unterlagen",
-    ],
-  },
-
-  {
     slug: "evb-nummer",
     title: "eVB-Nummer: Was sie ist und wie Sie sie sofort bekommen",
     description:
@@ -892,7 +826,7 @@ export const guides: Guide[] = [
       },
     ],
     relatedServices: ["abmeldung", "halterwechsel", "ersatz-dokumente"],
-    relatedGuides: ["auto-abmelden-so-gehts", "i-kfz-online-zulassung", "auto-verkauft-abmelden", "kfz-zulassung-glossar", "sicherheitscode-nicht-lesbar", "auto-zulassen-ohne-fahrzeugbrief"],
+    relatedGuides: ["i-kfz-online-zulassung", "auto-verkauft-abmelden", "kfz-zulassung-glossar", "sicherheitscode-nicht-lesbar", "auto-zulassen-ohne-fahrzeugbrief"],
     keywords: [
       "Sicherheitscode Fahrzeugschein",
       "Sicherheitscode Zulassungsbescheinigung Teil II",
@@ -1134,7 +1068,7 @@ export const guides: Guide[] = [
       },
     ],
     relatedServices: ["abmeldung", "kurzzeitkennzeichen", "wiederzulassung"],
-    relatedGuides: ["auto-abmelden-so-gehts", "halterwechsel-nach-autokauf", "fahrzeugpapiere-sicherheitscodes"],
+    relatedGuides: ["halterwechsel-nach-autokauf", "fahrzeugpapiere-sicherheitscodes"],
     keywords: [
       "Auto verkauft abmelden",
       "Auto angemeldet verkaufen",
@@ -1956,7 +1890,7 @@ export const guides: Guide[] = [
       },
     ],
     relatedServices: ["abmeldung", "ersatz-dokumente", "halterwechsel"],
-    relatedGuides: ["fahrzeugpapiere-sicherheitscodes", "auto-abmelden-so-gehts", "i-kfz-online-zulassung", "auto-zulassen-ohne-fahrzeugbrief"],
+    relatedGuides: ["fahrzeugpapiere-sicherheitscodes", "i-kfz-online-zulassung", "auto-zulassen-ohne-fahrzeugbrief"],
     keywords: [
       "Sicherheitscode beschädigt",
       "Sicherheitscode nicht lesbar",

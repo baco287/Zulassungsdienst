@@ -370,7 +370,7 @@ export const landingPages: LandingPage[] = [
       },
     ],
     relatedServices: ["abmeldung", "wiederzulassung", "ersatz-dokumente"],
-    relatedGuides: ["auto-abmelden-so-gehts", "i-kfz-online-zulassung", "kfz-zulassung-glossar"],
+    relatedGuides: ["auto-verkauft-abmelden", "i-kfz-online-zulassung", "kfz-zulassung-glossar"],
     relatedLanding: ["kfz-zulassung-ohne-eid", "ikfz-funktioniert-nicht", "ikfz-fehlermeldung"],
     sources: [Q.fzv24, Q.fzv21, Q.kba, Q.bmv],
     keywords: [

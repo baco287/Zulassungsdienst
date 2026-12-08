@@ -7,6 +7,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 import BehoerdenHinweis from "@/components/BehoerdenHinweis";
+import ContentSections from "@/components/ContentSections";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import FaqAccordion from "@/components/FaqAccordion";
 import Reveal from "@/components/Reveal";
@@ -25,6 +26,7 @@ import KennzeichenHinweis from "@/components/KennzeichenHinweis";
 import TrackedLink from "@/components/TrackedLink";
 import TrackView from "@/components/TrackView";
 import Haken from "@/components/ui/Haken";
+import { fitTitle } from "@/lib/seo";
 
 export function generateStaticParams() {
   return services.map((s) => ({ slug: s.slug }));
@@ -40,8 +42,10 @@ export async function generateMetadata({
   if (!service) return {};
   const content = getServiceContent(slug);
   return {
-    title: `${service.shortName ?? service.name} online beauftragen`,
-    description: service.teaser,
+    title: service.metaTitle
+      ? fitTitle(service.metaTitle)
+      : `${service.shortName ?? service.name} online beauftragen`,
+    description: service.metaDescription ?? service.teaser,
     keywords: content?.keywords,
   };
 }
@@ -90,7 +94,7 @@ export default async function ServiceDetailPage({
             ]}
           />
           <h1 className="mt-6 h-seite text-navy">
-            {service.name}
+            {service.h1 ?? service.name}
           </h1>
           <p className="mt-4 max-w-2xl text-lg text-ink-600">{service.teaser}</p>
           {eintrag && eintrag.preis !== null && (
@@ -157,30 +161,7 @@ export default async function ServiceDetailPage({
               </div>
             </Reveal>
 
-            {content?.sections.map((section) => (
-              <Reveal key={section.heading}>
-                <div>
-                  <h2 className="font-display text-2xl font-bold text-ink-900">
-                    {section.heading}
-                  </h2>
-                  {section.paragraphs.map((para) => (
-                    <p key={para.slice(0, 40)} className="mt-4 leading-relaxed text-ink-700">
-                      {para}
-                    </p>
-                  ))}
-                  {section.list && (
-                    <ul className="mt-4 space-y-2.5">
-                      {section.list.map((item) => (
-                        <li key={item} className="flex items-start gap-3 text-ink-700">
-                          <Haken className="mt-[0.4375rem] h-[0.75rem] w-[1rem]" />
-                          {item}
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
-              </Reveal>
-            ))}
+            {content && <ContentSections sections={content.sections} />}
 
             {service.slug === "abmeldung" && (
               <Reveal>

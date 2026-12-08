@@ -141,13 +141,10 @@ export default async function GuidePage({
 
           <ContentSections sections={guide.sections} />
 
-          {(guide.slug === "auto-abmelden-so-gehts" ||
-            guide.slug === "i-kfz-online-zulassung") && (
+          {guide.slug === "i-kfz-online-zulassung" && (
             <Reveal>
               <section>
-                <SecurityCodeGuide
-                  variant={guide.slug === "i-kfz-online-zulassung" ? "zulassung" : "abmeldung"}
-                />
+                <SecurityCodeGuide variant="zulassung" />
               </section>
             </Reveal>
           )}

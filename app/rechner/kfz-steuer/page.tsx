@@ -69,7 +69,7 @@ const appJsonLd = {
 };
 
 export default function KfzSteuerRechnerPage() {
-  const guides = ["was-kostet-eine-kfz-zulassung", "auto-abmelden-so-gehts"]
+  const guides = ["was-kostet-eine-kfz-zulassung", "auto-verkauft-abmelden"]
     .map((g) => getGuide(g))
     .filter((g) => g !== undefined);
 
