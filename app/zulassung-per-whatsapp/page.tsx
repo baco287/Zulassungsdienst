@@ -21,9 +21,10 @@ import Streichpreis from "@/components/ui/Streichpreis";
 import { site, whatsAppLink } from "@/lib/site";
 import { P } from "@/lib/pricing";
 import { ZEIT } from "@/lib/betrieb";
+import { fitTitle } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Kfz-Zulassung per WhatsApp – ohne Formular",
+  title: fitTitle("Kfz-Zulassung & Abmeldung per WhatsApp – ohne Formular"),
   description:
     "Auto abmelden, ummelden oder zulassen einfach per Chat: Unterlagen abfotografieren, senden, fertig. Ohne Formular, ohne Termin, zum Festpreis – deutschlandweit.",
   keywords: [
@@ -137,7 +138,7 @@ export default function WhatsAppZulassungPage() {
           <div className="mt-8 grid items-center gap-12 lg:grid-cols-[1fr_auto]">
             <div>
               <h1 className="h-seite text-navy">
-                Kfz-Zulassung per WhatsApp
+                Kfz-Zulassung und Abmeldung per WhatsApp
               </h1>
               <p className="mt-5 max-w-xl text-lg leading-relaxed text-ink-600">
                 Kein Formular, kein Termin, kein Behördengang: Schreiben Sie uns

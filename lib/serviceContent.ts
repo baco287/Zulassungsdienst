@@ -42,6 +42,18 @@ export interface ServiceContent {
   keywords: string[];
   /** Optionaler hervorgehobener Verweis, z. B. auf eine Landingpage. */
   ctaLink?: { href: string; label: string; text: string };
+  /**
+   * Optionaler Kasten „per WhatsApp beauftragen“ mit Schritten und Button,
+   * der WhatsApp mit vorausgefüllter Nachricht öffnet.
+   */
+  whatsapp?: {
+    heading: string;
+    paragraphs: string[];
+    steps: string[];
+    /** Vorausgefüllte Nachricht im Chat. */
+    message: string;
+    buttonLabel: string;
+  };
 }
 
 export const serviceContent: Record<string, ServiceContent> = {
@@ -253,6 +265,11 @@ export const serviceContent: Record<string, ServiceContent> = {
           "Ja, die Außerbetriebsetzung kann auch ein Dritter veranlassen, wenn Fahrzeugschein und Kennzeichen mit Sicherheitscodes vorliegen. Als Käufer eines Fahrzeugs können Sie es also abmelden, ohne dass der Vorbesitzer mitwirken muss.",
       },
       {
+        question: "Kann ich mein Auto per WhatsApp abmelden?",
+        answer:
+          `Ja. Schicken Sie uns Fotos der freigelegten Sicherheitscodes von Fahrzeugschein und beiden Kennzeichen per WhatsApp und bestätigen Sie den Festpreis von ${P.abmeldung} im Chat. Eine Vollmacht ist für die Abmeldung nicht nötig. Die Abmeldebestätigung erhalten Sie per E-Mail – meist ${ZEIT.abmeldung}, ${ZEIT.abmeldungBedingung}.`,
+      },
+      {
         question: "Kann ich ein Auto ohne Kennzeichen abmelden?",
         answer:
           "Ja, etwa nach Diebstahl der Schilder. Ohne die Codes der Stempelplaketten ist aber keine Online-Abmeldung möglich: Die Zulassungsstelle verlangt dann zusätzlich eine Verlusterklärung bzw. die polizeiliche Diebstahlsanzeige.",
@@ -265,10 +282,25 @@ export const serviceContent: Record<string, ServiceContent> = {
     ],
     related: ["wiederzulassung", "halterwechsel", "ersatz-dokumente"],
     guides: ["auto-verkauft-abmelden", "fahrzeugpapiere-sicherheitscodes", "was-kostet-eine-kfz-zulassung"],
+    whatsapp: {
+      heading: "Auto per WhatsApp abmelden",
+      paragraphs: [
+        `Kein Formular, kein Konto: Sie können Ihr Auto auch einfach per WhatsApp abmelden. Fotos der Sicherheitscodes in den Chat schicken, Festpreis von ${P.abmeldung} bestätigen – die Abmeldebestätigung kommt per E-Mail, meist ${ZEIT.abmeldung}, ${ZEIT.abmeldungBedingung}.`,
+      ],
+      steps: [
+        "Sicherheitscodes auf dem Fahrzeugschein und beiden Kennzeichen freilegen",
+        "Gut lesbare Fotos per WhatsApp an uns senden",
+        "Festpreis im Chat bestätigen – eine Vollmacht ist für die Abmeldung nicht nötig",
+        "Abmeldebestätigung per E-Mail erhalten",
+      ],
+      message: "Hallo KFZ-Zulassungsprofis, ich möchte mein Auto abmelden.",
+      buttonLabel: "Auto per WhatsApp abmelden",
+    },
     keywords: [
       "Auto abmelden",
       "Auto online abmelden",
       "Auto abmelden online",
+      "Auto abmelden per WhatsApp",
       "Auto abmelden ohne eID",
       "Auto abmelden Kosten",
       "Was braucht man zum Auto abmelden",

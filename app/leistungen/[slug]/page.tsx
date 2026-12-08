@@ -169,6 +169,52 @@ export default async function ServiceDetailPage({
               </Reveal>
             )}
 
+            {content?.whatsapp && (
+              <Reveal>
+                <section
+                  id="per-whatsapp"
+                  className="scroll-mt-24 rounded-2xl border border-brand-200 bg-brand-50/60 p-6"
+                >
+                  <h2 className="flex items-center gap-3 font-display text-2xl font-bold text-ink-900">
+                    <WhatsAppIcon className="h-6 w-6 shrink-0 text-brand-700" />
+                    {content.whatsapp.heading}
+                  </h2>
+                  {content.whatsapp.paragraphs.map((para) => (
+                    <p key={para.slice(0, 60)} className="mt-4 leading-relaxed text-ink-700">
+                      {para}
+                    </p>
+                  ))}
+                  <ol className="mt-5 space-y-2.5">
+                    {content.whatsapp.steps.map((step, i) => (
+                      <li key={step} className="flex items-start gap-3 text-ink-700">
+                        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-600 font-display text-sm font-bold text-white">
+                          {i + 1}
+                        </span>
+                        {step}
+                      </li>
+                    ))}
+                  </ol>
+                  <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
+                    <TrackedLink
+                      href={whatsAppLink(content.whatsapp.message)}
+                      event="whatsapp_click"
+                      props={{ position: "leistung_whatsapp", service: service.slug }}
+                      className="btn-band inline-flex min-h-[52px] items-center justify-center gap-2 rounded-control bg-brand-600 px-6 font-display text-lg font-bold text-white transition-colors duration-150 hover:bg-brand-700"
+                    >
+                      <WhatsAppIcon className="h-5 w-5" />
+                      {content.whatsapp.buttonLabel}
+                    </TrackedLink>
+                    <Link
+                      href="/zulassung-per-whatsapp/"
+                      className="text-sm font-medium text-brand-700 underline underline-offset-2 hover:text-brand-800"
+                    >
+                      So funktioniert der Auftrag per WhatsApp
+                    </Link>
+                  </div>
+                </section>
+              </Reveal>
+            )}
+
             {content?.ctaLink && (
               <Reveal>
                 <div className="rounded-2xl border border-brand-200 bg-brand-50/60 p-6">
