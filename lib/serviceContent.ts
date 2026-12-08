@@ -1,4 +1,4 @@
-import { P, euroRange, officialFees, wunschkennzeichenHinweis } from "./pricing";
+import { P, euro, euroRange, officialFees, plateCosts, wunschkennzeichenHinweis } from "./pricing";
 import { ZEIT } from "@/lib/betrieb";
 import { STRIPE_ENABLED } from "@/lib/payment";
 /**
@@ -314,7 +314,7 @@ export const serviceContent: Record<string, ServiceContent> = {
         heading: "Stillgelegtes Fahrzeug wieder anmelden",
         paragraphs: [
           "Ein abgemeldetes Fahrzeug kann bis zu sieben Jahre lang wieder zugelassen werden – danach wird es endgültig aus dem Register gelöscht und der Aufwand steigt erheblich. Für die Wiederzulassung prüfen wir zunächst, was die Behörde in Ihrem Fall verlangt: Neben den Fahrzeugpapieren sind das eine gültige Hauptuntersuchung (HU), eine eVB-Nummer und ein SEPA-Mandat für die Kfz-Steuer.",
-          "Ist die HU während der Stilllegung abgelaufen, muss das Fahrzeug vor der Zulassung zur Prüfung – die Fahrt zur HU ist mit Kurzzeitkennzeichen möglich, die wir ebenfalls organisieren. Nach der Zulassung erhalten Sie neue (oder auf Wunsch Ihre bisherigen, reservierten) Kennzeichen und die aktualisierten Papiere per versichertem Versand.",
+          "Ist die HU während der Stilllegung abgelaufen, muss das Fahrzeug vor der Zulassung zur Prüfung – für die Fahrt zur HU-Prüfstelle gibt es bei der Zulassungsstelle ein Kurzzeitkennzeichen. Nach der Zulassung erhalten Sie neue (oder auf Wunsch Ihre bisherigen, reservierten) Kennzeichen und die aktualisierten Papiere per versichertem Versand.",
         ],
       },
     ],
@@ -327,7 +327,7 @@ export const serviceContent: Record<string, ServiceContent> = {
       {
         question: "Brauche ich für die Wiederzulassung eine neue HU?",
         answer:
-          "Nur wenn die letzte Hauptuntersuchung abgelaufen ist. Ist die HU noch gültig, genügt der Nachweis. Für die Fahrt zur HU-Prüfstelle organisieren wir bei Bedarf ein Kurzzeitkennzeichen.",
+          "Nur wenn die letzte Hauptuntersuchung abgelaufen ist. Ist die HU noch gültig, genügt der Nachweis. Für die Fahrt zur HU-Prüfstelle brauchen Sie ein Kurzzeitkennzeichen von der Zulassungsstelle.",
       },
       {
         question: "Kann ich mein altes Kennzeichen bei der Wiederzulassung zurückbekommen?",
@@ -432,10 +432,98 @@ export const serviceContent: Record<string, ServiceContent> = {
   kurzzeitkennzeichen: {
     sections: [
       {
-        heading: "5-Tages-Kennzeichen für Überführung und Probefahrt",
+        heading: "Kurzzeitkennzeichen: das 5-Tage-Kennzeichen für Probe- und Überführungsfahrten",
         paragraphs: [
-          "Kurzzeitkennzeichen gelten maximal fünf Tage und sind die legale Lösung, wenn ein nicht zugelassenes Fahrzeug bewegt werden soll – etwa zur Überführung nach dem Kauf, zur Probefahrt oder zur Fahrt zur HU-Prüfstelle. Erkennbar sind sie an der gelben Ablaufmarkierung am rechten Rand mit dem letzten Gültigkeitstag.",
-          "Wir beantragen Ihr Kurzzeitkennzeichen inklusive Schilder und stimmen mit Ihnen ab, ob Versand oder Abholung schneller ist. Wichtig zu wissen: Für Fahrten über Probe-, Überführungs- und Prüfungsfahrten hinaus benötigt das Fahrzeug eine gültige HU; ohne HU sind nur direkte Fahrten zur Prüfstelle oder Werkstatt im Zulassungsbezirk und angrenzenden Bezirken erlaubt.",
+          "Mit einem Kurzzeitkennzeichen (auch 5-Tage-Kennzeichen oder Überführungskennzeichen genannt) dürfen Sie ein nicht zugelassenes Fahrzeug für Probefahrten und Überführungsfahrten bewegen – etwa nach dem Kauf vom Verkäufer nach Hause oder zur Zulassung. Erlaubt sind dabei auch notwendige Fahrten zum Tanken, zur Wäsche und zur Reparatur oder Wartung (§ 42 Abs. 1 FZV).",
+          "Erkennbar ist es am gelben Feld am rechten Rand mit dem Ablaufdatum. Es gilt höchstens bis zum Ende des fünften Tages nach der Zuteilung und nur für das eine Fahrzeug, für das es ausgegeben wurde. Ein Auto, das noch zugelassen ist, braucht kein Kurzzeitkennzeichen: Es fährt mit seinen eigenen Kennzeichen.",
+        ],
+      },
+      {
+        heading: "Kurzzeitkennzeichen beantragen: so geht's",
+        paragraphs: [
+          "Das Kurzzeitkennzeichen gibt es nicht im i-Kfz-Portal, sondern bei der Zulassungsstelle. Zuständig ist die Zulassungsstelle an Ihrem Wohnort oder die, in deren Bezirk das Fahrzeug steht (§ 42 Abs. 2 FZV). Einige Behörden bieten dafür Online-Formulare oder feste Termine an, bundesweit einheitlich ist das nicht.",
+        ],
+        list: [
+          "Versicherung abschließen: Beim Kfz-Versicherer eine eVB-Nummer speziell für ein Kurzzeitkennzeichen anfordern – das geht bei vielen Versicherern online in wenigen Minuten.",
+          "Unterlagen bereitlegen: Ausweis, eVB-Nummer, Fahrzeugdaten mit Fahrzeug-Identifizierungsnummer (FIN) und – falls vorhanden – HU-Nachweis.",
+          "Zulassungsstelle wählen: Wohnort oder Standort des Fahrzeugs. Termin oder Online-Antrag je nach Behörde.",
+          "Kennzeichen zuteilen lassen und Schilder prägen: Mit der Zuteilung bekommen Sie den Fahrzeugschein für Kurzzeitkennzeichen; die Schilder macht ein Schildermacher.",
+          "Losfahren: Schilder anbringen (sie müssen nicht fest verschraubt sein) und den Fahrzeugschein bei jeder Fahrt mitführen.",
+        ],
+        links: [
+          { href: "/zulassungsstelle/", label: "Zulassungsstelle in Ihrer Nähe finden" },
+          { href: "/ratgeber/evb-nummer/", label: "eVB-Nummer: wo Sie sie bekommen" },
+        ],
+      },
+      {
+        heading: "Welche Unterlagen braucht man für ein Kurzzeitkennzeichen?",
+        paragraphs: [
+          "Die genaue Liste legt jede Zulassungsstelle selbst fest. Diese Unterlagen werden fast überall verlangt:",
+        ],
+        list: [
+          "Personalausweis oder Reisepass mit Meldebescheinigung",
+          "eVB-Nummer für Kurzzeitkennzeichen",
+          "Zulassungsbescheinigung Teil I und/oder Teil II oder CoC-Papier des Fahrzeugs (für FIN und Fahrzeugdaten)",
+          "Nachweis über eine gültige Hauptuntersuchung (HU), sonst nur Fahrt zur Prüfstelle möglich",
+          "Bei Firmen: Gewerbeanmeldung oder Handelsregisterauszug",
+          "Wenn jemand anderes hingeht: schriftliche Vollmacht und Ausweis(kopie) des Antragstellers",
+        ],
+        links: [
+          { href: "/vorlagen/vollmacht-zulassung/", label: "Vollmacht für die Zulassungsstelle – Muster zum Ausdrucken" },
+        ],
+      },
+      {
+        heading: "Was kostet ein Kurzzeitkennzeichen?",
+        paragraphs: [
+          `Die amtliche Gebühr ist bundesweit gleich: ${euro(officialFees.shortTermPlate[0])} (10,20 € für die Zuteilung und 3,20 € für die Erfassung im Fahrzeugregister). Teurer sind Versicherung und Schilder – die Versicherung für fünf Tage unterscheidet sich je nach Versicherer, Fahrzeug und Alter des Fahrers deutlich, ein Preisvergleich lohnt sich.`,
+        ],
+        table: {
+          headers: ["Kostenpunkt", "Hinweis", "Betrag"],
+          rows: [
+            ["Amtliche Gebühr", "GebOSt Nr. 221.4 und 124, bundesweit einheitlich", euro(officialFees.shortTermPlate[0])],
+            ["Kennzeichenschilder (Paar)", "beim Schildermacher, marktüblich", euroRange(plateCosts)],
+            ["Versicherung (eVB) für 5 Tage", "Angebote vergleichen", "je nach Versicherer"],
+          ],
+        },
+      },
+      {
+        heading: "Kurzzeitkennzeichen ohne TÜV: welche Fahrten erlaubt sind",
+        paragraphs: [
+          "Ein Kurzzeitkennzeichen bekommen Sie auch, wenn die Hauptuntersuchung abgelaufen ist. Die erlaubten Fahrten sind dann aber stark eingeschränkt (§ 42 Abs. 7 FZV):",
+        ],
+        list: [
+          "Erlaubt ist nur die Fahrt zu einer HU-Prüfstelle im Bezirk der für den Fahrzeugstandort zuständigen Zulassungsstelle oder in einem angrenzenden Bezirk – und zurück zum Standort.",
+          "Besteht das Fahrzeug die HU nicht, dürfen Sie direkt zur Reparatur der festgestellten Mängel in eine Werkstatt im gleichen oder einem angrenzenden Bezirk fahren.",
+          "Das gilt nicht, wenn das Fahrzeug bei der HU als verkehrsunsicher eingestuft wurde.",
+          "Eine Überführung quer durch Deutschland ist ohne gültige HU nicht erlaubt.",
+        ],
+        links: [
+          { href: "/ratgeber/auto-anmelden-ohne-tuev/", label: "Auto anmelden ohne TÜV – was geht und was nicht" },
+        ],
+      },
+      {
+        heading: "Kurzzeitkennzeichen, rotes Kennzeichen oder Ausfuhrkennzeichen?",
+        paragraphs: [
+          "Die drei Sonderkennzeichen werden oft verwechselt. Für Privatleute ist fast immer das Kurzzeitkennzeichen die richtige Wahl.",
+        ],
+        table: {
+          headers: ["Kennzeichen", "Für wen", "Gültigkeit", "Typischer Einsatz"],
+          rows: [
+            ["Kurzzeitkennzeichen", "jeder", "bis zum 5. Tag nach Zuteilung, ein Fahrzeug", "Überführung nach dem Kauf, Probefahrt, Fahrt zur HU"],
+            ["Rotes Kennzeichen", "Autohandel, Werkstätten, Hersteller", "dauerhaft, wechselnde Fahrzeuge", "regelmäßige Probe-, Prüfungs- und Überführungsfahrten"],
+            ["Ausfuhrkennzeichen", "jeder, bei Export", "mehrere Tage bis ein Jahr", "Fahrzeug dauerhaft ins Ausland bringen"],
+          ],
+        },
+      },
+      {
+        heading: "Wobei wir Ihnen helfen",
+        paragraphs: [
+          "Kurzzeitkennzeichen werden nicht über die digitale Schnittstelle vergeben, die wir für Zulassung und Abmeldung nutzen. Ob wir das Kennzeichen bei Ihrer Zulassungsstelle für Sie beantragen können, hängt deshalb von der Behörde ab. Schreiben Sie uns kurz, wo das Fahrzeug steht – wir sagen Ihnen dann Weg und Preis, bevor Kosten entstehen.",
+          `Die eigentliche Zulassung nach der Überführung erledigen wir ohne Behördengang: Umschreibung nach dem Kauf oder Wiederzulassung für ${P.zulassung} inklusive amtlicher Gebühren.`,
+        ],
+        links: [
+          { href: "/leistungen/halterwechsel/", label: "Auto nach dem Kauf umschreiben" },
+          { href: "/leistungen/wiederzulassung/", label: "Abgemeldetes Auto wieder zulassen" },
         ],
       },
     ],
@@ -443,22 +531,63 @@ export const serviceContent: Record<string, ServiceContent> = {
       {
         question: "Wie lange ist ein Kurzzeitkennzeichen gültig?",
         answer:
-          "Maximal 5 aufeinanderfolgende Tage ab dem festgelegten Beginn. Danach verliert es automatisch seine Gültigkeit und darf nicht weiterverwendet werden.",
+          "Höchstens bis zum Ende des fünften Tages nach der Zuteilung. Das Ablaufdatum steht im gelben Feld auf dem Schild. Danach darf das Fahrzeug damit nicht mehr gefahren werden – eine Verlängerung gibt es nicht, nur ein neues Kurzzeitkennzeichen.",
+      },
+      {
+        question: "Was kostet ein Kurzzeitkennzeichen?",
+        answer: `Die amtliche Gebühr beträgt ${euro(officialFees.shortTermPlate[0])}. Dazu kommen die Schilder (marktüblich ${euroRange(plateCosts)}) und die Versicherung für fünf Tage, deren Preis je nach Versicherer stark schwankt.`,
+      },
+      {
+        question: "Kann ich ein Kurzzeitkennzeichen online beantragen?",
+        answer:
+          "Nicht über das bundesweite i-Kfz-Portal. Manche Zulassungsstellen haben eigene Online-Formulare, bei denen Sie das Kennzeichen vorab beantragen und dann nur noch abholen. Ob Ihre Behörde das anbietet, steht auf ihrer Website.",
+      },
+      {
+        question: "Bekomme ich ein Kurzzeitkennzeichen ohne TÜV?",
+        answer:
+          "Ja, aber dann dürfen Sie nur zur HU-Prüfstelle im Bezirk des Fahrzeugstandorts oder einem angrenzenden Bezirk und zurück fahren – nach nicht bestandener HU zusätzlich direkt in eine Werkstatt zur Reparatur. Eine Überführung über weite Strecken ist ohne gültige HU nicht erlaubt.",
       },
       {
         question: "Brauche ich für ein Kurzzeitkennzeichen eine Versicherung?",
         answer:
-          "Ja, Sie benötigen eine spezielle eVB-Nummer für Kurzzeitkennzeichen. Viele Versicherer stellen sie kurzfristig online aus – wir sagen Ihnen, worauf Sie achten müssen.",
+          "Ja. Sie brauchen eine eVB-Nummer, die ausdrücklich für ein Kurzzeitkennzeichen ausgestellt ist. Eine normale eVB für eine reguläre Zulassung reicht nicht. Viele Versicherer stellen sie kurzfristig online aus.",
+      },
+      {
+        question: "Wo beantrage ich das Kurzzeitkennzeichen – am Wohnort oder am Standort des Autos?",
+        answer:
+          "Sie haben die Wahl: bei der Zulassungsstelle Ihres Wohnorts oder bei der, in deren Bezirk das Fahrzeug steht. Kaufen Sie ein Auto weit entfernt, kann die Zulassungsstelle am Standort praktischer sein.",
+      },
+      {
+        question: "Kann ich das Kurzzeitkennzeichen für mehrere Autos nutzen?",
+        answer:
+          "Nein. Seit 2015 ist das Kurzzeitkennzeichen an ein Fahrzeug gebunden und darf nur an dem Auto verwendet werden, für das es zugeteilt wurde. Für wechselnde Fahrzeuge gibt es für Händler und Werkstätten das rote Kennzeichen.",
+      },
+      {
+        question: "Kann jemand anderes das Kurzzeitkennzeichen für mich holen?",
+        answer:
+          "In der Regel ja, mit schriftlicher Vollmacht und Ihrem Ausweis bzw. einer Kopie davon. Welche Nachweise genau verlangt werden, legt die Zulassungsstelle fest.",
+      },
+      {
+        question: "Muss ich das Kurzzeitkennzeichen abmelden?",
+        answer:
+          "Nein. Es verliert mit dem Ablaufdatum automatisch seine Gültigkeit. Die Schilder dürfen danach nicht mehr verwendet werden.",
       },
       {
         question: "Darf ich mit dem Kurzzeitkennzeichen ins Ausland fahren?",
         answer:
-          "Innerhalb der EU wird das deutsche Kurzzeitkennzeichen nicht überall anerkannt. Für Überführungen ins oder aus dem Ausland klären wir mit Ihnen vorab die passende Lösung (z. B. Ausfuhrkennzeichen).",
+          "Im Ausland wird das deutsche Kurzzeitkennzeichen nicht überall anerkannt. Prüfen Sie das vor der Fahrt für jedes Land auf der Strecke. Soll das Fahrzeug dauerhaft ins Ausland, ist meist das Ausfuhrkennzeichen die richtige Lösung.",
       },
     ],
-    related: ["neuzulassung", "wiederzulassung", "halterwechsel"],
-    guides: ["auto-anmelden-unterlagen", "evb-nummer"],
-    keywords: ["Kurzzeitkennzeichen beantragen", "Überführungskennzeichen", "5-Tages-Kennzeichen"],
+    related: ["halterwechsel", "wiederzulassung", "neuzulassung"],
+    guides: ["auto-anmelden-ohne-tuev", "evb-nummer", "halterwechsel-nach-autokauf"],
+    keywords: [
+      "Kurzzeitkennzeichen beantragen",
+      "Kurzzeitkennzeichen Kosten",
+      "Kurzzeitkennzeichen ohne TÜV",
+      "Kurzzeitkennzeichen Unterlagen",
+      "Überführungskennzeichen",
+      "5-Tage-Kennzeichen",
+    ],
   },
 
   saisonkennzeichen: {

@@ -93,6 +93,8 @@ export const officialFees = {
   ] as [number, number],
   /** Wunschkennzeichen (Zuteilung + Reservierung) */
   customPlate: toRange(preise.amtlicheGebuehren.wunschkennzeichen),
+  /** Kurzzeitkennzeichen: Zuteilung (GebOSt 221.4) + Registererfassung (GebOSt 124) */
+  shortTermPlate: toRange(preise.amtlicheGebuehren.kurzzeitkennzeichen),
 };
 
 /** Kennzeichenschilder (Paar), marktübliche Spanne – für Vergleichstabellen. */

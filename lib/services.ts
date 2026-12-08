@@ -1,5 +1,5 @@
 import type { Service } from "./types";
-import { P, PRICES } from "./pricing";
+import { P, PRICES, euro, officialFees } from "./pricing";
 import { ZEIT } from "@/lib/betrieb";
 
 /**
@@ -181,9 +181,13 @@ export const services: Service[] = [
     category: "kennzeichen",
     audience: "beide",
     teaser:
-      "Für Überführungs- und Probefahrten: 5 Tage gültiges Kurzzeitkennzeichen, schnell organisiert.",
+      "Für Überführungs- und Probefahrten: Kurzzeitkennzeichen beantragen – Kosten, Unterlagen und Regeln ohne TÜV.",
+    metaTitle: "Kurzzeitkennzeichen beantragen: Kosten, Unterlagen, ohne TÜV",
+    metaDescription:
+      `Kurzzeitkennzeichen beantragen: welche Unterlagen, was es kostet (amtlich ${euro(officialFees.shortTermPlate[0])}), wie lange es gilt und welche Fahrten ohne TÜV erlaubt sind. Hilfe auf Anfrage.`,
+    h1: "Kurzzeitkennzeichen beantragen – Kosten, Unterlagen, Regeln",
     description:
-      "Sie möchten ein Fahrzeug überführen oder Probe fahren, das nicht zugelassen ist? Wir beantragen Ihr Kurzzeitkennzeichen (5-Tages-Kennzeichen) inklusive Schilder. Versand oder Abholung stimmen wir mit Ihnen ab.",
+      "Kurzzeitkennzeichen gibt es nicht über das i-Kfz-Portal, sondern nur bei der Zulassungsstelle. Unten steht, wie Sie es selbst schnell bekommen. Ob wir es bei Ihrer Zulassungsstelle für Sie beantragen können, hängt von der Behörde ab – fragen Sie kurz an, wir sagen Ihnen dann Weg und Preis.",
     price: {
       serviceFee: null,
       verified: false,
@@ -193,9 +197,9 @@ export const services: Service[] = [
       "Personalausweis oder Reisepass",
       "eVB-Nummer für Kurzzeitkennzeichen",
       "Fahrzeugdokumente (ZB I/II oder CoC), falls vorhanden",
-      "Nachweis gültige HU (für Fahrten über die Probefahrt hinaus)",
+      "Nachweis gültige HU (ohne HU nur Fahrt zur Prüfstelle)",
     ],
-    duration: ZEIT.kurzzeitkennzeichen,
+    duration: "auf Anfrage – abhängig von Ihrer Zulassungsstelle",
     order: 7,
   },
   {

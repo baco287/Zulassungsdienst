@@ -34,6 +34,8 @@
     "schalterZulassung": [27.6, 41.6],
     "ausserbetriebsetzungOnline": [3.3, 3.3],
     "ausserbetriebsetzungSchalter": [16.8, 17.4],
-    "wunschkennzeichen": [12.8, 12.8]
+    "wunschkennzeichen": [12.8, 12.8],
+    "$kurzzeitkennzeichen": "GebOSt Nr. 221.4 (Zuteilung Kurzzeitkennzeichen, 10,20 €) + Nr. 124 (Erfassung im Zentralen Fahrzeugregister, 3,20 €), geprüft 08.12.2026. Ohne Schilder und Versicherung.",
+    "kurzzeitkennzeichen": [13.4, 13.4]
   }
 }
