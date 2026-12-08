@@ -15,6 +15,9 @@ export const metadata: Metadata = {
     STRIPE_ENABLED
       ? `Beauftragen Sie Ihre Kfz-Zulassung online: Leistung wählen, Daten eingeben, sicher online bezahlen. Den Rest übernehmen wir. Bestellung in ${ZEIT.anfrage}.`
       : `Beauftragen Sie Ihre Kfz-Zulassung online: Leistung wählen, Daten eingeben, absenden – wir übernehmen den Rest. Unverbindliche Anfrage in ${ZEIT.anfrage}.`,
+  // Unsichtbare Markierung für die Deploy-Prüfung (.github/workflows/deploy.yml):
+  // hängt nur am Schalter, nicht an Texten oder Design. Bitte nicht entfernen.
+  other: { "kfz-zahlung": STRIPE_ENABLED ? "online" : "aus" },
 };
 
 export default function AuftragPage() {

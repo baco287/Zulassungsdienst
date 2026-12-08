@@ -115,10 +115,24 @@ jobs:
         env:
           # Vorschau: Seiten tragen noindex, das Formular funktioniert trotzdem.
           NEXT_PUBLIC_NOINDEX: ${{ steps.mig.outputs.stufe == 'live' && '0' || '1' }}
-          # Online-Zahlung für alle Besucher: GitHub-Variable STRIPE_AKTIV = 1 (Settings →
-          # Secrets and variables → Actions → Variables). Ohne sie nur zum Testen per
-          # /auftrag/?zahlungstest=1. Erst einschalten, wenn docs/STRIPE-ZAHLUNG.md Abschnitt 5 erledigt ist.
-          NEXT_PUBLIC_STRIPE: ${{ vars.STRIPE_AKTIV == '1' && '1' || '0' }}
+          # Online-Zahlung für alle Besucher: fest eingeschaltet (seit 08.12.2026).
+          # Bewusst NICHT mehr über die GitHub-Variable STRIPE_AKTIV, damit sie nicht
+          # nebenbei ausgeschaltet werden kann. Ausschalten nur per Commit an dieser Zeile
+          # (mit Absprache Mariam/Mehmet), dann steht im Verlauf, wer und warum.
+          NEXT_PUBLIC_STRIPE: '1'
+
+      # Schutz: Ist die Online-Zahlung im Build aus, wird NICHT hochgeladen.
+      # Die bisherige Fassung mit Online-Zahlung bleibt dann live, der Lauf wird rot.
+      # Geprüft wird eine unsichtbare Markierung (app/auftrag/page.tsx), keine Texte,
+      # damit Umgestaltungen von Seiten oder Navigation die Prüfung nicht auslösen.
+      - name: Prüfen, dass die Online-Zahlung eingebaut ist
+        if: env.HAS_FTP != ''
+        run: |
+          if ! grep -q 'name="kfz-zahlung" content="online"' out/auftrag/index.html; then
+            echo "::error::Online-Zahlung fehlt auf /auftrag/ – Deploy abgebrochen, die Live-Seite bleibt unverändert. Siehe Kommentar bei NEXT_PUBLIC_STRIPE."
+            exit 1
+          fi
+          echo "Online-Zahlung auf /auftrag/ vorhanden."
 
       # ── KI-Assistent für E-Mail (public/assistent/, docs/ki-assistent/BETRIEB.md) ──
       # Grundsatz: Der Assistent darf die Website nie aufhalten. Beide Schritte laufen
