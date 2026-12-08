@@ -52,6 +52,7 @@ AddCharset utf-8 .txt
   RewriteRule ^kfz-zulassung-ohne-ausweisapp/?$ https://kfz-zulassungsprofis.de/kfz-zulassung-ohne-eid/ [R=301,L]
   RewriteRule ^online-zulassung-funktioniert-nicht/?$ https://kfz-zulassungsprofis.de/ikfz-funktioniert-nicht/ [R=301,L]
   RewriteRule ^kfz-zulassung-kosten/?$ https://kfz-zulassungsprofis.de/ratgeber/was-kostet-eine-kfz-zulassung/ [R=301,L]
+  RewriteRule ^ratgeber/auto-abmelden-so-gehts/?$ https://kfz-zulassungsprofis.de/leistungen/abmeldung/ [R=301,L]
 
   # ── Kanonische Domain: www und frühere Domain → kfz-zulassungsprofis.de ──
   # Die frühere Domain landet nur hier, falls sie im KAS auf denselben Ordner
