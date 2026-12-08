@@ -206,6 +206,12 @@ export const guides: Guide[] = [
           "Je nach Vorgang kommen weitere Dokumente hinzu. Beim Gebrauchtwagenkauf (Umschreibung): Zulassungsbescheinigung Teil I, Kaufvertrag und der Nachweis einer gültigen Hauptuntersuchung (HU). Bei abgemeldeten Fahrzeugen: zusätzlich die Abmeldebescheinigung, falls vorhanden. Bei Firmenfahrzeugen: Gewerbeanmeldung oder Handelsregisterauszug. Bei Importen aus der EU: das CoC-Papier; bei Nicht-EU-Importen ein Vollgutachten nach § 21 StVZO.",
           "Lassen Sie einen Zulassungsdienst den Vorgang erledigen, kommt lediglich eine Vollmacht hinzu – bei KFZ-Zulassungsprofis stellen wir sie Ihnen digital vorbereitet zur Verfügung. Für den Start genügen Fotos oder Scans aller Dokumente; Originale sind nur nötig, wenn die Behörde sie ausdrücklich verlangt.",
         ],
+        links: [
+          {
+            href: "/vorlagen/vollmacht-zulassung/",
+            label: "Vollmacht Kfz-Zulassung: Muster, wenn jemand anderes zur Zulassungsstelle geht",
+          },
+        ],
       },
       {
         heading: "Die häufigsten Stolpersteine",

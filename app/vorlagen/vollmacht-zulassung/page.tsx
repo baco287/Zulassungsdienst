@@ -1,20 +1,113 @@
 import type { Metadata } from "next";
 import { Info } from "lucide-react";
 import Breadcrumbs from "@/components/Breadcrumbs";
+import ContentSections from "@/components/ContentSections";
 import CTASection from "@/components/CTASection";
+import FaqAccordion from "@/components/FaqAccordion";
 import PrintButton from "@/components/PrintButton";
+import Reveal from "@/components/Reveal";
+import type { ContentSection, QA } from "@/lib/serviceContent";
+import { fitTitle } from "@/lib/seo";
 import { site } from "@/lib/site";
 
+// Suchwort laut Semrush (DE, 12/2026): „vollmacht kfz zulassung“ 9.900/Monat, KD 30.
+// Backlog LP-027 (docs/seo/landing-page-backlog.csv): Erklärteil + interne Verlinkung.
+// Der Mustertext im Formular ist rechtlich zu prüfen – hier nicht ändern.
 export const metadata: Metadata = {
-  title: "Vollmacht Kfz-Zulassung: Muster",
+  title: fitTitle("Vollmacht Kfz-Zulassung: Muster kostenlos zum Ausdrucken"),
   description:
-    "Kostenlose Vollmacht für die Kfz-Zulassung als Muster zum Ausdrucken: für Zulassung, Umschreibung, Ummeldung und Abmeldung durch eine bevollmächtigte Person.",
+    "Vollmacht für die Kfz-Zulassung als kostenloses Muster: ausdrucken, ausfüllen, unterschreiben. Für Anmeldung, Ummeldung, Halterwechsel und Abmeldung – mit Unterlagen-Liste.",
   keywords: [
+    "Vollmacht Kfz-Zulassung",
     "Vollmacht Kfz-Zulassung Muster",
-    "Vollmacht Auto anmelden PDF",
-    "Vollmacht Zulassungsstelle Vorlage",
+    "Vollmacht Zulassungsstelle",
+    "Vollmacht Auto anmelden",
+    "Vollmacht Auto ummelden",
     "Vollmacht Kfz abmelden",
   ],
+};
+
+const erklaerung: ContentSection[] = [
+  {
+    heading: "Wann brauchen Sie eine Vollmacht für die Kfz-Zulassung?",
+    paragraphs: [
+      "Eine Vollmacht brauchen Sie immer dann, wenn nicht Sie als Halterin oder Halter selbst zur Zulassungsstelle gehen, sondern eine andere Person den Vorgang für Sie erledigt. Die Vollmacht ist formlos möglich: Viele Zulassungsstellen akzeptieren ein Muster wie dieses, einzelne verwenden eigene Formulare.",
+    ],
+    list: [
+      "Familienangehörige, Freunde oder Kollegen melden Ihr Auto an, um oder ab",
+      "Der Autohändler übernimmt die Zulassung beim Kauf",
+      "Ein Zulassungsdienst erledigt den Behördengang für Sie",
+      "Eine Firma lässt Fahrzeuge durch Mitarbeitende zulassen",
+    ],
+  },
+  {
+    heading: "Diese Unterlagen braucht die bevollmächtigte Person",
+    paragraphs: [
+      "Die Vollmacht allein genügt nicht – die bevollmächtigte Person legt zusätzlich die Unterlagen für den jeweiligen Vorgang vor. Bei einer Anmeldung oder Ummeldung sind das in der Regel:",
+    ],
+    list: [
+      "Diese Vollmacht im Original, vom Halter unterschrieben",
+      "Personalausweis oder Reisepass des Halters – je nach Behörde im Original oder als Kopie",
+      "Eigenen Personalausweis oder Reisepass",
+      "Zulassungsbescheinigung Teil I und Teil II (Fahrzeugschein und Fahrzeugbrief)",
+      "eVB-Nummer der Kfz-Versicherung",
+      "SEPA-Lastschriftmandat für die Kfz-Steuer, vom Kontoinhaber unterschrieben",
+      "Bei Gebrauchtwagen: Nachweis über die gültige Hauptuntersuchung (HU)",
+      "Bei Firmen: Gewerbeanmeldung oder Handelsregisterauszug",
+    ],
+    links: [
+      { href: "/vorlagen/checkliste-zulassung/", label: "Checkliste Kfz-Zulassung zum Ausdrucken" },
+      { href: "/ratgeber/auto-anmelden-unterlagen/", label: "Welche Unterlagen Sie für welchen Vorgang brauchen" },
+    ],
+  },
+  {
+    heading: "Vollmacht für die Abmeldung",
+    paragraphs: [
+      "Für die Abmeldung (Außerbetriebsetzung) verlangen viele Zulassungsstellen keine Vollmacht: Wer Fahrzeugschein und beide Kennzeichen vorlegt, kann das Fahrzeug abmelden. Online geht die Abmeldung ganz ohne Vollmacht – entscheidend sind nur die Sicherheitscodes auf Fahrzeugschein und Kennzeichen.",
+    ],
+    links: [{ href: "/leistungen/abmeldung/", label: "Auto online abmelden – ohne eID und Behördengang" }],
+  },
+  {
+    heading: "Papier-Vollmacht oder digitale Vollmacht?",
+    paragraphs: [
+      "Dieses Muster ist für den Gang zur Zulassungsstelle gedacht. Für Online-Anträge, die ein Zulassungsdienst über die Großkundenschnittstelle der Behörden stellt, verlangt § 38 der Fahrzeug-Zulassungsverordnung eine Vollmacht mit qualifizierter elektronischer Signatur – eine ausgedruckte Unterschrift reicht dort nicht. Vor dieser Signatur bestätigen Sie einmalig Ihre Identität beim Signaturdienst.",
+      "Beauftragen Sie KFZ-Zulassungsprofis, erhalten Sie die Vollmacht deshalb digital zur qualifizierten elektronischen Signatur – ohne Drucker.",
+    ],
+    links: [{ href: "/kfz-zulassung-ohne-eid/", label: "Kfz-Zulassung online ohne eID – so geht es" }],
+  },
+];
+
+const faq: QA[] = [
+  {
+    question: "Ist eine formlose Vollmacht für die Kfz-Zulassung gültig?",
+    answer:
+      "Ja. Eine schriftliche Vollmacht mit Angaben zu Halter, bevollmächtigter Person, Fahrzeug und Vorgang sowie der Unterschrift des Halters wird von den meisten Zulassungsstellen akzeptiert. Einzelne Behörden verwenden eigene Formulare – im Zweifel vorab bei der zuständigen Stelle nachfragen.",
+  },
+  {
+    question: "Braucht die bevollmächtigte Person den Ausweis des Halters?",
+    answer:
+      "In der Regel ja: Die meisten Zulassungsstellen verlangen den Ausweis des Halters im Original oder als Kopie. Dazu kommt der eigene Ausweis der bevollmächtigten Person.",
+  },
+  {
+    question: "Brauche ich eine Vollmacht, um ein Auto abzumelden?",
+    answer:
+      "Meist nicht. Viele Zulassungsstellen melden ein Fahrzeug ab, wenn Fahrzeugschein und beide Kennzeichen vorgelegt werden. Online ist für die Abmeldung keine Vollmacht nötig.",
+  },
+  {
+    question: "Kann ich diese Vollmacht für eine Online-Zulassung verwenden?",
+    answer:
+      "Nein. Für Online-Anträge über einen Zulassungsdienst ist eine Vollmacht mit qualifizierter elektronischer Signatur vorgeschrieben (§ 38 FZV). Das ausgedruckte Muster gilt für den Gang zur Zulassungsstelle.",
+  },
+];
+
+const faqJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: faq.map((f) => ({
+    "@type": "Question",
+    name: f.question,
+    acceptedAnswer: { "@type": "Answer", text: f.answer },
+  })),
 };
 
 /** Ausfüll-Linie für das Druckformular. */
@@ -45,13 +138,13 @@ export default function VollmachtPage() {
             items={[{ name: "Vorlagen", href: "/vorlagen/" }, { name: "Vollmacht Kfz-Zulassung" }]}
           />
           <h1 className="mt-6 max-w-3xl h-seite text-navy">
-            Vollmacht für die Kfz-Zulassung
+            Vollmacht Kfz-Zulassung: kostenloses Muster zum Ausdrucken
           </h1>
           <p className="mt-4 max-w-2xl text-lg text-ink-600">
-            Kostenloses Muster zum Ausdrucken und Ausfüllen – gültig für Zulassung,
-            Umschreibung, Ummeldung und Außerbetriebsetzung durch eine bevollmächtigte
-            Person. Beauftragen Sie uns, erhalten Sie die Vollmacht übrigens bequem
-            digital – ganz ohne Drucker.
+            Ausdrucken, ausfüllen, unterschreiben – für Zulassung, Umschreibung,
+            Ummeldung und Außerbetriebsetzung durch eine bevollmächtigte Person bei
+            der Zulassungsstelle. Beauftragen Sie uns, erhalten Sie die Vollmacht
+            digital zur qualifizierten elektronischen Signatur – ohne Drucker.
           </p>
           <div className="mt-6 flex flex-wrap items-center gap-4">
             <PrintButton />
@@ -138,9 +231,30 @@ export default function VollmachtPage() {
         </div>
       </section>
 
+      <section className="no-print pb-14">
+        <div className="container-page *:max-w-3xl space-y-10">
+          <ContentSections sections={erklaerung} />
+          <Reveal>
+            <section>
+              <h2 className="font-display text-2xl font-bold text-ink-900">
+                Häufige Fragen zur Vollmacht
+              </h2>
+              <div className="mt-5">
+                <FaqAccordion items={faq} />
+              </div>
+            </section>
+          </Reveal>
+        </div>
+      </section>
+
       <div className="no-print">
         <CTASection />
       </div>
+
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+      />
     </>
   );
 }

@@ -172,6 +172,12 @@ export const landingPages: LandingPage[] = [
           `Zulassungsstelle vor Ort: Sie legen die Unterlagen persönlich vor und zahlen die amtliche Gebühr für den Schaltervorgang (${euroRange(officialFees.counterRegistration)}) plus Kennzeichen. Je nach Behörde brauchen Sie dafür einen Termin.`,
           "Zulassungsdienst: Sie erteilen eine Vollmacht, der Dienst stellt den Antrag bei der Behörde. Eine eID brauchen Sie dafür nicht.",
         ],
+        links: [
+          {
+            href: "/vorlagen/vollmacht-zulassung/",
+            label: "Vollmacht-Muster, wenn jemand anderes für Sie zur Zulassungsstelle geht",
+          },
+        ],
       },
       {
         heading: "Wann i-Kfz günstiger ist – und wann sich der Service lohnt",
