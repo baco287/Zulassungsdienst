@@ -64,7 +64,7 @@ export const papiere: Record<PapierId, Papier> = {
   schein: {
     id: "schein",
     titel: "Fahrzeugschein",
-    text: "Amtlich: Zulassungsbescheinigung Teil I. Zweimal gefaltet, aufgeklappt 21 × 10,5 cm. Er gehört ins Auto.",
+    text: "Amtlich: Zulassungsbescheinigung Teil\u00a0I. Zweimal gefaltet, aufgeklappt 21 × 10,5 cm. Er gehört ins Auto.",
     blaetter: [
       {
         bild: "papier-schein-vorne",
@@ -109,7 +109,7 @@ export const papiere: Record<PapierId, Papier> = {
   brief: {
     id: "brief",
     titel: "Fahrzeugbrief",
-    text: "Amtlich: Zulassungsbescheinigung Teil II. Ein einzelnes Blatt, 21 × 30,5 cm und damit etwas länger als A4. Er gehört nach Hause.",
+    text: "Amtlich: Zulassungsbescheinigung Teil\u00a0II. Ein einzelnes Blatt, 21 × 30,5 cm und damit etwas länger als A4. Er gehört nach Hause.",
     blaetter: [
       {
         bild: "papier-brief",
