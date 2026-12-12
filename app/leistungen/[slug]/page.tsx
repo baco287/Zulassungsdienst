@@ -127,7 +127,7 @@ export default async function ServiceDetailPage({
 
       <section className="py-14">
         <div className="container-page grid gap-10 lg:grid-cols-[1fr_22rem]">
-          <div className="space-y-10">
+          <div className="min-w-0 space-y-10">
             <BehoerdenHinweis />
 
             <Reveal>
