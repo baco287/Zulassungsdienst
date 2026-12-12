@@ -27,6 +27,8 @@ export interface ContentSection {
   links?: { href: string; label: string }[];
   /** Optionales Anleitungsbild, wird nach der Tabelle gerendert. */
   image?: { src: string; alt: string; caption?: string };
+  /** Zeigt am Ende des Abschnitts die Erkennungshilfe für Fahrzeugschein und Fahrzeugbrief. */
+  papiere?: boolean;
 }
 
 export interface QA {

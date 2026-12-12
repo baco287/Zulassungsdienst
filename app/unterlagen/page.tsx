@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Clock4, Lock } from "lucide-react";
+import PapiereErkennen from "@/components/PapiereErkennen";
 import UnterlagenForm from "@/components/UnterlagenForm";
 import { site, whatsAppLink } from "@/lib/site";
 
@@ -14,6 +15,7 @@ export const metadata: Metadata = {
 
 export default function UnterlagenPage() {
   return (
+    <>
     <section className="bg-ink-50 py-14 sm:py-16">
       <div className="container-page grid gap-10 lg:grid-cols-[1fr_20rem]">
         <div>
@@ -86,5 +88,12 @@ export default function UnterlagenPage() {
         </aside>
       </div>
     </section>
+
+    <section className="bg-white py-14 sm:py-16">
+      <div className="container-page">
+        <PapiereErkennen text="Welches Papier ist welches? Vergleichen Sie kurz, bevor Sie fotografieren. Vom Fahrzeugschein brauchen wir Vorder- und Rückseite." />
+      </div>
+    </section>
+    </>
   );
 }

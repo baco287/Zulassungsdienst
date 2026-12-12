@@ -194,10 +194,10 @@ export const guides: Guide[] = [
           "Zulassungsbescheinigung Teil II (Fahrzeugbrief) – beim Neuwagen ggf. das CoC-Papier",
         ],
         image: {
-          src: "/images/zb1-zb2-dokumente.webp",
-          alt: "Zulassungsbescheinigung Teil I (Fahrzeugschein) und Teil II (Fahrzeugbrief) nebeneinander auf einem Tisch",
+          src: "/images/fahrzeugschein-fahrzeugbrief.webp",
+          alt: "Muster von Fahrzeugschein (Teil I, Vorder- und Rückseite) und Fahrzeugbrief (Teil II) im gleichen Maßstab nebeneinander",
           caption:
-            "Gut zu unterscheiden: links der kleine Fahrzeugschein (Teil I, gehört ins Auto), rechts der größere Fahrzeugbrief (Teil II, gehört sicher nach Hause).",
+            "Muster im gleichen Maßstab: links der Fahrzeugschein (Teil I, gehört ins Auto) von vorne und hinten, rechts der größere Fahrzeugbrief (Teil II, gehört sicher nach Hause).",
         },
       },
       {
@@ -714,7 +714,7 @@ export const guides: Guide[] = [
     description:
       "Zulassungsbescheinigung Teil I und II und Kennzeichen-Plaketten: wo die Sicherheitscodes sitzen, wann Sie sie brauchen und was bei alten Papieren gilt.",
     datePublished: "2026-11-03",
-    dateModified: "2026-11-03",
+    dateModified: "2026-12-12",
     sections: [
       {
         heading: "Zulassungsbescheinigung Teil I und Teil II: Was ist was?",
@@ -731,12 +731,7 @@ export const guides: Guide[] = [
             ["Gebraucht bei", "Abmeldung, Umschreibung, Ummeldung, Wiederzulassung", "Erstzulassung, Halterwechsel, meist auch Wiederzulassung"],
           ],
         },
-        image: {
-          src: "/images/zb1-zb2-dokumente.webp",
-          alt: "Zulassungsbescheinigung Teil I und Teil II nebeneinander auf einem Tisch",
-          caption:
-            "Der kleine Fahrzeugschein (Teil I) fährt mit, der größere Fahrzeugbrief (Teil II) bleibt zu Hause.",
-        },
+        papiere: true,
       },
       {
         heading: "Wo sitzen die Sicherheitscodes auf den Papieren?",

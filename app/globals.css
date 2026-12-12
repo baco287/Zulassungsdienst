@@ -1372,6 +1372,66 @@ h1, h2, h3, h4 {
   }
 }
 
+/* Erkennungshilfe für Fahrzeugschein und Fahrzeugbrief (components/PapiereErkennen.tsx).
+   Maßgeblich ist die Breite des Behälters: Textspalte, ganze Seite oder Handy. */
+@layer components {
+  .papiere { container: papiere / inline-size; }
+  .papiere-raster { display: grid; gap: 2.5rem clamp(2rem, 5cqi, 4.5rem); align-items: start; }
+  .papiere-kopf { max-width: 42rem; }
+  .papiere-papier { display: grid; gap: 1.5rem; }
+  .papiere-blatt { display: grid; gap: 1rem; }
+  .papiere-bild { display: block; width: 100%; height: 100%; border-radius: 3px; outline: 1px solid rgb(4 24 63 / 0.18); outline-offset: -1px; }
+  .papiere-nr {
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 9999px;
+    background: var(--color-brand-600);
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .papiere-nr-bild { position: absolute; translate: -50% -50%; box-shadow: 0 0 0 2.5px #fff; }
+  .papiere-merkmale > li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) 11.5rem;
+    gap: 0.75rem;
+    align-items: start;
+    padding-block: 0.875rem;
+    border-top: 1px solid var(--color-line);
+  }
+  .papiere-blatt:last-child .papiere-merkmale > li:last-child { border-bottom: 1px solid var(--color-line); }
+  .papiere-lupe { position: relative; display: block; width: 100%; overflow: hidden; border-radius: 0.375rem; box-shadow: 0 0 0 1px var(--color-line); } /* Linie als Schatten: ein Rahmen würde den Ausschnitt verschieben. */
+  .papiere-lupe-hoch { width: 6.5rem; justify-self: end; }
+  .papiere-lupe img { position: absolute; max-width: none; height: auto; }
+
+  /* Textspalte: Beim Brief stehen die Merkmale neben dem Blatt. */
+  @container papiere (min-width: 34rem) {
+    .papiere-papier-brief .papiere-blatt { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 1.75rem; align-items: start; }
+    .papiere-papier-brief .papiere-merkmale > li { grid-template-columns: auto minmax(0, 1fr); }
+    .papiere-papier-brief .papiere-lupe { grid-column: 2; max-width: 14rem; }
+    .papiere-papier-brief .papiere-lupe-hoch { max-width: 6rem; justify-self: start; }
+  }
+  /* Ganze Seite: beide Papiere nebeneinander. Der Brief ist höher und beginnt neben der Überschrift. */
+  @container papiere (min-width: 62rem) {
+    .papiere-raster:not(.papiere-raster-eins) { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto 1fr; }
+    .papiere-raster:not(.papiere-raster-eins) .papiere-papier-brief { grid-area: 1 / 2 / span 2; }
+    .papiere-raster:not(.papiere-raster-eins) .papiere-papier-brief .papiere-blatt { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+    .papiere-raster:not(.papiere-raster-eins) .papiere-papier-brief .papiere-merkmale > li { grid-template-columns: auto minmax(0, 1fr) 11.5rem; }
+    .papiere-raster:not(.papiere-raster-eins) .papiere-papier-brief .papiere-lupe { grid-column: auto; max-width: none; }
+    .papiere-raster:not(.papiere-raster-eins) .papiere-papier-brief .papiere-lupe-hoch { max-width: 6.5rem; justify-self: end; }
+  }
+  /* Handy: Der Ausschnitt steht unter dem Text, dort ist er am größten. */
+  @container papiere (max-width: 30rem) {
+    .papiere-merkmale > li { grid-template-columns: auto minmax(0, 1fr); }
+    .papiere-lupe { grid-column: 2; max-width: 17rem; }
+    .papiere-lupe-hoch { max-width: 7rem; justify-self: start; }
+    .papiere-nr-bild { width: 1.4rem; height: 1.4rem; font-size: 0.8125rem; box-shadow: 0 0 0 2px #fff; }
+  }
+}
+
 /* Ältere, frei gestylte blaue Schaltflächen (ohne .btn) bekommen über .btn-band dasselbe
    Hover-Band wie .btn. Bewusst außerhalb der Layer, damit transition-colors aus den
    Utilities das Band nicht vom Übergang ausnimmt; reduzierte Bewegung greift weiter (!important). */

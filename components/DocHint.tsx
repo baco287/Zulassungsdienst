@@ -8,7 +8,7 @@ import { Info, X } from "lucide-react";
  * Info-Button neben Checklisten-Punkten im Auftragsformular:
  * Ein Tap auf das (i) zeigt eine Bildvorschau, wie das Dokument aussieht
  * bzw. wo man die Angabe findet. Bewusst nur für die erklärungsbedürftigen
- * Punkte (Fahrzeugbrief/CoC und eVB-Nummer).
+ * Punkte (Fahrzeugschein, Fahrzeugbrief/CoC und eVB-Nummer).
  */
 
 interface HintConfig {
@@ -19,13 +19,31 @@ interface HintConfig {
   alt: string;
 }
 
+/** Fahrzeugschein – eigener Hinweis, weil viele beide Papiere nur unter dem alten Namen kennen. */
+const scheinHint: HintConfig = {
+  key: "zb1",
+  title: "So sieht der Fahrzeugschein aus",
+  text: "Der Fahrzeugschein (Zulassungsbescheinigung Teil I) ist das kleine, zweimal gefaltete Dokument – links im Bild von vorne und hinten. Er gehört ins Auto. Auf Fahrzeugscheinen ab 2015 sitzt auf der Rückseite links das graue Codefeld mit grünem Rand.",
+  src: "/images/fahrzeugschein-fahrzeugbrief.webp",
+  alt: "Muster von Fahrzeugschein und Fahrzeugbrief im gleichen Maßstab – links der Fahrzeugschein, Vorder- und Rückseite",
+};
+
+/** Für Punkte, die beide Papiere nennen („Teil I und II“). */
+const beideHint: HintConfig = {
+  key: "zb1-zb2",
+  title: "So sehen die beiden Papiere aus",
+  text: "Links im Bild der Fahrzeugschein (Zulassungsbescheinigung Teil I) von vorne und hinten: klein, zweimal gefaltet, gehört ins Auto. Rechts der Fahrzeugbrief (Teil II): ein großes Blatt, etwas länger als DIN A4, wird zu Hause aufbewahrt.",
+  src: "/images/fahrzeugschein-fahrzeugbrief.webp",
+  alt: "Muster von Fahrzeugschein und Fahrzeugbrief im gleichen Maßstab nebeneinander",
+};
+
 const hints: HintConfig[] = [
   {
     key: "zb2",
     title: "So sieht der Fahrzeugbrief aus",
-    text: "Der Fahrzeugbrief (Zulassungsbescheinigung Teil II) ist das größere der beiden Dokumente – rechts im Bild. Er wird zu Hause aufbewahrt, nicht im Auto. Beim Neuwagen gibt es stattdessen das CoC-Papier des Herstellers (DIN A4, „EG-Übereinstimmungsbescheinigung“).",
-    src: "/images/zb1-zb2-dokumente.webp",
-    alt: "Zulassungsbescheinigung Teil I und Teil II nebeneinander – der Fahrzeugbrief ist das größere Dokument rechts",
+    text: "Der Fahrzeugbrief (Zulassungsbescheinigung Teil II) ist das größere der beiden Dokumente – rechts im Bild. Oben in der Mitte steht „Zulassungsbescheinigung Teil II“. Er wird zu Hause aufbewahrt, nicht im Auto. Beim Neuwagen gibt es stattdessen das CoC-Papier des Herstellers (DIN A4, „EG-Übereinstimmungsbescheinigung“).",
+    src: "/images/fahrzeugschein-fahrzeugbrief.webp",
+    alt: "Muster von Fahrzeugschein und Fahrzeugbrief im gleichen Maßstab – der Fahrzeugbrief ist das größere Dokument rechts",
   },
   {
     key: "evb",
@@ -40,6 +58,8 @@ const hints: HintConfig[] = [
 export function getDocHint(item: string): HintConfig | null {
   if (item.includes("Teil II") || item.includes("CoC")) return hints[0];
   if (item.toLowerCase().includes("evb")) return hints[1];
+  if (/Teil I und II\b/.test(item)) return beideHint;
+  if (/Teil I\b/.test(item)) return scheinHint;
   return null;
 }
 

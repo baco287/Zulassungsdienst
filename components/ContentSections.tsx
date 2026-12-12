@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import PapiereErkennen from "./PapiereErkennen";
 import Reveal from "./Reveal";
 import type { ContentSection } from "@/lib/serviceContent";
 import Haken from "@/components/ui/Haken";
@@ -133,6 +134,11 @@ export default function ContentSections({ sections }: { sections: ContentSection
                   <figcaption className="p-4 text-sm leading-relaxed text-ink-600">{section.image.caption}</figcaption>
                 )}
               </figure>
+            )}
+            {section.papiere && (
+              <div className="mt-10">
+                <PapiereErkennen titel="Fahrzeugschein und Fahrzeugbrief im Vergleich" />
+              </div>
             )}
           </section>
         </Reveal>

@@ -25,10 +25,10 @@ const steps: Record<"zb1" | "zb2" | "kennzeichen", Step> = {
     text: "Das Siegel über dem Codefeld vorsichtig abziehen – darunter erscheint der Sicherheitscode. Vorhanden auf Fahrzeugscheinen, die ab dem 01.01.2015 ausgestellt wurden.",
   },
   zb2: {
-    src: "/images/sicherheitscode-zb2.webp",
-    alt: "Finger zeigt auf das verdeckte Sicherheitsfeld der Zulassungsbescheinigung Teil II",
+    src: "/images/sicherheitscode-fahrzeugbrief.webp",
+    alt: "Muster eines Fahrzeugbriefs, blau umrandet ist das silberne Codefeld mit grünem Rand am linken Rand unter dem Datum",
     title: "Fahrzeugbrief (ZB Teil II)",
-    text: "Für Zulassung und Halterwechsel: das verdeckte Sicherheitsfeld im Fahrzeugbrief freilegen. Vorhanden auf Fahrzeugbriefen, die ab dem 01.01.2018 ausgestellt wurden.",
+    text: "Für Zulassung und Halterwechsel: das verdeckte Sicherheitsfeld links im Fahrzeugbrief freilegen. Vorhanden auf Fahrzeugbriefen, die ab dem 01.01.2018 ausgestellt wurden.",
   },
   kennzeichen: {
     src: "/images/sicherheitscode-kennzeichen.webp",

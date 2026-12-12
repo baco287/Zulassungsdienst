@@ -11,7 +11,9 @@ import ContentSections from "@/components/ContentSections";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import FaqAccordion from "@/components/FaqAccordion";
 import Reveal from "@/components/Reveal";
+import PapiereErkennen from "@/components/PapiereErkennen";
 import SecurityCodeGuide from "@/components/SecurityCodeGuide";
+import { PAPIERE_JE_VORGANG } from "@/lib/papiere";
 import { getService, services } from "@/lib/services";
 import { getServiceContent } from "@/lib/serviceContent";
 import { getGuide } from "@/lib/ratgeber";
@@ -160,6 +162,12 @@ export default async function ServiceDetailPage({
                 </p>
               </div>
             </Reveal>
+
+            {service.slug in PAPIERE_JE_VORGANG && (
+              <Reveal>
+                <PapiereErkennen vorgang={service.slug} />
+              </Reveal>
+            )}
 
             {content && <ContentSections sections={content.sections} />}
 
