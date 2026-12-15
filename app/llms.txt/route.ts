@@ -89,6 +89,7 @@ export function GET() {
     `- [Vollmacht Kfz-Zulassung](${u("/vorlagen/vollmacht-zulassung/")})`,
     `- [Unterlagen-Checkliste](${u("/vorlagen/checkliste-zulassung/")})`,
     `- [Zulassung per WhatsApp](${u("/zulassung-per-whatsapp/")})`,
+    `- [Kfz-Zulassung 24/7 beauftragen](${u("/kfz-zulassung-24-7/")}): Auftrag, Upload und Nachrichten rund um die Uhr, Prüfung und Bearbeitung ${site.contact.hours}`,
     `- [Online-Auftrag](${u("/auftrag/")})`,
     `- [Über uns und wer Ihre Zulassung bearbeitet](${u("/ueber-uns/")})`,
     `- [Datensicherheit](${u("/datensicherheit/")})`,

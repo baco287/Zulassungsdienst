@@ -288,6 +288,12 @@ export default function WhatsAppZulassungPage() {
           <div className="mt-8">
             <FaqAccordion items={faq} />
           </div>
+          <p className="mt-6 text-ink-600">
+            Sie möchten abends oder am Wochenende schreiben?{" "}
+            <Link href="/kfz-zulassung-24-7/" className="link">
+              So läuft ein Auftrag außerhalb der Servicezeiten
+            </Link>
+          </p>
         </div>
       </section>
 

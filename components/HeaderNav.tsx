@@ -31,6 +31,7 @@ const nav = [
 const mehrLeistungen = [
   { href: "/leistungen", label: "Alle Leistungen" },
   { href: "/kfz-zulassung-ohne-eid", label: "Zulassung ohne eID" },
+  { href: "/kfz-zulassung-24-7", label: "Zulassung 24/7" },
   { href: "/gewerbe", label: "Für Gewerbe" },
   { href: "/zulassung-per-whatsapp", label: "Zulassung per WhatsApp" },
   { href: "/wunschkennzeichen-generator", label: "Wunschkennzeichen finden" },

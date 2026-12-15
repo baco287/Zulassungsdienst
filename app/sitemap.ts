@@ -35,6 +35,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/vorlagen/vollmacht-zulassung",
     "/vorlagen/checkliste-zulassung",
     "/zulassung-per-whatsapp",
+    "/kfz-zulassung-24-7",
     "/maxx",
     "/auftrag",
     "/faq",

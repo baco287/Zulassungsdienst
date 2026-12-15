@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { site, whatsAppLink } from "@/lib/site";
 import WhatsAppIcon from "@/components/WhatsAppIcon";
 import Breadcrumbs from "@/components/Breadcrumbs";
@@ -73,7 +74,13 @@ export default function KontaktPage() {
           <dl className="mt-8 grid max-w-[60rem] gap-x-8 gap-y-3 text-[0.96875rem] sm:grid-cols-2">
             <div>
               <dt className="font-semibold text-navy">Erreichbarkeit</dt>
-              <dd className="text-ink-600">{site.contact.hours}</dd>
+              <dd className="text-ink-600">
+                {site.contact.hours}. Beauftragen können Sie uns{" "}
+                <Link href="/kfz-zulassung-24-7/" className="link">
+                  rund um die Uhr
+                </Link>
+                .
+              </dd>
             </div>
             <div>
               <dt className="font-semibold text-navy">Anschrift</dt>

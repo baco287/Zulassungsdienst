@@ -13,6 +13,7 @@ const service: FooterLink[] = [
   { href: "/preise", label: "Preise" },
   { href: "/ablauf", label: "So funktioniert’s" },
   { href: "/kfz-zulassung-ohne-eid", label: "Zulassung ohne eID" },
+  { href: "/kfz-zulassung-24-7", label: "Zulassung 24/7" },
   { href: "/zulassung-per-whatsapp", label: "Zulassung per WhatsApp" },
   { href: "/unterlagen", label: "Unterlagen hochladen" },
   { href: "/datensicherheit", label: "Datensicherheit" },
