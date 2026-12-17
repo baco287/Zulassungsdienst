@@ -5,7 +5,7 @@ import Link from "next/link";
 import { CircleAlert, CircleCheck, Clock4, Loader2 } from "lucide-react";
 import { followUpWhatsAppLink } from "@/lib/order";
 import { zahlungAbfragen, type ZahlungAuskunft } from "@/lib/zahlungsstand";
-import { bestellungErledigt } from "@/lib/auftragSpeicher";
+import { bestellungErledigt, leseZugang, schreibeZugang } from "@/lib/auftragSpeicher";
 import { getService } from "@/lib/services";
 import { site } from "@/lib/site";
 import { track } from "@/lib/analytics";
@@ -63,12 +63,14 @@ export default function ZahlungStatus() {
     };
     const abgebrochen = p.get("abgebrochen") === "1";
     const zurueckVonStripe = p.has("session_id");
-    // Die Kennung hinter „#“ verschieben: Neuladen funktioniert weiter, sie taucht aber weder in
-    // Server-Protokollen noch beim Anklicken von Links als Herkunftsadresse auf.
-    if (zurueckVonStripe || abgebrochen) {
-      const hash = a.sitzung ? `#s=${a.sitzung}` : a.link ? `#z=${a.link}` : "";
-      window.history.replaceState(window.history.state, "", `${window.location.pathname}${a.ref ? `?ref=${a.ref}` : ""}${hash}`);
+    if (a.sitzung || a.link) schreibeZugang(a);
+    else {
+      const z = leseZugang();
+      if (z && z.ref === a.ref) Object.assign(a, { sitzung: z.sitzung ?? "", link: z.link ?? "" });
     }
+    // Die Kennung sofort aus der Adresse nehmen: Werbe- und Messdienste lesen die ganze Adresse mit,
+    // auch den Teil hinter „#“. Neuladen funktioniert über den Zwischenspeicher im Tab weiter.
+    window.history.replaceState(window.history.state, "", `${window.location.pathname}${a.ref ? `?ref=${a.ref}` : ""}`);
     setAufruf(a);
     void pruefen(a).then((e) => {
       if (gezaehlt.current) return;

@@ -134,6 +134,8 @@ try {
     });
     const mindestens = { "iPhone SE": 1, "iPhone 14": 4 }[g] ?? 6;
     pruefe(`${g}: ${mindestens} Leistungen mit Preis ohne Scrollen`, sichtbar >= mindestens, `${sichtbar} sichtbar`);
+    const fenster = await p.locator("[aria-labelledby=consent-title]").boundingBox();
+    pruefe(`${g}: Einwilligungsfenster deckt höchstens die halbe Seite ab`, !fenster || fenster.height <= p.viewportSize().height / 2, `${Math.round(fenster?.height ?? 0)} px`);
     pruefe(`${g}: Startseite ohne seitlichen Überlauf`, (await ueberlauf(p)) <= 0);
     await bild(p, `start-${g}`);
     await ganz(p, `start-${g}`);
@@ -237,6 +239,7 @@ try {
     await p.goto(lokal(sitzung.cancel_url));
     await p.waitForSelector("h1:has-text('noch nicht bezahlt')");
     pruefe("Abbruch: „noch nicht bezahlt“ mit Zahlungsknopf", await frei(p.locator("button:has-text('Jetzt sicher bezahlen')")));
+    pruefe("Abbruch: Zahlungslink nicht mehr in der Adresse", !p.url().includes("#"), p.url());
     pruefe("Abbruch: Adresse ohne „abgebrochen“", !p.url().includes("abgebrochen"));
     await bild(p, "zahlung-offen");
     await p.goto("/auftrag/");
@@ -254,6 +257,7 @@ try {
     await p.waitForSelector("h1:has-text('Zahlung ist eingegangen')");
     pruefe("Rückkehr: Zahlung bestätigt, Betrag sichtbar", (await p.locator("main").innerText()).includes("130,00"));
     pruefe("Rückkehr: Sitzungskennung nicht mehr im Abfrageteil", !new URL(p.url()).searchParams.has("session_id"));
+    pruefe("Rückkehr: Kennung auch nicht hinter „#“ (Werbedienste lesen die Adresse mit)", !p.url().includes("#"), p.url());
     await bild(p, "zahlung-bezahlt");
     await p.reload();
     await p.waitForSelector("h1:has-text('Zahlung ist eingegangen')");

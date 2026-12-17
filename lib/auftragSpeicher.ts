@@ -83,6 +83,16 @@ export const leseBestellung = (): LetzteBestellung | null => {
 };
 export const schreibeBestellung = (b: LetzteBestellung | null): void => schreib(BESTELLUNG, b);
 
+/** Zugang zur Zahlungsseite eines Auftrags. Steht nur kurz in der Adresse und liegt danach hier, damit Neuladen klappt. */
+export interface ZahlungsZugang {
+  ref: string;
+  sitzung: string;
+  link: string;
+}
+const ZUGANG = "kzp:zahlungszugang:v1";
+export const leseZugang = (): ZahlungsZugang | null => lies<ZahlungsZugang>(ZUGANG);
+export const schreibeZugang = (z: ZahlungsZugang): void => schreib(ZUGANG, z);
+
 /** Nach der Zahlung: nicht mehr zum Bezahlen auffordern, Kontaktdaten für die Unterlagen behalten. */
 export function bestellungErledigt(reference: string): void {
   const b = leseBestellung();

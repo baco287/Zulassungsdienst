@@ -11,6 +11,9 @@ import { META_PIXEL_ID, kontaktArt, metaBasisCode, metaEreignis } from "@/lib/me
 /** Banner nur, wenn ein Werbe-Dienst eingerichtet ist (Google Ads oder Meta-Pixel). */
 const werbeMessung = Boolean(gadsId || META_PIXEL_ID);
 
+/** Seiten mit Formular: kein Fenster über den Feldern. Ohne Antwort wird nichts an Werbedienste gemeldet. */
+const OHNE_FENSTER = /^\/(auftrag|unterlagen|widerruf|gewerbe)(\/|$)/;
+
 const plausibleDomain = process.env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN ?? "";
 const plausibleSrc = process.env.NEXT_PUBLIC_PLAUSIBLE_SRC ?? "https://plausible.io/js/script.js";
 const matomoUrl = process.env.NEXT_PUBLIC_MATOMO_URL ?? "";
@@ -131,16 +134,16 @@ gtag('config', ${JSON.stringify(gadsId)}, { 'anonymize_ip': true });`}
         </Script>
       )}
 
-      {werbeMessung && consent === null && (
+      {werbeMessung && consent === null && !OHNE_FENSTER.test(pathname) && (
         <div
           role="dialog"
           aria-labelledby="consent-title"
-          className="fixed inset-x-3 bottom-3 z-[60] mx-auto max-w-xl rounded-2xl border border-ink-200 bg-white p-5 sm:bottom-5"
+          className="fixed inset-x-3 bottom-3 z-[60] mx-auto max-w-xl rounded-2xl border border-ink-200 bg-white p-4 sm:bottom-5 sm:p-5"
         >
           <p id="consent-title" className="font-display text-base font-bold text-ink-900">
             Dürfen wir messen, ob unsere Werbung hilft?
           </p>
-          <p className="mt-2 text-sm leading-relaxed text-ink-600">
+          <p className="mt-1.5 text-[13px] leading-snug text-ink-600 sm:mt-2 sm:text-sm sm:leading-relaxed">
             Mit deiner Einwilligung {werbeDienste()} Cookies. Sie erfassen, ob du über eine Anzeige zu uns
             gekommen bist und uns danach kontaktiert oder bestellt hast. Dabei werden Daten auch in die USA
             übertragen. Ohne Einwilligung funktioniert die Website genauso. Du kannst deine Entscheidung jederzeit in
@@ -150,7 +153,7 @@ gtag('config', ${JSON.stringify(gadsId)}, { 'anonymize_ip': true });`}
             </Link>{" "}
             ändern.
           </p>
-          <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+          <div className="mt-3 flex gap-2 sm:mt-4">
             <button
               type="button"
               onClick={() => decide("denied")}
