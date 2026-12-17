@@ -72,7 +72,7 @@ const immer: { title: string; text: string; href?: string; label?: string }[] = 
   },
   {
     title: "Unterlagen hochladen",
-    text: "Handyfotos oder PDF, gleich im Auftrag oder später.",
+    text: "Handyfotos oder PDF, gleich nach der Bestellung oder später.",
     href: "/unterlagen/",
     label: "Unterlagen hochladen",
   },
@@ -125,7 +125,7 @@ const schritte = [
   {
     title: "Sie beauftragen, wann es passt",
     text: STRIPE_ENABLED
-      ? "Den Festpreis sehen Sie vor der Bestellung. Fotos der Unterlagen laden Sie gleich mit hoch oder reichen sie nach."
+      ? "Den Festpreis sehen Sie vor der Bestellung und bezahlen online. Danach laden Sie Fotos Ihrer Unterlagen hoch oder schicken sie per WhatsApp."
       : "Den Festpreis sehen Sie vorab auf der Website. Fotos der Unterlagen laden Sie gleich mit hoch oder reichen sie nach.",
   },
   {
@@ -206,7 +206,7 @@ const faq = [
   {
     question: "Ich habe nachts nicht alle Unterlagen zur Hand. Kann ich trotzdem beauftragen?",
     answer:
-      "Ja. Senden Sie den Auftrag mit dem ab, was Sie haben, und reichen Sie den Rest später über die Seite „Unterlagen hochladen“ oder per WhatsApp nach. Die Bearbeitung beginnt, sobald alles vollständig und lesbar ist.",
+      "Ja. Beauftragen Sie uns jetzt und reichen Sie die Unterlagen später über die Seite „Unterlagen hochladen“ oder per WhatsApp nach. Die Bearbeitung beginnt, sobald alles vollständig und lesbar ist.",
   },
   {
     question: "Was gilt an Feiertagen?",
