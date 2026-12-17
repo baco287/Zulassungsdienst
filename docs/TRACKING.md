@@ -37,7 +37,12 @@ MySQL-Datenbank im KAS nötig. Ereignisse älter als 760 Tage werden automatisch
 `service_selected`, `tool_used`) · 4 Auftragsseite geöffnet · 5 Assistent begonnen ·
 6 letzter Schritt · 7 Absenden geklickt · 8 Auftrag gesendet. Maßgeblich für
 „Aufträge zugestellt“ ist die Server-Bestätigung, nicht das Browser-Ereignis.
-WhatsApp-, Telefon- und Mail-Klicks zählt das Dashboard getrennt als Kontakte.
+WhatsApp-, Telefon- und Mail-Klicks zählt das Dashboard getrennt als Kontakte. Ein Klick ist keine Anfrage:
+Ob daraus eine Nachricht oder ein Anruf wurde, sieht die Auswertung nicht.
+
+**Testaufträge:** In Name oder Nachricht das Wort „Testauftrag“ (oder „Testbestellung“) schreiben. Der Server
+kennzeichnet die Zustellung, und das Dashboard blendet den ganzen Besuch aus (`kzp_db_ohne_tests()` in
+`public/api/analytics-lib.php`). Gelöscht wird nichts. Die E-Mail kommt trotzdem an.
 
 **Unterschiede zu Volt-Gas (bewusst):**
 - Sitzungskennung nur im Arbeitsspeicher des Tabs, nicht im `sessionStorage`, und kein

@@ -96,7 +96,7 @@ $quellen = ['generator' => 0, 'ki' => 0, 'cache' => 0];
 $leistungen = [];
 $analyseFehler = null;
 try {
-    $a = kzp_db();
+    $a = kzp_db_ohne_tests();
     $q = $a->prepare("SELECT event, session_id, service, meta FROM events WHERE event LIKE 'kza\\_%' ESCAPE '\\' AND created_at >= ? LIMIT 200000");
     $q->execute([$von]);
     $sitzungen = [];

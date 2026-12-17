@@ -541,19 +541,17 @@ function derive(d) {
     preise: reached[2], interesse: reached[3], auftragsseite: reached[4], assistent: reached[5], letzter: reached[6], attempt: reached[7], gesendet: reached[8],
     confirmed: ev.order_confirmed_server || 0, clientOrders: ev.order_submitted || 0, failed: ev.order_failed_server || 0,
     documents: ev.documents_confirmed_server || 0, gewerbe: ev.b2b_confirmed_server || 0,
-    contactClicks: contacts.total || 0, contactSessions: contacts.sessions || 0,
+    contactClicks: contacts.total || 0, contactSessions: contacts.sessions || 0, direktSessions: contacts.direkt || 0,
     zahlung: { bezahlt: +(d.zahlungen || {}).bezahlt || 0, cent: +(d.zahlungen || {}).cent || 0, weitergeleitet: +(d.zahlungen || {}).weitergeleitet || 0, abgebrochen: +(d.zahlungen || {}).abgebrochen || 0 },
     steps: d.orderSteps || {}, abandon: d.abandonByStep || {}, oe: d.orderErrors || { total: 0, byReason: {}, byField: {}, byStep: {} },
   };
-  m.inquiries = m.contactSessions + m.confirmed;
   m.cr = m.sessions > 0 ? m.confirmed / m.sessions * 100 : 0;
   m.crAuftrag = m.auftragsseite > 0 ? m.confirmed / m.auftragsseite * 100 : 0;
   if (d.prev) {
     const p = d.prev, pev = p.funnel || {}, pr = reachedFrom(p.dropoff).reached;
     m.prev = { sessions: p.sessions || 0, pageViews: pev.page_view || 0, interesse: pr[3], auftragsseite: pr[4], assistent: pr[5], attempt: pr[7],
                confirmed: pev.order_confirmed_server || 0, failed: pev.order_failed_server || 0, documents: pev.documents_confirmed_server || 0,
-               contactClicks: pev.contact_click || 0, contactSessions: p.contactSessions || 0 };
-    m.prev.inquiries = m.prev.contactSessions + m.prev.confirmed;
+               contactClicks: pev.contact_click || 0, contactSessions: p.contactSessions || 0, direktSessions: p.direktSessions || 0 };
     m.prev.cr = m.prev.sessions > 0 ? m.prev.confirmed / m.prev.sessions * 100 : 0;
     m.prev.crAuftrag = m.prev.auftragsseite > 0 ? m.prev.confirmed / m.prev.auftragsseite * 100 : 0;
   }
@@ -636,7 +634,7 @@ function buildInsights(m) {
   if (m.interesse >= 10) {
     const rate = pct0(m.interesse - m.auftragsseite, m.interesse);
     if (rate >= 60) push(rate >= 80 ? 'hoch' : 'mittel', 'Interesse, aber Auftragsseite nicht geöffnet',
-      `${fmtNum(m.interesse)} Sessions zeigen Interesse, ${fmtNum(m.auftragsseite)} öffnen die Auftragsseite (${pct0(m.auftragsseite, m.interesse)} %). ${m.contactSessions ? `${fmtNum(m.contactSessions)} Sessions nehmen stattdessen direkt Kontakt auf.` : ''}`,
+      `${fmtNum(m.interesse)} Sessions zeigen Interesse, ${fmtNum(m.auftragsseite)} öffnen die Auftragsseite (${pct0(m.auftragsseite, m.interesse)} %). ${m.contactSessions ? `${fmtNum(m.contactSessions)} Sessions tippen auf WhatsApp, Telefon oder E-Mail.` : ''}`,
       'Prüfen, ob Kunden lieber per WhatsApp bestellen (Kontakt-Klicks) – dann ist das kein Verlust. Sonst: Weg zur Auftragsseite verkürzen.',
       `−${rate} %`, 'vor Auftragsseite');
   }
@@ -663,10 +661,10 @@ function buildInsights(m) {
       'Fehler auf der Seite „Auftrags-Assistent“ prüfen – das sind konkrete Formularprobleme, keine Vermutung.',
       `−${rate} %`, 'letzte Hürde');
   }
-  if (m.contactSessions >= 5) push('gut', 'Viele Kunden melden sich direkt',
-    `${fmtNum(m.contactSessions)} Sessions mit Klick auf WhatsApp, Telefon oder E-Mail, dazu ${fmtNum(m.confirmed)} zugestellte Aufträge.`,
+  if (m.contactSessions >= 5) push('gut', 'Viele Besucher tippen auf WhatsApp oder Telefon',
+    `${fmtNum(m.contactSessions)} Sessions mit Klick auf WhatsApp, Telefon oder E-Mail, getrennt davon ${fmtNum(m.confirmed)} zugestellte Aufträge. Ob aus einem Klick eine Nachricht oder ein Anruf wurde, zeigt nur WhatsApp bzw. die Anrufliste.`,
     'Schnell antworten – bei direkten Kontakten ist die Kaufabsicht am höchsten.',
-    fmtNum(m.contactSessions), 'Kontakte');
+    fmtNum(m.contactSessions), 'mit Klick');
   if (!list.length) push('niedrig', 'Noch zu wenig Daten für Erkenntnisse', 'Sobald genügend Sessions vorliegen, erscheinen hier automatisch die größten Abbruchstellen.', '', '—', '');
   return list;
 }
@@ -879,7 +877,7 @@ function renderOverview(d, m, ds) {
     kpiCard({ label: 'Assistent begonnen', value: fmtNum(m.assistent), sub: `${pct0(m.assistent, m.auftragsseite)} % der Auftragsseiten-Besuche`, delta: deltaHtml(m.assistent, p && p.assistent), icon: ICONS.list, tone: 'violet', spark: ds.assistent }),
     kpiCard({ label: 'Aufträge zugestellt', value: fmtNum(m.confirmed), sub: m.failed ? `⚠ ${fmtNum(m.failed)} nicht zugestellt` : 'Vom Mailserver angenommen', delta: deltaHtml(m.confirmed, p && p.confirmed), icon: ICONS.check, tone: m.failed ? 'red' : 'green', spark: ds.confirmed, title: 'Maßgeblich ist die Server-Bestätigung (order_confirmed_server): der Mailserver hat die Anfrage angenommen.' }),
     kpiCard({ label: 'Conversion', value: fmtPct1(m.crAuftrag), sub: `Auftragsseite → zugestellt · aller Sessions ${fmtPct1(m.cr)}`, delta: deltaHtml(m.crAuftrag, p && p.crAuftrag, { pp: true }), icon: ICONS.pct, tone: 'acc', title: 'Zugestellte Aufträge geteilt durch Sessions, die die Auftragsseite geöffnet haben.' }),
-    kpiCard({ label: 'Kontakte & Aufträge', value: fmtNum(m.inquiries), sub: `${fmtNum(m.contactSessions)} Sessions mit Kontakt-Klick · ${fmtNum(m.confirmed)} Aufträge`, delta: deltaHtml(m.inquiries, p && p.inquiries), icon: ICONS.chat, tone: 'green', spark: ds.contacts.map((v, i) => v + ds.confirmed[i]) }),
+    kpiCard({ label: 'WhatsApp- & Anruf-Klicks', value: fmtNum(m.direktSessions), sub: 'Besucher mit Klick', delta: deltaHtml(m.direktSessions, p && p.direktSessions), icon: ICONS.chat, tone: 'amber', spark: ds.contacts, title: 'Besucher, die auf WhatsApp oder eine Telefonnummer getippt haben. Ob daraus eine Nachricht oder ein Anruf wurde, sieht das Dashboard nicht. Aufträge zählt nur die Kachel „Aufträge zugestellt“.' }),
   ].join('');
   renderOverviewChart(ds);
   document.getElementById('ovFunnel').innerHTML = funnelRows(m, { compact: true });

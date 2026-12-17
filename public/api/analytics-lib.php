@@ -137,6 +137,30 @@ function kzp_db(): PDO
     return $pdo;
 }
 
+/**
+ * Besuche mit Testaufträgen aus der Zeit vor der Kennzeichnung (22.11.2026, 10:16 und 10:17 Uhr:
+ * Prüfung des Mailversands). Neue Testaufträge erkennt api/auftrag.php am Wort „Testauftrag“.
+ */
+const KZP_TEST_SESSIONS = ['260j1k6d6l1h3h636a0w', '1d3s6c5v3p322z5z6l0h'];
+
+/**
+ * Datenbank für die Auswertungen: wie kzp_db(), aber ohne Testaufträge. Eine temporäre Sicht
+ * verdeckt die Tabelle „events“, deshalb gilt das für jede Abfrage, ohne dass sie es wissen muss.
+ * Ausgeblendet wird der ganze Besuch. Gelöscht wird nichts. Nicht zum Schreiben geeignet.
+ * Als Test zählt nur eine Kennzeichnung durch den Server, nie eine aus dem Browser.
+ */
+function kzp_db_ohne_tests(): PDO
+{
+    $pdo = kzp_db();
+    $test = "event IN ('" . implode("','", KZP_SERVER_EVENTS) . "') AND meta LIKE '%\"test\":1%'";
+    $pdo->exec('PRAGMA temp_store = MEMORY');
+    $pdo->exec("CREATE TEMP VIEW IF NOT EXISTS events AS SELECT * FROM main.events
+                WHERE NOT ($test)
+                  AND session_id NOT IN ('" . implode("','", KZP_TEST_SESSIONS) . "')
+                  AND session_id NOT IN (SELECT session_id FROM main.events WHERE session_id != '' AND $test)");
+    return $pdo;
+}
+
 /** Zufälliger Geheimwert dieser Installation (für kurzlebige Schlüssel ohne Klartext-IP). */
 function kzp_secret(): string
 {
@@ -184,6 +208,7 @@ const KZP_META_KEYS = [
     'mb' => 6, 'ms' => 7,
     'dur' => 7, 'scroll' => 3, 'load' => 6,
     'msg' => 140, 'src' => 40, 'line' => 7,
+    'test' => 1, // Testauftrag (nur Server-Ereignisse aus api/auftrag.php)
     'bezirk' => 80, 'modus' => 20, 'quelle' => 12, 'n' => 3,
     'landing' => 120, 'ref' => 80, 'clid' => 20,
     'utm_source' => 80, 'utm_medium' => 80, 'utm_campaign' => 80, 'utm_content' => 80, 'utm_term' => 80,

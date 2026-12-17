@@ -306,4 +306,41 @@ foreach (['Erika', 'example.test', '0170'] as $t) {
     enthaelt_nicht($t, json_encode($d), "kein „{$t}“ in der Auswertung");
 }
 
+abschnitt('Auswertung: Testaufträge und Kontakt-Klicks');
+$auswertung = static fn (string $q = 'days=7&compare=1'): array => $u->hole('/analytics/daten.php?' . $q, ['Authorization: Basic ' . base64_encode('test:nur-fuer-den-test')])[1];
+$zahl = static fn (array $d, string $e): int => (int) (array_column($d['funnel'] ?? [], 'cnt', 'event')[$e] ?? 0);
+$db = new PDO('sqlite:' . $u->wurzel . '/analyse/analytics.sqlite');
+$klick = static function (string $sid, string $art, int $vorTagen = 0) use ($db): void {
+    $db->prepare("INSERT INTO events (event, session_id, path, meta, created_at) VALUES ('contact_click', ?, '/auftrag/', ?, ?)")
+        ->execute([$sid, json_encode(['type' => $art]), date('Y-m-d H:i:s', time() - $vorTagen * 86400 - 60)]);
+};
+$vorher = $auswertung();
+$klick('besuchaaa1', 'whatsapp');
+$klick('besuchaaa1', 'tel');
+$klick('besuchaaa2', 'tel');
+$klick('besuchaaa3', 'mail');
+$klick('besuchalt1', 'whatsapp', 9);
+$klick('besuchalt2', 'mail', 9);
+$d = $auswertung();
+gleich(4, $d['contacts']['total'] - $vorher['contacts']['total'], 'vier Klicks');
+gleich(3, $d['contacts']['sessions'] - $vorher['contacts']['sessions'], 'von drei Besuchern');
+gleich(2, $d['contacts']['direkt'] - $vorher['contacts']['direkt'], 'zwei davon WhatsApp oder Telefon');
+gleich(1, $d['prev']['direktSessions'] ?? null, 'Vorperiode ebenso ohne E-Mail-Klicks');
+
+$anfrage = ['zahlung' => '', 'analyse_service' => 'abmeldung'];
+$db->exec("INSERT INTO events (event, session_id, path, meta, created_at) VALUES ('page_view', 'besuchtest1', '/', '', '" . date('Y-m-d H:i:s') . "')");
+$vorher = $auswertung();
+gleich(200, $u->sende('/api/auftrag.php', $bestellung($anfrage + ['analyse_sid' => 'besuchecht1']))[0], 'echter Auftrag angenommen');
+gleich(200, $u->sende('/api/auftrag.php', $bestellung(['name' => 'Test Analyse (Testauftrag, bitte ignorieren)', 'analyse_sid' => 'besuchtest1'] + $anfrage))[0], 'Testauftrag angenommen');
+gleich(200, $u->sende('/api/auftrag.php', $bestellung(['message' => 'Das ist eine Testbestellung.'] + $anfrage))[0], 'Testauftrag ohne Sitzung angenommen');
+gleich(200, $u->sende('/api/auftrag.php', $bestellung(['name' => 'Petra Testa', 'message' => 'Auto nur für einen Test gekauft', 'analyse_sid' => 'besuchecht2'] + $anfrage))[0], 'ähnlicher Name angenommen');
+$d = $auswertung();
+gleich(2, $zahl($d, 'order_confirmed_server') - $zahl($vorher, 'order_confirmed_server'), 'nur die zwei echten Aufträge zählen');
+gleich($zahl($vorher, 'page_view') - 1, $zahl($d, 'page_view'), 'der ganze Testbesuch ist ausgeblendet');
+$besuche = array_column($auswertung('sessions=1&days=7&filter=zugestellt&limit=200')['sessions'] ?? [], 'session_id');
+pruefe(in_array('besuchecht1', $besuche, true) && in_array('besuchecht2', $besuche, true) && !in_array('besuchtest1', $besuche, true), 'Kundenwege ohne Testauftrag');
+gleich(2, (int) $db->query("SELECT COUNT(*) FROM events WHERE event = 'order_confirmed_server' AND meta LIKE '%\"test\":1%'")->fetchColumn(), 'gelöscht wird nichts, nur gekennzeichnet');
+$db->exec("INSERT INTO events (event, session_id, path, meta, created_at) VALUES ('page_view', 'besuchfremd', '/', '{\"test\":1}', '" . date('Y-m-d H:i:s') . "')");
+gleich($zahl($d, 'page_view') + 1, $zahl($auswertung(), 'page_view'), 'Kennzeichen aus dem Browser blendet nichts aus');
+
 testabschluss();

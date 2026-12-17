@@ -62,7 +62,7 @@ function iso(?string $t): ?string
 }
 
 try {
-    $pdo = kzp_db();
+    $pdo = kzp_db_ohne_tests();
 } catch (Throwable $e) {
     antwort(['ok' => false, 'error' => 'Speicher nicht verfügbar: ' . $e->getMessage()], 500);
 }
@@ -232,7 +232,7 @@ try {
 
     // Kontakt-Klicks (WhatsApp, Telefon, E-Mail)
     $byType = $byPage = [];
-    $kontaktSessions = [];
+    $kontaktSessions = $direktSessions = [];
     $kontaktRows = alle($pdo, "SELECT session_id, path, meta FROM events WHERE event = 'contact_click' AND $W", $p);
     foreach ($kontaktRows as $r) {
         $m = meta($r['meta']);
@@ -242,9 +242,13 @@ try {
         }
         if ($r['session_id'] !== '') {
             $kontaktSessions[$r['session_id']] = true;
+            if (in_array($m['type'] ?? '', ['whatsapp', 'tel'], true)) {
+                $direktSessions[$r['session_id']] = true;
+            }
         }
     }
     $contacts = ['total' => count($kontaktRows), 'sessions' => count($kontaktSessions),
+                 'direkt' => count($direktSessions), // nur WhatsApp und Telefon, ohne E-Mail
                  'byType' => $byType, 'byPage' => topN($byPage, 10)];
 
     // Zugestellte Anfragen (Server-Bestätigung) und fehlgeschlagene Zustellungen
@@ -415,6 +419,9 @@ try {
                                             WHERE session_id != '' AND $WP", $pp)[0]['n'],
             'contactSessions' => (int) alle($pdo, "SELECT COUNT(DISTINCT session_id) AS n FROM events
                                             WHERE event = 'contact_click' AND session_id != '' AND $WP", $pp)[0]['n'],
+            'direktSessions' => (int) alle($pdo, "SELECT COUNT(DISTINCT session_id) AS n FROM events
+                                            WHERE event = 'contact_click' AND session_id != '' AND $WP
+                                              AND (meta LIKE '%\"type\":\"whatsapp\"%' OR meta LIKE '%\"type\":\"tel\"%')", $pp)[0]['n'],
             'dropoff'  => alle($pdo, "SELECT stage, COUNT(*) AS cnt FROM (
                     SELECT session_id, $S AS stage FROM events
                     WHERE session_id != '' AND $WP GROUP BY session_id
