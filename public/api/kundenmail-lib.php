@@ -4,6 +4,7 @@
  *
  * REGELN
  *   - Nur Nachrichten zum eigenen Auftrag. Keine Werbung, keine Zählpixel, keine fremden Bilder.
+ *     Das Logo (mail-logo.png) liegt der Nachricht selbst bei; beim Öffnen wird nichts nachgeladen.
  *   - Jede Nachricht geht als reiner Text und als schlichtes HTML hinaus (gleicher Inhalt).
  *   - Was der Besucher frei eintippt (Anmerkung, Fahrzeug), steht NIE in einer Kundenmail: Sonst
  *     ließe sich das Formular missbrauchen, um Fremden beliebige Texte zu schicken. Der Name steht
@@ -27,6 +28,9 @@ const KM_ABSENDER      = 'KFZ-Zulassungsprofis';
 /** Muss zu site.contact in lib/site.ts passen (tests/bestellung/regeln-test.php vergleicht). */
 const KM_TELEFON       = '0179 / 152 82 05';
 const KM_WHATSAPP      = 'https://wa.me/491791528205';
+/** Logo für dunklen Grund, 840 × 80, Hintergrund genau #04183f wie der Kopf der Mail. */
+const KM_LOGO          = __DIR__ . '/mail-logo.png';
+const KM_LOGO_ID       = 'logo@kfz-zulassungsprofis.de';
 const KM_ZEITEN        = 'Mo–Fr 8:00–18:00 Uhr';
 const KM_FIRMA         = 'Volt Gas UG (haftungsbeschränkt), Pappelallee 64, 10437 Berlin · Sitz: Berlin · Amtsgericht Charlottenburg (Berlin), HRB 289458 B · Geschäftsführer: Ahmet Kerim Akan';
 
@@ -75,8 +79,8 @@ function kmBestellung(string $an, string $name, string $referenz, string $leistu
     if (!$mitUnterlagen && $liste !== []) {
         $t[] = ['h', 'Das brauchen wir von Ihnen'];
         $t[] = ['liste', $liste];
-        $t[] = ['p', 'Fotos vom Handy genügen. Bitte schicken Sie keine Ausweisbilder als Antwort auf diese E-Mail, sondern nutzen Sie die verschlüsselte Upload-Seite:'];
-        $t[] = ['knopf2', 'Unterlagen hochladen', kmUnterlagenLink($referenz)];
+        $t[] = ['p', 'Fotos vom Handy genügen. Schicken Sie sie bequem per WhatsApp oder über unsere verschlüsselte Upload-Seite. Ihre Auftragsnummer ist dort schon eingetragen. Bitte schicken Sie keine Ausweisbilder als Antwort auf diese E-Mail.'];
+        $t[] = kmUnterlagenKnoepfe($referenz, 'knopf2');
     }
     if ($online) {
         $t[] = ['h', 'Wenn es nicht klappt'];
@@ -127,7 +131,8 @@ function kmZahlungErhalten(string $an, string $referenz, int $cent, string $leis
     if (isset(KM_UNTERLAGEN[$leistung])) {
         $t[] = ['liste', KM_UNTERLAGEN[$leistung]];
     }
-    $t[] = ['knopf', 'Unterlagen hochladen', kmUnterlagenLink($referenz)];
+    $t[] = ['p', 'Fotos vom Handy genügen, bequem per WhatsApp oder über unsere verschlüsselte Upload-Seite. Ihre Auftragsnummer ist dort schon eingetragen.'];
+    $t[] = kmUnterlagenKnoepfe($referenz, 'knopf');
     return kundenMail($an, 'Zahlung erhalten: ' . $referenz, $t, $antwort);
 }
 
@@ -172,6 +177,16 @@ function kmUnterlagenLink(string $referenz): string
     return ZAHLUNG_BASIS_URL . '/unterlagen/?ref=' . rawurlencode($referenz);
 }
 
+/** Beide Wege für die Unterlagen nebeneinander; der Chat öffnet sich mit der Auftragsnummer. */
+function kmUnterlagenKnoepfe(string $referenz, string $art): array
+{
+    $text = 'Hallo KFZ-Zulassungsprofis, hier sind meine Unterlagen zum Auftrag ' . $referenz . '.';
+    return ['knoepfe', [
+        [$art, 'Unterlagen hochladen', kmUnterlagenLink($referenz)],
+        ['knopfwa', 'Per WhatsApp schicken', KM_WHATSAPP . '?text=' . rawurlencode($text)],
+    ]];
+}
+
 /** Rechtstext im Wortlaut der Website, beim Deploy abgelegt (scripts/rechtstexte-mail.mjs). */
 function kmRechtstext(string $name): string
 {
@@ -182,7 +197,8 @@ function kmRechtstext(string $name): string
 /**
  * Baut und versendet eine Kundenmail aus Bausteinen.
  *   ['p', Text] · ['h', Überschrift] · ['liste', Texte] · ['tabelle', [[Bezeichnung, Wert], …]]
- *   ['knopf', Beschriftung, Adresse] · ['knopf2', …] · ['klein', mehrzeiliger Text]
+ *   ['knopf', Beschriftung, Adresse] · ['knopf2', …] · ['knopfwa', …] · ['knoepfe', [Knopf, …]]
+ *   ['klein', mehrzeiliger Text]
  */
 function kundenMail(string $an, string $betreff, array $bausteine, string &$antwort): bool
 {
@@ -217,16 +233,26 @@ function kundenMail(string $an, string $betreff, array $bausteine, string &$antw
         'X-Auto-Response-Suppress: All',
         'Content-Type: multipart/alternative; boundary="' . $grenze . '"',
     ];
-    $teile = [];
-    foreach (['text/plain' => kmText($bausteine), 'text/html' => kmHtml($betreff, $bausteine)] as $typ => $inhalt) {
-        $teile[] = '--' . $grenze;
-        $teile[] = 'Content-Type: ' . $typ . '; charset=UTF-8';
-        $teile[] = 'Content-Transfer-Encoding: base64';
-        $teile[] = '';
-        $teile[] = chunk_split(base64_encode($inhalt));
+    $logo = is_file(KM_LOGO) ? (string) file_get_contents(KM_LOGO) : '';
+    $teil = static fn (string $typ, string $inhalt, array $mehr = []): array => [
+        'Content-Type: ' . $typ, 'Content-Transfer-Encoding: base64', ...$mehr, '', chunk_split(base64_encode($inhalt)),
+    ];
+    $html = $teil('text/html; charset=UTF-8', kmHtml($betreff, $bausteine, $logo !== ''));
+    if ($logo !== '') {
+        // Text ODER (HTML samt Logo): So erscheint das Bild im Kopf und nicht als Anhang.
+        $innen = 'kzpb' . bin2hex(random_bytes(16));
+        $html = [
+            'Content-Type: multipart/related; type="text/html"; boundary="' . $innen . '"', '',
+            '--' . $innen, ...$html,
+            '--' . $innen, ...$teil('image/png; name="logo.png"', $logo, ['Content-ID: <' . KM_LOGO_ID . '>', 'Content-Disposition: inline; filename="logo.png"']),
+            '--' . $innen . '--', '',
+        ];
     }
-    $teile[] = '--' . $grenze . '--';
-    $teile[] = '';
+    $teile = [
+        '--' . $grenze, ...$teil('text/plain; charset=UTF-8', kmText($bausteine)),
+        '--' . $grenze, ...$html,
+        '--' . $grenze . '--', '',
+    ];
     return smtpSitzung($zugang, [
         'von'   => $zugang['absender'],
         'an'    => $an,
@@ -246,6 +272,7 @@ function kmText(array $bausteine): string
             case 'tabelle': foreach ($b[1] as [$k, $w]) { $z[] = $k . ': ' . $w; } $z[] = ''; break;
             case 'knopf':
             case 'knopf2':  $z[] = $b[1] . ':'; $z[] = $b[2]; $z[] = ''; break;
+            case 'knoepfe': foreach ($b[1] as $k) { $z[] = $k[1] . ':'; $z[] = $k[2]; $z[] = ''; } break;
             default:        $z[] = $b[1]; $z[] = '';
         }
     }
@@ -260,12 +287,23 @@ function kmText(array $bausteine): string
     return str_replace("\n", "\r\n", implode("\n", $z));
 }
 
-function kmHtml(string $betreff, array $bausteine): string
+function kmHtml(string $betreff, array $bausteine, bool $mitLogo = false): string
 {
     $e = static fn (string $t): string => htmlspecialchars($t, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
     $abs = 'margin:0 0 16px;font-size:16px;line-height:1.55;color:#26364a';
     $h = '';
     $klein = ''; // Rechtstext: ganz am Ende, unter „Fragen?“
+    $knopf = static function (array $b, string $abstand) use ($e): string {
+        $farbe = [
+            'knopf'   => 'border:2px solid #04183f;background:#04183f;color:#ffffff',
+            'knopf2'  => 'border:2px solid #04183f;background:#ffffff;color:#04183f',
+            'knopfwa' => 'border:2px solid #25d366;background:#25d366;color:#04183f',
+        ][$b[0]];
+        return '<a href="' . $e($b[2]) . '" style="display:inline-block;margin:' . $abstand . ';padding:14px 22px;border-radius:8px;font-size:16px;font-weight:700;text-decoration:none;' . $farbe . '">' . $e($b[1]) . '</a>';
+    };
+    $marke = $mitLogo
+        ? '<img src="cid:' . KM_LOGO_ID . '" width="294" height="28" alt="' . KM_ABSENDER . '" style="display:block;width:294px;max-width:100%;height:auto;border:0;font-size:18px;font-weight:700;color:#ffffff">'
+        : KM_ABSENDER;
     foreach ($bausteine as $b) {
         switch ($b[0]) {
             case 'h':
@@ -289,8 +327,10 @@ function kmHtml(string $betreff, array $bausteine): string
                 break;
             case 'knopf':
             case 'knopf2':
-                $farbe = $b[0] === 'knopf' ? 'background:#04183f;color:#ffffff' : 'background:#ffffff;color:#04183f';
-                $h .= '<p style="margin:0 0 20px"><a href="' . $e($b[2]) . '" style="display:inline-block;padding:14px 22px;border:2px solid #04183f;border-radius:8px;font-size:16px;font-weight:700;text-decoration:none;' . $farbe . '">' . $e($b[1]) . '</a></p>';
+                $h .= '<p style="margin:0 0 20px">' . $knopf($b, '0') . '</p>';
+                break;
+            case 'knoepfe': // nebeneinander, am Handy untereinander
+                $h .= '<p style="margin:0 0 12px">' . implode(' ', array_map(static fn (array $k): string => $knopf($k, '0 8px 10px 0'), $b[1])) . '</p>';
                 break;
             case 'klein':
                 $klein .= '<div style="margin:24px 0 0;padding-top:16px;border-top:1px solid #d5dde7;font-size:13px;line-height:1.5;color:#44546a">' . nl2br($e($b[1])) . '</div>';
@@ -303,7 +343,7 @@ function kmHtml(string $betreff, array $bausteine): string
         . '<title>' . $e($betreff) . '</title></head><body style="margin:0;padding:0;background:#eef1f6;font-family:Arial,Helvetica,sans-serif">'
         . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef1f6"><tr><td align="center" style="padding:16px 8px">'
         . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff">'
-        . '<tr><td style="padding:20px 24px;background:#04183f;font-size:18px;font-weight:700;color:#ffffff">KFZ-Zulassungsprofis</td></tr>'
+        . '<tr><td style="padding:20px 24px;background:#04183f;font-size:18px;font-weight:700;color:#ffffff">' . $marke . '</td></tr>'
         . '<tr><td style="padding:24px">' . $h
         . '<p style="margin:28px 0 0;padding-top:16px;border-top:1px solid #d5dde7;font-size:15px;line-height:1.55;color:#26364a">Fragen? Antworten Sie einfach auf diese E-Mail, schreiben Sie per <a href="' . $e(KM_WHATSAPP) . '" style="color:#0058f8">WhatsApp</a> oder rufen Sie an: ' . $e(KM_TELEFON) . ' (' . $e(KM_ZEITEN) . ').</p>' . $klein
         . '</td></tr><tr><td style="padding:16px 24px;background:#eef1f6;font-size:13px;line-height:1.5;color:#44546a">' . $e(KM_FIRMA)

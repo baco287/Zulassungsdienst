@@ -867,6 +867,10 @@ h1, h2, h3, h4 {
   .auswahl-schritt:hover, .auswahl-schritt[aria-current="true"] { background: var(--color-canvas); }
   .auswahl-schritt:focus-visible { outline-offset: -3px; box-shadow: none; }
   .auswahl-schritt .streichpreis { margin-inline-end: 0; line-height: 1.2; }
+  /* Sehr schmale Handys: Platz für Preise mit Cent, damit die Kurzbeschreibung nicht umbricht */
+  @media (max-width: 359px) {
+    .auswahl-schritt { gap: 0.375rem; padding-inline: 0.625rem 0.375rem; }
+  }
   @media (min-width: 640px) {
     .auswahl-schritt { padding: 0.75rem 1rem; gap: 1rem; }
   }

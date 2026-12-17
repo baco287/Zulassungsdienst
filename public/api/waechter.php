@@ -2,7 +2,7 @@
 /**
  * Wächter der Bestellstrecke: Können Kunden gerade bestellen und bezahlen?
  *
- * Wird alle 30 Minuten von GitHub aufgerufen (.github/workflows/bestellung-waechter.yml) und nach
+ * Wird zeitgesteuert von GitHub aufgerufen (.github/workflows/bestellung-waechter.yml) und nach
  * jedem Deploy. Antwort 200 = alles in Ordnung, 503 = Störung; der GitHub-Lauf wird dann rot und
  * GitHub schreibt dem Besitzer. Zusätzlich geht eine Warnung an RECIPIENT, höchstens alle 3 Stunden.
  *

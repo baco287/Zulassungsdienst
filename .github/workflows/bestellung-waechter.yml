@@ -1,6 +1,6 @@
 # Wächter der Bestellstrecke: Können Kunden gerade bestellen und bezahlen?
 #
-# Ruft alle 30 Minuten public/api/waechter.php auf. Meldet der Server eine Störung oder antwortet
+# Ruft zeitgesteuert public/api/waechter.php auf (GitHub laesst geplante Laeufe oft aus). Meldet der Server eine Störung oder antwortet
 # er nicht, wird der Lauf rot, und GitHub schickt dem Besitzer des Repositorys eine E-Mail.
 # Der Server warnt zusätzlich selbst per E-Mail an das Team. Sendet nichts an Kunden, kostet nichts.
 name: Bestellung prüfen (Wächter)

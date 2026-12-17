@@ -57,7 +57,12 @@ foreach (['Guten Tag Erika Muster', $euro($cent('neuzulassung')), $euro($cent('n
     enthaelt($t, $post[1]['text'], 'Bestätigung enthält „' . mb_substr($t, 0, 40) . '“');
 }
 enthaelt('Reply-To: KFZ-Zulassungsprofis <info@kfz-zulassungsprofis.de>', $post[1]['roh'], 'Antworten gehen an das Team');
-enthaelt_nicht('<img', $post[1]['html'], 'keine Bilder oder Zählpixel');
+gleich([1, 1], [substr_count($post[1]['html'], '<img'), substr_count($post[1]['html'], '<img src="cid:logo@kfz-zulassungsprofis.de"')], 'einziges Bild ist das beiliegende Logo, kein Zählpixel');
+pruefe(preg_match('~Content-ID: <logo@kfz-zulassungsprofis\.de>\r\n[^\r]+\r\n\r\n([A-Za-z0-9+/=\r\n]+)~', $post[1]['roh'], $m) === 1
+    && base64_decode($m[1]) === file_get_contents($projekt . '/public/api/mail-logo.png'), 'Logo liegt der Mail vollständig bei');
+$chat = 'https://wa.me/491791528205?text=' . rawurlencode('Hallo KFZ-Zulassungsprofis, hier sind meine Unterlagen zum Auftrag ' . $ref . '.');
+enthaelt($chat, $post[1]['text'], 'Unterlagen per WhatsApp mit Auftragsnummer (Textfassung)');
+enthaelt('href="' . $chat . '"', $post[1]['html'], 'Unterlagen per WhatsApp mit Auftragsnummer (HTML)');
 $sitzung = array_key_last($u->stripe('liste=1')['sitzungen']);
 $s = $u->stripe('liste=1')['sitzungen'][$sitzung];
 gleich($cent('neuzulassung') + $schilder, $s['amount_total'], 'Stripe bekommt den richtigen Betrag');
@@ -77,6 +82,7 @@ $post = $u->post();
 gleich(2, count($post), 'Team und Kunde bekommen je eine Mail');
 enthaelt('Bezahlt: ' . $ref, $post[0]['betreff'], 'Team: „Bezahlt“');
 enthaelt('Zahlung erhalten: ' . $ref, $post[1]['betreff'], 'Kunde: „Zahlung erhalten“');
+enthaelt($chat, $post[1]['text'], 'Zahlungsbestätigung nennt beide Wege für die Unterlagen');
 [$st] = $u->melde('checkout.session.completed', $obj, 'evt_1');
 gleich([200, 0], [$st, count($u->post())], 'dieselbe Meldung noch einmal: keine zweite Mail');
 [$st, $a] = $u->sende('/api/zahlung.php', ['z' => $link, 'aktion' => 'bezahlen']);

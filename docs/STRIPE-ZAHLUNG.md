@@ -26,7 +26,7 @@ Betriebe und Anfragen ohne Festpreis laufen ohne Online-Zahlung. Schlüssel steh
 | `public/api/zahlung.php` | Zahlungsstand abfragen, Zahlung fortsetzen |
 | `public/api/stripe-webhook.php` | Meldungen von Stripe, jede nur einmal |
 | `public/api/zahlung-speicher.php` | Zahlungsstand je Auftragsnummer, ohne Namen und Kontaktdaten |
-| `public/api/kundenmail-lib.php` | E-Mails an Kunden (`KM_AN = false` schaltet sie ab) |
+| `public/api/kundenmail-lib.php` | E-Mails an Kunden (`KM_AN = false` schaltet sie ab); das Logo `mail-logo.png` liegt jeder Nachricht bei |
 | `public/api/waechter.php` | Prüft Stripe, Mailversand, Preise und Speicher |
 | `scripts/stripe-zugang.mjs` | Deploy: Schlüssel und gekürzte Preisliste ablegen; bricht ohne Live-Schlüssel ab |
 | `scripts/rechtstexte-mail.mjs` | Deploy: Widerrufsbelehrung für die Bestellbestätigung aus der Seite übernehmen |
@@ -58,7 +58,7 @@ Stripe und Postfach sind nachgestellt. Der erste Test läuft auch vor jedem Depl
 
 ## 5. Überwachung
 
-- `.github/workflows/bestellung-waechter.yml` ruft alle 30 Minuten `api/waechter.php` auf. Bei einer Störung wird der
+- `.github/workflows/bestellung-waechter.yml` ruft `api/waechter.php` auf (geplant alle 30 Minuten, GitHub startet geplante Läufe aber deutlich seltener; verlässlich ist ein Cronjob beim Hoster). Bei einer Störung wird der
   Lauf rot (GitHub schreibt dem Besitzer), und der Server warnt das Team per E-Mail, höchstens alle drei Stunden.
 - Nach jedem Deploy läuft dieselbe Prüfung.
 
