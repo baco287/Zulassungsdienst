@@ -21,6 +21,7 @@ import {
 } from "@/lib/auftragSpeicher";
 import { onlineZahlungAktiv } from "@/lib/payment";
 import { zahlungSeite } from "@/lib/zahlungsstand";
+import { metaEreignis, zahlungMerken } from "@/lib/metaPixel";
 import AuftragErfolg from "./auftrag/AuftragErfolg";
 import Bestelluebersicht from "./auftrag/Bestelluebersicht";
 import { zeigeElement } from "./auftrag/Felder";
@@ -403,9 +404,11 @@ export default function AuftragForm({ children }: { children?: ReactNode }) {
     schrittGewechselt.current = true;
     zaehlung.current.abgeschickt = true;
     track("order_submitted", { service: values.serviceSlug, method: "formular" });
+    metaEreignis("Lead", { content_name: values.serviceSlug || "anfrage" }, ergebnis.reference);
     if (values.audience === "gewerblich") track("b2b_inquiry", { method: "formular", service: values.serviceSlug });
     if (ergebnis.checkoutUrl) {
       track("payment_redirect", { service: values.serviceSlug });
+      if (online && price && ergebnis.reference) zahlungMerken(ergebnis.reference, price.totalCents / 100);
       window.location.assign(ergebnis.checkoutUrl);
     } else if (ergebnis.zahlungFehler) {
       track("order_error", { step: ANALYSE_SCHRITT[LETZTER], reason: "zahlung", service: values.serviceSlug });

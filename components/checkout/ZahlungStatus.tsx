@@ -9,6 +9,7 @@ import { bestellungErledigt } from "@/lib/auftragSpeicher";
 import { getService } from "@/lib/services";
 import { site } from "@/lib/site";
 import { track } from "@/lib/analytics";
+import { zahlungMelden } from "@/lib/metaPixel";
 import WhatsAppIcon from "../WhatsAppIcon";
 
 /** Referenzen sehen aus wie KZP-20261130-AB2C (früher DZ-…). Alles andere wird nicht angezeigt. */
@@ -74,6 +75,8 @@ export default function ZahlungStatus() {
       gezaehlt.current = true;
       if (abgebrochen) track("payment_cancelled", { reason: e.stand });
       else if (zurueckVonStripe) track("payment_returned", { reason: e.stand });
+      // Purchase nur, wenn der Server die Zahlung bei Stripe bestätigt hat.
+      if (zurueckVonStripe && e.ok && (e.stand === "bezahlt" || e.stand === "wartet")) zahlungMelden(e.reference || a.ref);
     });
   }, [pruefen]);
 

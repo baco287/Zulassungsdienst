@@ -6,6 +6,10 @@ import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { analyticsProvider, CONSENT_KEY, gadsId } from "@/lib/analytics";
 import { seitenaufruf } from "@/lib/eigeneAnalyse";
+import { META_PIXEL_ID, kontaktArt, metaBasisCode, metaEreignis } from "@/lib/metaPixel";
+
+/** Banner nur, wenn ein Werbe-Dienst eingerichtet ist (Google Ads oder Meta-Pixel). */
+const werbeMessung = Boolean(gadsId || META_PIXEL_ID);
 
 const plausibleDomain = process.env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN ?? "";
 const plausibleSrc = process.env.NEXT_PUBLIC_PLAUSIBLE_SRC ?? "https://plausible.io/js/script.js";
@@ -14,13 +18,13 @@ const matomoSiteId = process.env.NEXT_PUBLIC_MATOMO_SITE_ID ?? "";
 
 /**
  * Lädt die konfigurierte cookielose Webanalyse und – nur nach Einwilligung –
- * Google Ads. Ohne Umgebungsvariablen rendert die Komponente nichts.
+ * Google Ads und das Meta-Pixel. Ohne Umgebungsvariablen rendert die Komponente nichts.
  */
 export default function Analytics() {
   const [consent, setConsent] = useState<"granted" | "denied" | null>(null);
 
   useEffect(() => {
-    if (!gadsId) return;
+    if (!werbeMessung) return;
     try {
       const v = window.localStorage.getItem(CONSENT_KEY);
       setConsent(v === "granted" || v === "denied" ? v : null);
@@ -38,6 +42,29 @@ export default function Analytics() {
   // Eigene Webanalyse (lib/eigeneAnalyse.ts): Seitenaufruf je Pfad; beim Wechsel
   // meldet die Aufräumfunktion Verweildauer und Scrolltiefe der bisherigen Seite.
   useEffect(() => seitenaufruf(), [pathname]);
+
+  // Meta-Pixel: Der Basiscode meldet den ersten Seitenaufruf selbst, danach jeder Wechsel.
+  const ersteMetaSeite = useRef(true);
+  useEffect(() => {
+    if (consent !== "granted" || !META_PIXEL_ID) return;
+    if (ersteMetaSeite.current) {
+      ersteMetaSeite.current = false;
+      return;
+    }
+    metaEreignis("PageView");
+  }, [pathname, consent]);
+
+  // Meta-Pixel: Tipp auf WhatsApp- oder Telefon-Link (alle Links der Seite, auch im Text).
+  useEffect(() => {
+    if (consent !== "granted" || !META_PIXEL_ID) return;
+    const klick = (e: MouseEvent) => {
+      const a = (e.target as Element | null)?.closest?.("a[href]");
+      const art = a ? kontaktArt(a.getAttribute("href") ?? "") : "";
+      if (art) metaEreignis("Contact", { content_name: art });
+    };
+    document.addEventListener("click", klick, true);
+    return () => document.removeEventListener("click", klick, true);
+  }, [consent]);
 
   const firstView = useRef(true);
   useEffect(() => {
@@ -98,19 +125,26 @@ gtag('config', ${JSON.stringify(gadsId)}, { 'anonymize_ip': true });`}
         </>
       )}
 
-      {gadsId && consent === null && (
+      {META_PIXEL_ID && consent === "granted" && (
+        <Script id="meta-pixel" strategy="afterInteractive">
+          {metaBasisCode(META_PIXEL_ID)}
+        </Script>
+      )}
+
+      {werbeMessung && consent === null && (
         <div
           role="dialog"
           aria-labelledby="consent-title"
           className="fixed inset-x-3 bottom-3 z-[60] mx-auto max-w-xl rounded-2xl border border-ink-200 bg-white p-5 sm:bottom-5"
         >
           <p id="consent-title" className="font-display text-base font-bold text-ink-900">
-            Darf Google Ads messen, ob unsere Anzeigen helfen?
+            Dürfen wir messen, ob unsere Werbung hilft?
           </p>
           <p className="mt-2 text-sm leading-relaxed text-ink-600">
-            Mit Ihrer Einwilligung setzen wir ein Cookie von Google, das erfasst, ob Sie über eine Anzeige zu uns
-            gekommen sind und einen Auftrag erteilt haben. Ohne Einwilligung funktioniert die Website genauso. Sie
-            können Ihre Entscheidung jederzeit in der{" "}
+            Mit deiner Einwilligung {werbeDienste()} Cookies. Sie erfassen, ob du über eine Anzeige zu uns
+            gekommen bist und uns danach kontaktiert oder bestellt hast. Dabei werden Daten auch in die USA
+            übertragen. Ohne Einwilligung funktioniert die Website genauso. Du kannst deine Entscheidung jederzeit in
+            der{" "}
             <Link href="/datenschutz/" className="font-semibold text-brand-700 underline">
               Datenschutzerklärung
             </Link>{" "}
@@ -138,9 +172,15 @@ gtag('config', ${JSON.stringify(gadsId)}, { 'anonymize_ip': true });`}
   );
 }
 
+/** „setzt Meta (Facebook, Instagram)“ oder „setzen Meta (…) und Google“ – je nachdem, was eingerichtet ist. */
+function werbeDienste(): string {
+  const d = [META_PIXEL_ID ? "Meta (Facebook, Instagram)" : "", gadsId ? "Google" : ""].filter(Boolean);
+  return `${d.length > 1 ? "setzen" : "setzt"} ${d.join(" und ")}`;
+}
+
 /** Button für die Datenschutzseite: Einwilligung zurücksetzen. */
 export function ConsentReset() {
-  if (!gadsId) return null;
+  if (!werbeMessung) return null;
   return (
     <button
       type="button"
@@ -154,7 +194,7 @@ export function ConsentReset() {
       }}
       className="cursor-pointer rounded-lg border border-ink-300 px-3 py-1.5 text-sm font-semibold text-ink-800 hover:bg-ink-50"
     >
-      Einwilligung für Google Ads ändern
+      Einwilligung für Werbe-Messung ändern
     </button>
   );
 }

@@ -5,6 +5,7 @@ import { analyticsProvider, gadsId } from "@/lib/analytics";
 import { ConsentReset } from "@/components/Analytics";
 import { eigeneAnalyseAktiv } from "@/lib/eigeneAnalyse";
 import { STRIPE_ENABLED } from "@/lib/payment";
+import { META_PIXEL_ID } from "@/lib/metaPixel";
 
 export const metadata: Metadata = {
   title: "Datenschutzerklärung",
@@ -39,12 +40,12 @@ export default function DatenschutzPage() {
           Schriftarten werden lokal von unserem Server geladen (Self-Hosting); es
           findet keine Verbindung zu Google Fonts oder anderen externen
           Schriftdiensten statt.{" "}
-          {analyticsProvider || gadsId || eigeneAnalyseAktiv
+          {analyticsProvider || gadsId || META_PIXEL_ID || eigeneAnalyseAktiv
             ? "Welche Analyse- und Messdienste wir einsetzen, beschreibt der Abschnitt „Webanalyse und Werbemessung“."
             : "Diese Website verwendet keine Cookies, keine Analyse-Dienste und keine Tracking-Technologien."}
         </p>
       </section>
-      {(analyticsProvider || gadsId || eigeneAnalyseAktiv) && (
+      {(analyticsProvider || gadsId || META_PIXEL_ID || eigeneAnalyseAktiv) && (
         <section>
           <h2>2a. Webanalyse und Werbemessung</h2>
           {eigeneAnalyseAktiv && (
@@ -97,11 +98,35 @@ export default function DatenschutzPage() {
                 Ads (Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland). Es setzt ein Cookie, um zu
                 erkennen, ob Sie über eine Anzeige zu uns gekommen sind und eine Anfrage gesendet haben. Dabei kann es
                 zu einer Übermittlung in die USA kommen. Rechtsgrundlage ist Ihre Einwilligung (Art. 6 Abs. 1 lit. a
-                DSGVO, § 25 Abs. 1 TDDDG), die Sie jederzeit widerrufen können:
+                DSGVO, § 25 Abs. 1 TDDDG), die Sie jederzeit widerrufen können.
               </p>
-              <ConsentReset />
             </>
           )}
+          {META_PIXEL_ID && (
+            <>
+              <h3>Meta-Pixel (Facebook und Instagram)</h3>
+              <p>
+                Nur wenn du im Hinweisfenster ausdrücklich einwilligst, laden wir das Meta-Pixel der Meta Platforms
+                Ireland Limited (Merrion Road, Dublin 4, D04 X2K5, Irland). Es setzt Cookies und meldet Meta, ob du
+                über eine unserer Anzeigen auf Facebook oder Instagram zu uns gekommen bist, ob du uns per WhatsApp
+                oder Telefon kontaktiert hast, ob du einen Auftrag gesendet hast und ob eine Online-Zahlung
+                abgeschlossen wurde (mit Betrag und Auftragsnummer). Namen, Kontakt-, Fahrzeug- oder
+                Ausweisdaten geben wir dabei nicht weiter. Meta kann diese Angaben mit deinem Facebook- oder
+                Instagram-Konto verknüpfen. Wir nutzen sie, um zu messen, ob unsere Anzeigen wirken, und um sie
+                Menschen zu zeigen, die unseren Dienst wahrscheinlich brauchen.
+              </p>
+              <p>
+                Für die Erhebung und Übermittlung der Daten an Meta sind wir und Meta gemeinsam verantwortlich (Art.
+                26 DSGVO); die Vereinbarung dazu ist der Meta-Zusatz für Verantwortliche
+                (facebook.com/legal/controller_addendum). Für die weitere Verarbeitung ist Meta allein verantwortlich
+                (facebook.com/privacy/policy). Dabei können Daten in die USA übertragen werden; Meta Platforms, Inc.
+                ist nach dem EU-U.S. Data Privacy Framework zertifiziert. Das Cookie „_fbp“ wird nach spätestens 90
+                Tagen gelöscht. Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO, § 25 Abs. 1
+                TDDDG). Du kannst sie jederzeit mit Wirkung für die Zukunft widerrufen.
+              </p>
+            </>
+          )}
+          {(gadsId || META_PIXEL_ID) && <ConsentReset />}
         </section>
       )}
       <section>
