@@ -65,8 +65,8 @@ function titelTeile(titel: string): [string, string] {
  * einem Podest im hellen Showroom, statisches Bild), rechts die Bestellkarte mit der
  * Leistungsauswahl. Texte aus lib/homepage.ts, Preise aus config/preise.json.
  *
- * Reihenfolge am Handy: Überschrift und Einleitung → kompakte Szene → Bestellkarte →
- * Zusagen, Links und Pflichthinweis. Der Textblock ist dort „display: contents“, seine
+ * Reihenfolge am Handy: Überschrift → Bestellkarte → Zusagen, Links und Pflichthinweis →
+ * kompakte Szene. So sind Leistungen und Preise ohne Scrollen zu sehen. Der Textblock ist dort „display: contents“, seine
  * Teile ordnen sich über grid-template-areas ein (siehe .sp-hero in globals.css).
  */
 export default function Hero() {
@@ -80,7 +80,10 @@ export default function Hero() {
               {vorne}
               <span className="sp-unterstrich">{letztes}</span>
             </h1>
-            <p className="sp-lead">{hero.lead}</p>
+            <p className="sp-lead">
+              <span className="max-sm:hidden">{hero.leadAnfang} </span>
+              {hero.lead}
+            </p>
           </div>
 
           <div className="sp-hero-rest lg:mt-2 min-[1280px]:mt-7">
@@ -135,7 +138,7 @@ export default function Hero() {
         </picture>
 
         <TrackView event="price_box_view" props={{ position: "hero_schild" }} className="sp-hero-karte">
-          <section id="leistungen" aria-label={hero.auswahl.title} className="scroll-mt-24">
+          <section id="leistungen" aria-label="Leistung wählen und bestellen" className="scroll-mt-24">
             <SchildAuswahl
               options={options}
               title="Leistung wählen"

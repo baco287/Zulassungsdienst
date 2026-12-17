@@ -1,0 +1,303 @@
+<?php
+/**
+ * Prüft die Bestellstrecke auf dem Server: Bestellung, Zahlung, Abbruch, Ausfall, doppelte
+ * Meldungen, Erstattung und Kundenmails. Aufruf: php tests/bestellung/regeln-test.php
+ * Alles nachgestellt (siehe umgebung.php): kein Netz, kein Geld, keine echten E-Mails.
+ */
+declare(strict_types=1);
+
+require __DIR__ . '/../assistent/hilfe.php';
+require __DIR__ . '/umgebung.php';
+
+$u = new Umgebung();
+$projekt = dirname(__DIR__, 2);
+$preise = json_decode((string) file_get_contents($projekt . '/config/preise.json'), true);
+$cent = static fn (string $l): int => (int) round($preise['leistungen'][$l]['preis'] * 100);
+$euro = static fn (int $c): string => number_format($c / 100, 2, ',', '.') . ' €';
+$schilder = (int) round($preise['zusatzleistungen']['kennzeichenschilder']['preis'] * 100);
+
+$bestellung = static fn (array $extra = []): array => $extra + [
+    'kind' => 'auftrag', 'service' => 'Abmeldung', 'audience' => 'Privatkunde', 'name' => 'Erika Muster',
+    'email' => 'erika@example.test', 'phone' => '0170 1234567', 'consent' => 'ja', 'startedAt' => (string) (time() - 60),
+    'website' => '', 'zahlung' => 'online', 'leistung' => 'neuzulassung', 'schilder' => 'lieferung',
+    'wunschkennzeichen' => 'nein', 'sofortbeginn' => 'ja', 'vorgang' => bin2hex(random_bytes(16)),
+];
+
+abschnitt('Stammdaten stimmen überein');
+$services = (string) file_get_contents($projekt . '/lib/services.ts');
+$lib = (string) file_get_contents($projekt . '/public/api/zahlung-lib.php');
+foreach ($preise['leistungen'] as $slug => $_) {
+    preg_match('/slug: "' . $slug . '",\s*name: "([^"]+)"/', $services, $m);
+    enthaelt("'" . ($m[1] ?? '???') . "'", $lib, "Name von $slug wie in lib/services.ts");
+}
+$site = (string) file_get_contents($projekt . '/lib/site.ts');
+$km = (string) file_get_contents($projekt . '/public/api/kundenmail-lib.php');
+foreach (['phoneDisplay', 'hours', 'legalName', 'street', 'zipCity', 'register', 'responsible'] as $feld) {
+    preg_match('/' . $feld . ': "([^"]+)"/', $site, $m);
+    enthaelt($m[1] ?? '???', $km, "Kundenmail: $feld wie in lib/site.ts");
+}
+preg_match('/ERSTATTUNG_KURZ =\s*"([^"]+)"/', (string) file_get_contents($projekt . '/lib/payment.ts'), $m);
+enthaelt(str_replace('Kann Ihr Auftrag', 'Kann Ihr Auftrag', $m[1] ?? '???'), $km, 'Erstattungszusage wortgleich mit lib/payment.ts');
+
+abschnitt('Bestellung mit Online-Zahlung');
+[$st, $a] = $u->sende('/api/auftrag.php', $bestellung());
+gleich(200, $st, 'angenommen');
+$ref = (string) ($a['reference'] ?? '');
+pruefe(preg_match('/^KZP-\d{8}-[A-Z0-9]{4}$/', $ref) === 1, 'Auftragsnummer vergeben');
+pruefe(str_starts_with((string) ($a['checkoutUrl'] ?? ''), 'https://checkout.stripe.com/'), 'Zahlungsseite geliefert');
+$link = (string) ($a['zahlungslink'] ?? '');
+pruefe($link !== '', 'Zahlungslink geliefert');
+usleep(300000);
+$post = $u->post();
+gleich(['info@kfz-zulassungsprofis.de', 'erika@example.test'], array_column($post, 'an'), 'je eine Mail an Team und Kunde');
+enthaelt('Neuzulassung', $post[0]['betreff'], 'Leistung kommt vom Server, nicht aus dem Browser („Abmeldung“)');
+enthaelt($euro($cent('neuzulassung') + $schilder), $post[0]['text'], 'Teammail nennt den Endpreis');
+enthaelt('Ihre Bestellung ' . $ref . ' ist eingegangen', $post[1]['betreff'], 'Betreff der Bestätigung');
+foreach (['Guten Tag Erika Muster', $euro($cent('neuzulassung')), $euro($cent('neuzulassung') + $schilder), '#z=' . $link, '/unterlagen/?ref=' . $ref, 'Widerrufs', 'HRB 289458 B'] as $t) {
+    enthaelt($t, $post[1]['text'], 'Bestätigung enthält „' . mb_substr($t, 0, 40) . '“');
+}
+enthaelt('Reply-To: KFZ-Zulassungsprofis <info@kfz-zulassungsprofis.de>', $post[1]['roh'], 'Antworten gehen an das Team');
+enthaelt_nicht('<img', $post[1]['html'], 'keine Bilder oder Zählpixel');
+$sitzung = array_key_last($u->stripe('liste=1')['sitzungen']);
+$s = $u->stripe('liste=1')['sitzungen'][$sitzung];
+gleich($cent('neuzulassung') + $schilder, $s['amount_total'], 'Stripe bekommt den richtigen Betrag');
+gleich('neuzulassung', $s['metadata']['leistung'], 'Kürzel steht bei Stripe');
+
+abschnitt('Rückkehr und Zahlungsmeldung');
+[, $a] = $u->sende('/api/zahlung.php', ['session_id' => $sitzung]);
+gleich('offen', $a['stand'] ?? '', 'vor der Zahlung heißt es „offen“');
+$u->stripe("sitzung=$sitzung&status=complete&zahlung=paid");
+[, $a] = $u->sende('/api/zahlung.php', ['session_id' => $sitzung]);
+gleich('bezahlt', $a['stand'] ?? '', 'nach der Zahlung „bezahlt“');
+pruefe(!str_contains(json_encode($a), 'erika') && !str_contains(json_encode($a), 'Muster'), 'Antwort ohne Personendaten');
+$obj = $u->stripe('liste=1')['sitzungen'][$sitzung] + ['customer_details' => ['email' => 'erika@example.test']];
+[$st] = $u->melde('checkout.session.completed', $obj, 'evt_1');
+gleich(200, $st, 'Meldung angenommen');
+$post = $u->post();
+gleich(2, count($post), 'Team und Kunde bekommen je eine Mail');
+enthaelt('Bezahlt: ' . $ref, $post[0]['betreff'], 'Team: „Bezahlt“');
+enthaelt('Zahlung erhalten: ' . $ref, $post[1]['betreff'], 'Kunde: „Zahlung erhalten“');
+[$st] = $u->melde('checkout.session.completed', $obj, 'evt_1');
+gleich([200, 0], [$st, count($u->post())], 'dieselbe Meldung noch einmal: keine zweite Mail');
+[$st, $a] = $u->sende('/api/zahlung.php', ['z' => $link, 'aktion' => 'bezahlen']);
+gleich('bezahlt', $a['stand'] ?? '', 'bezahlter Auftrag lässt sich nicht noch einmal bezahlen');
+pruefe(!isset($a['checkoutUrl']), 'keine neue Zahlungsseite');
+$u->melde('checkout.session.completed', ['id' => 'cs_test_zweite123456'] + $obj, 'evt_2');
+enthaelt('DOPPELT BEZAHLT', $u->post()[0]['betreff'] ?? '', 'zweite Zahlung desselben Auftrags fällt auf');
+$u->melde('checkout.session.expired', ['payment_status' => 'unpaid'] + $obj, 'evt_3');
+gleich(0, count($u->post()), 'verspätetes „abgelaufen“ ändert einen bezahlten Auftrag nicht');
+
+abschnitt('Falsche und fremde Meldungen');
+gleich(400, $u->melde('checkout.session.completed', $obj, 'evt_x', true, 'whsec_falsch')[0], 'falsche Signatur abgelehnt');
+[$st, $a] = $u->melde('checkout.session.completed', ['client_reference_id' => 'ABM-20261217-AB2C'] + $obj);
+gleich([200, 0], [$st, count($u->post())], 'Meldungen von autoabmelden-online.de werden übergangen');
+$obj2 = ['id' => 'cs_test_betrag1234567', 'client_reference_id' => 'KZP-20261217-BETR', 'amount_total' => 100, 'metadata' => ['referenz' => 'KZP-20261217-BETR', 'leistung' => 'abmeldung', 'soll' => '3400']] + $obj;
+$u->melde('checkout.session.completed', $obj2);
+enthaelt('BETRAG PRÜFEN', $u->post()[0]['betreff'] ?? '', 'abweichender Betrag fällt auf');
+touch($u->post . '/AUSFALL');
+gleich(500, $u->melde('checkout.session.completed', ['client_reference_id' => 'KZP-20261217-MAIL', 'id' => 'cs_test_mail12345678'] + $obj, 'evt_mail')[0], 'Mailausfall: Stripe soll wiederholen');
+unlink($u->post . '/AUSFALL');
+gleich(200, $u->melde('checkout.session.completed', ['client_reference_id' => 'KZP-20261217-MAIL', 'id' => 'cs_test_mail12345678'] + $obj, 'evt_mail')[0], 'Wiederholung wird verarbeitet');
+gleich(2, count($u->post()), 'und zugestellt');
+
+abschnitt('Abbruch und Fortsetzen');
+[, $a] = $u->sende('/api/auftrag.php', $bestellung(['leistung' => 'abmeldung', 'schilder' => 'lieferung']));
+$u->post();
+$link2 = $a['zahlungslink'];
+$sitzung2 = array_key_last($u->stripe('liste=1')['sitzungen']);
+gleich($cent('abmeldung'), $u->stripe('liste=1')['sitzungen'][$sitzung2]['amount_total'], 'Schilder werden bei der Abmeldung nicht berechnet');
+enthaelt('#z=' . $link2, $u->stripe('liste=1')['sitzungen'][$sitzung2]['cancel_url'], 'Abbruch führt zum Fortsetzen');
+[, $b] = $u->sende('/api/zahlung.php', ['z' => $link2, 'aktion' => 'bezahlen']);
+gleich($a['checkoutUrl'], $b['checkoutUrl'] ?? '', 'offene Zahlungsseite wird wiederverwendet');
+$u->stripe("sitzung=$sitzung2&status=expired&zahlung=unpaid");
+[, $b] = $u->sende('/api/zahlung.php', ['z' => $link2, 'aktion' => 'bezahlen']);
+pruefe(isset($b['checkoutUrl']) && $b['checkoutUrl'] !== $a['checkoutUrl'], 'abgelaufene Seite: neue Zahlungsseite');
+gleich($cent('abmeldung'), end($u->stripe('liste=1')['sitzungen'])['amount_total'] ?? 0, 'gleicher Preis wie bei der Bestellung');
+gleich(410, $u->sende('/api/zahlung.php', ['z' => substr($link2, 0, -3) . 'AAA', 'aktion' => 'bezahlen'])[0], 'veränderter Link wird abgelehnt');
+$teile = explode('.', $link2);
+$gefaelscht = rtrim(strtr(base64_encode(str_replace((string) $cent('abmeldung'), '100', (string) base64_decode(strtr($teile[0], '-_', '+/')))), '+/', '-_'), '=') . '.' . $teile[1];
+gleich(410, $u->sende('/api/zahlung.php', ['z' => $gefaelscht, 'aktion' => 'bezahlen'])[0], 'Link mit geändertem Preis wird abgelehnt');
+gleich(410, $u->sende('/api/zahlung.php', ['ref' => $ref])[0], 'die Auftragsnummer allein öffnet nichts');
+$ref2 = $a['reference'];
+$u->melde('checkout.session.expired', ['id' => 'cs_test_unbekannt12345', 'client_reference_id' => $ref2, 'amount_total' => 3400, 'payment_status' => 'unpaid', 'metadata' => []]);
+gleich(0, count($u->post()), 'überholte Zahlungsseite löst keine Meldung aus');
+$neu = array_key_last($u->stripe('liste=1')['sitzungen']);
+$u->melde('checkout.session.expired', ['id' => $neu, 'client_reference_id' => $ref2, 'amount_total' => 3400, 'payment_status' => 'unpaid', 'metadata' => []]);
+$post = $u->post();
+gleich(1, count($post), 'nicht bezahlt nach 24 Stunden: nur das Team erfährt es');
+enthaelt('Nicht bezahlt: ' . $ref2, $post[0]['betreff'] ?? '', 'Betreff');
+
+abschnitt('Stripe fällt aus: Die Bestellung geht nicht verloren');
+$u->stripe('aus=1');
+[$st, $a] = $u->sende('/api/auftrag.php', $bestellung());
+gleich([200, true, true], [$st, $a['ok'] ?? null, $a['zahlungFehler'] ?? null], 'Bestellung angenommen, Zahlung offen');
+usleep(300000);
+$post = $u->post();
+gleich(3, count($post), 'Auftrag ans Team, Warnung ans Team, Bestätigung an den Kunden');
+enthaelt('ZAHLUNG GESTÖRT', implode(' ', array_column($post, 'betreff')), 'Team wird gewarnt');
+$u->stripe('aus=0');
+[, $b] = $u->sende('/api/zahlung.php', ['z' => $a['zahlungslink'], 'aktion' => 'bezahlen']);
+pruefe(isset($b['checkoutUrl']), 'später kann der Kunde bezahlen');
+$u->stripeZugang(false);
+[$st, $a] = $u->sende('/api/auftrag.php', $bestellung());
+gleich([200, true], [$st, $a['zahlungFehler'] ?? null], 'fehlender Schlüssel: angenommen');
+usleep(300000);
+$post = $u->post();
+enthaelt('ZAHLUNG GESTÖRT, neuer Auftrag', $post[0]['betreff'] ?? '', 'Teammail sagt es im Betreff');
+gleich(2, count($post), 'Team und Kunde informiert');
+$u->stripeZugang(true);
+
+abschnitt('Doppelt abgeschickt');
+$b1 = $bestellung();
+[, $a1] = $u->sende('/api/auftrag.php', $b1);
+usleep(300000);
+$u->post();
+[$st, $a2] = $u->sende('/api/auftrag.php', $b1);
+usleep(300000);
+gleich([200, $a1['reference'], 0], [$st, $a2['reference'] ?? '', count($u->post())], 'gleicher Auftrag, keine zweite Mail');
+gleich($a1['checkoutUrl'], $a2['checkoutUrl'] ?? '', 'gleiche Zahlungsseite');
+touch($u->post . '/AUSFALL');
+$b2 = $bestellung();
+gleich(500, $u->sende('/api/auftrag.php', $b2)[0], 'Postfach gestört: ehrliche Fehlermeldung');
+unlink($u->post . '/AUSFALL');
+gleich(200, $u->sende('/api/auftrag.php', $b2)[0], 'danach klappt derselbe Versuch');
+$u->post();
+
+abschnitt('Eingaben prüfen');
+foreach ([
+    ['email', ['email' => ''], 422], ['email', ['email' => "x@example.test\r\nBcc: y@example.test"], 422],
+    ['phone', ['phone' => '12'], 422], ['name', ['name' => ''], 422], ['consent', ['consent' => 'nein'], 422],
+    ['sofortbeginn', ['sofortbeginn' => 'nein'], 422], ['service', ['leistung' => 'wunschkennzeichen'], 422],
+    ['service', ['audience' => 'Autohaus / Gewerbe'], 422], ['zip', ['zip' => '123'], 422], ['summe', ['anzeige_cent' => '100'], 409],
+] as [$feld, $extra, $code]) {
+    [$st, $a] = $u->sende('/api/auftrag.php', $bestellung($extra));
+    gleich([$code, $feld], [$st, $a['field'] ?? ''], json_encode($extra, JSON_UNESCAPED_UNICODE) . ' wird abgelehnt');
+}
+gleich(0, count($u->post()), 'dabei geht keine Mail hinaus');
+gleich(200, $u->sende('/api/auftrag.php', $bestellung(['anzeige_cent' => (string) ($cent('neuzulassung') + $schilder)]))[0], 'angezeigter Preis stimmt: angenommen');
+$u->post();
+
+abschnitt('Anfrage ohne Online-Zahlung und Unterlagen');
+[$st, $a] = $u->sende('/api/auftrag.php', ['zahlung' => '', 'audience' => 'Autohaus / Gewerbe', 'service' => 'Zulassungsservice für Autohäuser & Gewerbe', 'email' => 'haendler@example.test'] + $bestellung());
+usleep(300000);
+$post = $u->post();
+gleich([200, 2], [$st, count($post)], 'Gewerbe-Anfrage angenommen und bestätigt');
+enthaelt('Ihre Anfrage', $post[1]['betreff'] ?? '', 'Betreff „Ihre Anfrage“');
+enthaelt_nicht('bezahlen', $post[1]['text'] ?? '', 'ohne Zahlungsaufforderung');
+$datei = $u->wurzel . '/schein.pdf';
+file_put_contents($datei, "%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF");
+[$st] = $u->sende('/api/auftrag.php', ['kind' => 'unterlagen', 'reference' => $ref, 'name' => 'Erika Muster', 'email' => 'unterlagen@example.test', 'consent' => 'ja',
+    'startedAt' => (string) (time() - 60), 'dateien[0]' => new CURLFile($datei, 'application/pdf', 'schein.pdf')]);
+usleep(300000);
+$post = $u->post();
+gleich([200, 2], [$st, count($post)], 'Unterlagen zugestellt und bestätigt');
+enthaelt('Unterlagen erhalten: ' . $ref, $post[1]['betreff'] ?? '', 'Betreff');
+
+abschnitt('Kein Missbrauch der Kundenmail');
+[, $a] = $u->sende('/api/auftrag.php', $bestellung(['name' => 'Gewinn auf www.boese.example', 'message' => 'Klicken Sie hier', 'vehicle' => 'http://boese.example', 'email' => 'opfer@example.test']));
+usleep(300000);
+$post = $u->post();
+enthaelt_nicht('boese', $post[1]['text'] . $post[1]['html'], 'frei getippte Texte erscheinen nicht');
+for ($i = 0; $i < 10; $i++) {
+    $u->sende('/api/auftrag.php', $bestellung(['email' => 'opfer@example.test']));
+}
+usleep(500000);
+$an = array_count_values(array_column($u->post(), 'an'));
+gleich(7, $an['opfer@example.test'] ?? 0, 'höchstens acht Mails je Empfänger und Tag');
+
+abschnitt('Erstattung und Streitfall');
+$charge = ['id' => 'ch_1', 'object' => 'charge', 'amount' => 11800, 'amount_refunded' => 11800, 'metadata' => ['referenz' => $ref], 'billing_details' => ['email' => 'erstattung@example.test']];
+$u->melde('charge.refunded', $charge);
+$post = $u->post();
+enthaelt('Erstattet: ' . $ref, $post[0]['betreff'] ?? '', 'Team informiert');
+enthaelt('118,00 €', $post[1]['text'] ?? '', 'Kunde informiert');
+[, $a] = $u->sende('/api/zahlung.php', ['z' => $link]);
+gleich('erstattet', $a['stand'] ?? '', 'Stand „erstattet“');
+$u->melde('charge.dispute.created', ['id' => 'dp_1', 'object' => 'dispute', 'amount' => 8900, 'payment_intent' => 'pi_' . $ref]);
+enthaelt('STREITFALL: ' . $ref, $u->post()[0]['betreff'] ?? '', 'Streitfall gemeldet');
+
+abschnitt('Wächter');
+$merker = $u->daten . '/waechter.json';
+$u->stripeZugang(true, 'sk_live_nachbau123');
+[$st, $a] = $u->hole('/api/waechter.php');
+gleich([200, true], [$st, $a['ok'] ?? null], 'alles in Ordnung');
+@unlink($merker);
+$u->stripeZugang(false);
+[$st, $a] = $u->hole('/api/waechter.php');
+gleich([503, false], [$st, $a['punkte']['zahlung_eingerichtet'] ?? null], 'fehlender Schlüssel wird erkannt');
+enthaelt('STÖRUNG', $u->post()[0]['betreff'] ?? '', 'Team wird gewarnt');
+file_put_contents($merker, json_encode(['zeit' => 0] + json_decode((string) file_get_contents($merker), true)));
+gleich([503, 0], [$u->hole('/api/waechter.php')[0], count($u->post())], 'aber nicht bei jeder Prüfung');
+@unlink($merker);
+$u->stripeZugang(true);
+gleich(false, $u->hole('/api/waechter.php')[1]['punkte']['zahlung_echt'] ?? null, 'Testschlüssel auf der echten Seite wird erkannt');
+$u->post();
+
+abschnitt('Gespeicherte Daten');
+$db = new PDO('sqlite:' . $u->daten . '/zahlung.sqlite');
+$alles = '';
+foreach (['zahlung', 'ereignis', 'vorgang', 'bremse'] as $t) {
+    $alles .= json_encode($db->query("SELECT * FROM $t")->fetchAll(PDO::FETCH_ASSOC));
+}
+foreach (glob($u->daten . '/*.log') ?: [] as $l) {
+    $alles .= file_get_contents($l);
+}
+foreach (['Erika', 'Muster', 'example.test', '0170', '127.0.0.1'] as $t) {
+    enthaelt_nicht($t, $alles, "kein „{$t}“ im Speicher");
+}
+
+abschnitt('Angebotsanfrage eines Betriebs');
+$u->post();
+$betrieb = ['kind' => 'gewerbe', 'firma' => 'Autohaus Muster GmbH', 'name' => 'Kim Beispiel', 'phone' => '0421 123456', 'email' => 'kim@autohaus.test',
+    'city' => 'Bremen', 'anmeldungen' => '12', 'abmeldungen' => '', 'message' => '', 'consent' => 'ja', 'startedAt' => (string) (time() - 60),
+    'website' => '', 'vorgang' => bin2hex(random_bytes(16))];
+[$st, $a] = $u->sende('/api/auftrag.php', $betrieb);
+gleich([200, true], [$st, $a['ok'] ?? null], 'angenommen');
+pruefe(!isset($a['checkoutUrl'], $a['zahlungslink']), 'ohne Zahlung');
+usleep(300000);
+$post = $u->post();
+gleich(['info@kfz-zulassungsprofis.de', 'kim@autohaus.test'], array_column($post, 'an'), 'je eine Mail an Team und Betrieb');
+enthaelt('Gewerbeanfrage: Autohaus Muster GmbH', $post[0]['betreff'], 'Betreff nennt den Betrieb');
+foreach (['Anmeldungen:  12 im Monat', 'Abmeldungen:  keine Angabe', 'Bremen'] as $t) {
+    enthaelt($t, $post[0]['text'], "Teammail enthält „{$t}“");
+}
+enthaelt_nicht('Autohaus Muster', $post[1]['text'], 'freie Eingaben stehen nicht in der Kundenmail');
+enthaelt_nicht('Widerruf', $post[1]['text'], 'keine Verbraucherbelehrung an Betriebe');
+$u->sende('/api/auftrag.php', $betrieb);
+usleep(300000);
+gleich(0, count($u->post()), 'zweimal gesendet ergibt nur eine Anfrage');
+gleich([422, 'firma'], [($x = $u->sende('/api/auftrag.php', ['firma' => '', 'vorgang' => ''] + $betrieb))[0], $x[1]['field'] ?? null], 'Firma ist Pflicht');
+gleich([422, 'anmeldungen'], [($x = $u->sende('/api/auftrag.php', ['anmeldungen' => 'viele', 'vorgang' => ''] + $betrieb))[0], $x[1]['field'] ?? null], 'Anzahl muss eine Zahl sein');
+
+abschnitt('Widerruf');
+$widerruf = ['kind' => 'widerruf', 'name' => 'Erika Muster', 'vertrag' => 'KZP-20261217-AB12', 'email' => 'widerruf@example.test',
+    'startedAt' => (string) (time() - 60), 'website' => '', 'vorgang' => bin2hex(random_bytes(16))];
+[$st, $a] = $u->sende('/api/auftrag.php', $widerruf);
+gleich([200, true], [$st, $a['ok'] ?? null], 'ohne Telefon und ohne Einwilligung angenommen');
+usleep(300000);
+$post = $u->post();
+gleich(['info@kfz-zulassungsprofis.de', 'widerruf@example.test'], array_column($post, 'an'), 'Team und Kunde bekommen Nachricht');
+enthaelt('WIDERRUF: KZP-20261217-AB12', $post[0]['betreff'], 'Betreff fürs Team');
+foreach (['KZP-20261217-AB12', date('d.m.Y') . ', ', ' Uhr', 'Hiermit widerrufe ich'] as $t) {
+    enthaelt($t, $post[1]['text'], "Bestätigung enthält „{$t}“");
+}
+foreach (['', 'Gewinnspiel auf www.beispiel.de', 'Zeile <b>fett</b>'] as $t) {
+    gleich([422, 'vertrag'], [($x = $u->sende('/api/auftrag.php', ['vertrag' => $t, 'vorgang' => ''] + $widerruf))[0], $x[1]['field'] ?? null], "abgelehnt: „{$t}“");
+}
+$u->post();
+
+abschnitt('Auswertung der Zahlungen');
+mkdir($u->wurzel . '/web/analytics');
+copy($projekt . '/public/analytics/daten.php', $u->wurzel . '/web/analytics/daten.php');
+file_put_contents($u->api . '/analytics-zugang.php', "<?php return ['user' => 'test', 'pass' => 'nur-fuer-den-test'];");
+gleich(401, $u->hole('/analytics/daten.php?days=7')[0], 'ohne Login gesperrt');
+[$st, $d] = $u->hole('/analytics/daten.php?days=7', ['Authorization: Basic ' . base64_encode('test:nur-fuer-den-test')]);
+gleich(200, $st, 'Auswertung läuft');
+pruefe(($d['zahlungen']['bezahlt'] ?? 0) >= 1 && $d['zahlungen']['cent'] >= 1000, 'bezahlte Bestellungen mit Summe');
+gleich(1, (int) (array_column($d['funnel'] ?? [], 'cnt', 'event')['b2b_confirmed_server'] ?? 0), 'Gewerbeanfrage einzeln gezählt');
+pruefe(array_key_exists('weitergeleitet', $d['zahlungen'] ?? []) && array_key_exists('abgebrochen', $d['zahlungen']), 'Weiterleitungen und Abbrüche');
+foreach (['Erika', 'example.test', '0170'] as $t) {
+    enthaelt_nicht($t, json_encode($d), "kein „{$t}“ in der Auswertung");
+}
+
+testabschluss();

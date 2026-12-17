@@ -37,8 +37,6 @@ export const PAYMENT_METHODS: readonly PaymentMethod[] = [
   { id: "googlepay", label: "Google Pay", mollieMethod: "googlepay" },
 ] as const;
 
-const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
-
 /** Online-Zahlung grundsätzlich eingeschaltet (Standard: aus). */
 export const CHECKOUT_ENABLED = process.env.NEXT_PUBLIC_CHECKOUT === "1";
 
@@ -55,46 +53,6 @@ export const activePaymentMethods: readonly PaymentMethod[] = CHECKOUT_ENABLED
   ? PAYMENT_METHODS.filter((m) => requested.includes(m.id))
   : [];
 
-/** Server-Endpunkt, der eine Zahlung bei Mollie anlegt (noch nicht vorhanden). */
-export const PAYMENT_ENDPOINT = `${basePath}/api/zahlung.php`;
-
-export interface StartPaymentInput {
-  /** Referenz der eingegangenen Anfrage, z. B. "KZP-20261120-A7F3". */
-  reference: string;
-  method: PaymentMethodId;
-}
-
-export type StartPaymentResult =
-  | { ok: true; checkoutUrl: string }
-  | { ok: false; error: string };
-
-/**
- * Legt eine Zahlung an und liefert die Weiterleitungsadresse des Anbieters.
- *
- * Der Betrag wird bewusst NICHT vom Browser mitgeschickt: Der Server liest den
- * bestätigten Festpreis zur Referenz selbst – sonst ließe er sich manipulieren.
- * Solange der Checkout aus ist, wird kein Netzwerkaufruf ausgeführt.
- */
-export async function startPayment({ reference, method }: StartPaymentInput): Promise<StartPaymentResult> {
-  if (!CHECKOUT_ENABLED || !activePaymentMethods.some((m) => m.id === method)) {
-    return { ok: false, error: "Die Online-Zahlung ist derzeit nicht verfügbar." };
-  }
-  try {
-    const response = await fetch(PAYMENT_ENDPOINT, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ reference, method }),
-    });
-    const data = (await response.json()) as { ok?: boolean; checkoutUrl?: string; error?: string };
-    if (response.ok && data.ok && typeof data.checkoutUrl === "string") {
-      return { ok: true, checkoutUrl: data.checkoutUrl };
-    }
-    return { ok: false, error: data.error ?? "Die Zahlung konnte nicht gestartet werden." };
-  } catch {
-    return { ok: false, error: "Die Verbindung zum Zahlungsdienst kam nicht zustande." };
-  }
-}
-
 /* ──────────────────────────────────────────────────────────────────────────
  * Stripe Checkout (seit 30.11.2026) – Bezahlung direkt bei der Bestellung.
  *
@@ -103,8 +61,8 @@ export async function startPayment({ reference, method }: StartPaymentInput): Pr
  * Bezahlt ist ein Auftrag erst, wenn api/stripe-webhook.php die Zahlung meldet.
  * Architektur und Inbetriebnahme: docs/STRIPE-ZAHLUNG.md
  *
- * Eingeschaltet für alle Besucher nur mit NEXT_PUBLIC_STRIPE=1 (GitHub-Variable
- * STRIPE_AKTIV beim Produktiv-Build). Zum Testen vorher: /auftrag/?zahlungstest=1
+ * Eingeschaltet für alle Besucher nur mit NEXT_PUBLIC_STRIPE=1 (fest gesetzt in
+ * .github/workflows/deploy.yml). Zum Testen vorher: /auftrag/?zahlungstest=1
  * schaltet die Online-Zahlung nur in diesem Browser-Tab ein (?zahlungstest=0 aus).
  * ────────────────────────────────────────────────────────────────────────── */
 

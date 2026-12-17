@@ -35,6 +35,11 @@ export const UPLOAD_LIMITS = {
   extensions: ["jpg", "jpeg", "png", "heic", "heif", "webp", "pdf"],
 } as const;
 
+/** Nur eine echte Stripe-Adresse übernehmen – nie auf eine beliebige Seite weiterleiten. */
+export function stripeAdresse(url: unknown): string | undefined {
+  return typeof url === "string" && url.startsWith("https://checkout.stripe.com/") ? url : undefined;
+}
+
 export type SubmitKind = "auftrag" | "unterlagen";
 
 /**
@@ -62,6 +67,8 @@ export interface SubmitResult {
   checkoutUrl?: string;
   /** Online-Zahlung angefordert, aber Stripe hat keine Zahlungsseite geliefert. Die Anfrage ist trotzdem eingegangen. */
   zahlungFehler?: boolean;
+  /** Signierter Schlüssel dieser Bestellung: damit lässt sich die Zahlung später fortsetzen (lib/zahlungsstand.ts). */
+  zahlungslink?: string;
   error?: string;
   /** Feldname, auf den sich der Fehler bezieht (für die Fehleranzeige). */
   field?: string;
@@ -92,7 +99,7 @@ export function buildMessage(v: OrderRequest, reference?: string): string {
     `Name: ${v.name}`,
     v.email ? `E-Mail: ${v.email}` : null,
     v.phone ? `Telefon: ${v.phone}` : null,
-    `PLZ/Ort: ${v.zip} ${v.city}`,
+    v.zip || v.city ? `PLZ/Ort: ${[v.zip, v.city].filter(Boolean).join(" ")}` : null,
     v.vehicle ? `Fahrzeug: ${v.vehicle}` : null,
     v.message ? `Anmerkung: ${v.message}` : null,
   ]
@@ -223,7 +230,14 @@ interface SubmitInput {
     wunschkennzeichen: boolean;
     /** Ausdrücklicher Wunsch nach sofortigem Beginn (§ 356 Abs. 4 BGB). */
     sofortbeginn: boolean;
+    /** Angezeigter Gesamtpreis in Cent – der Server lehnt ab, wenn seine Preisliste etwas anderes sagt. */
+    anzeigeCent: number;
   };
+  /**
+   * Kennung dieses Absendens. Kommt dieselbe Bestellung zweimal an (zweiter Klick, Verbindung
+   * brach vor der Antwort ab), legt der Server keinen zweiten Auftrag an.
+   */
+  vorgang?: string;
 }
 
 /**
@@ -238,6 +252,7 @@ export async function submitOrder({
   files,
   startedAt,
   reference,
+  vorgang,
 }: SubmitInput): Promise<SubmitResult> {
   if (!endpointAvailable) {
     return {
@@ -277,9 +292,73 @@ export async function submitOrder({
     body.set("schilder", zahlung.schilder ? "lieferung" : "behalten");
     body.set("wunschkennzeichen", zahlung.wunschkennzeichen ? "ja" : "nein");
     body.set("sofortbeginn", zahlung.sofortbeginn ? "ja" : "nein");
+    body.set("anzeige_cent", String(zahlung.anzeigeCent));
   }
+  if (vorgang) body.set("vorgang", vorgang);
   for (const file of files) body.append("dateien[]", file, file.name);
+  return senden(body, files);
+}
 
+/** Angebotsanfrage eines Betriebs (components/GewerbeFormular.tsx). */
+export interface GewerbeAnfrage {
+  firma: string;
+  name: string;
+  phone: string;
+  email: string;
+  ort: string;
+  /** Ungefähre Anzahl im Monat, als Text aus dem Feld; leer = keine Angabe. */
+  anmeldungen: string;
+  abmeldungen: string;
+  message: string;
+  consent: boolean;
+}
+
+/** Sendet eine Angebotsanfrage. Wirft nicht, siehe submitOrder. */
+export async function submitGewerbe(v: GewerbeAnfrage, startedAt: number, vorgang: string): Promise<SubmitResult> {
+  if (!endpointAvailable) {
+    return { ok: false, fallback: true, error: "Der Versand ist in dieser Vorschau-Umgebung nicht aktiv.", reason: "vorschau" };
+  }
+  const body = new FormData();
+  body.set("kind", "gewerbe");
+  body.set("firma", v.firma.trim());
+  body.set("name", v.name.trim());
+  body.set("phone", v.phone.trim());
+  body.set("email", v.email.trim());
+  body.set("city", v.ort.trim());
+  body.set("anmeldungen", v.anmeldungen.trim());
+  body.set("abmeldungen", v.abmeldungen.trim());
+  body.set("message", v.message);
+  body.set("consent", v.consent ? "ja" : "nein");
+  body.set("startedAt", String(Math.floor(startedAt / 1000)));
+  body.set("website", ""); // Honeypot
+  body.set("vorgang", vorgang);
+  const sid = analyseSitzung();
+  if (sid) body.set("analyse_sid", sid);
+  return senden(body, []);
+}
+
+/** Widerruf eines Vertrags (components/WiderrufFormular.tsx). Wirft nicht, siehe submitOrder. */
+export async function submitWiderruf(
+  v: { name: string; vertrag: string; email: string },
+  startedAt: number,
+  vorgang: string,
+): Promise<SubmitResult> {
+  if (!endpointAvailable) {
+    return { ok: false, fallback: true, error: "Der Versand ist in dieser Vorschau-Umgebung nicht aktiv.", reason: "vorschau" };
+  }
+  const body = new FormData();
+  body.set("kind", "widerruf");
+  body.set("name", v.name.trim());
+  body.set("vertrag", v.vertrag.trim());
+  body.set("email", v.email.trim());
+  body.set("startedAt", String(Math.floor(startedAt / 1000)));
+  body.set("website", ""); // Honeypot
+  body.set("vorgang", vorgang);
+  return senden(body, []);
+}
+
+/** Überträgt ein fertiges Formular an api/auftrag.php und deutet die Antwort. */
+async function senden(body: FormData, files: File[]): Promise<SubmitResult> {
   // Für die Auswertung: Was war angehängt, wie lange lief der Versuch, was meldete der Browser?
   const beginn = Date.now();
   const diagnose = (extra: Partial<SubmitDiagnose> = {}): SubmitDiagnose => ({
@@ -330,12 +409,9 @@ export async function submitOrder({
     return {
       ok: true,
       reference: data.reference,
-      // Nur eine echte Stripe-Adresse übernehmen – nie auf eine beliebige Seite weiterleiten.
-      checkoutUrl:
-        typeof data.checkoutUrl === "string" && data.checkoutUrl.startsWith("https://checkout.stripe.com/")
-          ? data.checkoutUrl
-          : undefined,
+      checkoutUrl: stripeAdresse(data.checkoutUrl),
       zahlungFehler: data.zahlungFehler === true,
+      zahlungslink: typeof data.zahlungslink === "string" && data.zahlungslink !== "" ? data.zahlungslink : undefined,
     };
   }
   if (response.ok) {

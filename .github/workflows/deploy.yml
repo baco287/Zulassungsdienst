@@ -160,6 +160,12 @@ jobs:
           tools: composer
           coverage: none
 
+      # Bestellung, Zahlung und Kundenmails mit nachgestelltem Stripe und Postfach (kein Netz, kein Geld).
+      # Bewusst ohne continue-on-error: Mit kaputter Bestellstrecke wird nicht hochgeladen.
+      - name: Bestellstrecke prüfen
+        if: env.HAS_FTP != ''
+        run: php tests/bestellung/regeln-test.php
+
       # Reihenfolge beachten: Composer erst NACH dem Build. Die Bibliotheken bringen
       # eigene TypeScript-Dateien mit, über die die Typprüfung von `next build` stolpert.
       - name: KI-Assistent prüfen und für den Upload vorbereiten
@@ -197,13 +203,20 @@ jobs:
 
       # Online-Zahlung (public/api/zahlung-lib.php, stripe-webhook.php – docs/STRIPE-ZAHLUNG.md).
       # Schreibt die Stripe-Schlüssel und legt die Preisliste für die Betragsberechnung ab.
-      # Ohne Secrets bleibt die Online-Zahlung aus; das Formular funktioniert wie bisher.
+      # Fehlt ein Schlüssel oder ist es ein Testschlüssel, bricht der Deploy ab und die bisherige
+      # Fassung bleibt live.
       - name: Stripe-Zugang und Preisliste für die Online-Zahlung ablegen
         if: env.HAS_FTP != ''
         env:
           STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
           STRIPE_WEBHOOK_SECRET: ${{ secrets.STRIPE_WEBHOOK_SECRET }}
+          ZAHLUNG_ERFORDERLICH: '1'
         run: node scripts/stripe-zugang.mjs out/api/stripe-zugang.php
+
+      # Widerrufsbelehrung im Wortlaut der Website für die Bestellbestätigung (api/kundenmail-lib.php).
+      - name: Rechtstexte für die Kundenmails ablegen
+        if: env.HAS_FTP != ''
+        run: node scripts/rechtstexte-mail.mjs out
 
       # Login für das Analytics-Dashboard (https://kfz-zulassungsprofis.de/analytics/).
       # Ohne Secrets bleibt das Dashboard gesperrt; die Erfassung der Besuche läuft trotzdem.
@@ -326,6 +339,19 @@ jobs:
             bye
           " 2>&1 | tee -a /tmp/lftp.log
           rm -f ~/.netrc
+
+      # Letzte Kontrolle auf der echten Website: Nimmt der Server Bestellungen und Zahlungen an?
+      - name: Nach dem Hochladen prüfen, dass Bestellung und Zahlung laufen
+        if: env.HAS_FTP != ''
+        run: |
+          for VERSUCH in 1 2 3; do
+            CODE=$(curl -sS -m 60 -o /tmp/waechter.json -w '%{http_code}' https://kfz-zulassungsprofis.de/api/waechter.php || echo 000)
+            if [ "$CODE" = "200" ]; then cat /tmp/waechter.json; exit 0; fi
+            sleep 30
+          done
+          cat /tmp/waechter.json || true
+          echo "::error::Die Website ist hochgeladen, aber Bestellung oder Zahlung ist gestört (siehe oben, false = betroffen)."
+          exit 1
 
       # Bei Fehlschlag: geschwärztes Log auf Branch "deploy-logs" ablegen,
       # damit die Diagnose ohne Actions-UI-Zugriff möglich ist.

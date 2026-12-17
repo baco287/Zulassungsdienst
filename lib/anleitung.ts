@@ -24,7 +24,7 @@ export const anleitungSteps: AnleitungStep[] = [
   {
     title: "Leistung wählen und Auftrag starten",
     meta: "ca. 2 Minuten · Sie",
-    text: "Wählen Sie im Online-Auftrag, was erledigt werden soll – Neuzulassung, Umschreibung, Ummeldung oder Abmeldung – und geben Sie Ihre Postleitzahl und Kontaktdaten an. Lieber per Chat? Schreiben Sie uns einfach bei WhatsApp, wir fragen alles Nötige kurz ab.",
+    text: "Wählen Sie im Online-Auftrag, was erledigt werden soll – Neuzulassung, Umschreibung, Ummeldung oder Abmeldung – und geben Sie Ihre Kontaktdaten an. Lieber per Chat? Schreiben Sie uns einfach bei WhatsApp, wir fragen alles Nötige kurz ab.",
     tip: "Kein Kundenkonto, keine Registrierung – der Auftrag ist in zwei Minuten abgeschickt.",
     image: {
       src: "/images/anleitung-auftrag-handy.webp",

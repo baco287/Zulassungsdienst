@@ -120,6 +120,20 @@ function mailZugang(): ?array
  */
 function smtpSitzung(array $z, ?array $post, string &$antwort): bool
 {
+    // Nur für Testläufe auf dem eigenen Rechner: Nachrichten als Datei ablegen statt senden.
+    // Auf dem Webspace läuft PHP nie als „cli-server“, dort ist dieser Zweig tot.
+    if ((PHP_SAPI === 'cli' || PHP_SAPI === 'cli-server') && is_string($ablage = getenv('KZP_TEST_POST')) && $ablage !== '') {
+        if (is_file($ablage . '/AUSFALL') || ($post !== null && is_file($ablage . '/AUSFALL-' . md5($post['an'])))) {
+            $antwort = 'Einlieferung: 451 Testausfall';
+            return false;
+        }
+        if ($post !== null) {
+            file_put_contents(sprintf('%s/%s-%s.eml', $ablage, str_replace('.', '', sprintf('%.6F', microtime(true))), bin2hex(random_bytes(3))),
+                'X-Test-An: ' . $post['an'] . "\r\n" . $post['daten']);
+        }
+        $antwort = 'Einlieferung: 250 Test';
+        return true;
+    }
     $tlsDirekt = $z['port'] === 465;
     $kontext = stream_context_create(['ssl' => [
         'peer_name'         => $z['host'],

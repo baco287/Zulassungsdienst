@@ -1,0 +1,401 @@
+/**
+ * Bestellstrecke im echten Browser: Handy, Tablet, Desktop. Nichts geht nach draußen – E-Mails landen
+ * als Dateien, Stripe ist nachgestellt, checkout.stripe.com wird abgefangen.
+ *
+ *   NEXT_PUBLIC_STRIPE=1 npm run build
+ *   PLAYWRIGHT=/pfad/zu/node_modules/playwright node tests/bestellung/browser-test.mjs [Bildordner]
+ *
+ * Playwright ist bewusst keine Abhängigkeit des Projekts.
+ */
+import { spawn } from "node:child_process";
+import { createInterface } from "node:readline";
+import { mkdirSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+const hier = dirname(fileURLToPath(import.meta.url));
+const pw = process.env.PLAYWRIGHT ?? "playwright";
+const { chromium, devices } = await import(pw.startsWith("/") ? pathToFileURL(join(pw, "index.mjs")).href : pw);
+const bilder = process.argv[2] ?? null;
+if (bilder) mkdirSync(bilder, { recursive: true });
+
+const server = spawn("php", [join(hier, "browser-server.php")], { stdio: ["pipe", "pipe", "inherit"] });
+const zeilen = createInterface({ input: server.stdout })[Symbol.asyncIterator]();
+const start = await zeilen.next();
+if (start.done) process.exit(1);
+const ADRESSE = JSON.parse(start.value).adresse;
+const steuer = async (befehl) => {
+  server.stdin.write(JSON.stringify(befehl) + "\n");
+  return JSON.parse((await zeilen.next()).value);
+};
+
+let ok = 0;
+const schlecht = [];
+const pruefe = (name, bedingung, zusatz = "") => {
+  if (bedingung) ok++;
+  else schlecht.push(`${name}${zusatz ? ` (${zusatz})` : ""}`);
+  console.log(`  ${bedingung ? "✓" : "✗"} ${name}${!bedingung && zusatz ? ` – ${zusatz}` : ""}`);
+};
+
+const GERAETE = {
+  "iPhone SE": { ...devices["iPhone SE (3rd gen)"], viewport: { width: 375, height: 553 } },
+  "iPhone 14": devices["iPhone 14"],
+  "Galaxy S9+": devices["Galaxy S9+"],
+  "Pixel 7": devices["Pixel 7"],
+  "iPad Mini": devices["iPad Mini"],
+  Desktop: { viewport: { width: 1366, height: 768 } },
+};
+
+const browser = await chromium.launch();
+
+async function seite(geraet) {
+  const ctx = await browser.newContext({ ...GERAETE[geraet], locale: "de-DE", baseURL: ADRESSE });
+  const p = await ctx.newPage();
+  p.fehler = [];
+  p.on("pageerror", (e) => p.fehler.push(String(e)));
+  p.on("console", (m) => m.type() === "error" && !/Failed to load resource/.test(m.text()) && p.fehler.push(m.text()));
+  await ctx.route("https://checkout.stripe.com/**", (r) => r.fulfill({ contentType: "text/html", body: "<title>Stripe</title><h1>Zahlungsseite</h1>" }));
+  await ctx.route(/^https?:\/\/(?!127\.0\.0\.1|checkout\.stripe\.com)/, (r) => r.abort());
+  return p;
+}
+const bild = (p, name) => (bilder ? p.screenshot({ path: join(bilder, `${name}.png`), fullPage: false }) : null);
+const ganz = (p, name) => (bilder ? p.screenshot({ path: join(bilder, `${name}-ganz.png`), fullPage: true }) : null);
+
+/** Element vollständig im sichtbaren Bereich und von nichts verdeckt? */
+const frei = (loc) =>
+  loc.evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    const drin = r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth;
+    const o = document.elementFromPoint(r.left + r.width / 2, Math.min(Math.max(r.top + r.height / 2, 0), innerHeight - 1));
+    return drin && (el.contains(o) || o?.contains(el) || false);
+  });
+const ueberlauf = (p) => p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+
+/** Felder und Knöpfe im Formular unter 44 px Höhe (Textlinks und ausgeblendete Radiofelder zählen nicht). */
+const zuKlein = (p) =>
+  p.evaluate(() =>
+    [...document.querySelectorAll("form button, form input:not([type=radio]):not([type=checkbox]), form label:has(input[type=radio], input[type=checkbox]), form summary")]
+      .filter((e) => e.offsetParent !== null && !e.getAttribute("aria-label")?.includes("Vorschau"))
+      .map((e) => [e.textContent.trim().slice(0, 30) || e.id, Math.round(e.getBoundingClientRect().height)])
+      .filter(([, h]) => h < 44)
+  );
+
+async function kontakt(p, daten = {}) {
+  const d = { name: "Erika Muster", phone: "0151 23456789", email: "erika@example.test", ...daten };
+  for (const [feld, wert] of Object.entries(d)) if (wert !== null) await p.fill(`#${feld}`, wert);
+}
+/** Das Formular lehnt Einsendungen in den ersten drei Sekunden ab (Bot-Schutz). */
+const reifen = (p) => p.waitForTimeout(3200);
+const leistung = (p, slug) => p.click(`button[data-slug="${slug}"]`);
+
+try {
+  console.log("\n— Erster Blick auf jedem Gerät");
+  for (const g of Object.keys(GERAETE)) {
+    const p = await seite(g);
+    await p.goto("/auftrag/");
+    await p.waitForSelector("button[data-slug=abmeldung]");
+    const handy = p.viewportSize().width < 640;
+    const slugs = ["neuzulassung", "ummeldung", "abmeldung", "wiederzulassung", "halterwechsel", "adressaenderung"];
+    const sichtbar = [];
+    for (const s of slugs) if (await frei(p.locator(`button[data-slug=${s}]`))) sichtbar.push(s);
+    const mindestens = { "iPhone SE": 4, "Galaxy S9+": 5 }[g] ?? 6; // kleinstes Safari-Fenster, 320 px Breite
+    if (handy) pruefe(`${g}: ${mindestens} Leistungen mit Preis ohne Scrollen`, sichtbar.length >= mindestens, `${sichtbar.length} sichtbar`);
+    pruefe(`${g}: nichts ragt seitlich heraus`, (await ueberlauf(p)) <= 0);
+    await bild(p, `1-${g}`);
+    await leistung(p, "halterwechsel");
+    await p.waitForSelector("text=Das brauchen wir von Ihnen");
+    pruefe(`${g}: Überschrift von Schritt 2 im Bild`, await frei(p.locator("form h2")));
+    pruefe(`${g}: „Weiter“ erreichbar`, p.viewportSize().width >= 1024 || (await frei(p.locator("form button[type=submit]"))));
+    pruefe(`${g}: nichts Kostenpflichtiges vorausgewählt`, !(await p.isChecked("#schilder")) && !(await p.isChecked("#kennzeichen-service")));
+    pruefe(`${g}: Schritt 2 ohne seitlichen Überlauf`, (await ueberlauf(p)) <= 0);
+    await bild(p, `2-${g}`);
+    await ganz(p, `2-${g}`);
+    const klein2 = await zuKlein(p);
+    await p.click("form button[type=submit]");
+    await p.waitForSelector("#name");
+    const klein3 = await zuKlein(p);
+    if (handy) pruefe(`${g}: Knöpfe und Felder mindestens 44 px hoch`, klein2.length + klein3.length === 0, JSON.stringify([...klein2, ...klein3]));
+    pruefe(`${g}: Schritt 3 ohne seitlichen Überlauf`, (await ueberlauf(p)) <= 0);
+    await bild(p, `3-${g}`);
+    await ganz(p, `3-${g}`);
+    pruefe(`${g}: keine Fehler in der Konsole`, p.fehler.length === 0, p.fehler.join(" | ").slice(0, 300));
+    await p.context().close();
+  }
+
+  console.log("\n— Startseite am Handy");
+  for (const g of ["iPhone SE", "iPhone 14", "Pixel 7"]) {
+    const p = await seite(g);
+    await p.goto("/");
+    await p.waitForSelector(".sp-wahl-zeile");
+    // Unten liegt die feste Leiste „WhatsApp / Auftrag starten“.
+    const sichtbar = await p.evaluate(() => {
+      const unten = document.querySelector("nav[aria-label=Schnellzugriff]").getBoundingClientRect().top;
+      return [...document.querySelectorAll(".sp-wahl-zeile")].filter((z) => z.getBoundingClientRect().bottom <= unten).length;
+    });
+    const mindestens = { "iPhone SE": 1, "iPhone 14": 4 }[g] ?? 6;
+    pruefe(`${g}: ${mindestens} Leistungen mit Preis ohne Scrollen`, sichtbar >= mindestens, `${sichtbar} sichtbar`);
+    pruefe(`${g}: Startseite ohne seitlichen Überlauf`, (await ueberlauf(p)) <= 0);
+    await bild(p, `start-${g}`);
+    await ganz(p, `start-${g}`);
+    await p.context().close();
+  }
+
+  console.log("\n— Fehlermeldungen");
+  {
+    const p = await seite("iPhone 14");
+    await p.goto("/auftrag/?leistung=halterwechsel");
+    await p.waitForSelector("text=Das brauchen wir von Ihnen");
+    pruefe("Direktlink ?leistung= führt zu Schritt 2", true);
+    await p.click("form button[type=submit]");
+    await p.locator("form button[type=submit]").click();
+    await p.waitForSelector("#err-name");
+    await p.waitForTimeout(100);
+    pruefe("erstes fehlerhaftes Feld hat den Fokus", (await p.evaluate(() => document.activeElement.id)) === "name");
+    pruefe("Feld und Meldung sind sichtbar und frei", (await frei(p.locator("#name"))) && (await frei(p.locator("#err-name"))));
+    for (const id of ["phone", "email", "consent", "sofortbeginn"]) pruefe(`Meldung direkt am Feld: ${id}`, (await p.locator(`#err-${id}`).count()) === 1);
+    await bild(p, "fehler");
+    await kontakt(p, { email: "erika@" });
+    await p.check("#consent");
+    await p.check("#sofortbeginn");
+    await p.locator("form button[type=submit]").click();
+    await p.waitForTimeout(100);
+    pruefe("ungültige E-Mail wird gemeldet und fokussiert", (await p.evaluate(() => document.activeElement.id)) === "email");
+    pruefe("erledigte Felder ohne Meldung", (await p.locator("#err-name").count()) === 0);
+    await p.context().close();
+  }
+
+  console.log("\n— Zurück-Taste und Neuladen");
+  {
+    const p = await seite("Pixel 7");
+    await p.goto("/");
+    await p.goto("/auftrag/");
+    await leistung(p, "ummeldung");
+    await p.check("#schilder");
+    await p.click("form button[type=submit]");
+    await kontakt(p);
+    await p.goBack();
+    await p.waitForSelector("#schilder");
+    pruefe("Zurück-Taste: Schritt 3 → 2", await p.isChecked("#schilder"));
+    await p.goForward();
+    await p.waitForSelector("#name");
+    pruefe("Vorwärts: Eingaben noch da", (await p.inputValue("#name")) === "Erika Muster");
+    await p.check("#consent");
+    await p.reload();
+    await p.waitForSelector("#name");
+    pruefe("Neuladen: Eingaben noch da", (await p.inputValue("#phone")) === "0151 23456789");
+    pruefe("Neuladen: Einwilligung nicht gespeichert", !(await p.isChecked("#consent")));
+    await p.goBack();
+    await p.goBack();
+    await p.waitForSelector("button[data-slug=ummeldung]");
+    pruefe("Zurück bis Schritt 1 bleibt im Formular", p.url().includes("/auftrag/"));
+    const speicher = await p.evaluate(() => JSON.stringify(localStorage));
+    pruefe("keine Kontaktdaten im localStorage", !/Erika|0151|example\.test/.test(speicher), speicher.slice(0, 200));
+    await p.context().close();
+  }
+
+  console.log("\n— Bestellung, Zahlung, Unterlagen");
+  let sitzung;
+  {
+    const p = await seite("iPhone 14");
+    await steuer({ tu: "post" });
+    await p.goto("/auftrag/");
+    await leistung(p, "halterwechsel");
+    await p.check("#schilder");
+    await p.check("#kennzeichen-service");
+    await p.fill("#kennzeichenText", "HB-EM 2024");
+    pruefe("Gesamtpreis in der Leiste rechnet mit", (await p.locator("form .sticky").innerText()).includes("130,00"));
+    await p.click("form button[type=submit]");
+    await kontakt(p);
+    await p.check("#consent");
+    await p.check("#sofortbeginn");
+    const knopf = p.locator("form button[type=submit]");
+    pruefe("Knopf heißt „Zahlungspflichtig bestellen“", (await knopf.innerText()).trim() === "Zahlungspflichtig bestellen");
+    const abstand = await p.evaluate(() => {
+      const t = [...document.querySelectorAll("form section[aria-label='Ihre Bestellung']")].pop().getBoundingClientRect();
+      return document.querySelector("form button[type=submit]").getBoundingClientRect().top - t.bottom;
+    });
+    pruefe("Leistung und Gesamtpreis unmittelbar über dem Knopf", abstand >= 0 && abstand < 40, `${abstand} px`);
+    await ganz(p, "bestellung-ausgefuellt");
+    await reifen(p);
+    await Promise.all([p.waitForURL(/checkout\.stripe\.com/), knopf.dblclick()]);
+    pruefe("Weiterleitung zur Zahlungsseite", true);
+    await p.waitForTimeout(800);
+    const post = await steuer({ tu: "post" });
+    pruefe("genau eine Bestellung beim Team trotz Doppelklick", post.filter((m) => m.betreff.startsWith("Neuer Auftrag")).length === 1, post.map((m) => m.betreff).join(" | "));
+    const team = post.find((m) => m.betreff.startsWith("Neuer Auftrag"));
+    pruefe("Team sieht Wunschkennzeichen und Schilder", /HB-EM 2024/.test(team?.text ?? "") && /Kennzeichenschilder: mitbestellen/.test(team?.text ?? ""));
+    const kunde = post.find((m) => m.an === "erika@example.test");
+    pruefe("Kunde bekommt eine Bestellbestätigung", Boolean(kunde), post.map((m) => m.an).join(", "));
+    pruefe("Bestätigung nennt den Gesamtpreis", /130,00/.test(kunde?.text ?? ""));
+    const stripe = await steuer({ tu: "stripe", abfrage: "liste=1" });
+    const sitzungen = Object.values(stripe.sitzungen);
+    sitzung = sitzungen.at(-1);
+    pruefe("Stripe bekommt 130,00 €", sitzung?.amount_total === 13000, String(sitzung?.amount_total));
+
+    // Zurück von Stripe ohne Zahlung
+    const lokal = (url) => url.replace("https://kfz-zulassungsprofis.de", ADRESSE);
+    await p.goto(lokal(sitzung.cancel_url));
+    await p.waitForSelector("h1:has-text('noch nicht bezahlt')");
+    pruefe("Abbruch: „noch nicht bezahlt“ mit Zahlungsknopf", await frei(p.locator("button:has-text('Jetzt sicher bezahlen')")));
+    pruefe("Abbruch: Adresse ohne „abgebrochen“", !p.url().includes("abgebrochen"));
+    await bild(p, "zahlung-offen");
+    await p.goto("/auftrag/");
+    await p.waitForSelector("text=noch nicht bezahlt");
+    pruefe("Formular erinnert an die offene Bestellung", true);
+    await bild(p, "formular-offen");
+    await p.click("a:has-text('Jetzt bezahlen')");
+    await p.waitForSelector("button:has-text('Jetzt sicher bezahlen')");
+    await Promise.all([p.waitForURL(/checkout\.stripe\.com/), p.click("button:has-text('Jetzt sicher bezahlen')")]);
+    pruefe("Zahlung lässt sich fortsetzen", p.url().includes(sitzung.id));
+
+    // Bezahlt
+    await steuer({ tu: "stripe", abfrage: `sitzung=${sitzung.id}&status=complete&zahlung=paid` });
+    await p.goto(lokal(sitzung.success_url.replace("{CHECKOUT_SESSION_ID}", sitzung.id)));
+    await p.waitForSelector("h1:has-text('Zahlung ist eingegangen')");
+    pruefe("Rückkehr: Zahlung bestätigt, Betrag sichtbar", (await p.locator("main").innerText()).includes("130,00"));
+    pruefe("Rückkehr: Sitzungskennung nicht mehr im Abfrageteil", !new URL(p.url()).searchParams.has("session_id"));
+    await bild(p, "zahlung-bezahlt");
+    await p.reload();
+    await p.waitForSelector("h1:has-text('Zahlung ist eingegangen')");
+    pruefe("Neuladen zeigt denselben Stand", true);
+    await p.click("a:has-text('Unterlagen hochladen')");
+    await p.waitForSelector("#u-name");
+    await p.waitForFunction(() => document.querySelector("#u-name").value !== "");
+    pruefe("Unterlagen: Name und Kontakt schon ausgefüllt", (await p.inputValue("#u-email")) === "erika@example.test");
+    await p.setInputFiles("input[type=file]", { name: "schein.png", mimeType: "image/png", buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64") });
+    await p.locator("label:has-text('Ich willige ein') input").check();
+    await ganz(p, "unterlagen");
+    await reifen(p);
+    await p.click("button:has-text('Unterlagen senden')");
+    await p.waitForSelector("text=Unterlagen angekommen");
+    pruefe("Unterlagen kommen an", (await steuer({ tu: "post" })).some((m) => m.betreff.startsWith("Unterlagen KZP-")));
+    await p.goto("/auftrag/");
+    await p.waitForSelector("button[data-slug=abmeldung]");
+    pruefe("nach der Zahlung keine Erinnerung mehr", (await p.locator("text=noch nicht bezahlt").count()) === 0);
+    pruefe("keine Fehler in der Konsole", p.fehler.length === 0, p.fehler.join(" | ").slice(0, 300));
+    await p.context().close();
+  }
+
+  console.log("\n— Zahlungsdienst gestört");
+  {
+    const p = await seite("Galaxy S9+");
+    await steuer({ tu: "stripe", abfrage: "aus=1" });
+    await p.goto("/auftrag/?leistung=abmeldung");
+    await p.waitForSelector("#codes-ja");
+    await p.click("form button[type=submit]");
+    await p.waitForSelector("#err-codes");
+    pruefe("Abmeldung: Frage nach dem Codefeld ist Pflicht", true);
+    await bild(p, "abmeldung-frage");
+    await p.check("#codes-ja");
+    await p.click("form button[type=submit]");
+    await kontakt(p, { email: "stoerung@example.test" });
+    await p.check("#consent");
+    await p.check("#sofortbeginn");
+    await reifen(p);
+    await p.locator("form button[type=submit]").click();
+    await p.waitForSelector("h2:has-text('Bestellung ist eingegangen')");
+    pruefe("Bestellung geht trotz Ausfall ein", await p.locator("text=Es wurde nichts abgebucht").isVisible());
+    await bild(p, "zahlung-gestoert");
+    await p.click("button:has-text('Zahlung erneut versuchen')");
+    await p.waitForSelector("text=lässt sich gerade nicht öffnen");
+    pruefe("erneuter Versuch meldet die Störung verständlich", true);
+    await steuer({ tu: "stripe", abfrage: "aus=0" });
+    await Promise.all([p.waitForURL(/checkout\.stripe\.com/), p.click("button:has-text('Zahlung erneut versuchen')")]);
+    pruefe("nach der Störung klappt die Zahlung", true);
+    await p.context().close();
+  }
+
+  console.log("\n— Versand gestört");
+  {
+    const p = await seite("iPhone 14");
+    await steuer({ tu: "mailaus", an: true });
+    await p.goto("/auftrag/?leistung=neuzulassung");
+    await p.click("form button[type=submit]");
+    await kontakt(p, { email: "versand@example.test" });
+    await p.check("#consent");
+    await p.check("#sofortbeginn");
+    await reifen(p);
+    await p.locator("form button[type=submit]").click();
+    await p.waitForSelector("text=Ihre Eingaben sind noch da");
+    pruefe("Meldung mit WhatsApp und E-Mail", await p.locator("a:has-text('Per WhatsApp senden')").isVisible());
+    await steuer({ tu: "mailaus", an: false });
+    await steuer({ tu: "post" });
+    await Promise.all([p.waitForURL(/checkout\.stripe\.com/), p.locator("form button[type=submit]").click()]);
+    pruefe("zweiter Versuch kommt durch", true);
+    await p.context().close();
+  }
+
+  console.log("\n— Angebot für Betriebe");
+  {
+    const p = await seite("iPhone 14");
+    await steuer({ tu: "post" });
+    await p.goto("/gewerbe/");
+    pruefe("Gewerbeseite ohne seitlichen Überlauf", (await ueberlauf(p)) <= 0);
+    await p.getByRole("button", { name: "Angebot anfordern" }).click();
+    await p.waitForTimeout(200);
+    pruefe("leeres Formular: Fokus auf dem ersten Fehler", (await p.evaluate(() => document.activeElement?.id)) === "gw-firma" && (await frei(p.locator("#gw-firma"))));
+    await bild(p, "gewerbe-fehler");
+    await p.fill("#gw-firma", "Autohaus Muster GmbH");
+    await p.fill("#gw-name", "Kim Beispiel");
+    await p.fill("#gw-phone", "0421 123456");
+    await p.fill("#gw-email", "kim@autohaus.test");
+    await p.fill("#gw-anmeldungen", "12");
+    await p.check("#gw-consent");
+    await p.waitForTimeout(3200); // Mindest-Ausfüllzeit der Spam-Abwehr
+    await p.getByRole("button", { name: "Angebot anfordern" }).click();
+    await p.getByRole("heading", { name: "Ihre Anfrage ist angekommen" }).waitFor({ timeout: 8000 });
+    pruefe("Danke-Meldung ist zu sehen", await frei(p.getByRole("heading", { name: "Ihre Anfrage ist angekommen" })));
+    await bild(p, "gewerbe-danke");
+    await p.waitForTimeout(400);
+    const post = await steuer({ tu: "post" });
+    pruefe("Anfrage beim Team und Bestätigung beim Betrieb", post.length === 2 && post[0].betreff.includes("Autohaus Muster GmbH"), JSON.stringify(post.map((m) => m.betreff)));
+    await p.context().close();
+  }
+
+  console.log("\n— Anfragen ohne Zahlung");
+  {
+    const p = await seite("iPhone 14");
+    await steuer({ tu: "post" });
+    await p.goto("/auftrag/?leistung=abmeldung");
+    await p.check("#codes-nein");
+    pruefe("ohne Codes: Hinweis statt Bestellung", await p.locator("text=geht die Abmeldung nicht online").isVisible());
+    await p.click("form button[type=submit]");
+    await kontakt(p, { email: null });
+    await p.check("#consent");
+    pruefe("ohne Codes: kostenlose Anfrage", (await p.locator("form button[type=submit]").innerText()).trim() === "Anfrage kostenlos absenden");
+    await reifen(p);
+    await p.locator("form button[type=submit]").click();
+    await p.waitForSelector("h2:has-text('Anfrage ist eingegangen')");
+    const post = await steuer({ tu: "post" });
+    pruefe("Team erfährt, dass Codes fehlen", post.some((m) => /NICHT vorhanden/.test(m.text)));
+    await bild(p, "anfrage-fertig");
+    await p.context().close();
+
+    const g = await seite("Desktop");
+    await g.goto("/auftrag/?leistung=halterwechsel");
+    await g.click("form button[type=submit]");
+    await kontakt(g, { email: "autohaus@example.test" });
+    await g.check("#audience");
+    await g.check("#consent");
+    await reifen(g);
+    await g.locator("form button[type=submit]").click();
+    await g.waitForSelector("#err-firma");
+    pruefe("Gewerbe: Firma ist Pflicht", true);
+    await g.fill("#firma", "Autohaus Muster GmbH");
+    await bild(g, "gewerbe");
+    await g.locator("form button[type=submit]").click();
+    await g.waitForSelector("h2:has-text('Anfrage ist eingegangen')");
+    const gp = await steuer({ tu: "post" });
+    pruefe("Gewerbe: Firma kommt an, keine Zahlung", gp.some((m) => /Firma: Autohaus Muster GmbH/.test(m.text)) && !gp.some((m) => /Online-Zahlung/.test(m.betreff)));
+    await g.context().close();
+  }
+} catch (e) {
+  schlecht.push(`Abbruch: ${e.message}`);
+  console.log(e);
+} finally {
+  await browser.close();
+  server.stdin.end();
+}
+console.log(`\n${"─".repeat(60)}\n${ok} bestanden, ${schlecht.length} fehlgeschlagen`);
+schlecht.forEach((s) => console.log(`  ✗ ${s}`));
+process.exit(schlecht.length ? 1 : 0);

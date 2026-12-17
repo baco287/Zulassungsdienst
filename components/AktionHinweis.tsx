@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import TrackedLink from "@/components/TrackedLink";
 import Streichpreis from "@/components/ui/Streichpreis";
 import { AKTION, AKTION_ENDE, AKTION_TEXT, aktionBisText, P, streichpreisText } from "@/lib/pricing";
@@ -56,6 +57,8 @@ const kurz = (text: string) => text.replace(/,00(?=\s*€)/, "");
 /** Schmale Leiste über der Kopfzeile auf allen Seiten. */
 export function AktionsLeiste() {
   const tage = useAktionsTage();
+  // Im Auftrag selbst wäre der Link ein Verweis auf dieselbe Seite und kostet am Handy eine Zeile.
+  const imAuftrag = (usePathname() ?? "").startsWith("/auftrag");
   if (!AKTION || !AKTION_TEXT || tage === -1) return null;
   return (
     <aside aria-label={AKTION_TEXT.titel} className="no-print bg-brand-600 text-white">
@@ -64,15 +67,17 @@ export function AktionsLeiste() {
           <strong className="font-semibold">{AKTION_TEXT.titel}:</strong> Zulassung{" "}
           <Streichpreis betrag={streichpreisText(AKTION.leistungen[0], true)} />
           <strong className="font-semibold">{kurz(P.zulassung)}</strong> – nur bis {aktionBisText}
-          <Restzeit tage={tage} />.{" "}
-          <TrackedLink
-            href="/auftrag/"
-            event="cta_click"
-            props={{ position: "aktionsleiste" }}
-            className="ml-1 inline-block whitespace-nowrap py-1 font-semibold underline decoration-2 underline-offset-[0.2em] hover:decoration-[3px]"
-          >
-            Jetzt sichern
-          </TrackedLink>
+          <Restzeit tage={tage} />.
+          {!imAuftrag && (
+            <TrackedLink
+              href="/auftrag/"
+              event="cta_click"
+              props={{ position: "aktionsleiste" }}
+              className="ml-2 inline-block whitespace-nowrap py-1 font-semibold underline decoration-2 underline-offset-[0.2em] hover:decoration-[3px]"
+            >
+              Jetzt sichern
+            </TrackedLink>
+          )}
         </p>
       </div>
     </aside>

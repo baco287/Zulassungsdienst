@@ -44,12 +44,17 @@ const KZP_EVENTS = [
     'kza_start', 'kza_vorschlaege', 'kza_pruefung', 'kza_merken', 'kza_teilen', 'kza_auswahl', 'kza_uebergabe',
     // nur serverseitig (api/auftrag.php nach Antwort des Mailservers)
     'order_confirmed_server', 'documents_confirmed_server', 'order_failed_server',
+    // nur serverseitig (api/stripe-webhook.php): Stripe hat den Zahlungseingang bestätigt
+    'payment_confirmed_server',
+    // nur serverseitig: Angebotsanfrage eines Betriebs (/gewerbe/) zugestellt
+    'b2b_confirmed_server',
 ];
 
 /** Ereignisse, die nur der Server selbst schreiben darf (nicht über track.php). */
-const KZP_SERVER_EVENTS = ['order_confirmed_server', 'documents_confirmed_server', 'order_failed_server'];
+const KZP_SERVER_EVENTS = ['order_confirmed_server', 'documents_confirmed_server', 'order_failed_server', 'payment_confirmed_server', 'b2b_confirmed_server'];
 
-/** Schritt des Assistenten, ab dem „letzter Schritt erreicht“ gilt (components/AuftragForm.tsx: 4 Schritte). */
+/** Schritt des Assistenten, ab dem „letzter Schritt erreicht“ gilt (components/AuftragForm.tsx sendet 1, 2 und 4;
+ *  die 3 war bis Dezember 2026 der Unterlagen-Schritt, die 4 bleibt der letzte, damit Zahlen vergleichbar sind). */
 const KZP_LETZTER_SCHRITT = 4;
 
 /**
@@ -171,6 +176,7 @@ function kzp_suspicious(string $s): bool
 
 /** Erlaubte Schlüssel im meta-JSON mit ihrer Höchstlänge. */
 const KZP_META_KEYS = [
+    'cent' => 10, // Zahlungseingang in Cent (nur payment_confirmed_server)
     'position' => 40, 'id' => 60, 'method' => 40, 'value' => 40, 'tool' => 40, 'type' => 20, 'page' => 80,
     'reason' => 40, 'fields' => 120, 'kind' => 20, 'audience' => 20, 'files' => 5, 'code' => 5,
     // Diagnose eines gescheiterten Versands (lib/order.ts, SubmitDiagnose): Größe der Dateien in MB

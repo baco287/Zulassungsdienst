@@ -16,6 +16,14 @@
  * scripts/mail-zugang.mjs). Fehlt die Datei, meldet der Endpoint ehrlich einen
  * Fehler, und das Formular bietet WhatsApp und E-Mail als Ausweg an.
  *
+ * ONLINE-ZAHLUNG (seit Dezember 2026): Eine Bestellung wird immer zuerst zugestellt. Ist Stripe nicht
+ * erreichbar oder nicht eingerichtet, geht sie trotzdem ein; das Team bekommt einen Hinweis, der Kunde
+ * einen Link zum Bezahlen. Vorher brach das Formular in diesem Fall ab und die Bestellung war verloren.
+ * Leistung, Name und Betrag bestimmt der Server aus dem Kürzel, nie aus Angaben des Browsers.
+ *
+ * KUNDENMAIL: Wer eine E-Mail-Adresse angibt, bekommt eine Eingangsbestätigung (api/kundenmail-lib.php).
+ * Sie geht nach der Antwort an den Browser hinaus und kann die Bestellung nicht aufhalten.
+ *
  * ZUSTELLPROTOKOLL: je Anfrage eine Zeile (Zeit, Referenz, Art, Anzahl Dateien,
  * Antwort des Mailservers) außerhalb des Web-Ordners in formular-protokoll/ –
  * ohne Namen, Kontaktdaten oder Inhalte.
@@ -31,6 +39,7 @@
  *
  * Antwortformat: application/json
  *   Erfolg:  { "ok": true,  "reference": "KZP-20261120-A7F3" }
+ *            bei Online-Zahlung zusätzlich "checkoutUrl" oder "zahlungFehler", dazu "zahlungslink"
  *   Fehler:  { "ok": false, "error": "...", "field": "zip" }
  */
 
@@ -39,6 +48,8 @@ declare(strict_types=1);
 // -- Konfiguration -----------------------------------------------------------
 // Empfänger, Absender und SMTP-Server stehen in api/mail-lib.php (gemeinsam mit api/stripe-webhook.php).
 require_once __DIR__ . '/mail-lib.php';
+require_once __DIR__ . '/zahlung-lib.php';
+require_once __DIR__ . '/kundenmail-lib.php';
 
 /** Präfix der Referenznummern; muss zu site.referencePrefix in lib/site.ts passen. */
 const REFERENCE_PREFIX = 'KZP';
@@ -149,7 +160,9 @@ if (isset($_POST['startedAt']) && $elapsed >= 0 && $elapsed < 3) {
 }
 
 // -- Eingaben einlesen und prüfen --------------------------------------------
-$kind = (($_POST['kind'] ?? 'auftrag') === 'unterlagen') ? 'unterlagen' : 'auftrag';
+// auftrag = Bestellung oder Anfrage, unterlagen = Nachreichung, gewerbe = Angebotsanfrage (/gewerbe/),
+// widerruf = Widerruf eines Vertrags (/widerruf/erklaeren/)
+$kind = in_array($_POST['kind'] ?? '', ['unterlagen', 'gewerbe', 'widerruf'], true) ? (string) $_POST['kind'] : 'auftrag';
 
 $f = [
     'service'   => clean($_POST['service']   ?? ''),   // Klartextname der Leistung
@@ -164,7 +177,8 @@ $f = [
 ];
 $message = trim((string) ($_POST['message'] ?? ''));
 
-if (($_POST['consent'] ?? '') !== 'ja') {
+// Ein Widerruf darf an keine Einwilligung geknüpft sein.
+if ($kind !== 'widerruf' && ($_POST['consent'] ?? '') !== 'ja') {
     fail(422, 'Bitte stimmen Sie der Verarbeitung Ihrer Daten zu.', 'consent');
 }
 if (mb_strlen($f['name']) < 3) {
@@ -180,7 +194,7 @@ $hasPhone = is_string($digits) && strlen($digits) >= 6;
 if ($f['email'] !== '' && !$hasEmail) {
     fail(422, 'Diese E-Mail-Adresse sieht nicht gültig aus.', 'email');
 }
-if ($kind === 'auftrag' && !$hasPhone) {
+if (in_array($kind, ['auftrag', 'gewerbe'], true) && !$hasPhone) {
     fail(422, 'Bitte geben Sie eine Telefonnummer an, unter der wir Sie erreichen.', 'phone');
 }
 if (!$hasEmail && !$hasPhone) {
@@ -190,19 +204,61 @@ if ($kind === 'auftrag') {
     if ($f['service'] === '') {
         fail(422, 'Bitte wählen Sie eine Leistung aus.', 'service');
     }
-    if (preg_match('/^\d{5}$/', $f['zip']) !== 1) {
-        fail(422, 'Bitte geben Sie eine gültige Postleitzahl an.', 'zip');
+    // Postleitzahl seit Dezember 2026 freiwillig: Sie steht ohnehin auf Ausweis und Fahrzeugschein.
+    if ($f['zip'] !== '' && preg_match('/^\d{5}$/', $f['zip']) !== 1) {
+        fail(422, 'Eine Postleitzahl hat fünf Ziffern. Sie können das Feld auch leer lassen.', 'zip');
     }
+}
+
+// -- Widerruf (§ 356a BGB): Name, Vertrag, Adresse für die Bestätigung --------
+$widerruf = '';
+if ($kind === 'widerruf') {
+    if (!$hasEmail) {
+        fail(422, 'Bitte geben Sie Ihre E-Mail-Adresse an. Dorthin schicken wir die Bestätigung.', 'email');
+    }
+    // Die Angabe steht in der Bestätigung an den Absender. Deshalb nur Zeichen, aus denen sich keine
+    // Werbung und keine Adresse bauen lässt.
+    $widerruf = clean($_POST['vertrag'] ?? '');
+    if (preg_match('/^[\p{L}\p{N} .,\/#-]{3,60}$/u', $widerruf) !== 1 || preg_match('/www|http|\.(de|com|net|org|info)\b/i', $widerruf) === 1) {
+        fail(422, 'Bitte geben Sie die Auftragsnummer, das Kennzeichen oder das Bestelldatum an.', 'vertrag');
+    }
+    $f['service'] = '';
+    $message = '';
+}
+
+// -- Angebotsanfrage eines Betriebs ------------------------------------------
+$gewerbe = null;
+if ($kind === 'gewerbe') {
+    $gewerbe = ['firma' => clean($_POST['firma'] ?? '')];
+    if (mb_strlen($gewerbe['firma']) < 2) {
+        fail(422, 'Bitte geben Sie den Namen Ihres Betriebs an.', 'firma');
+    }
+    if (!$hasEmail) {
+        fail(422, 'Bitte geben Sie Ihre E-Mail-Adresse an. Dorthin schicken wir das Angebot.', 'email');
+    }
+    foreach (['anmeldungen', 'abmeldungen'] as $feld) {
+        $wert = clean($_POST[$feld] ?? '');
+        if ($wert !== '' && preg_match('/^\d{1,5}$/', $wert) !== 1) {
+            fail(422, 'Bitte geben Sie eine Zahl ein, zum Beispiel 10.', $feld);
+        }
+        $gewerbe[$feld] = $wert === '' ? 'keine Angabe' : $wert;
+    }
+    $f['audience'] = 'Autohaus / Gewerbe';
+    $f['service']  = '';
 }
 
 // -- Online-Zahlung (Stripe), nur wenn das Formular sie anfordert ------------
 // Der Betrag wird hier aus der Preisliste berechnet, nie aus dem Browser übernommen.
 $zahlung = null;
 $zahlungZeilen = [];
+$zahlungMoeglich = false;
 if ($kind === 'auftrag' && ($_POST['zahlung'] ?? '') === 'online') {
-    require_once __DIR__ . '/zahlung-lib.php';
-    if (stripeZugang() === null) {
-        fail(503, 'Die Online-Zahlung ist gerade nicht verfügbar. Bitte senden Sie Ihre Anfrage ohne Zahlung oder schreiben Sie uns per WhatsApp.');
+    if (stripos($f['audience'], 'gewerbe') !== false) {
+        fail(422, 'Autohäuser und Gewerbe bezahlen auf Rechnung. Bitte senden Sie Ihre Anfrage ohne Zahlung.', 'service');
+    }
+    // Ohne E-Mail-Adresse gäbe es weder Bestellbestätigung noch Zahlungslink (§ 312i Abs. 1 Nr. 3 BGB).
+    if (!$hasEmail) {
+        fail(422, 'Bitte geben Sie Ihre E-Mail-Adresse an. Dorthin schicken wir die Bestellbestätigung.', 'email');
     }
     // § 356 Abs. 4 BGB: Ohne ausdrücklichen Wunsch nach sofortigem Beginn dürften wir erst
     // nach Ablauf der Widerrufsfrist anfangen.
@@ -211,66 +267,127 @@ if ($kind === 'auftrag' && ($_POST['zahlung'] ?? '') === 'online') {
     }
     $zahlung = zahlungBerechnen(
         clean($_POST['leistung'] ?? ''),
-        $f['service'],
         ($_POST['schilder'] ?? '') === 'lieferung',
         ($_POST['wunschkennzeichen'] ?? '') === 'ja'
     );
     if ($zahlung === null) {
         fail(422, 'Diese Leistung kann nicht online bezahlt werden. Bitte senden Sie sie als Anfrage.', 'service');
     }
+    // Bestellt wird nur zu dem Preis, den der Kunde gesehen hat. Weicht er ab (Preisliste geändert,
+    // während das Formular offen war), muss der Kunde den neuen Preis erst sehen.
+    $gesehen = $_POST['anzeige_cent'] ?? null;
+    if (is_string($gesehen) && ctype_digit($gesehen) && (int) $gesehen !== $zahlung['summe']) {
+        fail(409, 'Der Preis hat sich geändert, während das Formular offen war. Er beträgt jetzt ' . euroText($zahlung['summe'])
+            . '. Bitte laden Sie die Seite neu und prüfen Sie Ihre Bestellung.', 'summe');
+    }
+    $f['service'] = LEISTUNG_NAMEN[$zahlung['leistung']];
+    $zahlungMoeglich = stripeZugang() !== null;
     $zahlungZeilen[] = 'Zahlung:      online über Stripe, ' . euroText($zahlung['summe'])
         . ' (Bestätigung kommt als eigene E-Mail „Bezahlt: …“ – erst dann bearbeiten)';
+    if (!$zahlungMoeglich) {
+        $zahlungZeilen[] = 'ACHTUNG:      Die Online-Zahlung ist gerade gestört. Der Kunde konnte NICHT bezahlen.';
+        $zahlungZeilen[] = '              Bitte melden Sie sich beim Kunden und prüfen Sie die Stripe-Schlüssel.';
+    }
     foreach ($zahlung['positionen'] as $p) {
         $zahlungZeilen[] = '              - ' . $p['name'] . ': ' . euroText($p['cent']);
     }
     $zahlungZeilen[] = 'Widerruf:     Kunde wünscht sofortigen Beginn und kennt den Verlust des Widerrufsrechts bei vollständiger Erfüllung';
 }
 
-$files = collectFiles();
+$files = $kind === 'widerruf' ? [] : collectFiles();
 $ref   = ($kind === 'unterlagen' && $f['reference'] !== '') ? $f['reference'] : reference();
 
-// -- E-Mail bauen und zustellen ----------------------------------------------
-$subject = $kind === 'unterlagen'
-    ? 'Unterlagen ' . $ref . ' - ' . $f['name']
-    : ($zahlung !== null ? 'Neuer Auftrag (Online-Zahlung): ' : 'Neue Auftragsanfrage: ')
-        . ($f['service'] !== '' ? $f['service'] . ' ' : '') . $ref . ' - ' . $f['name'];
-
-$antwort = '';
-$sent = sendMail(
-    $subject,
-    buildBody($kind, $f, $message, $files, $ref, $zahlungZeilen),
-    $files,
-    $hasEmail ? $f['email'] : '',
-    $f['name'],
-    $antwort
-);
-protokoll($ref, $kind, count($files), ($sent ? 'zugestellt: ' : 'FEHLER: ') . $antwort);
-analyseEreignis($sent, $kind, $f['audience'], count($files), $antwort);
-
-if (!$sent) {
-    fail(500, 'Ihre Anfrage konnte gerade nicht zugestellt werden. Bitte schreiben Sie uns direkt per WhatsApp oder an ' . RECIPIENT . '.');
+// Doppelt abgeschickt (zweiter Klick, Neuladen nach Verbindungsabbruch)? Dann keinen zweiten
+// Auftrag anlegen, sondern beim ersten weitermachen.
+$vorgang = $kind !== 'unterlagen' && preg_match('/^[a-f0-9-]{16,40}$/', (string) ($_POST['vorgang'] ?? '')) === 1
+    ? (string) $_POST['vorgang'] : '';
+[$vorgangStand, $ref] = zsVorgang($vorgang, $ref);
+if ($vorgangStand === 'laeuft') {
+    fail(409, 'Ihre Bestellung wird gerade übertragen. Bitte warten Sie einen Moment und tippen Sie dann noch einmal.');
 }
 
-// KI-Sachbearbeiter (docs/ki-sachbearbeiter/): Kopie für die Vorprüfung der Unterlagen. Erst NACH
-// der Zustellung, nur wenn die Annahme im Admin-Bereich eingeschaltet ist (ausgeliefert: aus), und
-// ohne Einfluss auf die Antwort an den Kunden.
-sachbearbeiterAnnahme($ref, $kind, $f, $message, $files);
+if ($vorgangStand === 'neu') {
+    // -- E-Mail bauen und zustellen ------------------------------------------
+    $subject = $kind === 'unterlagen' ? 'Unterlagen ' . $ref . ' - ' . $f['name']
+        : ($kind === 'widerruf' ? 'WIDERRUF: ' . $widerruf . ' - ' . $f['name']
+        : ($gewerbe !== null ? 'Gewerbeanfrage: ' . $gewerbe['firma'] . ' ' . $ref . ' - ' . $f['name']
+        : ($zahlung === null ? 'Neue Auftragsanfrage: '
+            : ($zahlungMoeglich ? 'Neuer Auftrag (Online-Zahlung): ' : 'ZAHLUNG GESTÖRT, neuer Auftrag: '))
+            . ($f['service'] !== '' ? $f['service'] . ' ' : '') . $ref . ' - ' . $f['name']));
+
+    $antwort = '';
+    $sent = sendMail(
+        $subject,
+        $kind === 'widerruf' ? widerrufBody($f, $widerruf, $ref) : buildBody($kind, $f, $message, $files, $ref, $zahlungZeilen, $gewerbe),
+        $files,
+        $hasEmail ? $f['email'] : '',
+        $f['name'],
+        $antwort
+    );
+    protokoll($ref, $kind, count($files), ($sent ? 'zugestellt: ' : 'FEHLER: ') . $antwort);
+    if ($kind !== 'widerruf') {
+        analyseEreignis($sent, $kind, $f['audience'], count($files), $antwort);
+    }
+
+    if (!$sent) {
+        zsVorgangFreigeben($vorgang);
+        fail(500, 'Ihre Anfrage konnte gerade nicht zugestellt werden. Bitte schreiben Sie uns direkt per WhatsApp oder an ' . RECIPIENT . '.');
+    }
+    zsVorgangFertig($vorgang);
+
+    // KI-Sachbearbeiter (docs/ki-sachbearbeiter/): Kopie für die Vorprüfung der Unterlagen. Erst NACH
+    // der Zustellung, nur wenn die Annahme im Admin-Bereich eingeschaltet ist (ausgeliefert: aus), und
+    // ohne Einfluss auf die Antwort an den Kunden.
+    if (in_array($kind, ['auftrag', 'unterlagen'], true)) {
+        sachbearbeiterAnnahme($ref, $kind, $f, $message, $files);
+    }
+}
 
 // Die Anfrage ist zugestellt – erst jetzt die Zahlung anlegen. Scheitert Stripe, bleibt die
-// Anfrage gültig: Der Kunde sieht seine Referenz, das Team meldet sich wegen der Zahlung.
+// Anfrage gültig: Der Kunde sieht seine Referenz und einen Link, mit dem er später bezahlen kann.
+$ergebnis = ['ok' => true, 'reference' => $ref];
+$stripeFehler = '';
 if ($zahlung !== null) {
-    $stripeFehler = '';
-    $checkoutUrl = checkoutAnlegen($ref, $zahlung, $hasEmail ? $f['email'] : '', $stripeFehler);
+    $checkoutUrl = $zahlungMoeglich ? checkoutAnlegen($ref, $zahlung, $f['email'], $stripeFehler) : null;
+    if (!$zahlungMoeglich) {
+        $stripeFehler = 'kein Stripe-Zugang hinterlegt';
+        zsMerke($ref, 'offen', $zahlung['summe']);
+    }
     protokoll($ref, 'zahlung', 0, $checkoutUrl !== null
         ? 'Checkout angelegt: ' . euroText($zahlung['summe'])
         : 'CHECKOUT-FEHLER: ' . $stripeFehler);
-    if ($checkoutUrl !== null) {
-        respond(['ok' => true, 'reference' => $ref, 'checkoutUrl' => $checkoutUrl]);
-    }
-    respond(['ok' => true, 'reference' => $ref, 'zahlungFehler' => true]);
+    $ergebnis['zahlungslink'] = zahlungToken($ref, $zahlung);
+    $ergebnis += $checkoutUrl !== null ? ['checkoutUrl' => $checkoutUrl] : ['zahlungFehler' => true];
 }
 
-respond(['ok' => true, 'reference' => $ref]);
+antwortSenden($ergebnis);
+
+// -- Nach der Antwort: Der Kunde ist schon auf dem Weg zur Zahlung ------------
+if ($vorgangStand === 'neu') {
+    if ($zahlung !== null && $zahlungMoeglich && $stripeFehler !== '') {
+        // Der Auftrag kam als normale Bestellung an, aber Stripe hat abgelehnt: sofort Bescheid geben.
+        $egal = '';
+        sendMail(
+            'ZAHLUNG GESTÖRT: ' . $ref . ' (' . euroText($zahlung['summe']) . ')',
+            "Der Kunde wollte bezahlen, aber Stripe hat keine Zahlungsseite geliefert.\r\n\r\n"
+                . 'Referenz:      ' . $ref . "\r\n"
+                . 'Meldung:       ' . $stripeFehler . "\r\n\r\n"
+                . 'Der Auftrag selbst ist angekommen. Der Kunde hat einen Link, mit dem er es noch einmal versuchen kann. '
+                . 'Kommt diese Meldung öfter, bitte das Stripe-Konto und die Schlüssel prüfen.',
+            [], '', '', $egal
+        );
+    }
+    if ($hasEmail) {
+        $kmAntwort = '';
+        $kmOk = $kind === 'unterlagen'
+            ? (count($files) > 0 && kmUnterlagenErhalten($f['email'], $f['name'], $ref, count($files), $kmAntwort))
+            : ($kind === 'widerruf' ? kmWiderruf($f['email'], $f['name'], $ref, $widerruf, $kmAntwort)
+            : ($gewerbe !== null ? kmGewerbe($f['email'], $f['name'], $ref, $gewerbe, $kmAntwort)
+            : kmBestellung($f['email'], $f['name'], $ref, $f['service'], $zahlung, count($files) > 0, $kmAntwort)));
+        protokoll($ref, 'kundenmail', 0, ($kmOk ? 'zugestellt: ' : 'FEHLER: ') . $kmAntwort);
+    }
+}
+exit;
 
 // -- Hilfsfunktionen ---------------------------------------------------------
 
@@ -299,6 +416,19 @@ function respond(array $payload): void
 {
     echo json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     exit;
+}
+
+/**
+ * Schickt die Antwort an den Browser und arbeitet danach weiter (Kundenmail, Hinweise an das Team).
+ * Wo der Server das nicht kann, wartet der Browser einfach ein bis zwei Sekunden länger.
+ */
+function antwortSenden(array $payload): void
+{
+    ignore_user_abort(true);
+    echo json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    if (function_exists('fastcgi_finish_request')) {
+        fastcgi_finish_request();
+    }
 }
 
 function fail(int $status, string $error, string $field = ''): void
@@ -433,12 +563,30 @@ function safeStem(string $original): string
     return $stem === '' ? 'unterlage' : substr($stem, 0, 40);
 }
 
-function buildBody(string $kind, array $f, string $message, array $files, string $ref, array $zahlungZeilen = []): string
+function widerrufBody(array $f, string $vertrag, string $ref): string
+{
+    return implode("\r\n", [
+        'WIDERRUF über ' . SITE_DOMAIN,
+        str_repeat('=', 52),
+        '',
+        'Vertrag:      ' . $vertrag,
+        'Name:         ' . $f['name'],
+        'E-Mail:       ' . $f['email'],
+        'Eingegangen:  ' . date('d.m.Y H:i:s'),
+        'Vorgang:      ' . $ref,
+        '',
+        'Bitte sofort: Bearbeitung anhalten, Vertrag zuordnen und prüfen, ob etwas zu erstatten ist.',
+        'Zahlungen müssen spätestens 14 Tage nach Eingang des Widerrufs zurückgezahlt sein.',
+        'Der Kunde hat eine Eingangsbestätigung mit Datum und Uhrzeit bekommen.',
+    ]);
+}
+
+function buildBody(string $kind, array $f, string $message, array $files, string $ref, array $zahlungZeilen = [], ?array $gewerbe = null): string
 {
     $lines = [];
     $lines[] = $kind === 'unterlagen'
         ? 'Nachgereichte Unterlagen über ' . SITE_DOMAIN
-        : ($zahlungZeilen !== [] ? 'Neuer Auftrag mit Online-Zahlung über ' : 'Neue Auftragsanfrage über ') . SITE_DOMAIN;
+        : ($gewerbe !== null ? 'Angebotsanfrage eines Betriebs über ' . SITE_DOMAIN : ($zahlungZeilen !== [] ? 'Neuer Auftrag mit Online-Zahlung über ' : 'Neue Auftragsanfrage über ') . SITE_DOMAIN);
     $lines[] = str_repeat('=', 52);
     $lines[] = '';
     $lines[] = 'Referenz:     ' . $ref;
@@ -451,6 +599,12 @@ function buildBody(string $kind, array $f, string $message, array $files, string
     }
     if ($f['audience'] !== '') {
         $lines[] = 'Kundenart:    ' . $f['audience'];
+    }
+    if ($gewerbe !== null) {
+        $lines[] = '';
+        $lines[] = 'Firma:        ' . $gewerbe['firma'];
+        $lines[] = 'Anmeldungen:  ' . $gewerbe['anmeldungen'] . ' im Monat';
+        $lines[] = 'Abmeldungen:  ' . $gewerbe['abmeldungen'] . ' im Monat';
     }
 
     $lines[] = '';
@@ -475,7 +629,9 @@ function buildBody(string $kind, array $f, string $message, array $files, string
     }
 
     $lines[] = '';
-    if (count($files) === 0) {
+    if ($gewerbe !== null) {
+        $lines[] = 'Nächster Schritt: Angebot schicken (auf diese E-Mail antworten).';
+    } elseif (count($files) === 0) {
         $lines[] = 'Unterlagen:   keine mitgesendet (Kunde reicht sie per WhatsApp oder Upload-Link nach)';
     } else {
         $lines[] = 'Unterlagen:   ' . count($files) . ' Datei(en) im Anhang';
@@ -533,10 +689,10 @@ function analyseEreignis(bool $sent, string $kind, string $audience, int $dateie
         $code = preg_match('/\b([2-5]\d\d)\b/', $antwort, $m) === 1 ? $m[1] : '';
         kzp_log_event([
             'event'      => !$sent ? 'order_failed_server'
-                : ($kind === 'unterlagen' ? 'documents_confirmed_server' : 'order_confirmed_server'),
+                : ['unterlagen' => 'documents_confirmed_server', 'gewerbe' => 'b2b_confirmed_server', 'auftrag' => 'order_confirmed_server'][$kind],
             'session_id' => (string) ($_POST['analyse_sid'] ?? ''),
             'service'    => $kind === 'auftrag' ? (string) ($_POST['analyse_service'] ?? '') : '',
-            'path'       => $kind === 'unterlagen' ? '/unterlagen/' : '/auftrag/',
+            'path'       => ['unterlagen' => '/unterlagen/', 'gewerbe' => '/gewerbe/', 'auftrag' => '/auftrag/'][$kind],
             'device'     => kzp_device_from_ua((string) ($_SERVER['HTTP_USER_AGENT'] ?? '')),
             'meta'       => array_filter([
                 'kind'     => $kind,

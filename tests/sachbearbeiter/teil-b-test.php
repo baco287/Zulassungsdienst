@@ -150,7 +150,7 @@ $quelltext = (string) file_get_contents(dirname(__DIR__, 2) . '/public/api/auftr
 pruefe(preg_match('/\nfunction sachbearbeiterAnnahme\(.*?\n}\n/s', $quelltext, $treffer) === 1, 'auftrag.php enthält die Funktion sachbearbeiterAnnahme');
 $aufruf = strpos($quelltext, 'sachbearbeiterAnnahme($ref, $kind, $f, $message, $files);');
 $zustellung = strpos($quelltext, 'if (!$sent) {');
-$antwort = strrpos($quelltext, "respond(['ok' => true, 'reference' => \$ref]);");
+$antwort = strrpos($quelltext, "\nantwortSenden(\$ergebnis);");
 pruefe($aufruf !== false && $zustellung !== false && $antwort !== false && $zustellung < $aufruf && $aufruf < $antwort, 'sie wird erst nach geprüfter Zustellung und vor der Antwort aufgerufen');
 eval(str_replace('dirname(__DIR__)', var_export(dirname(__DIR__, 2) . '/public', true), $treffer[0]));
 $f = ['service' => 'Halterwechsel / Umschreibung', 'audience' => 'Autohaus / Gewerbe', 'name' => 'Erika Mustermann', 'email' => 'erika@example.org',

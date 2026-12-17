@@ -10,6 +10,12 @@
  */
 export const SERVICEBEDINGUNGEN_FREIGEGEBEN = false;
 
+/**
+ * Elektronische Widerrufsfunktion „Vertrag widerrufen“ (/widerruf/erklaeren/, § 356a BGB).
+ * Eingeschaltet mit NEXT_PUBLIC_WIDERRUF=1; die Widerrufsbelehrung muss die Funktion dann nennen.
+ */
+export const WIDERRUFSFUNKTION_AN = process.env.NEXT_PUBLIC_WIDERRUF === "1";
+
 /** Staging-Build (GitHub Pages): kein PHP, keine Indexierung. */
 export const IS_STAGING = process.env.NEXT_PUBLIC_STAGING === "1";
 

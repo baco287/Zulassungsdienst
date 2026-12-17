@@ -33,7 +33,9 @@ const alleMitGebuehren = leistungsPreise.every((l) => l.enthaeltAmtlicheGebuehre
 
 export const hero = {
   title: "Auto online anmelden, ummelden oder abmelden.",
-  lead: "Mit KFZ-Zulassungsprofis erledigen Sie Ihre Fahrzeugzulassung bequem online. Ohne eID, ohne AusweisApp und ohne persönlichen Behördentermin bei geeigneten Vorgängen.",
+  /** Am Handy ausgeblendet: Dort sollen die Leistungen mit Preis sofort zu sehen sein. */
+  leadAnfang: "Mit KFZ-Zulassungsprofis erledigen Sie Ihre Fahrzeugzulassung bequem online.",
+  lead: "Ohne eID, ohne AusweisApp und ohne persönlichen Behördentermin bei geeigneten Vorgängen.",
   /** Pflichtzusatz zur „ohne eID“-Aussage, immer in Sichtnähe zum Claim. */
   hinweis:
     "Privater Zulassungsdienst, keine Behörde. Für die Vollmacht bestätigen Sie Ihre Identität einmalig digital – ohne eID-PIN.",
@@ -88,8 +90,14 @@ export const vertrauen: { items: TrustItem[]; betreiber: string } = {
       title: "Transparente Preise",
       text: STRIPE_ENABLED ? "Festpreis steht vor der Bestellung fest" : "Festpreis-Bestätigung, bevor wir starten",
     },
-    { title: "Direkter Kontakt", text: "Per WhatsApp, E-Mail und Telefon" },
-    { title: "Sichere Datenübermittlung", text: "Verschlüsselte Übertragung" },
+    { title: "Direkter Kontakt", text: `WhatsApp, Telefon und E-Mail, ${site.contact.hours}` },
+    // Kurzfassung von ERSTATTUNG_KURZ (lib/payment.ts) samt Ausnahme.
+    STRIPE_ENABLED
+      ? {
+          title: "Geld zurück, wenn es nicht klappt",
+          text: "Voller Betrag, ausgenommen bereits erhobene amtliche Gebühren",
+        }
+      : { title: "Sichere Datenübermittlung", text: "Verschlüsselte Übertragung" },
   ],
   betreiber: `KFZ-Zulassungsprofis ist ein privater Zulassungsdienst mit Sitz in ${site.company.zipCity.split(" ").slice(1).join(" ")} und keine Behörde. Über jede Zulassung entscheidet die zuständige Zulassungsbehörde.`,
 };
@@ -107,7 +115,7 @@ export const ablauf = {
     {
       title: "Angaben und Unterlagen übermitteln",
       text: STRIPE_ENABLED
-        ? "Kontaktdaten eintragen und Unterlagen als Foto oder PDF hochladen oder später per WhatsApp nachreichen. Privatkunden bezahlen direkt online."
+        ? "Kontaktdaten eintragen und online bezahlen. Danach laden Sie Ihre Unterlagen als Foto oder PDF hoch oder schicken sie per WhatsApp."
         : "Kontaktdaten eintragen und Unterlagen als Foto oder PDF hochladen – oder später per WhatsApp nachreichen.",
     },
     {

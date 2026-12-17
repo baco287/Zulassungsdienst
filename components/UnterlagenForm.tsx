@@ -11,6 +11,8 @@ import DocumentUpload from "./DocumentUpload";
 import WhatsAppIcon from "./WhatsAppIcon";
 import { track } from "@/lib/analytics";
 import Link from "next/link";
+import { leseBestellung } from "@/lib/auftragSpeicher";
+import { getService } from "@/lib/services";
 
 /**
  * Nachreichen von Unterlagen zu einem bestehenden Vorgang.
@@ -51,6 +53,8 @@ export default function UnterlagenForm() {
   /** Gewählte Dateien werden noch eingelesen – so lange nicht absenden. */
   const [uploadBusy, setUploadBusy] = useState(false);
   const [result, setResult] = useState<SubmitResult | null>(null);
+  /** Leistung der Bestellung aus diesem Tab – für die passende Checkliste. */
+  const [leistung, setLeistung] = useState("");
   const startedAt = useRef(0);
 
   useEffect(() => {
@@ -60,6 +64,12 @@ export default function UnterlagenForm() {
     // vor der Umbenennung (DZ-…) bleiben gültig – Kunden haben sie noch im Chat.
     if (ref && REFERENZ.test(ref)) {
       setReference(ref.toUpperCase());
+      // Direkt nach der Bestellung: Name und Kontakt sind schon bekannt, nicht noch einmal abfragen.
+      const bestellung = leseBestellung();
+      if (bestellung?.reference === ref.toUpperCase()) {
+        setValues((v) => ({ ...v, name: bestellung.name, email: bestellung.email, phone: bestellung.phone }));
+        setLeistung(bestellung.leistung);
+      }
     }
   }, []);
 
@@ -264,6 +274,7 @@ export default function UnterlagenForm() {
           files={files}
           onChange={setFiles}
           serverError={fieldError.field === "dateien" ? fieldError.message : undefined}
+          checklist={getService(leistung)?.checklist}
           label="Fotos oder PDF auswählen"
           onBusyChange={setUploadBusy}
         />

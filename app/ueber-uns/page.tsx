@@ -109,6 +109,23 @@ export default function UeberUnsPage() {
                     <dt className="inline font-semibold text-ink-900">Verantwortlich: </dt>
                     <dd className="inline">{site.company.responsible}</dd>
                   </div>
+                  <div>
+                    <dt className="inline font-semibold text-ink-900">Telefon: </dt>
+                    <dd className="inline">
+                      <a href={`tel:${site.contact.phone.replace(/\s/g, "")}`} className="font-semibold text-brand-700 underline underline-offset-2">
+                        {site.contact.phoneDisplay}
+                      </a>{" "}
+                      ({site.contact.hours})
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="inline font-semibold text-ink-900">E-Mail: </dt>
+                    <dd className="inline">
+                      <a href={`mailto:${site.contact.email}`} className="font-semibold text-brand-700 underline underline-offset-2">
+                        {site.contact.email}
+                      </a>
+                    </dd>
+                  </div>
                 </dl>
                 <p className="mt-4 text-sm">
                   <Link href="/impressum/" className="font-semibold text-brand-700 underline underline-offset-2">

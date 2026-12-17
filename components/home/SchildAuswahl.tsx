@@ -86,7 +86,7 @@ export default function SchildAuswahl({
   return (
     <div className="sp-karte">
       <p className="sp-karte-titel">{ueberschrift}</p>
-      <p className="mt-1 text-[0.9375rem] text-ink-500">{untertitel}</p>
+      <p className="mt-1 text-[0.9375rem] text-ink-500 max-sm:hidden">{untertitel}</p>
 
       <div className="sp-wahl" role="radiogroup" aria-label={title}>
         {options.map((x, i) => {

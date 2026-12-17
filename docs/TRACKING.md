@@ -107,6 +107,15 @@ Variablen: `NEXT_PUBLIC_GADS_ID=AW-…` und `NEXT_PUBLIC_GADS_LABEL_ORDER=…` (
 | `order_abandon` | Seite verlassen, nachdem der Assistent begonnen wurde | `step` |
 | `order_submitted` | Anfrage erfolgreich übermittelt | `service`, `method` |
 | `documents_uploaded` | Unterlagen nachgereicht | `method` |
+| `payment_redirect` | Weiterleitung zur Zahlungsseite | `service`, `position` |
+| `payment_returned`, `payment_cancelled` | Rückkehr von der Zahlungsseite, mit oder ohne Abschluss | `reason` |
+| `b2b_inquiry` | Angebotsanfrage eines Betriebs | `method`, `position` |
+
+Nur der Server schreibt: `order_confirmed_server`, `documents_confirmed_server`, `b2b_confirmed_server` (E-Mail zugestellt),
+`order_failed_server` und `payment_confirmed_server` (Stripe hat den Zahlungseingang bestätigt, mit Betrag).
+
+**Schritte des Formulars seit Dezember 2026:** 1 Leistung, 2 Details, 4 Kontakt und Bestellung. Die 3 war der frühere
+Unterlagen-Schritt. Die 4 bleibt der letzte Schritt, damit alte und neue Zahlen vergleichbar sind.
 
 **Datenschutz:** `lib/analytics.ts` lässt nur die Schlüssel `position`,
 `service`, `step`, `value`, `method`, `page` durch und verwirft Werte, die wie

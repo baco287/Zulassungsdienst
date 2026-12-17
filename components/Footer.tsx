@@ -3,7 +3,7 @@ import { site, whatsAppLink } from "@/lib/site";
 import { sortedServices } from "@/lib/services";
 import { cities } from "@/lib/staedte";
 import { cityIndexable, PRIORITAETSSTAEDTE } from "@/lib/indexGate";
-import { SERVICEBEDINGUNGEN_FREIGEGEBEN } from "@/lib/features";
+import { SERVICEBEDINGUNGEN_FREIGEGEBEN, WIDERRUFSFUNKTION_AN } from "@/lib/features";
 import TrackedLink from "./TrackedLink";
 import Logo from "./Logo";
 
@@ -158,6 +158,7 @@ export default function Footer() {
               { href: "/impressum", label: "Impressum" },
               { href: "/datenschutz", label: "Datenschutz" },
               { href: "/widerruf", label: "Widerruf" },
+              ...(WIDERRUFSFUNKTION_AN ? [{ href: "/widerruf/erklaeren", label: "Vertrag widerrufen" }] : []),
               ...(SERVICEBEDINGUNGEN_FREIGEGEBEN
                 ? [{ href: "/servicebedingungen", label: "Servicebedingungen" }]
                 : []),
