@@ -8,7 +8,10 @@
  *   2. auftrag.php stellt die Anfrage wie bisher per E-Mail zu und legt danach hier eine
  *      Stripe-Checkout-Sitzung an. Der Kunde wird auf die Zahlungsseite von Stripe geleitet.
  *   3. Stripe meldet die erfolgreiche Zahlung an api/stripe-webhook.php. Erst diese Meldung
- *      zählt als „bezahlt“ – die Rückkehr des Kunden auf /auftrag/bezahlt/ beweist nichts.
+ *      zählt als „bezahlt“. Die Rückkehrseite /auftrag/bezahlt/ fragt den echten Stand über
+ *      api/zahlung.php ab und behauptet nichts, was Stripe nicht bestätigt hat.
+ *   4. Bricht der Kunde ab oder fällt Stripe aus, bleibt der Auftrag bestehen. Mit dem signierten
+ *      Zahlungslink (zahlungToken) kann er jederzeit weiterbezahlen, zum Preis der Bestellung.
  *
  * REGELN
  *   - Der Betrag kommt NIE aus dem Browser. Er wird hier aus api/preise.json berechnet –
@@ -24,6 +27,13 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/zahlung-speicher.php';
+
+// Auftragsnummer, Fristen und Uhrzeiten in den E-Mails nach deutscher Zeit. Muss vor der ersten
+// Datumsangabe stehen: Sonst bekommt derselbe Auftrag um eine Stunde versetzte Fristen, und Stripe
+// lehnt eine wiederholte Anfrage als „andere Angaben“ ab.
+date_default_timezone_set('Europe/Berlin');
+
 const STRIPE_API          = 'https://api.stripe.com/v1/';
 const STRIPE_API_VERSION  = '2025-03-31.basil';
 const STRIPE_TIMEOUT      = 20;
@@ -31,6 +41,22 @@ const STRIPE_TIMEOUT      = 20;
 const ZAHLUNG_BASIS_URL   = 'https://kfz-zulassungsprofis.de';
 /** Toleranz für den Zeitstempel einer Webhook-Signatur (Schutz gegen wiederholte Meldungen). */
 const WEBHOOK_TOLERANZ    = 300;
+/** So lange lässt sich eine offene Bestellung über den Zahlungslink bezahlen (Tage). */
+const ZAHLUNGSLINK_TAGE   = 14;
+
+/**
+ * Namen der online bezahlbaren Leistungen. Der Server nimmt den Namen NICHT aus dem Browser:
+ * Sonst könnte jemand „Neuzulassung“ zum Preis der Abmeldung bestellen. Muss zu lib/services.ts
+ * passen; tests/bestellung/regeln-test.php vergleicht beide.
+ */
+const LEISTUNG_NAMEN = [
+    'neuzulassung'    => 'Neuzulassung',
+    'ummeldung'       => 'Ummeldung',
+    'abmeldung'       => 'Abmeldung',
+    'wiederzulassung' => 'Wiederzulassung',
+    'halterwechsel'   => 'Halterwechsel / Umschreibung',
+    'adressaenderung' => 'Adressänderung',
+];
 
 /**
  * Schlüssel aus api/stripe-zugang.php (vom Deploy geschrieben).
@@ -78,12 +104,12 @@ function zahlungPreise(): ?array
  * Berechnet den Betrag wie lib/pricing.ts → calculateOrderPrice().
  * null = Leistung unbekannt oder nicht online buchbar.
  *
- * @return array{positionen: list<array{name:string,cent:int}>, summe:int}|null
+ * @return array{leistung:string, positionen: list<array{name:string,cent:int}>, summe:int}|null
  */
-function zahlungBerechnen(string $leistung, string $leistungsName, bool $schilder, bool $wunschkennzeichen): ?array
+function zahlungBerechnen(string $leistung, bool $schilder, bool $wunschkennzeichen): ?array
 {
     $preise = zahlungPreise();
-    if ($preise === null || preg_match('/^[a-z0-9-]{2,40}$/', $leistung) !== 1) {
+    if ($preise === null || !isset(LEISTUNG_NAMEN[$leistung])) {
         return null;
     }
     $cfg = $preise['leistungen'][$leistung] ?? null;
@@ -93,7 +119,7 @@ function zahlungBerechnen(string $leistung, string $leistungsName, bool $schilde
     $cent = static fn ($euro): int => (int) round(((float) $euro) * 100);
 
     $positionen = [[
-        'name' => $leistungsName !== '' ? $leistungsName : ucfirst($leistung),
+        'name' => LEISTUNG_NAMEN[$leistung],
         'cent' => $cent($cfg['preis']),
     ]];
     $zusatz = is_array($preise['zusatzleistungen'] ?? null) ? $preise['zusatzleistungen'] : [];
@@ -110,6 +136,7 @@ function zahlungBerechnen(string $leistung, string $leistungsName, bool $schilde
         ];
     }
     return [
+        'leistung'   => $leistung,
         'positionen' => $positionen,
         'summe'      => array_sum(array_column($positionen, 'cent')),
     ];
@@ -136,7 +163,8 @@ function stripeAufruf(string $methode, string $pfad, array $felder, string &$feh
         $fehler = 'PHP-Erweiterung curl fehlt';
         return null;
     }
-    $url = STRIPE_API . ltrim($pfad, '/');
+    $test = testUmgebung('KZP_TEST_STRIPE');
+    $url = ($test !== '' ? $test : STRIPE_API) . ltrim($pfad, '/');
     $kopf = [
         'Authorization: Bearer ' . $zugang['secret'],
         'Stripe-Version: ' . STRIPE_API_VERSION,
@@ -181,19 +209,30 @@ function stripeAufruf(string $methode, string $pfad, array $felder, string &$feh
  * Legt die Checkout-Sitzung für einen Auftrag an und liefert die Zahlungsadresse.
  * Die Referenz steht in client_reference_id und in den Metadaten von Sitzung und Zahlung –
  * so findet das Team jede Zahlung im Stripe-Dashboard über die Suche nach „KZP-…“.
+ * Kürzel und Sollbetrag stehen ebenfalls in den Metadaten; der Webhook vergleicht sie mit
+ * dem tatsächlich bezahlten Betrag.
+ *
+ * @param array{leistung:string,positionen:list<array{name:string,cent:int}>,summe:int} $preis
  */
-function checkoutAnlegen(string $referenz, array $preis, string $email, string &$fehler): ?string
+function checkoutAnlegen(string $referenz, array $preis, string $email, string &$fehler, int $versuch = 0): ?string
 {
+    $meta = [
+        'referenz' => $referenz,
+        'leistung' => (string) ($preis['leistung'] ?? ''),
+        'soll'     => (string) $preis['summe'],
+    ];
+    $zurueck = ZAHLUNG_BASIS_URL . '/auftrag/bezahlt/?ref=' . rawurlencode($referenz);
+    $token = zahlungToken($referenz, $preis);
     $felder = [
         'mode'                => 'payment',
         'locale'              => 'de',
         'client_reference_id' => $referenz,
-        'success_url'         => ZAHLUNG_BASIS_URL . '/auftrag/bezahlt/?ref=' . rawurlencode($referenz) . '&session_id={CHECKOUT_SESSION_ID}',
-        'cancel_url'          => ZAHLUNG_BASIS_URL . '/auftrag/bezahlt/?ref=' . rawurlencode($referenz) . '&abgebrochen=1',
-        'metadata'            => ['referenz' => $referenz],
+        'success_url'         => $zurueck . '&session_id={CHECKOUT_SESSION_ID}',
+        'cancel_url'          => $zurueck . '&abgebrochen=1' . ($token !== '' ? '#z=' . $token : ''),
+        'metadata'            => $meta,
         'payment_intent_data' => [
             'description' => 'Auftrag ' . $referenz,
-            'metadata'    => ['referenz' => $referenz],
+            'metadata'    => $meta,
         ],
         'line_items'          => [],
     ];
@@ -210,16 +249,130 @@ function checkoutAnlegen(string $referenz, array $preis, string $email, string &
     if ($email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL) !== false) {
         $felder['customer_email'] = $email;
     }
-    // Gleiche Referenz → dieselbe Sitzung, falls die Anfrage doppelt ankommt.
-    $sitzung = stripeAufruf('POST', 'checkout/sessions', $felder, $fehler, 'checkout-' . $referenz);
+    // Gleicher Auftrag, gleicher Versuch, gleicher Betrag → dieselbe Sitzung, falls die Anfrage
+    // doppelt ankommt. Ohne Speicher trennt der Tag die Versuche (Sitzungen gelten 24 Stunden).
+    $schluessel = 'checkout-' . $referenz . '-' . $preis['summe'] . '-'
+        . ($versuch > 0 ? $versuch : date('Ymd')) . ($email !== '' ? '-m' : '');
+    $sitzung = stripeAufruf('POST', 'checkout/sessions', $felder, $fehler, $schluessel);
     $url = is_array($sitzung) ? ($sitzung['url'] ?? null) : null;
     if (!is_string($url) || strpos($url, 'https://') !== 0) {
         if ($fehler === '') {
             $fehler = 'Stripe hat keine Zahlungsadresse geliefert';
         }
+        zsMerke($referenz, 'offen', $preis['summe'], '', $versuch);
         return null;
     }
+    zsMerke($referenz, 'offen', $preis['summe'], (string) ($sitzung['id'] ?? ''), $versuch);
     return $url;
+}
+
+/**
+ * Zahlungslink einer Bestellung: Auftragsnummer und Preis, mit einem Geheimwert signiert.
+ * Wer den Link hat, kann genau diesen Auftrag zu genau diesem Preis bezahlen – mehr nicht.
+ * Er enthält keine Personendaten. '' = kein Geheimwert vorhanden (dann gibt es keinen Link).
+ */
+function zahlungToken(string $referenz, array $preis): string
+{
+    $geheim = zahlungGeheimwert();
+    if ($geheim === '' || preg_match('/-(\d{8})-/', $referenz, $m) !== 1) {
+        return '';
+    }
+    // Frist ab dem Bestelltag statt ab jetzt: Derselbe Auftrag ergibt immer denselben Link. Das ist
+    // nötig, weil Stripe eine wiederholte Anfrage nur mit unveränderten Angaben annimmt.
+    $frist = (int) strtotime($m[1] . ' +' . (ZAHLUNGSLINK_TAGE + 1) . ' days');
+    $inhalt = base64url(json_encode([
+        'r' => $referenz,
+        'l' => (string) ($preis['leistung'] ?? ''),
+        'p' => array_map(static fn (array $p): array => [$p['name'], $p['cent']], $preis['positionen']),
+        'x' => $frist,
+    ], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));
+    return $inhalt . '.' . base64url(hash_hmac('sha256', $inhalt, $geheim, true));
+}
+
+/**
+ * Prüft einen Zahlungslink. null = gefälscht, beschädigt oder abgelaufen.
+ *
+ * @return array{referenz:string,preis:array{leistung:string,positionen:list<array{name:string,cent:int}>,summe:int}}|null
+ */
+function zahlungTokenLesen(string $token): ?array
+{
+    $geheim = zahlungGeheimwert();
+    $teile = explode('.', $token);
+    if ($geheim === '' || count($teile) !== 2 || strlen($token) > 2000) {
+        return null;
+    }
+    if (!hash_equals(base64url(hash_hmac('sha256', $teile[0], $geheim, true)), $teile[1])) {
+        return null;
+    }
+    $d = json_decode((string) base64_decode(strtr($teile[0], '-_', '+/'), true), true);
+    if (!is_array($d) || !is_array($d['p'] ?? null) || $d['p'] === [] || (int) ($d['x'] ?? 0) < time()) {
+        return null;
+    }
+    $positionen = array_map(static fn (array $p): array => ['name' => (string) $p[0], 'cent' => (int) $p[1]], $d['p']);
+    return ['referenz' => (string) $d['r'], 'preis' => [
+        'leistung'   => (string) $d['l'],
+        'positionen' => $positionen,
+        'summe'      => array_sum(array_column($positionen, 'cent')),
+    ]];
+}
+
+/** Geheimwert für Signaturen, abgeleitet aus dem Mailzugang (liegt nur auf dem Server). */
+function zahlungGeheimwert(): string
+{
+    require_once __DIR__ . '/mail-lib.php';
+    $z = mailZugang();
+    return $z === null ? '' : hash_hmac('sha256', 'kzp-zahlungslink-v1', $z['pass']);
+}
+
+function base64url(string $roh): string
+{
+    return rtrim(strtr(base64_encode($roh), '+/', '-_'), '=');
+}
+
+/** Stand einer Checkout-Sitzung in unseren Worten. */
+function sitzungStand(array $sitzung): string
+{
+    $zahlung = (string) ($sitzung['payment_status'] ?? '');
+    if ($zahlung === 'paid' || $zahlung === 'no_payment_required') {
+        return 'bezahlt';
+    }
+    return match ((string) ($sitzung['status'] ?? '')) {
+        'complete' => 'wartet',      // Zahlungsart mit Verzögerung, Geld ist unterwegs
+        'expired'  => 'abgelaufen',
+        default    => 'offen',
+    };
+}
+
+/** Gehört die Referenz zu dieser Website? (autoabmelden-online.de nutzt dasselbe Stripe-Konto: ABM-…) */
+function eigeneReferenz(string $referenz): bool
+{
+    return preg_match('/^(KZP|DZ)-\d{8}-[A-Z0-9]{4}$/', $referenz) === 1;
+}
+
+/**
+ * Eine Zeile je Zahlungsereignis, außerhalb des Web-Ordners (Kontowurzel/formular-protokoll/),
+ * ohne Namen oder Kontaktdaten – nur Referenz, Ereignis, Betrag, Ergebnis.
+ */
+function zahlungsProtokoll(string $referenz, string $ergebnis): void
+{
+    $zeile = date('c') . "\t" . $referenz . "\tzahlung\t"
+        . mb_substr((string) preg_replace('/[\r\n\t]+/', ' ', $ergebnis), 0, 300) . "\n";
+    $test = testUmgebung('KZP_ZAHLUNG_DIR');
+    foreach ([$test !== '' ? $test : dirname(__DIR__, 2) . '/formular-protokoll', sys_get_temp_dir()] as $dir) {
+        if (!is_dir($dir)) {
+            @mkdir($dir, 0700, true);
+        }
+        if (is_dir($dir) && is_writable($dir)
+            && @file_put_contents($dir . '/zahlung-' . date('Y-m') . '.log', $zeile, FILE_APPEND | LOCK_EX) !== false) {
+            return;
+        }
+    }
+}
+
+/** Anschluss des Besuchers als Prüfwert für die Drossel – die IP-Adresse selbst wird nie gespeichert. */
+function anschlussWert(string $zweck): string
+{
+    return $zweck . ':' . hash_hmac('sha256', (string) ($_SERVER['REMOTE_ADDR'] ?? ''), zahlungGeheimwert() ?: date('Ymd'));
 }
 
 /**

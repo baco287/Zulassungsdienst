@@ -24,7 +24,7 @@ AddCharset utf-8 .txt
 
 # ── Online-Zahlung: Stripe-Schlüssel und Bibliotheken nur per include, nie direkt abrufbar ──
 # (Zahlung anlegen: api/auftrag.php · Zahlungseingang: api/stripe-webhook.php – siehe docs/STRIPE-ZAHLUNG.md)
-<FilesMatch "^(stripe-zugang|zahlung-lib|mail-lib)\.php$">
+<FilesMatch "^(stripe-zugang|zahlung-lib|zahlung-speicher|kundenmail-lib|mail-lib)\.php$">
   Require all denied
 </FilesMatch>
 

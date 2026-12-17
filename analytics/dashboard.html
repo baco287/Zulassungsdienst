@@ -472,6 +472,7 @@ const state = { days: 30, data: null, page: 'overview', charts: {}, sessionFilte
 
 // Formatierung
 const fmtNum = v => Number(v || 0).toLocaleString('de-DE');
+const fmtEuro = cent => (Number(cent || 0) / 100).toLocaleString('de-DE', { style: 'currency', currency: 'EUR' });
 const pct0 = (a, b) => b > 0 ? Math.round(a / b * 100) : 0;
 const fmtPct1 = v => Number(v || 0).toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' %';
 function fmtDur(sec) { sec = Math.max(0, Math.round(Number(sec) || 0)); if (sec < 60) return sec + ' s'; if (sec < 3600) return Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0') + ' min'; return Math.floor(sec / 3600) + ' h ' + Math.floor((sec % 3600) / 60) + ' min'; }
@@ -481,7 +482,9 @@ const localDay = x => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2,
 const C = { acc: '#4C8DFF', amber: '#F5A500', blue: '#38BDF8', violet: '#8B5CF6', green: '#10B981', red: '#EF4444', grey: '#6B7280' };
 const DEVICE_LABELS = { mobile: 'Smartphone', desktop: 'Desktop', tablet: 'Tablet' };
 const CONTACT_LABELS = { whatsapp: 'WhatsApp', tel: 'Anruf (tel:)', mail: 'E-Mail' };
-const STEP_LABELS = { 1: 'Service wählen', 2: 'Ihre Angaben', 3: 'Unterlagen', 4: 'Abschließen' };
+// Seit Dezember 2026 drei Schritte: Leistung, Details, Kontakt und Bestellung (letzter Schritt zählt weiter als 4,
+// damit die Zahlen vergleichbar bleiben). Schritt 3 „Unterlagen“ gab es nur im früheren Formular.
+const STEP_LABELS = { 1: 'Leistung wählen', 2: 'Details', 3: 'Unterlagen (früheres Formular)', 4: 'Kontakt und Bestellung' };
 const FIELD_LABELS = { serviceSlug: 'Leistung', service: 'Leistung', name: 'Name', email: 'E-Mail', phone: 'Telefon', contact: 'Kontaktweg (E-Mail oder Telefon)', zip: 'PLZ', city: 'Ort', vehicle: 'Fahrzeug', message: 'Nachricht', consent: 'Einwilligung', dateien: 'Unterlagen', audience: 'Kundentyp' };
 const REASON_LABELS = { validierung: 'Eingabe unvollständig', server: 'Server hat abgelehnt', netz: 'Nicht beim Server angekommen', antwort: 'Server antwortet unerwartet', vorschau: 'Vorschau ohne Versand', unbestaetigt: 'Eingang nicht bestätigt', datei_unlesbar: 'Datei nicht lesbar' };
 // Technische Angaben eines gescheiterten Versands (lib/order.ts, SubmitDiagnose): Dateien, Dauer, HTTP-Status, Meldung des Browsers.
@@ -517,6 +520,8 @@ const EVENT_LABELS = {
   order_error: 'Absenden fehlgeschlagen', order_submitted: 'Auftrag gesendet (Browser)', documents_uploaded: 'Unterlagen gesendet (Browser)',
   contact_form_submit: 'Kontaktformular', order_confirmed_server: 'Auftrag zugestellt (Server)', documents_confirmed_server: 'Unterlagen zugestellt (Server)',
   order_failed_server: 'Zustellung fehlgeschlagen (Server)',
+  payment_redirect: 'Zur Zahlung weitergeleitet', payment_returned: 'Von der Zahlung zurück', payment_cancelled: 'Zahlung abgebrochen',
+  payment_confirmed_server: 'Bezahlt (Stripe)', b2b_confirmed_server: 'Gewerbe-Anfrage zugestellt (Server)',
 };
 
 // Abgeleitete Kennzahlen (eine Stelle, damit alle Seiten dieselben Zahlen zeigen)
@@ -535,8 +540,9 @@ function derive(d) {
     totalSessionsStaged: Object.values(dropMap).reduce((a, b) => a + b, 0),
     preise: reached[2], interesse: reached[3], auftragsseite: reached[4], assistent: reached[5], letzter: reached[6], attempt: reached[7], gesendet: reached[8],
     confirmed: ev.order_confirmed_server || 0, clientOrders: ev.order_submitted || 0, failed: ev.order_failed_server || 0,
-    documents: ev.documents_confirmed_server || 0,
+    documents: ev.documents_confirmed_server || 0, gewerbe: ev.b2b_confirmed_server || 0,
     contactClicks: contacts.total || 0, contactSessions: contacts.sessions || 0,
+    zahlung: { bezahlt: +(d.zahlungen || {}).bezahlt || 0, cent: +(d.zahlungen || {}).cent || 0, weitergeleitet: +(d.zahlungen || {}).weitergeleitet || 0, abgebrochen: +(d.zahlungen || {}).abgebrochen || 0 },
     steps: d.orderSteps || {}, abandon: d.abandonByStep || {}, oe: d.orderErrors || { total: 0, byReason: {}, byField: {}, byStep: {} },
   };
   m.inquiries = m.contactSessions + m.confirmed;
@@ -902,13 +908,15 @@ function renderAssistent(d, m, ds) {
     kpiCard({ label: 'Assistent begonnen', value: fmtNum(m.assistent), sub: `${pct0(m.assistent, m.auftragsseite)} % der Auftragsseiten-Besuche`, delta: deltaHtml(m.assistent, p && p.assistent), icon: ICONS.list, tone: 'violet', spark: ds.assistent }),
     kpiCard({ label: 'Absenden geklickt', value: fmtNum(m.attempt), sub: `${pct0(m.attempt, m.assistent)} % der Starts`, delta: deltaHtml(m.attempt, p && p.attempt), icon: ICONS.play, tone: 'violet' }),
     kpiCard({ label: 'Aufträge zugestellt', value: fmtNum(m.confirmed), sub: `${pct0(m.confirmed, m.assistent)} % der Starts`, delta: deltaHtml(m.confirmed, p && p.confirmed), icon: ICONS.check, tone: 'green', spark: ds.confirmed }),
+    kpiCard({ label: 'Online bezahlt', value: fmtNum(m.zahlung.bezahlt), sub: `${fmtEuro(m.zahlung.cent)} · ${fmtNum(m.zahlung.weitergeleitet)} zur Zahlung, ${fmtNum(m.zahlung.abgebrochen)} abgebrochen`, icon: ICONS.check, tone: 'green' }),
     kpiCard({ label: 'Nicht zugestellt', value: fmtNum(m.failed), sub: 'Mailserver hat abgelehnt', delta: deltaHtml(m.failed, p && p.failed, { invert: true }), icon: ICONS.warn, tone: m.failed ? 'red' : 'white' }),
     kpiCard({ label: 'Eingabe-Hürden', value: fmtNum(oe.total), sub: 'Unvollständige Felder / Absendefehler', icon: ICONS.warn, tone: oe.total ? 'amber' : 'white' }),
   ].join('');
 
   const steps = [{ label: 'Auftragsseite geöffnet', n: m.auftragsseite, color: C.amber, note: 'Sessions mit Aufruf von /auftrag/' }];
   [1, 2, 3, 4].forEach(s => steps.push({ label: `Schritt ${s} · ${STEP_LABELS[s]}`, n: parseInt(m.steps[s]) || 0, color: C.violet, note: s === 1 ? 'Leistung gewählt (auch per Direktlink)' : '' }));
-  steps.push({ label: 'Absenden geklickt', n: m.attempt, color: C.violet }, { label: 'Auftrag zugestellt (Server)', n: m.confirmed, color: C.green });
+  steps.push({ label: 'Absenden geklickt', n: m.attempt, color: C.violet }, { label: 'Auftrag zugestellt (Server)', n: m.confirmed, color: C.green },
+    { label: 'Zur Zahlung weitergeleitet', n: m.zahlung.weitergeleitet, color: C.green, note: 'nur Privatkunden mit Online-Zahlung' }, { label: 'Bezahlt (Stripe bestätigt)', n: m.zahlung.bezahlt, color: C.green, note: fmtEuro(m.zahlung.cent) });
   const max = Math.max(...steps.map(s => s.n), 1);
   document.getElementById('asSteps').innerHTML = `<div class="funnel">${steps.map((s, i) => {
     const prev = i > 0 ? steps[i - 1].n : null; const rate = prev != null && prev > 0 ? Math.round(s.n / prev * 100) : null;
@@ -988,6 +996,7 @@ function renderContacts(d, m, ds) {
   const p = m.prev, c = d.contacts || { byType: {}, byPage: {} }, req = d.requests || { byKind: {} }, bt = c.byType || {};
   document.getElementById('coKpis').innerHTML = [
     kpiCard({ label: 'Aufträge zugestellt', value: fmtNum(m.confirmed), sub: 'Formular, vom Mailserver angenommen', delta: deltaHtml(m.confirmed, p && p.confirmed), icon: ICONS.form, tone: 'violet', spark: ds.confirmed }),
+    kpiCard({ label: 'Gewerbe-Anfragen', value: fmtNum(m.gewerbe), sub: 'Formular auf /gewerbe/, zugestellt', icon: ICONS.form, tone: 'violet' }),
     kpiCard({ label: 'WhatsApp-Klicks', value: fmtNum(bt.whatsapp || 0), sub: 'Klicks auf WhatsApp-Links', icon: ICONS.wa, tone: 'green' }),
     kpiCard({ label: 'Telefon-Klicks', value: fmtNum(bt.tel || 0), sub: 'Klicks auf Telefonnummern', icon: ICONS.phone, tone: 'green' }),
     kpiCard({ label: 'E-Mail-Klicks', value: fmtNum(bt.mail || 0), sub: 'Klicks auf Mail-Adressen', icon: ICONS.mail, tone: 'green' }),

@@ -269,6 +269,17 @@ try {
     $requests = ['total' => count($zugestellt), 'byKind' => topN($byKind, 12),
                  'failed' => count($fehlgeschlagen), 'failedByKind' => $failByKind];
 
+    // Online-Zahlung: Weiterleitungen und Abbrüche meldet der Browser, bezahlt ist nur, was Stripe bestätigt.
+    $zahlungen = ['bezahlt' => 0, 'cent' => 0];
+    foreach (alle($pdo, "SELECT meta FROM events WHERE event = 'payment_confirmed_server' AND $W", $p) as $r) {
+        $zahlungen['bezahlt']++;
+        $zahlungen['cent'] += (int) (meta($r['meta'])['cent'] ?? 0);
+    }
+    $zahlungen += alle($pdo, "SELECT
+            COUNT(DISTINCT CASE WHEN event = 'payment_redirect' THEN session_id END) AS weitergeleitet,
+            COUNT(DISTINCT CASE WHEN event = 'payment_cancelled' THEN session_id END) AS abgebrochen
+        FROM events WHERE session_id != '' AND $W", $p)[0];
+
     // Auftrags-Assistent: Schritte, Abbrüche, Fehler, Geräte
     // Weitester erreichter Schritt je Session; „Schritt n erreicht“ = alle Sessions mit Maximum ≥ n.
     // (Wer per Direktlink kommt, beginnt in Schritt 2, ohne dafür ein eigenes Ereignis zu senden.)
@@ -418,7 +429,7 @@ try {
         'funnel' => $funnel, 'daily' => $daily, 'stageEvents' => $stufenEvents, 'devices' => $devices,
         'sessions' => $sessions, 'dropoff' => $dropoff,
         'topPages' => $topPages, 'entryPages' => $entryPages, 'exitPages' => $exitPages, 'pageDwell' => $pageDwell,
-        'contacts' => $contacts, 'requests' => $requests,
+        'contacts' => $contacts, 'requests' => $requests, 'zahlungen' => $zahlungen,
         'orderSteps' => $orderSteps, 'abandonByStep' => $abandonByStep, 'orderErrors' => $orderErrors,
         'orderByDevice' => $orderByDevice, 'services' => $services,
         'jsErrors' => $jsErrors, 'campaigns' => $campaigns, 'prev' => $prev,
