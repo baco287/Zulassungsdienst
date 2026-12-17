@@ -326,7 +326,7 @@ if ($vorgangStand === 'neu') {
     );
     protokoll($ref, $kind, count($files), ($sent ? 'zugestellt: ' : 'FEHLER: ') . $antwort);
     if ($kind !== 'widerruf') {
-        analyseEreignis($sent, $kind, $f['audience'], count($files), $antwort);
+        analyseEreignis($sent, $kind, $f['audience'], count($files), $antwort, istTestauftrag($f['name'], $message));
     }
 
     if (!$sent) {
@@ -671,14 +671,21 @@ function protokoll(string $ref, string $kind, int $dateien, string $ergebnis): v
     }
 }
 
+/** Eigener Testauftrag? Erkannt am Wort „Testauftrag“ oder „Testbestellung“ in Name oder Nachricht. Wirkt nur auf die Statistik. */
+function istTestauftrag(string $name, string $nachricht): bool
+{
+    return preg_match('/\btest(auftrag|bestellung)\b/iu', $name . ' ' . $nachricht) === 1;
+}
+
 /**
  * Eigene Webanalyse (api/analytics-lib.php): Zustellung als Server-Ereignis zählen – das ist
  * die maßgebliche Zahl im Dashboard (/analytics/), unabhängig von Werbeblockern im Browser.
  * Gespeichert werden nur anonyme Angaben: Sitzungskennung aus dem Browser, Leistungskürzel,
  * Privat/Gewerbe, Anzahl Dateien, bei Fehlern der dreistellige Code des Mailservers.
  * Keine Referenznummer, keine Namen oder Inhalte. Darf den Versand nie stören.
+ * Testaufträge bekommen ein Kennzeichen, damit sie in der Auswertung nicht mitzählen.
  */
-function analyseEreignis(bool $sent, string $kind, string $audience, int $dateien, string $antwort): void
+function analyseEreignis(bool $sent, string $kind, string $audience, int $dateien, string $antwort, bool $test = false): void
 {
     $lib = __DIR__ . '/analytics-lib.php';
     if (!is_file($lib)) {
@@ -699,6 +706,7 @@ function analyseEreignis(bool $sent, string $kind, string $audience, int $dateie
                 'audience' => stripos($audience, 'gewerbe') !== false ? 'gewerbe' : 'privat',
                 'files'    => $dateien,
                 'code'     => $sent ? '' : $code,
+                'test'     => $test ? 1 : '',
             ], fn ($v) => $v !== ''),
         ]);
     } catch (Throwable $e) {
