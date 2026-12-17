@@ -18,7 +18,8 @@ const path = require('path');
 // Früher gültige Eigenpreise (Quelle: scripts/check-preise.mjs und lib/pricing.ts der Website). '110,00' = Preis des
 // Gründerrabatts: Solange die Aktion gilt, ist er ein gültiger Preis und fällt über `alt.filter(!erlaubt)` heraus;
 // ist der Aktionsblock nach dem Ende entfernt, gilt eine stehen gebliebene „110,00“ wieder als Altpreis.
-const ALTPREISE = ['129,00', '127,89', '34,90', '28,90', '110,00'];
+// '34,00' = Abmeldung bis 17.12.2026 (seither 17,90 €).
+const ALTPREISE = ['129,00', '127,89', '34,90', '28,90', '110,00', '34,00'];
 // Gesetzliche Widerrufsfrist für Verbraucherverträge im Fernabsatz (§ 355 Abs. 2 BGB)
 const WIDERRUF_TAGE = 14;
 // Rückfallwert, falls lib/indexGate.ts nicht lesbar ist (dort: MAX_AGE_DAYS)
