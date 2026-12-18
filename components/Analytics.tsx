@@ -6,13 +6,32 @@ import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { analyticsProvider, CONSENT_KEY, gadsId } from "@/lib/analytics";
 import { seitenaufruf } from "@/lib/eigeneAnalyse";
-import { META_PIXEL_ID, kontaktArt, metaBasisCode, metaEreignis } from "@/lib/metaPixel";
+import {
+  DANKE_EVENT,
+  EINWILLIGUNG_EVENT,
+  META_PIXEL_ID,
+  einwilligungSetzen,
+  einwilligungStand,
+  kontaktArt,
+  metaBasisCode,
+  metaEreignis,
+  offeneMelden,
+} from "@/lib/metaPixel";
 
 /** Banner nur, wenn ein Werbe-Dienst eingerichtet ist (Google Ads oder Meta-Pixel). */
 const werbeMessung = Boolean(gadsId || META_PIXEL_ID);
 
 /** Seiten mit Formular: kein Fenster über den Feldern. Ohne Antwort wird nichts an Werbedienste gemeldet. */
 const OHNE_FENSTER = /^\/(auftrag|unterlagen|widerruf|gewerbe)(\/|$)/;
+
+/**
+ * Ausnahme /auftrag/: Dort landen die Meta-Anzeigen. Statt des großen Fensters eine schmale
+ * Leiste am unteren Rand, die Seite bekommt unten so viel Platz, dass nichts dauerhaft verdeckt ist.
+ */
+const SCHMALE_LEISTE = /^\/auftrag\/?$/;
+
+/** Rückkehr von Stripe: kein Formular, hier wird nach der Bestellung noch einmal gefragt. */
+const DANKE_PFAD = /^\/auftrag\/bezahlt(\/|$)/;
 
 const plausibleDomain = process.env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN ?? "";
 const plausibleSrc = process.env.NEXT_PUBLIC_PLAUSIBLE_SRC ?? "https://plausible.io/js/script.js";
@@ -25,15 +44,19 @@ const matomoSiteId = process.env.NEXT_PUBLIC_MATOMO_SITE_ID ?? "";
  */
 export default function Analytics() {
   const [consent, setConsent] = useState<"granted" | "denied" | null>(null);
+  const [danke, setDanke] = useState(false);
 
   useEffect(() => {
     if (!werbeMessung) return;
-    try {
-      const v = window.localStorage.getItem(CONSENT_KEY);
-      setConsent(v === "granted" || v === "denied" ? v : null);
-    } catch {
-      setConsent("denied");
-    }
+    setConsent(einwilligungStand());
+    const neu = (e: Event) => setConsent((e as CustomEvent<"granted" | "denied">).detail);
+    const dankeAnsicht = (e: Event) => setDanke(Boolean((e as CustomEvent<boolean>).detail));
+    window.addEventListener(EINWILLIGUNG_EVENT, neu);
+    window.addEventListener(DANKE_EVENT, dankeAnsicht);
+    return () => {
+      window.removeEventListener(EINWILLIGUNG_EVENT, neu);
+      window.removeEventListener(DANKE_EVENT, dankeAnsicht);
+    };
   }, []);
 
   // Matomo zählt clientseitige Seitenwechsel nicht selbst. Nur der Pfad wird
@@ -81,13 +104,34 @@ export default function Analytics() {
   }, [pathname]);
 
   const decide = (value: "granted" | "denied") => {
-    try {
-      window.localStorage.setItem(CONSENT_KEY, value);
-    } catch {
-      // ohne Speicher gilt die Entscheidung nur für diesen Seitenaufruf
-    }
+    einwilligungSetzen(value);
     setConsent(value);
+    // Vor der Antwort abgeschickte Bestellung/Zahlung jetzt melden (wartet auf den Basiscode).
+    if (value === "granted") offeneMelden();
   };
+
+  const dankeFrage = danke || DANKE_PFAD.test(pathname);
+  const fenster = werbeMessung && consent === null;
+  const leiste = fenster && !dankeFrage && SCHMALE_LEISTE.test(pathname);
+  const grossesFenster = fenster && (dankeFrage || !OHNE_FENSTER.test(pathname));
+
+  // Platz unter der schmalen Leiste, damit das Ende der Seite erreichbar bleibt.
+  const leisteRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = leisteRef.current;
+    if (!leiste || !el) return;
+    const vorher = document.body.style.paddingBottom;
+    const anpassen = () => {
+      document.body.style.paddingBottom = `${el.offsetHeight}px`;
+    };
+    anpassen();
+    const ro = new ResizeObserver(anpassen);
+    ro.observe(el);
+    return () => {
+      ro.disconnect();
+      document.body.style.paddingBottom = vorher;
+    };
+  }, [leiste]);
 
   return (
     <>
@@ -134,15 +178,54 @@ gtag('config', ${JSON.stringify(gadsId)}, { 'anonymize_ip': true });`}
         </Script>
       )}
 
-      {werbeMessung && consent === null && !OHNE_FENSTER.test(pathname) && (
+      {leiste && (
+        <div
+          ref={leisteRef}
+          role="dialog"
+          aria-labelledby="consent-leiste"
+          className="fixed inset-x-0 bottom-0 z-[60] border-t border-ink-200 bg-white/95 px-3 py-2 shadow-[0_-4px_16px_rgba(0,0,0,0.06)] backdrop-blur sm:py-2.5"
+        >
+          <div className="mx-auto flex max-w-4xl flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-4">
+            <p id="consent-leiste" className="text-[12px] leading-snug text-ink-700 sm:flex-1 sm:text-[13px]">
+              <span className="font-semibold text-ink-900">Dürfen wir messen, ob unsere Werbung hilft?</span> Dafür{" "}
+              {werbeDienste()} Cookies, Daten gehen auch in die USA. Jederzeit änderbar in der{" "}
+              <Link href="/datenschutz/" className="font-semibold text-brand-700 underline">
+                Datenschutzerklärung
+              </Link>
+              .
+            </p>
+            <div className="flex gap-2 sm:shrink-0">
+              <button
+                type="button"
+                onClick={() => decide("denied")}
+                className="flex-1 cursor-pointer rounded-lg border-2 border-ink-300 px-3 py-1 font-display text-[13px] font-semibold text-ink-800 hover:bg-ink-50 sm:flex-none sm:px-4"
+              >
+                Ablehnen
+              </button>
+              <button
+                type="button"
+                onClick={() => decide("granted")}
+                className="flex-1 cursor-pointer rounded-lg border-2 border-ink-300 px-3 py-1 font-display text-[13px] font-semibold text-ink-800 hover:bg-ink-50 sm:flex-none sm:px-4"
+              >
+                Einverstanden
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {grossesFenster && (
         <div
           role="dialog"
           aria-labelledby="consent-title"
           className="fixed inset-x-3 bottom-3 z-[60] mx-auto max-w-xl rounded-2xl border border-ink-200 bg-white p-4 sm:bottom-5 sm:p-5"
         >
           <p id="consent-title" className="font-display text-base font-bold text-ink-900">
-            Dürfen wir messen, ob unsere Werbung hilft?
+            {dankeFrage ? "Danke für deine Bestellung! Eine kurze Frage noch:" : "Dürfen wir messen, ob unsere Werbung hilft?"}
           </p>
+          {dankeFrage && (
+            <p className="mt-1 font-display text-sm font-semibold text-ink-800">Dürfen wir messen, ob unsere Werbung hilft?</p>
+          )}
           <p className="mt-1.5 text-[13px] leading-snug text-ink-600 sm:mt-2 sm:text-sm sm:leading-relaxed">
             Mit deiner Einwilligung {werbeDienste()} Cookies. Sie erfassen, ob du über eine Anzeige zu uns
             gekommen bist und uns danach kontaktiert oder bestellt hast. Dabei werden Daten auch in die USA

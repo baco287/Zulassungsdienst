@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { FileText, Loader2 } from "lucide-react";
 import SchildErledigt from "../ui/SchildErledigt";
@@ -9,6 +9,7 @@ import { followUpWhatsAppLink, type SubmitResult } from "@/lib/order";
 import { zahlungAbfragen, zahlungSeite } from "@/lib/zahlungsstand";
 import { site } from "@/lib/site";
 import { track } from "@/lib/analytics";
+import { dankeSeite } from "@/lib/metaPixel";
 
 /**
  * Nach dem Absenden. Drei Fälle:
@@ -21,6 +22,14 @@ export default function AuftragErfolg({ ergebnis, leistung, slug }: { ergebnis: 
   const [fehler, setFehler] = useState("");
   const reference = ergebnis.reference ?? "";
   const bestellung = Boolean(ergebnis.checkoutUrl || ergebnis.zahlungFehler);
+
+  // Einwilligungsfrage nach der Bestellung (components/Analytics.tsx). Nicht während der Weiterleitung zu Stripe.
+  const weiterleitung = Boolean(ergebnis.checkoutUrl);
+  useEffect(() => {
+    if (weiterleitung) return;
+    dankeSeite(true);
+    return () => dankeSeite(false);
+  }, [weiterleitung]);
 
   async function erneutBezahlen() {
     setLaedt(true);
