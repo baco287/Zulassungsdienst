@@ -61,6 +61,8 @@ export const metadata: Metadata = {
     card: "summary_large_image",
   },
   robots: NOINDEX ? { index: false, follow: false } : { index: true, follow: true },
+  // Bing Webmaster Tools (Besitznachweis, nicht entfernen)
+  verification: { other: { "msvalidate.01": "A8B141E532AC2EEA6099E8CC48E6FCD7" } },
 };
 
 const jsonLd = {
