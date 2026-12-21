@@ -6,6 +6,7 @@ import { cityIndexable, PRIORITAETSSTAEDTE } from "@/lib/indexGate";
 import { SERVICEBEDINGUNGEN_FREIGEGEBEN, WIDERRUFSFUNKTION_AN } from "@/lib/features";
 import TrackedLink from "./TrackedLink";
 import Logo from "./Logo";
+import { AusserhalbLanding } from "./LandingWeiche";
 
 type FooterLink = { href: string; label: string };
 
@@ -82,6 +83,8 @@ export default function Footer() {
   return (
     <footer className="bg-navy text-white/80">
       {/* Auf dem Handy zwei Linkspalten nebeneinander statt drei Bildschirme Linkliste */}
+      {/* Auf Anzeigen-Landingpages nur die Pflichtlinks: keine Wege weg vom Auftrag. */}
+      <AusserhalbLanding>
       <div className="container-page grid grid-cols-2 gap-x-5 gap-y-10 py-12 sm:gap-x-8 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1fr] lg:py-16">
         {/* Marke und Kontakt */}
         <div className="col-span-2 lg:col-span-1 lg:pr-6">
@@ -134,6 +137,8 @@ export default function Footer() {
         <Col title="Ratgeber & Wissen" links={wissen} />
         <Col title="Standorte" links={standorte} more={{ href: "/kfz-zulassung", label: "Alle Standorte" }} />
       </div>
+
+      </AusserhalbLanding>
 
       {/* Betreiber und Rechtliches */}
       <div className="border-t border-white/25">

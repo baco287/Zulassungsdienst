@@ -226,6 +226,19 @@ a.ton:focus-visible {
   animation: auftauchen 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   animation-delay: var(--v, 0ms);
 }
+/* Kopf: nur eine kleine Bewegung, kein Ausblenden. Überschrift und Preis sind vom ersten Bild an lesbar. */
+@keyframes anheben {
+  from {
+    transform: translateY(14px);
+  }
+  to {
+    transform: none;
+  }
+}
+.anheben {
+  animation: anheben 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: var(--v, 0ms);
+}
 .schweben {
   animation: schweben 6s ease-in-out 1s infinite;
 }
@@ -234,6 +247,7 @@ a.ton:focus-visible {
 }
 @media (prefers-reduced-motion: reduce) {
   .auftauchen,
+  .anheben,
   .schweben,
   .leuchten {
     animation: none;

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
+import { istLandingpage } from "@/lib/landing";
 import TrackedLink from "@/components/TrackedLink";
 import Streichpreis from "@/components/ui/Streichpreis";
 import { AKTION, AKTION_ENDE, AKTION_TEXT, aktionBisText, P, streichpreisText } from "@/lib/pricing";
@@ -51,6 +52,13 @@ function Restzeit({ tage }: { tage: number | null }) {
   );
 }
 
+/** Nur die Restzeit („noch 10 Tage“) für eigene Hinweise, z. B. auf der Landingpage. */
+export function AktionRestzeit() {
+  const tage = useAktionsTage();
+  if (tage === null || tage < 0) return null;
+  return <span className="whitespace-nowrap">, {tageText(tage)}</span>;
+}
+
 /** Glatte Beträge ohne „,00“ */
 const kurz = (text: string) => text.replace(/,00(?=\s*€)/, "");
 
@@ -58,8 +66,10 @@ const kurz = (text: string) => text.replace(/,00(?=\s*€)/, "");
 export function AktionsLeiste() {
   const tage = useAktionsTage();
   // Im Auftrag selbst wäre der Link ein Verweis auf dieselbe Seite und kostet am Handy eine Zeile.
-  const imAuftrag = (usePathname() ?? "").startsWith("/auftrag");
-  if (!AKTION || !AKTION_TEXT || tage === -1) return null;
+  const pfad = usePathname() ?? "";
+  const imAuftrag = pfad.startsWith("/auftrag");
+  // Landingpage: Preis und Countdown stehen dort direkt auf der Bestellkarte.
+  if (!AKTION || !AKTION_TEXT || tage === -1 || istLandingpage(pfad)) return null;
   return (
     <aside aria-label={AKTION_TEXT.titel} className="no-print bg-brand-600 text-white">
       <div className="container-page py-2 text-center text-[0.875rem] leading-snug sm:text-[0.9375rem]">

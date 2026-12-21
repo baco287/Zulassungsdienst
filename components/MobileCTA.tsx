@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { istLandingpage } from "@/lib/landing";
 import { whatsAppLink } from "@/lib/site";
 import WhatsAppIcon from "./WhatsAppIcon";
 import { track } from "@/lib/analytics";
@@ -24,6 +25,8 @@ export default function MobileCTA() {
   const seitenLeistung = pathname.match(/^\/leistungen\/([^/]+)/)?.[1] ?? null;
   // Gewerbekunden wollen ein Angebot, keinen Privatauftrag: Sprung zum Anfrageblock der Seite.
   const gewerbe = pathname.startsWith("/gewerbe");
+  // Anzeigen-Landingpage: gleiche Worte wie der Hauptbutton der Seite.
+  const landing = istLandingpage(pathname);
 
   return (
     <>
@@ -36,7 +39,11 @@ export default function MobileCTA() {
       >
         <div className="mx-auto flex max-w-md gap-2.5">
           <a
-            href={whatsAppLink("Hallo KFZ-Zulassungsprofis, ich habe eine Frage zur Kfz-Zulassung.")}
+            href={whatsAppLink(
+              landing
+                ? "Hallo KFZ-Zulassungsprofis, ich möchte mein Auto online anmelden."
+                : "Hallo KFZ-Zulassungsprofis, ich habe eine Frage zur Kfz-Zulassung.",
+            )}
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => track("whatsapp_click", { position: "mobile_leiste" })}
@@ -56,10 +63,10 @@ export default function MobileCTA() {
           ) : (
             <Link
               href={seitenLeistung ? `/auftrag/?leistung=${seitenLeistung}` : "/auftrag/"}
-              onClick={() => track("cta_click", { position: "mobile_leiste" })}
-              className="btn btn-primary btn-sm flex-1"
+              onClick={() => track("cta_click", { position: landing ? "ads_auto_anmelden_leiste" : "mobile_leiste" })}
+              className="btn btn-primary btn-sm flex-1 whitespace-nowrap px-3"
             >
-              Auftrag starten
+              {landing ? "Jetzt online anmelden" : "Auftrag starten"}
             </Link>
           )}
         </div>

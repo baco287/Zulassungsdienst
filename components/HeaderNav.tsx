@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { istLandingpage } from "@/lib/landing";
 import { ArrowRight, ChevronDown, Menu, X } from "lucide-react";
 import { site, whatsAppLink } from "@/lib/site";
 import { track } from "@/lib/analytics";
@@ -114,6 +115,8 @@ export default function HeaderNav({ services }: { services: HeaderService[] }) {
   }, [mobileOpen]);
 
   const leistungenAktiv = pathname.startsWith("/leistungen");
+  // Anzeigen-Landingpage: kein Menü, nur Logo, WhatsApp und Bestellen.
+  const landing = istLandingpage(pathname);
 
   return (
     <header className="sticky top-0 z-50 border-b border-line bg-white">
@@ -123,7 +126,7 @@ export default function HeaderNav({ services }: { services: HeaderService[] }) {
         </Link>
 
         {/* ── Desktop-Navigation ── */}
-        <nav className="hidden items-center min-[1180px]:flex xl:gap-1" aria-label="Hauptnavigation">
+        <nav className={landing ? "hidden" : "hidden items-center min-[1180px]:flex xl:gap-1"} aria-label="Hauptnavigation">
           <div ref={megaWrap} className="relative">
             <button
               ref={megaButton}
@@ -203,18 +206,18 @@ export default function HeaderNav({ services }: { services: HeaderService[] }) {
           </a>
           <Link
             href="/auftrag"
-            onClick={() => track("cta_click", { position: "header" })}
-            aria-label="Jetzt Zulassung starten"
+            onClick={() => track("cta_click", { position: landing ? "ads_auto_anmelden_kopf" : "header" })}
+            aria-label={landing ? "Jetzt online anmelden" : "Jetzt Zulassung starten"}
             className="btn btn-primary btn-sm group hidden whitespace-nowrap md:inline-flex xl:min-h-12 xl:px-5"
           >
-            <span aria-hidden>Zulassung starten</span>
+            <span aria-hidden>{landing ? "Jetzt online anmelden" : "Zulassung starten"}</span>
             <ArrowRight className="h-[1.125rem] w-[1.125rem] transition-transform group-hover:translate-x-0.5" aria-hidden />
           </Link>
           <button
             ref={menuButton}
             type="button"
             onClick={() => setMobileOpen((v) => !v)}
-            className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg text-navy hover:bg-canvas min-[1180px]:hidden"
+            className={`h-11 w-11 cursor-pointer items-center justify-center rounded-lg text-navy hover:bg-canvas min-[1180px]:hidden ${landing ? "hidden" : "flex"}`}
             aria-expanded={mobileOpen}
             aria-controls={mobileOpen ? mobileId : undefined}
             aria-label={mobileOpen ? "Menü schließen" : "Menü öffnen"}

@@ -11,9 +11,11 @@ import {
   MapPinned,
   MousePointerClick,
   RotateCcw,
+  ShieldCheck,
   Smartphone,
   Upload,
 } from "lucide-react";
+import { AktionRestzeit } from "@/components/AktionHinweis";
 import FaqAccordion from "@/components/FaqAccordion";
 import TrackView from "@/components/TrackView";
 import TrackedLink from "@/components/TrackedLink";
@@ -119,7 +121,7 @@ const fragen = [
       "Nein. Du gibst uns eine Vollmacht, wir stellen den Antrag bei deiner zuständigen Zulassungsbehörde. Für die Vollmacht bestätigst du einmal digital deine Identität.",
   },
   {
-    question: `Was ist im Preis von ${P.zulassung} enthalten?`,
+    question: `Was ist im Preis von ${kurz(P.zulassung)} enthalten?`,
     answer: `Unsere Leistung, die amtlichen Gebühren, der versicherte Versand der Papiere und die MwSt. Neue Kennzeichenschilder liefern wir auf Wunsch für ${P.kennzeichen} pro Paar mit, du kannst sie aber auch selbst beim Schildermacher holen.`,
   },
   {
@@ -153,7 +155,7 @@ export default function AutoAnmeldenPage() {
       <section className={s.kopf} aria-labelledby="titel">
 
         <div className="container-page grid gap-x-10 gap-y-7 py-10 lg:min-h-[38rem] lg:grid-cols-[minmax(0,1fr)_10rem_23rem] xl:grid-cols-[34rem_minmax(12rem,1fr)_23rem] 2xl:grid-cols-[34rem_minmax(16rem,1fr)_25rem] lg:items-center lg:py-16">
-          <div className={`${s.auftauchen} lg:col-start-1 lg:row-start-1`}>
+          <div className={`${s.anheben} lg:col-start-1 lg:row-start-1`}>
             <h1 id="titel" className={`sp-h1 ${s.titel}`}>
               Dein Auto online anmelden. <span className="sp-unterstrich">Ohne Behördentermin.</span>
             </h1>
@@ -182,13 +184,16 @@ export default function AutoAnmeldenPage() {
           </picture>
 
           {haupt && (
-            <div className={`${s.auftauchen} lg:col-start-3 lg:row-start-1`} style={v(150)}>
+            <div className={`${s.anheben} lg:col-start-3 lg:row-start-1`} style={v(150)}>
               <TrackView event="price_box_view" props={{ position: "ads_auto_anmelden" }} className={`${s.glas} ${s.schweben} block p-6 sm:p-8`}>
                 <section aria-labelledby="angebot-titel">
                   {AKTION && (
-                    <p className={`${s.leuchten} inline-flex items-center gap-2 rounded-full bg-mint-50 px-3 py-1 text-sm font-semibold text-mint-700`}>
+                    <p className={`${s.leuchten} inline-flex items-center gap-2 rounded-full leading-snug bg-mint-50 px-3 py-1 text-sm font-semibold text-mint-700`}>
                       <span className="h-2 w-2 rounded-full bg-mint" aria-hidden />
-                      {AKTION.name} bis {aktionBisText}
+                      <span>
+                        {AKTION.name} bis {aktionBisText}
+                        <AktionRestzeit />
+                      </span>
                     </p>
                   )}
                   <h2 id="angebot-titel" className="mt-4 text-lg font-semibold text-navy">
@@ -223,9 +228,12 @@ export default function AutoAnmeldenPage() {
                     Frage per WhatsApp
                   </TrackedLink>
                   {STRIPE_ENABLED && (
-                    <p className="mt-4 text-[0.8125rem] leading-snug text-ink-500">
-                      Klappt die Zulassung nicht, bekommst du dein Geld zurück (ausgenommen bereits erhobene amtliche
-                      Gebühren).
+                    <p className="mt-4 flex items-start gap-2.5 text-[0.8125rem] leading-snug text-ink-600">
+                      <ShieldCheck className="mt-px h-5 w-5 shrink-0 text-mint-700" strokeWidth={2} aria-hidden />
+                      <span>
+                        <strong className="font-semibold text-navy">Klappt die Zulassung nicht, bekommst du dein Geld zurück</strong>{" "}
+                        (ausgenommen bereits erhobene amtliche Gebühren).
+                      </span>
                     </p>
                   )}
                 </section>
@@ -248,31 +256,34 @@ export default function AutoAnmeldenPage() {
       </section>
 
       {/* ── Leistungen, alle zum selben Preis ── */}
-      <section className={`${s.flaeche} py-14 lg:py-20`} aria-labelledby="leistungen-titel">
+      <section className={`${s.flaeche} py-10 sm:py-14 lg:py-20`} aria-labelledby="leistungen-titel">
         <div className="container-page">
           <h2 id="leistungen-titel" className={h2}>
             Was möchtest du anmelden?
           </h2>
-          <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <ul className="mt-6 grid gap-3 sm:mt-8 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
             {angebote.map((a, i) => (
               <li key={a.slug} className={s.auftauchen} style={v(80 * i)}>
                 <TrackedLink
                   href={a.href}
                   event="service_selected"
                   props={{ position: "ads_auto_anmelden", service: a.slug }}
-                  className={`${s.ton} group flex h-full flex-col p-6`}
+                  className={`${s.ton} group flex h-full items-center gap-4 p-4 sm:flex-col sm:items-stretch sm:gap-0 sm:p-6`}
                 >
-                  <span className={s.tonSymbol} aria-hidden>
+                  {/* Am Handy eine kompakte Zeile: Symbol, Leistung, Preis */}
+                  <span className={`${s.tonSymbol} shrink-0`} aria-hidden>
                     <a.Symbol className="h-6 w-6" strokeWidth={2} />
                   </span>
-                  <strong className="mt-5 text-lg font-semibold text-navy">{a.label}</strong>
-                  <span className="mt-1 text-sm text-ink-500">{a.text}</span>
-                  <span className="mt-auto flex items-end justify-between pt-6">
-                    <span className="flex items-baseline gap-2">
-                      <Streichpreis betrag={a.streichpreis} className="text-sm" />
-                      <span className="font-display text-2xl font-bold text-navy">{a.preis}</span>
+                  <span className="flex min-w-0 flex-1 flex-col sm:flex-none">
+                    <strong className="font-semibold leading-snug text-navy sm:mt-5 sm:text-lg">{a.label}</strong>
+                    <span className="mt-0.5 text-sm leading-snug text-ink-500 sm:mt-1">{a.text}</span>
+                  </span>
+                  <span className="flex shrink-0 items-end justify-between sm:mt-auto sm:pt-6">
+                    <span className="flex flex-col items-end sm:flex-row sm:items-baseline sm:gap-2">
+                      <Streichpreis betrag={a.streichpreis} className="text-xs sm:text-sm" />
+                      <span className="font-display text-xl font-bold text-navy sm:text-2xl">{a.preis}</span>
                     </span>
-                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-brand-600 text-white shadow-[0_8px_18px_-8px_rgb(0_88_248/0.8)] transition-transform group-hover:translate-x-1">
+                    <span className="hidden h-10 w-10 sm:inline-flex items-center justify-center rounded-full bg-brand-600 text-white shadow-[0_8px_18px_-8px_rgb(0_88_248/0.8)] transition-transform group-hover:translate-x-1">
                       <ArrowRight className="h-5 w-5" aria-hidden />
                       <span className="sr-only">Auswählen</span>
                     </span>
@@ -285,22 +296,24 @@ export default function AutoAnmeldenPage() {
       </section>
 
       {/* ── So einfach geht's ── */}
-      <section className="bg-white py-14 lg:py-20" aria-labelledby="ablauf-titel">
+      <section className="bg-white py-10 sm:py-14 lg:py-20" aria-labelledby="ablauf-titel">
         <div className="container-page">
           <h2 id="ablauf-titel" className={h2}>
             So einfach geht&apos;s
           </h2>
-          <ol className="mt-8 grid gap-5 lg:grid-cols-3">
+          <ol className="mt-6 grid gap-3 sm:mt-8 sm:gap-5 lg:grid-cols-3">
             {schritte.map((st, i) => (
-              <li key={st.title} className={`${s.ton} ${s.auftauchen} relative p-6`} style={v(100 * i)}>
-                <div className="flex items-center justify-between">
+              <li key={st.title} className={`${s.ton} ${s.auftauchen} relative flex items-start gap-4 p-5 sm:block sm:p-6`} style={v(100 * i)}>
+                <div className="flex shrink-0 items-center justify-between">
                   <span className={s.tonZahl} aria-hidden>
                     {i + 1}
                   </span>
-                  <st.Symbol className="h-7 w-7 text-brand-600/70" strokeWidth={1.8} aria-hidden />
+                  <st.Symbol className="hidden h-7 w-7 text-brand-600/70 sm:block" strokeWidth={1.8} aria-hidden />
                 </div>
-                <strong className="mt-5 block text-lg font-semibold text-navy">{st.title}</strong>
-                <span className="mt-1 block leading-relaxed text-ink-500">{st.text}</span>
+                <div>
+                  <strong className="block font-semibold text-navy sm:mt-5 sm:text-lg">{st.title}</strong>
+                  <span className="mt-1 block text-[0.9375rem] leading-relaxed text-ink-500 sm:text-base">{st.text}</span>
+                </div>
               </li>
             ))}
           </ol>
@@ -308,7 +321,7 @@ export default function AutoAnmeldenPage() {
       </section>
 
       {/* ── Unterlagen und Fragen ── */}
-      <section className={`${s.flaeche} py-14 lg:py-20`}>
+      <section className={`${s.flaeche} py-10 sm:py-14 lg:py-20`}>
         <div className="container-page grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start">
           <div className={`${s.glas} p-6 sm:p-8`}>
             <h2 className={h2}>Das brauchst du</h2>
@@ -336,7 +349,7 @@ export default function AutoAnmeldenPage() {
       </section>
 
       {/* ── Abschluss ── */}
-      <section className="bg-white py-14 lg:py-20">
+      <section className="bg-white py-10 sm:py-14 lg:py-20">
         <div className="container-page">
           <div className={`${s.abschluss} flex flex-col items-start gap-6 px-7 py-10 text-white sm:px-12 lg:flex-row lg:items-center lg:justify-between lg:py-14`}>
             <div>

@@ -22,13 +22,13 @@ import {
 const werbeMessung = Boolean(gadsId || META_PIXEL_ID);
 
 /** Seiten mit Formular: kein Fenster über den Feldern. Ohne Antwort wird nichts an Werbedienste gemeldet. */
-const OHNE_FENSTER = /^\/(auftrag|unterlagen|widerruf|gewerbe)(\/|$)/;
+const OHNE_FENSTER = /^\/(auftrag|unterlagen|widerruf|gewerbe|auto-anmelden)(\/|$)/;
 
 /**
- * Ausnahme /auftrag/: Dort landen die Meta-Anzeigen. Statt des großen Fensters eine schmale
+ * Ausnahme /auftrag/ und /auto-anmelden/: Dort landen die Meta- und Google-Anzeigen. Statt des großen Fensters eine schmale
  * Leiste am unteren Rand, die Seite bekommt unten so viel Platz, dass nichts dauerhaft verdeckt ist.
  */
-const SCHMALE_LEISTE = /^\/auftrag\/?$/;
+const SCHMALE_LEISTE = /^\/(auftrag|auto-anmelden)\/?$/;
 
 /** Rückkehr von Stripe: kein Formular, hier wird nach der Bestellung noch einmal gefragt. */
 const DANKE_PFAD = /^\/auftrag\/bezahlt(\/|$)/;
