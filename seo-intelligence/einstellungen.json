@@ -1,0 +1,66 @@
+{
+  "_hinweis": "Einstellungen des SEO Centers für kfz-zulassungsprofis.de. Keine Schlüssel eintragen: Die gehören in Umgebungsvariablen (docs/SEO-CENTER-NEU.md). Umgebungsvariablen haben Vorrang vor dieser Datei.",
+  "website": "https://kfz-zulassungsprofis.de",
+  "searchConsole": "https://kfz-zulassungsprofis.de/",
+  "maerkte": {
+    "DE": "Deutschland"
+  },
+  "autoPublish": false,
+  "ki": {
+    "modell": "claude-opus-5-5",
+    "preisJeMillionTokens": {
+      "eingabe": 4,
+      "ausgabe": 20
+    },
+    "maxAusgabeTokens": 16000,
+    "mindestabstandMs": 1500,
+    "wiederholungen": 3
+  },
+  "kostenlimitDollar": {
+    "jeLauf": 2,
+    "jeTag": 4,
+    "jeMonat": 30
+  },
+  "abrufe": {
+    "mindestabstandMs": 1500,
+    "zeitlimitMs": 20000,
+    "maxGroesseBytes": 2000000
+  },
+  "pruefung": {
+    "parallel": 2,
+    "pauseMs": 300,
+    "zeitlimitMs": 20000,
+    "gesamtMinuten": 25,
+    "nieAbrufen": [
+      "/api/",
+      "/analytics/",
+      "/seo/",
+      "/_next/"
+    ]
+  },
+  "gewichte": {
+    "kaufabsicht": 25,
+    "relevanz": 25,
+    "nachfrage": 20,
+    "luecke": 12,
+    "wettbewerb": 9,
+    "aufwand": 9
+  },
+  "zeitplan": {
+    "zeitzone": "Europe/Berlin",
+    "taeglich": {
+      "uhrzeit": "06:15"
+    },
+    "woechentlich": {
+      "wochentag": 1,
+      "uhrzeit": "06:40"
+    },
+    "monatlich": {
+      "tag": 2,
+      "uhrzeit": "07:10"
+    }
+  },
+  "bezahlteAnbindungen": {
+    "dataforseo": false
+  }
+}

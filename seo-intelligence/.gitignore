@@ -1,0 +1,10 @@
+# Daten, Zugänge und Schlüssel gehören nie ins Repo (das Repo ist öffentlich)
+daten/
+.env
+.env*
+.zugang
+.zugang*
+*.db
+*.db-*
+*.json.key
+google-dienstkonto*.json

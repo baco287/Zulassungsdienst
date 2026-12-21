@@ -1,0 +1,9 @@
+# Daten, Zugänge und Schlüssel gehören nie ins Repo (das Repo ist öffentlich)
+daten/
+.zugang
+.zugang*
+.env
+.env*
+*.db
+*.db-*
+*.htpasswd

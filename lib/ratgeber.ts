@@ -2,6 +2,9 @@ import type { QA, ContentSection } from "./serviceContent";
 import { addRanges, euroRange, officialFees, P, plateCosts, wunschkennzeichenHinweis } from "./pricing";
 import { ABMELDUNG_GLEICH, BETRIEB, KENNZEICHEN_HINWEIS, ZEIT } from "@/lib/betrieb";
 import { isOfficial } from "./indexGate";
+import { services } from "./services";
+import centerDatei from "@/inhalte/ratgeber.json";
+import { pruefeRatgeber } from "@/inhalte/ratgeber-regeln.mjs";
 import { PREIS_VORAB, STRIPE_ENABLED } from "./payment";
 import {
   gepruefteStellen,
@@ -41,6 +44,8 @@ export interface Guide {
   keywords: string[];
   /** Offizielle Quellen (KBA, BMDV, Gesetze) – als Trust-Signal gerendert. */
   sources?: { label: string; href: string }[];
+  /** Kurze Antwort oben im Artikel (nur Artikel aus dem SEO Center). */
+  summary?: string;
 }
 
 /** Servicezeiten aus config/betrieb.json (z. B. „Mo–Fr 8:00–18:00 Uhr“). */
@@ -81,7 +86,8 @@ const sonntagsKurz =
       ? "Öffnungszeiten am Sonntag nennt eine von ihnen."
       : `Öffnungszeiten am Sonntag nennen ${sonntagsStellenAnzahl} von ihnen.`;
 
-export const guides: Guide[] = [
+/** Fest im Code gepflegte Artikel. */
+const festeGuides: Guide[] = [
   {
     slug: "was-kostet-eine-kfz-zulassung",
     title: "Was kostet eine Kfz-Zulassung? (2026)",
@@ -1917,6 +1923,41 @@ export const guides: Guide[] = [
     ],
   },
 ];
+
+/* ── Artikel aus dem SEO Center (inhalte/ratgeber.json) ──
+   Das SEO Center (seo.kfz-zulassungsprofis.de) schreibt dort nur Artikel hinein, die Sezer freigegeben und
+   veröffentlicht hat. Beim Bauen prüft die Website sie mit denselben Regeln wie das Center
+   (inhalte/ratgeber-regeln.mjs). Ein Verstoß bricht den Build ab, dann geht nichts online. */
+function centerGuides(): Guide[] {
+  const liste: unknown = centerDatei;
+  if (!Array.isArray(liste)) throw new Error("inhalte/ratgeber.json muss eine Liste sein.");
+  const fest = festeGuides.map((g) => g.slug);
+  const bekannt = {
+    leistungen: services.map((s) => s.slug),
+    ratgeber: [...fest, ...liste.map((e) => (e as { slug?: string })?.slug ?? "")],
+    vergeben: fest,
+  };
+  const fehler: string[] = [];
+  const gesehen = new Set<string>();
+  for (const e of liste) {
+    const slug = (e as { slug?: string })?.slug ?? "?";
+    if (gesehen.has(slug)) fehler.push(`${slug}: kommt doppelt vor`);
+    gesehen.add(slug);
+    for (const p of pruefeRatgeber(e, bekannt)) fehler.push(`${slug}: ${p}`);
+  }
+  if (fehler.length) throw new Error(`inhalte/ratgeber.json hat Fehler:\n- ${fehler.join("\n- ")}`);
+  return liste.map((e) => {
+    /* suchbegriff und quelle braucht nur das Center; die kurze Antwort erscheint oben im Artikel */
+    const g = { ...(e as Guide & { antwort?: string; suchbegriff?: string; quelle?: string }) };
+    const summary = g.antwort;
+    delete g.antwort;
+    delete g.suchbegriff;
+    delete g.quelle;
+    return { ...g, summary };
+  });
+}
+
+export const guides: Guide[] = [...festeGuides, ...centerGuides()];
 
 export const sortedGuides = guides;
 

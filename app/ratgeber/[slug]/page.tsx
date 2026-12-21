@@ -137,6 +137,15 @@ export default async function GuidePage({
 
       <article className="py-14">
         <div className="container-page *:max-w-3xl space-y-10">
+          {guide.summary && (
+            <section aria-labelledby="kurz-gesagt" className="rounded-2xl border border-brand-200 bg-brand-50/60 p-6">
+              <h2 id="kurz-gesagt" className="font-display text-xl font-bold text-ink-900">
+                Kurz gesagt
+              </h2>
+              <p className="mt-2 leading-relaxed text-ink-700">{guide.summary}</p>
+            </section>
+          )}
+
           <TableOfContents sections={guide.sections} />
 
           <ContentSections sections={guide.sections} />
