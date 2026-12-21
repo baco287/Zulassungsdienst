@@ -72,10 +72,11 @@ AddCharset utf-8 .txt
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
   Header always set X-Frame-Options "DENY"
   Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
-  # CSP: Next.js braucht Inline-Skripte/-Styles. Extern nur der Meta-Pixel (lädt erst nach Einwilligung).
-  # Wird Webanalyse oder Google Ads aktiviert (lib/analytics.ts), müssen deren
-  # Hosts hier ergänzt werden – siehe docs/TRACKING.md.
-  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' https://connect.facebook.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.facebook.com; font-src 'self'; connect-src 'self' https://www.facebook.com https://connect.facebook.net; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://wa.me"
+  # CSP: Next.js braucht Inline-Skripte/-Styles. Extern nur Meta-Pixel und Google Ads
+  # (beide laden erst nach Einwilligung, components/Analytics.tsx). Google Ads seit 21.12.2026:
+  # gtag.js von googletagmanager.com, Conversion-Meldung an google.com / doubleclick / googleadservices
+  # (Bild, fetch und ein unsichtbarer Frame von td.doubleclick.net). Webanalyse: siehe docs/TRACKING.md.
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' https://connect.facebook.net https://www.googletagmanager.com https://www.googleadservices.com https://googleads.g.doubleclick.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.facebook.com https://www.googletagmanager.com https://www.google.com https://www.google.de https://googleads.g.doubleclick.net https://ad.doubleclick.net https://www.googleadservices.com; font-src 'self'; connect-src 'self' https://www.facebook.com https://connect.facebook.net https://www.googletagmanager.com https://www.google.com https://www.google.de https://googleads.g.doubleclick.net https://ad.doubleclick.net https://www.googleadservices.com https://pagead2.googlesyndication.com; frame-src https://td.doubleclick.net https://www.googletagmanager.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://wa.me"
 
   # ── Caching: gehashte Build-Assets dürfen aggressiv gecacht werden ──
   <FilesMatch "\.(js|css|woff2)$">

@@ -18,7 +18,7 @@
  * Einwilligung im Banner geladen und ist vorbereitet, aber inaktiv:
  *
  *   NEXT_PUBLIC_GADS_ID                 = "AW-XXXXXXXXX"
- *   NEXT_PUBLIC_GADS_LABEL_ORDER        = Conversion-Label "Anfrage gesendet"
+ *   NEXT_PUBLIC_GADS_LABEL_ORDER        = Conversion-Label "Auftrag gesendet" (gesetzt in deploy.yml)
  *
  * WICHTIG: Ereignisse tragen niemals personenbezogene Daten. Erlaubt sind nur
  * die Schlüssel in ALLOWED_PROPS mit kurzen, festen Werten.

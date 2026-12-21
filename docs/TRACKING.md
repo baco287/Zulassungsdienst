@@ -86,16 +86,18 @@ rechtlich prüfen lassen.
 in `script-src` und `connect-src` ergänzen. Bei Matomo auf der eigenen Domain
 ist keine Änderung nötig.
 
-## 2. Google Ads Conversion-Tracking (vorbereitet, inaktiv)
+## 2. Google Ads Conversion-Tracking (aktiv seit 21.12.2026)
 
-Variablen: `NEXT_PUBLIC_GADS_ID=AW-…` und `NEXT_PUBLIC_GADS_LABEL_ORDER=…` (Conversion-Label „Anfrage gesendet“ aus dem Google-Ads-Konto).
+Konto 863-777-3425 (Login info@kfz-zulassungsprofis.de). Conversion „Auftrag gesendet“, Kategorie Kauf,
+fester Wert 89 € (die Website schickt keinen Betrag mit), Zählung „Jede“.
+Im Live-Build gesetzt (`.github/workflows/deploy.yml`): `NEXT_PUBLIC_GADS_ID=AW-18648490191`,
+`NEXT_PUBLIC_GADS_LABEL_ORDER=_FXiCPeoz9EdEM_BpbxF`. In der GitHub-Pages-Vorschau bewusst nicht gesetzt.
+Den allgemeinen Google-Tag (GTM-M8NM9M8K) aus dem Ads-Konto **nicht** einbauen: er lädt ohne Einwilligung.
 
 - Lädt **nur nach Einwilligung** im Banner (`components/Analytics.tsx`).
 - Ablehnen ist gleichwertig zum Zustimmen gestaltet.
 - Widerruf über den Button in der Datenschutzerklärung.
-- CSP: `https://www.googletagmanager.com` in `script-src`,
-  `https://www.google.com https://googleads.g.doubleclick.net https://www.googleadservices.com`
-  in `connect-src` und `img-src` ergänzen.
+- CSP in `public/.htaccess` ist ergänzt (script-src, img-src, connect-src, frame-src für td.doubleclick.net).
 - **Keine Kampagne wird dadurch gestartet.** Kampagnen und Budgets nur nach
   ausdrücklicher Freigabe der Geschäftsführung.
 

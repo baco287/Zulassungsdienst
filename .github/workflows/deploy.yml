@@ -120,6 +120,11 @@ jobs:
           # nebenbei ausgeschaltet werden kann. Ausschalten nur per Commit an dieser Zeile
           # (mit Absprache Mariam/Mehmet), dann steht im Verlauf, wer und warum.
           NEXT_PUBLIC_STRIPE: '1'
+          # Google Ads Konto 863-777-3425 (Login info@kfz-zulassungsprofis.de), Conversion „Auftrag gesendet“
+          # (Kategorie Kauf, Wert 89 €, seit 21.12.2026). Lädt nur nach Einwilligung (components/Analytics.tsx),
+          # gemeldet wird nur order_submitted (lib/analytics.ts). Nur im Live-Build, nicht in der Vorschau.
+          NEXT_PUBLIC_GADS_ID: AW-18648490191
+          NEXT_PUBLIC_GADS_LABEL_ORDER: _FXiCPeoz9EdEM_BpbxF
 
       # Schutz: Ist die Online-Zahlung im Build aus, wird NICHT hochgeladen.
       # Die bisherige Fassung mit Online-Zahlung bleibt dann live, der Lauf wird rot.
