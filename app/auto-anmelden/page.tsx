@@ -324,60 +324,8 @@ export default function AutoAnmeldenPage() {
         </div>
       </section>
 
-      {/* ── Warum wir: gleich nach dem Ablauf, damit Unsichere früh Gründe und Stimmen sehen ── */}
-      <section className="bg-white py-10 sm:py-14 lg:py-20" aria-labelledby="warum-titel">
-        <div className="container-page">
-          <h2 id="warum-titel" className={h2}>
-            Warum <span className="whitespace-nowrap">KFZ-Zulassungsprofis?</span>
-          </h2>
-          <ul className="mt-6 grid gap-3 sm:mt-8 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
-            {gruende.map((g, i) => (
-              <li
-                key={g.title}
-                className={`${s.ton} ${s.auftauchen} flex items-start gap-4 p-5 sm:flex-col sm:gap-0 sm:p-6`}
-                style={v(80 * i)}
-              >
-                <span className={`${s.tonSymbol} shrink-0`} aria-hidden>
-                  <g.Symbol className="h-6 w-6" strokeWidth={2} />
-                </span>
-                <span>
-                  <strong className="block font-semibold leading-snug text-navy sm:mt-5 sm:text-lg">{g.title}</strong>
-                  <span className="mt-1 block text-[0.9375rem] leading-relaxed text-ink-500">{g.text}</span>
-                </span>
-              </li>
-            ))}
-          </ul>
-
-          {wertung && (
-            <div id="bewertungen" className="mt-12 scroll-mt-24 sm:mt-16">
-              <div className="flex flex-wrap items-end justify-between gap-3">
-                <h3 className="font-display text-2xl font-bold tracking-[-0.015em] text-navy sm:text-[1.75rem]">
-                  Das sagen unsere Kunden
-                </h3>
-                <p className="flex items-center gap-2 font-semibold text-navy">
-                  <Sterne anzahl={Math.round(wertung.value)} gross />
-                  {wertungText} von 5
-                  <span className="font-normal text-ink-500">({wertung.count} Bewertungen)</span>
-                </p>
-              </div>
-              {/* Am Handy zum Wischen, ab Desktop alle fünf nebeneinander */}
-              <ul className="-mx-4 mt-6 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-4 sm:mx-0 sm:px-0 lg:grid lg:grid-cols-5 lg:overflow-visible lg:pb-0">
-                {reviews.map((b) => (
-                  <li key={b.author} className={`${s.glas} flex w-[82%] shrink-0 snap-start flex-col p-5 sm:w-[46%] lg:w-auto`}>
-                    <Sterne anzahl={b.rating} />
-                    <blockquote className="mt-3 flex-1 text-[0.9375rem] leading-relaxed text-ink-700">„{b.text}“</blockquote>
-                    <p className="mt-4 font-semibold text-navy">{b.author}</p>
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-3 max-w-[60em] text-[0.8125rem] leading-snug text-ink-500">{BEWERTUNGEN_PRUEFHINWEIS}</p>
-            </div>
-          )}
-        </div>
-      </section>
-
       {/* ── Leistungen, alle zum selben Preis ── */}
-      <section className={`${s.flaeche} py-10 sm:py-14 lg:py-20`} aria-labelledby="leistungen-titel">
+      <section className="bg-white py-10 sm:py-14 lg:py-20" aria-labelledby="leistungen-titel">
         <div className="container-page">
           <h2 id="leistungen-titel" className={h2}>
             Was möchtest du anmelden?
@@ -467,6 +415,58 @@ export default function AutoAnmeldenPage() {
               <ArrowRight className="h-5 w-5" aria-hidden />
             </TrackedLink>
           </div>
+        </div>
+      </section>
+
+      {/* ── Warum wir: Gründe und Kundenstimmen zum Schluss, nach dem Abschluss ── */}
+      <section className={`${s.flaeche} py-10 sm:py-14 lg:py-20`} aria-labelledby="warum-titel">
+        <div className="container-page">
+          <h2 id="warum-titel" className={h2}>
+            Warum <span className="whitespace-nowrap">KFZ-Zulassungsprofis?</span>
+          </h2>
+          <ul className="mt-6 grid gap-3 sm:mt-8 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
+            {gruende.map((g, i) => (
+              <li
+                key={g.title}
+                className={`${s.ton} ${s.auftauchen} flex items-start gap-4 p-5 sm:flex-col sm:gap-0 sm:p-6`}
+                style={v(80 * i)}
+              >
+                <span className={`${s.tonSymbol} shrink-0`} aria-hidden>
+                  <g.Symbol className="h-6 w-6" strokeWidth={2} />
+                </span>
+                <span>
+                  <strong className="block font-semibold leading-snug text-navy sm:mt-5 sm:text-lg">{g.title}</strong>
+                  <span className="mt-1 block text-[0.9375rem] leading-relaxed text-ink-500">{g.text}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+
+          {wertung && (
+            <div id="bewertungen" className="mt-12 scroll-mt-24 sm:mt-16">
+              <div className="flex flex-wrap items-end justify-between gap-3">
+                <h3 className="font-display text-2xl font-bold tracking-[-0.015em] text-navy sm:text-[1.75rem]">
+                  Das sagen unsere Kunden
+                </h3>
+                <p className="flex items-center gap-2 font-semibold text-navy">
+                  <Sterne anzahl={Math.round(wertung.value)} gross />
+                  {wertungText} von 5
+                  <span className="font-normal text-ink-500">({wertung.count} Bewertungen)</span>
+                </p>
+              </div>
+              {/* Am Handy zum Wischen, ab Desktop alle fünf nebeneinander */}
+              <ul className="-mx-4 mt-6 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-4 sm:mx-0 sm:px-0 lg:grid lg:grid-cols-5 lg:overflow-visible lg:pb-0">
+                {reviews.map((b) => (
+                  <li key={b.author} className={`${s.glas} flex w-[82%] shrink-0 snap-start flex-col p-5 sm:w-[46%] lg:w-auto`}>
+                    <Sterne anzahl={b.rating} />
+                    <blockquote className="mt-3 flex-1 text-[0.9375rem] leading-relaxed text-ink-700">„{b.text}“</blockquote>
+                    <p className="mt-4 font-semibold text-navy">{b.author}</p>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-3 max-w-[60em] text-[0.8125rem] leading-snug text-ink-500">{BEWERTUNGEN_PRUEFHINWEIS}</p>
+            </div>
+          )}
         </div>
       </section>
     </>
