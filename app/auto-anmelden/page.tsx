@@ -216,7 +216,6 @@ export default function AutoAnmeldenPage() {
               <a href="#bewertungen" className="mt-4 inline-flex min-h-11 items-center gap-2 text-[0.9375rem] font-semibold text-navy hover:underline">
                 <Star className="h-5 w-5 fill-brand-600 text-brand-600" aria-hidden />
                 {wertungText} von 5
-                <span className="font-normal text-ink-500">aus {wertung.count} Kundenbewertungen</span>
               </a>
             )}
             <ul className="mt-7 hidden flex-wrap gap-3 lg:flex">
