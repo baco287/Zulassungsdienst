@@ -52,13 +52,6 @@ function Restzeit({ tage }: { tage: number | null }) {
   );
 }
 
-/** Nur die Restzeit („noch 10 Tage“) für eigene Hinweise, z. B. auf der Landingpage. */
-export function AktionRestzeit() {
-  const tage = useAktionsTage();
-  if (tage === null || tage < 0) return null;
-  return <span className="whitespace-nowrap">, {tageText(tage)}</span>;
-}
-
 /** Glatte Beträge ohne „,00“ */
 const kurz = (text: string) => text.replace(/,00(?=\s*€)/, "");
 

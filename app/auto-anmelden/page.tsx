@@ -15,7 +15,6 @@ import {
   Smartphone,
   Upload,
 } from "lucide-react";
-import { AktionRestzeit } from "@/components/AktionHinweis";
 import FaqAccordion from "@/components/FaqAccordion";
 import TrackView from "@/components/TrackView";
 import TrackedLink from "@/components/TrackedLink";
@@ -187,16 +186,7 @@ export default function AutoAnmeldenPage() {
             <div className={`${s.anheben} lg:col-start-3 lg:row-start-1`} style={v(150)}>
               <TrackView event="price_box_view" props={{ position: "ads_auto_anmelden" }} className={`${s.glas} ${s.schweben} block p-6 sm:p-8`}>
                 <section aria-labelledby="angebot-titel">
-                  {AKTION && (
-                    <p className={`${s.leuchten} inline-flex items-center gap-2 rounded-full leading-snug bg-mint-50 px-3 py-1 text-sm font-semibold text-mint-700`}>
-                      <span className="h-2 w-2 rounded-full bg-mint" aria-hidden />
-                      <span>
-                        {AKTION.name} bis {aktionBisText}
-                        <AktionRestzeit />
-                      </span>
-                    </p>
-                  )}
-                  <h2 id="angebot-titel" className="mt-4 text-lg font-semibold text-navy">
+                  <h2 id="angebot-titel" className="text-lg font-semibold text-navy">
                     Auto anmelden zum Festpreis
                   </h2>
                   <p className="mt-1 flex items-baseline gap-3">
