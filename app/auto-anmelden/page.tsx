@@ -5,6 +5,8 @@ import {
   BadgeEuro,
   CalendarX,
   CarFront,
+  Clock,
+  FileCheck2,
   Check,
   KeyRound,
   Mailbox,
@@ -13,6 +15,7 @@ import {
   RotateCcw,
   ShieldCheck,
   Smartphone,
+  Star,
   Upload,
 } from "lucide-react";
 import FaqAccordion from "@/components/FaqAccordion";
@@ -23,6 +26,7 @@ import Streichpreis from "@/components/ui/Streichpreis";
 import { ZEIT } from "@/lib/betrieb";
 import { getCatalogEntry } from "@/lib/catalog";
 import { STRIPE_ENABLED } from "@/lib/payment";
+import { averageRating, BEWERTUNGEN_PRUEFHINWEIS, reviews } from "@/lib/reviews";
 import { AKTION, aktionBisText, P } from "@/lib/pricing";
 import { site, whatsAppLink } from "@/lib/site";
 import s from "./seite.module.css";
@@ -134,6 +138,52 @@ const fragen = [
   },
 ];
 
+/**
+ * Gründe am Ende der Seite (Mehmet, Gruppe 21.12.2026). Jede Aussage ist auf der Website belegt:
+ * Erstattung lib/payment.ts (ohne Zahlungs- und Servicegebühren), 24/7 nur für Auftrag, Upload und
+ * Nachrichten (app/kfz-zulassung-24-7), Prüfung vor Einreichung (lib/homepage.ts), Festpreis config/preise.json.
+ * Bewertungen aus lib/reviews.ts, mit Prüfhinweis (§ 5b Abs. 3 UWG). Keine Bewertungs-Auszeichnung
+ * (JSON-LD): Google zeigt eigene Bewertungen eines Unternehmens ohnehin nicht als Sterne an.
+ */
+const gruende = [
+  ...(STRIPE_ENABLED
+    ? [{ title: "Geld zurück, wenn es nicht klappt", text: "Ohne Abzug von Service- oder Zahlungsgebühren.", Symbol: ShieldCheck }]
+    : []),
+  {
+    title: "Rund um die Uhr beauftragen",
+    text: "Auftrag, Unterlagen und WhatsApp Nachricht jederzeit, auch abends und am Wochenende.",
+    Symbol: Clock,
+  },
+  {
+    title: "Persönlich geprüft",
+    text: "Wir prüfen deine Unterlagen vor der Einreichung. Fehlt etwas, melden wir uns.",
+    Symbol: FileCheck2,
+  },
+  {
+    title: "Festpreis ohne Überraschungen",
+    text: `${kurz(P.zulassung)} inkl. amtlicher Gebühren und Versand. Du weißt vorher, was es kostet.`,
+    Symbol: BadgeEuro,
+  },
+];
+
+const wertung = averageRating();
+const wertungText = wertung ? wertung.value.toLocaleString("de-DE", { minimumFractionDigits: 1 }) : "";
+
+/** Sterne einer einzelnen Bewertung, in Markenblau */
+function Sterne({ anzahl, gross = false }: { anzahl: number; gross?: boolean }) {
+  return (
+    <span className="flex gap-0.5" role="img" aria-label={`${anzahl} von 5 Sternen`}>
+      {[1, 2, 3, 4, 5].map((n) => (
+        <Star
+          key={n}
+          className={`${gross ? "h-5 w-5" : "h-4 w-4"} ${n <= anzahl ? "fill-brand-600 text-brand-600" : "fill-ink-200 text-ink-200"}`}
+          aria-hidden
+        />
+      ))}
+    </span>
+  );
+}
+
 const whatsApp = whatsAppLink("Hallo KFZ-Zulassungsprofis, ich möchte mein Auto online anmelden.");
 
 /** Showroom-Szene der Startseite (public/images/startseite/), statisch */
@@ -162,6 +212,13 @@ export default function AutoAnmeldenPage() {
               Du schickst uns deine Unterlagen, wir erledigen den Rest bei der Zulassungsstelle. Deine Papiere kommen
               per Post.
             </p>
+            {wertung && (
+              <a href="#bewertungen" className="mt-4 inline-flex min-h-11 items-center gap-2 text-[0.9375rem] font-semibold text-navy hover:underline">
+                <Star className="h-5 w-5 fill-brand-600 text-brand-600" aria-hidden />
+                {wertungText} von 5
+                <span className="font-normal text-ink-500">aus {wertung.count} Kundenbewertungen</span>
+              </a>
+            )}
             <ul className="mt-7 hidden flex-wrap gap-3 lg:flex">
               {vorteile.map(({ title, Symbol }) => (
                 <li key={title} className={`${s.glasPille} inline-flex items-center gap-2 rounded-full py-2 pl-2 pr-4 font-semibold text-navy`}>
@@ -220,10 +277,7 @@ export default function AutoAnmeldenPage() {
                   {STRIPE_ENABLED && (
                     <p className="mt-4 flex items-start gap-2.5 text-[0.8125rem] leading-snug text-ink-600">
                       <ShieldCheck className="mt-px h-5 w-5 shrink-0 text-mint-700" strokeWidth={2} aria-hidden />
-                      <span>
-                        <strong className="font-semibold text-navy">Klappt die Zulassung nicht, bekommst du dein Geld zurück</strong>{" "}
-                        (ausgenommen bereits erhobene amtliche Gebühren).
-                      </span>
+                      <strong className="font-semibold text-navy">Klappt die Zulassung nicht, bekommst du dein Geld zurück.</strong>
                     </p>
                   )}
                 </section>
@@ -242,6 +296,83 @@ export default function AutoAnmeldenPage() {
               </li>
             ))}
           </ul>
+        </div>
+      </section>
+
+      {/* ── So einfach geht's ── */}
+      <section className={`${s.flaeche} py-10 sm:py-14 lg:py-20`} aria-labelledby="ablauf-titel">
+        <div className="container-page">
+          <h2 id="ablauf-titel" className={h2}>
+            So einfach geht&apos;s
+          </h2>
+          <ol className="mt-6 grid gap-3 sm:mt-8 sm:gap-5 lg:grid-cols-3">
+            {schritte.map((st, i) => (
+              <li key={st.title} className={`${s.ton} ${s.auftauchen} relative flex items-start gap-4 p-5 sm:block sm:p-6`} style={v(100 * i)}>
+                <div className="flex shrink-0 items-center justify-between">
+                  <span className={s.tonZahl} aria-hidden>
+                    {i + 1}
+                  </span>
+                  <st.Symbol className="hidden h-7 w-7 text-brand-600/70 sm:block" strokeWidth={1.8} aria-hidden />
+                </div>
+                <div>
+                  <strong className="block font-semibold text-navy sm:mt-5 sm:text-lg">{st.title}</strong>
+                  <span className="mt-1 block text-[0.9375rem] leading-relaxed text-ink-500 sm:text-base">{st.text}</span>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {/* ── Warum wir: gleich nach dem Ablauf, damit Unsichere früh Gründe und Stimmen sehen ── */}
+      <section className="bg-white py-10 sm:py-14 lg:py-20" aria-labelledby="warum-titel">
+        <div className="container-page">
+          <h2 id="warum-titel" className={h2}>
+            Warum <span className="whitespace-nowrap">KFZ-Zulassungsprofis?</span>
+          </h2>
+          <ul className="mt-6 grid gap-3 sm:mt-8 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
+            {gruende.map((g, i) => (
+              <li
+                key={g.title}
+                className={`${s.ton} ${s.auftauchen} flex items-start gap-4 p-5 sm:flex-col sm:gap-0 sm:p-6`}
+                style={v(80 * i)}
+              >
+                <span className={`${s.tonSymbol} shrink-0`} aria-hidden>
+                  <g.Symbol className="h-6 w-6" strokeWidth={2} />
+                </span>
+                <span>
+                  <strong className="block font-semibold leading-snug text-navy sm:mt-5 sm:text-lg">{g.title}</strong>
+                  <span className="mt-1 block text-[0.9375rem] leading-relaxed text-ink-500">{g.text}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+
+          {wertung && (
+            <div id="bewertungen" className="mt-12 scroll-mt-24 sm:mt-16">
+              <div className="flex flex-wrap items-end justify-between gap-3">
+                <h3 className="font-display text-2xl font-bold tracking-[-0.015em] text-navy sm:text-[1.75rem]">
+                  Das sagen unsere Kunden
+                </h3>
+                <p className="flex items-center gap-2 font-semibold text-navy">
+                  <Sterne anzahl={Math.round(wertung.value)} gross />
+                  {wertungText} von 5
+                  <span className="font-normal text-ink-500">({wertung.count} Bewertungen)</span>
+                </p>
+              </div>
+              {/* Am Handy zum Wischen, ab Desktop alle fünf nebeneinander */}
+              <ul className="-mx-4 mt-6 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-4 sm:mx-0 sm:px-0 lg:grid lg:grid-cols-5 lg:overflow-visible lg:pb-0">
+                {reviews.map((b) => (
+                  <li key={b.author} className={`${s.glas} flex w-[82%] shrink-0 snap-start flex-col p-5 sm:w-[46%] lg:w-auto`}>
+                    <Sterne anzahl={b.rating} />
+                    <blockquote className="mt-3 flex-1 text-[0.9375rem] leading-relaxed text-ink-700">„{b.text}“</blockquote>
+                    <p className="mt-4 font-semibold text-navy">{b.author}</p>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-3 max-w-[60em] text-[0.8125rem] leading-snug text-ink-500">{BEWERTUNGEN_PRUEFHINWEIS}</p>
+            </div>
+          )}
         </div>
       </section>
 
@@ -285,33 +416,8 @@ export default function AutoAnmeldenPage() {
         </div>
       </section>
 
-      {/* ── So einfach geht's ── */}
-      <section className="bg-white py-10 sm:py-14 lg:py-20" aria-labelledby="ablauf-titel">
-        <div className="container-page">
-          <h2 id="ablauf-titel" className={h2}>
-            So einfach geht&apos;s
-          </h2>
-          <ol className="mt-6 grid gap-3 sm:mt-8 sm:gap-5 lg:grid-cols-3">
-            {schritte.map((st, i) => (
-              <li key={st.title} className={`${s.ton} ${s.auftauchen} relative flex items-start gap-4 p-5 sm:block sm:p-6`} style={v(100 * i)}>
-                <div className="flex shrink-0 items-center justify-between">
-                  <span className={s.tonZahl} aria-hidden>
-                    {i + 1}
-                  </span>
-                  <st.Symbol className="hidden h-7 w-7 text-brand-600/70 sm:block" strokeWidth={1.8} aria-hidden />
-                </div>
-                <div>
-                  <strong className="block font-semibold text-navy sm:mt-5 sm:text-lg">{st.title}</strong>
-                  <span className="mt-1 block text-[0.9375rem] leading-relaxed text-ink-500 sm:text-base">{st.text}</span>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
       {/* ── Unterlagen und Fragen ── */}
-      <section className={`${s.flaeche} py-10 sm:py-14 lg:py-20`}>
+      <section className="bg-white py-10 sm:py-14 lg:py-20">
         <div className="container-page grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start">
           <div className={`${s.glas} p-6 sm:p-8`}>
             <h2 className={h2}>Das brauchst du</h2>
@@ -338,8 +444,8 @@ export default function AutoAnmeldenPage() {
         </div>
       </section>
 
-      {/* ── Abschluss ── */}
-      <section className="bg-white py-10 sm:py-14 lg:py-20">
+      {/* ── Abschluss (direkt unter den Fragen, gleiche weiße Fläche) ── */}
+      <section className="bg-white pb-10 sm:pb-14 lg:pb-20">
         <div className="container-page">
           <div className={`${s.abschluss} flex flex-col items-start gap-6 px-7 py-10 text-white sm:px-12 lg:flex-row lg:items-center lg:justify-between lg:py-14`}>
             <div>
