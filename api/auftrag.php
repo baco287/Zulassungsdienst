@@ -70,6 +70,23 @@ const ALLOWED = [
     'pdf'  => 'application/pdf',
 ];
 
+/**
+ * Sicherheitscodes und Fahrgestellnummer aus Schritt 2 des Auftragsformulars: je Feld ein Foto oder die Zeichen.
+ * Abmeldung: Pflicht (Vorgabe des Betreibers, 22.12.2026), außer der Kunde hat keine Codes – dann ist es eine Anfrage ohne Zahlung.
+ * Zulassungen: freiwillig, ohne Siegel. Längen und Zeichenvorrat nach Anlage 5 und 6 FZV. Muss zu lib/codes.ts passen.
+ */
+const CODE_FELDER = [
+    'vorne'  => ['name' => 'Siegel vorne', 'laenge' => 3],
+    'hinten' => ['name' => 'Siegel hinten', 'laenge' => 3],
+    'schein' => ['name' => 'Fahrzeugschein (Teil I)', 'laenge' => 7],
+    'brief'  => ['name' => 'Fahrzeugbrief (Teil II)', 'laenge' => 12],
+    'fin'    => ['name' => 'Fahrgestellnummer', 'laenge' => 17],
+];
+const CODE_ARTEN = [
+    'abmeldung' => ['vorne', 'hinten', 'schein', 'fin'],
+    'zulassung' => ['schein', 'brief', 'fin'],
+];
+
 /** Origins, die den Endpoint per fetch() aufrufen dürfen. */
 const ALLOWED_ORIGINS = [
     'https://kfz-zulassungsprofis.de',
@@ -294,7 +311,11 @@ if ($kind === 'auftrag' && ($_POST['zahlung'] ?? '') === 'online') {
     $zahlungZeilen[] = 'Widerruf:     Kunde wünscht sofortigen Beginn und kennt den Verlust des Widerrufsrechts bei vollständiger Erfüllung';
 }
 
-$files = $kind === 'widerruf' ? [] : collectFiles();
+$gesamtBytes = 0;
+$files = $kind === 'widerruf' ? [] : collectFiles($gesamtBytes);
+// Codes vor der Zustellung prüfen: Ein Fehler hier legt noch keinen Vorgang an.
+$codes = $kind === 'auftrag' ? codesEinlesen($zahlung, $gesamtBytes) : ['zeilen' => [], 'dateien' => [], 'vollstaendig' => false];
+$files = array_merge($files, $codes['dateien']);
 $ref   = ($kind === 'unterlagen' && $f['reference'] !== '') ? $f['reference'] : reference();
 
 // Doppelt abgeschickt (zweiter Klick, Neuladen nach Verbindungsabbruch)? Dann keinen zweiten
@@ -318,7 +339,7 @@ if ($vorgangStand === 'neu') {
     $antwort = '';
     $sent = sendMail(
         $subject,
-        $kind === 'widerruf' ? widerrufBody($f, $widerruf, $ref) : buildBody($kind, $f, $message, $files, $ref, $zahlungZeilen, $gewerbe),
+        $kind === 'widerruf' ? widerrufBody($f, $widerruf, $ref) : buildBody($kind, $f, $message, $files, $ref, $zahlungZeilen, $gewerbe, $codes['zeilen']),
         $files,
         $hasEmail ? $f['email'] : '',
         $f['name'],
@@ -383,7 +404,7 @@ if ($vorgangStand === 'neu') {
             ? (count($files) > 0 && kmUnterlagenErhalten($f['email'], $f['name'], $ref, count($files), $kmAntwort))
             : ($kind === 'widerruf' ? kmWiderruf($f['email'], $f['name'], $ref, $widerruf, $kmAntwort)
             : ($gewerbe !== null ? kmGewerbe($f['email'], $f['name'], $ref, $gewerbe, $kmAntwort)
-            : kmBestellung($f['email'], $f['name'], $ref, $f['service'], $zahlung, count($files) > 0, $kmAntwort)));
+            : kmBestellung($f['email'], $f['name'], $ref, $f['service'], $zahlung, count($files) > count($codes['dateien']) || $codes['vollstaendig'], $kmAntwort)));
         protokoll($ref, 'kundenmail', 0, ($kmOk ? 'zugestellt: ' : 'FEHLER: ') . $kmAntwort);
     }
 }
@@ -466,92 +487,203 @@ function enforceRateLimit(): void
 }
 
 /**
- * Liest die Uploads aus $_FILES['dateien'] und prüft jede Datei einzeln.
- * Geprüft wird der tatsächliche Inhaltstyp (finfo), nicht der vom Browser
- * gemeldete - Letzterer ist frei wählbar und damit wertlos.
+ * Liest die Uploads aus $_FILES['dateien'] und prüft jede Datei einzeln (dateiLesen).
+ * $gesamt zählt die Bytes aller Dateien dieser Anfrage mit, auch der Codefotos danach.
  *
  * @return array<int, array{name:string, mime:string, data:string, size:int}>
  */
-function collectFiles(): array
+function collectFiles(int &$gesamt): array
 {
     if (!isset($_FILES['dateien']) || !is_array($_FILES['dateien']['name'])) {
         return [];
     }
 
     $out   = [];
-    $total = 0;
     $count = count($_FILES['dateien']['name']);
 
     if ($count > MAX_FILES) {
         fail(422, 'Bitte senden Sie höchstens ' . MAX_FILES . ' Dateien auf einmal.', 'dateien');
     }
 
-    for ($i = 0; $i < $count; $i++) {
-        $error = (int) $_FILES['dateien']['error'][$i];
-        if ($error === UPLOAD_ERR_NO_FILE) {
-            continue;
+    $i = 0;
+    foreach (array_keys($_FILES['dateien']['name']) as $schluessel) {
+        $i++;
+        $datei = dateiLesen($_FILES['dateien'], $schluessel, $gesamt, 'dateien', sprintf('%02d-', $i));
+        if ($datei !== null) {
+            $out[] = $datei;
         }
-
-        $original = (string) $_FILES['dateien']['name'][$i];
-        $label    = safeStem($original);
-
-        if ($error === UPLOAD_ERR_INI_SIZE || $error === UPLOAD_ERR_FORM_SIZE) {
-            fail(413, 'Die Datei "' . $label . '" ist zu groß (max. 10 MB je Datei).', 'dateien');
-        }
-        if ($error !== UPLOAD_ERR_OK) {
-            fail(400, 'Die Datei "' . $label . '" konnte nicht übertragen werden. Bitte erneut versuchen.', 'dateien');
-        }
-
-        $tmp = (string) $_FILES['dateien']['tmp_name'][$i];
-        if (!is_uploaded_file($tmp)) {
-            fail(400, 'Ungültiger Upload.', 'dateien');
-        }
-
-        $size = (int) $_FILES['dateien']['size'][$i];
-        if ($size <= 0) {
-            continue;
-        }
-        if ($size > MAX_FILE_BYTES) {
-            fail(413, 'Die Datei "' . $label . '" ist zu groß (max. 10 MB je Datei).', 'dateien');
-        }
-
-        $total += $size;
-        if ($total > MAX_TOTAL_BYTES) {
-            fail(413, 'Die Dateien sind zusammen zu groß (max. 25 MB). Bitte senden Sie sie in zwei Nachrichten.', 'dateien');
-        }
-
-        $ext = strtolower((string) pathinfo($original, PATHINFO_EXTENSION));
-        if (!isset(ALLOWED[$ext])) {
-            fail(415, '"' . $label . '" hat ein nicht unterstütztes Format. Erlaubt sind Fotos (JPG, PNG, HEIC, WEBP) und PDF.', 'dateien');
-        }
-
-        // HEIC/HEIF erkennt finfo je nach Serverversion nicht zuverlässig;
-        // dort bleibt die Endungsprüfung oben die maßgebliche Schranke.
-        $finfo    = new finfo(FILEINFO_MIME_TYPE);
-        $detected = $finfo->file($tmp);
-        $detected = is_string($detected) ? $detected : 'application/octet-stream';
-        $isHeic   = in_array($ext, ['heic', 'heif'], true);
-
-        if (!$isHeic && $detected !== ALLOWED[$ext] && strpos($detected, 'image/') !== 0) {
-            fail(415, 'Der Inhalt von "' . $label . '" passt nicht zum Dateityp. Bitte laden Sie die Datei erneut hoch.', 'dateien');
-        }
-
-        $data = file_get_contents($tmp);
-        if ($data === false) {
-            fail(500, 'Die Datei "' . $label . '" konnte nicht gelesen werden.', 'dateien');
-        }
-
-        $out[] = [
-            // Dateiname neu vergeben: Originalnamen können Sonderzeichen
-            // enthalten, die in MIME-Kopfzeilen Ärger machen.
-            'name' => sprintf('%02d-%s.%s', $i + 1, $label, $ext),
-            'mime' => $isHeic ? ALLOWED[$ext] : $detected,
-            'data' => $data,
-            'size' => $size,
-        ];
     }
 
     return $out;
+}
+
+/**
+ * Prüft eine hochgeladene Datei: Fehlercode, Größe, Endung und tatsächlichen Inhaltstyp (finfo), nicht den vom
+ * Browser gemeldeten – Letzterer ist frei wählbar und damit wertlos. null = kein Upload in diesem Feld.
+ * Der Dateiname wird neu vergeben: Originalnamen können Sonderzeichen enthalten, die in MIME-Kopfzeilen Ärger machen.
+ *
+ * @param array $liste       ein Eintrag aus $_FILES mit Unterlisten name, error, tmp_name, size
+ * @param string|null $stamm fester Name ohne Endung; null = aus dem Originalnamen
+ * @return array{name:string, mime:string, data:string, size:int}|null
+ */
+function dateiLesen(array $liste, int|string $i, int &$gesamt, string $feld, string $praefix, ?string $stamm = null): ?array
+{
+    $error = (int) ($liste['error'][$i] ?? UPLOAD_ERR_NO_FILE);
+    if ($error === UPLOAD_ERR_NO_FILE) {
+        return null;
+    }
+
+    $original = (string) ($liste['name'][$i] ?? '');
+    $label    = safeStem($original);
+
+    if ($error === UPLOAD_ERR_INI_SIZE || $error === UPLOAD_ERR_FORM_SIZE) {
+        fail(413, 'Die Datei "' . $label . '" ist zu groß (max. 10 MB je Datei).', $feld);
+    }
+    if ($error !== UPLOAD_ERR_OK) {
+        fail(400, 'Die Datei "' . $label . '" konnte nicht übertragen werden. Bitte erneut versuchen.', $feld);
+    }
+
+    $tmp = (string) ($liste['tmp_name'][$i] ?? '');
+    if (!is_uploaded_file($tmp)) {
+        fail(400, 'Ungültiger Upload.', $feld);
+    }
+
+    $size = (int) ($liste['size'][$i] ?? 0);
+    if ($size <= 0) {
+        return null;
+    }
+    if ($size > MAX_FILE_BYTES) {
+        fail(413, 'Die Datei "' . $label . '" ist zu groß (max. 10 MB je Datei).', $feld);
+    }
+
+    $gesamt += $size;
+    if ($gesamt > MAX_TOTAL_BYTES) {
+        fail(413, 'Die Dateien sind zusammen zu groß (max. 25 MB). Bitte senden Sie sie in zwei Nachrichten.', $feld);
+    }
+
+    $ext = strtolower((string) pathinfo($original, PATHINFO_EXTENSION));
+    if (!isset(ALLOWED[$ext])) {
+        fail(415, '"' . $label . '" hat ein nicht unterstütztes Format. Erlaubt sind Fotos (JPG, PNG, HEIC, WEBP) und PDF.', $feld);
+    }
+
+    // HEIC/HEIF erkennt finfo je nach Serverversion nicht zuverlässig;
+    // dort bleibt die Endungsprüfung oben die maßgebliche Schranke.
+    $finfo    = new finfo(FILEINFO_MIME_TYPE);
+    $detected = $finfo->file($tmp);
+    $detected = is_string($detected) ? $detected : 'application/octet-stream';
+    $isHeic   = in_array($ext, ['heic', 'heif'], true);
+
+    if (!$isHeic && $detected !== ALLOWED[$ext] && strpos($detected, 'image/') !== 0) {
+        fail(415, 'Der Inhalt von "' . $label . '" passt nicht zum Dateityp. Bitte laden Sie die Datei erneut hoch.', $feld);
+    }
+
+    $data = file_get_contents($tmp);
+    if ($data === false) {
+        fail(500, 'Die Datei "' . $label . '" konnte nicht gelesen werden.', $feld);
+    }
+
+    return [
+        'name' => $praefix . ($stamm ?? $label) . '.' . $ext,
+        'mime' => $isHeic ? ALLOWED[$ext] : $detected,
+        'data' => $data,
+        'size' => $size,
+    ];
+}
+
+/**
+ * Sicherheitscodes und Fahrgestellnummer prüfen (dieselben Regeln wie lib/codes.ts). Je Feld ein Foto
+ * ($_FILES['codefoto'][art]) oder die Zeichen (code_art). Eingetipptes wird immer geprüft, außer bei der
+ * Fahrgestellnummer mit Foto, denn vor 1981 gab es kürzere Nummern.
+ *
+ * Eine bezahlte Abmeldung braucht alle Codes; „keine Codes“ zählt dann nicht, denn ohne Codes nehmen wir kein Geld.
+ * Ausnahme: Ein Formular von vor der Umstellung (offen gebliebener Tab, ohne codes_fuer) kennt die Felder nicht und könnte
+ * die Fehlermeldung nicht anzeigen. Solche Aufträge kommen an wie bisher, das Team fordert die Codes an.
+ * Die Zeilen gehen nur in die E-Mail an das Team, nie in die Kundenmail, die Auswertung oder das Protokoll.
+ *
+ * vollstaendig: Bei der Abmeldung liegt damit alles vor, die Bestätigung fragt die Codes nicht noch einmal ab.
+ *
+ * @return array{zeilen: list<string>, dateien: list<array{name:string, mime:string, data:string, size:int}>, vollstaendig: bool}
+ */
+function codesEinlesen(?array $zahlung, int &$gesamt): array
+{
+    $bezahlteAbmeldung = $zahlung !== null && $zahlung['leistung'] === 'abmeldung';
+    if ($bezahlteAbmeldung && !isset($_POST['codes_fuer'])) {
+        return ['zeilen' => ['  Nicht abgefragt (Formular von vor dem 22.12.2026). Bitte Codes und Fahrgestellnummer beim Kunden anfordern.'], 'dateien' => [], 'vollstaendig' => false];
+    }
+    $fuer = $bezahlteAbmeldung ? 'abmeldung' : clean($_POST['codes_fuer'] ?? '');
+    if (!isset(CODE_ARTEN[$fuer])) {
+        return ['zeilen' => [], 'dateien' => [], 'vollstaendig' => false];
+    }
+    $abmeldung = $fuer === 'abmeldung';
+    if ($abmeldung && !$bezahlteAbmeldung && ($_POST['codes_fehlen'] ?? '') === 'ja') {
+        return ['zeilen' => ['  Laut Kunde hat der Fahrzeugschein KEIN Codefeld. Online geht die Abmeldung so nicht; bitte den Weg klären.'], 'dateien' => [], 'vollstaendig' => false];
+    }
+    $einSchild = $abmeldung && ($_POST['einschild'] ?? '') === 'ja';
+    $fotos = $_FILES['codefoto'] ?? null;
+
+    $zeilen  = [];
+    $dateien = [];
+    foreach (CODE_ARTEN[$fuer] as $art) {
+        $code = CODE_FELDER[$art];
+        $feld = 'code_' . $art;
+        if ($art === 'vorne' && $einSchild) {
+            $zeilen[] = codeZeile($code['name'], 'entfällt, nur hinten ein Kennzeichen');
+            continue;
+        }
+        $foto = is_array($fotos) && is_array($fotos['name'] ?? null) && isset($fotos['name'][$art])
+            ? dateiLesen($fotos, $art, $gesamt, $feld, 'Code-', str_replace([' ', '(', ')'], ['-', '', ''], $code['name']))
+            : null;
+        $roh  = clean($_POST[$feld] ?? '');
+        $text = $art === 'fin' ? preg_replace('/[\s.\-]+/u', '', mb_strtoupper($roh)) : preg_replace('/\s+/u', '', $roh);
+        $text = is_string($text) ? $text : '';
+
+        if ($art === 'fin') {
+            if ($foto === null) {
+                if ($text === '') {
+                    if ($abmeldung) {
+                        fail(422, 'Bitte geben Sie die Fahrgestellnummer an: 17 Zeichen aus Feld E im Fahrzeugschein oder ein Foto der Vorderseite.', $feld);
+                    }
+                    continue;
+                }
+                if (preg_match('/^[A-Z0-9]+$/', $text) !== 1) {
+                    fail(422, 'In der Fahrgestellnummer gibt es nur Buchstaben und Ziffern.', $feld);
+                }
+                if (strlen($text) !== $code['laenge']) {
+                    fail(422, 'Die Fahrgestellnummer hat ' . $code['laenge'] . ' Zeichen, hier stehen ' . strlen($text)
+                        . '. Ist sie bei Ihrem älteren Fahrzeug kürzer? Dann wählen Sie bitte ein Foto.', $feld);
+                }
+                if (preg_match('/[IOQ]/', $text) === 1) {
+                    fail(422, 'I, O und Q kommen in der Fahrgestellnummer nicht vor. Meist ist die Ziffer 1 oder 0 gemeint.', $feld);
+                }
+            }
+            $text = mb_substr($text, 0, 30);
+        } elseif ($text === '') {
+            if ($foto === null) {
+                if ($abmeldung) {
+                    fail(422, $code['name'] . ': Bitte Foto wählen oder die ' . $code['laenge'] . ' Zeichen eintippen.', $feld);
+                }
+                continue;
+            }
+        } elseif (preg_match('/^[A-Za-z0-9]{' . $code['laenge'] . '}$/', $text) !== 1) {
+            fail(422, $code['name'] . ': Dieser Code hat genau ' . $code['laenge'] . ' Zeichen, nur Buchstaben und Ziffern.', $feld);
+        } elseif (preg_match('/[IilOo]/', $text) === 1) {
+            fail(422, $code['name'] . ': I, i, l und O kommen in den Codes nicht vor. Meist ist die Ziffer 1 oder 0 gemeint.', $feld);
+        }
+
+        if ($foto !== null) {
+            $dateien[] = $foto;
+        }
+        $zeilen[] = codeZeile($code['name'], implode(', ', array_filter([
+            $text,
+            $foto === null ? '' : 'Foto im Anhang (' . $foto['name'] . ')',
+        ], static fn(string $t): bool => $t !== '')));
+    }
+    return ['zeilen' => $zeilen, 'dateien' => $dateien, 'vollstaendig' => $abmeldung];
+}
+
+function codeZeile(string $name, string $wert): string
+{
+    return '  ' . str_pad($name . ':', 26) . $wert;
 }
 
 /** Reduziert einen Dateinamen auf unbedenkliche Zeichen. */
@@ -581,7 +713,7 @@ function widerrufBody(array $f, string $vertrag, string $ref): string
     ]);
 }
 
-function buildBody(string $kind, array $f, string $message, array $files, string $ref, array $zahlungZeilen = [], ?array $gewerbe = null): string
+function buildBody(string $kind, array $f, string $message, array $files, string $ref, array $zahlungZeilen = [], ?array $gewerbe = null, array $codeZeilen = []): string
 {
     $lines = [];
     $lines[] = $kind === 'unterlagen'
@@ -620,6 +752,14 @@ function buildBody(string $kind, array $f, string $message, array $files, string
     }
     if ($f['vehicle'] !== '') {
         $lines[] = 'Fahrzeug:     ' . $f['vehicle'];
+    }
+
+    if ($codeZeilen !== []) {
+        $lines[] = '';
+        $lines[] = 'Codes und Fahrgestellnummer (vom Kunden, Fotos bitte gegenlesen):';
+        foreach ($codeZeilen as $zeile) {
+            $lines[] = $zeile;
+        }
     }
 
     if ($message !== '') {
