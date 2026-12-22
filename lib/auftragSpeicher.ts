@@ -11,7 +11,6 @@
 import type { OrderRequest } from "./types";
 
 export type KennzeichenWahl = "zuteilen" | "reserviert" | "service";
-export type CodesAntwort = "" | "ja" | "nein" | "unsicher";
 
 export interface Auswahl {
   /** Neue Kennzeichenschilder mitbestellen (kostenpflichtig, nie vorausgewählt). */
@@ -20,13 +19,15 @@ export interface Auswahl {
   kennzeichen: KennzeichenWahl;
   /** Reserviertes Kennzeichen oder Wunschkombination. */
   kennzeichenText: string;
-  /** Nur Abmeldung: Trägt der Fahrzeugschein ein Codefeld? */
-  codes: CodesAntwort;
+  /** Nur Abmeldung: Das Fahrzeug hat keine Sicherheitscodes – dann eine kostenlose Anfrage statt einer Bestellung. */
+  ohneCodes: boolean;
+  /** Nur Abmeldung: nur hinten ein Kennzeichen (Motorrad, Roller, Anhänger), das Siegel vorne entfällt. */
+  einSchild: boolean;
   /** Nur Gewerbe. */
   firma: string;
 }
 
-export const LEERE_AUSWAHL: Auswahl = { schilder: false, kennzeichen: "zuteilen", kennzeichenText: "", codes: "", firma: "" };
+export const LEERE_AUSWAHL: Auswahl = { schilder: false, kennzeichen: "zuteilen", kennzeichenText: "", ohneCodes: false, einSchild: false, firma: "" };
 
 export interface Entwurf {
   values: Omit<OrderRequest, "consent">;

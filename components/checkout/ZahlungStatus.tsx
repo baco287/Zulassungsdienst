@@ -9,7 +9,7 @@ import { bestellungErledigt, leseZugang, schreibeZugang } from "@/lib/auftragSpe
 import { getService } from "@/lib/services";
 import { site } from "@/lib/site";
 import { track } from "@/lib/analytics";
-import { zahlungMelden } from "@/lib/metaPixel";
+import { dankeSeite, zahlungMelden } from "@/lib/metaPixel";
 import WhatsAppIcon from "../WhatsAppIcon";
 
 /** Referenzen sehen aus wie KZP-20261130-AB2C (früher DZ-…). Alles andere wird nicht angezeigt. */
@@ -86,6 +86,15 @@ export default function ZahlungStatus() {
   useEffect(() => {
     if (auskunft) titel.current?.focus({ preventScroll: true });
   }, [auskunft]);
+
+  // Die Frage nach der Einwilligung („Danke für deine Bestellung!“) erst, wenn bezahlt ist. Solange die Zahlung offen
+  // ist, läge das Fenster über dem Knopf „Jetzt sicher bezahlen“ (components/Analytics.tsx).
+  const bezahltOderUnterwegs = Boolean(auskunft?.ok && (auskunft.stand === "bezahlt" || auskunft.stand === "wartet"));
+  useEffect(() => {
+    if (!bezahltOderUnterwegs) return;
+    dankeSeite(true);
+    return () => dankeSeite(false);
+  }, [bezahltOderUnterwegs]);
 
   async function bezahlen() {
     if (!aufruf) return;

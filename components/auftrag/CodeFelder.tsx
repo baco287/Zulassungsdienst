@@ -1,0 +1,162 @@
+"use client";
+
+import { useState } from "react";
+import { Camera, Loader2 } from "lucide-react";
+import Haken from "../ui/Haken";
+import { FieldError } from "./Felder";
+import { codeFeldName, codeNormal, fotoVerkleinern, type CodeArt, type CodeEingabe, type CodeFeld, type CodeWerte } from "@/lib/codes";
+import { UPLOAD_LIMITS, fehlerText, formatBytes, imSpeicherHalten, validateFiles } from "@/lib/order";
+
+interface Props {
+  felder: CodeFeld[];
+  werte: CodeWerte;
+  onWert: (art: CodeArt, eingabe: CodeEingabe) => void;
+  fehler: Partial<Record<CodeArt, string>>;
+  /** Meldet, solange ein gewähltes Foto noch eingelesen wird. */
+  onBusy: (art: CodeArt, busy: boolean) => void;
+}
+
+/**
+ * Je Code ein Foto oder die eingetippten Zeichen (lib/codes.ts). Bewusst ohne Bildvorschau: Name und Größe genügen zur
+ * Kontrolle, und Sicherheitscodes sollen nicht groß auf dem Bildschirm stehen.
+ */
+export default function CodeFelder({ felder, werte, onWert, fehler, onBusy }: Props) {
+  return (
+    <div className="mt-3 grid gap-3">
+      {felder.map((feld) => (
+        <CodeZeile
+          key={feld.art}
+          feld={feld}
+          eingabe={werte[feld.art] ?? { text: "", datei: null }}
+          onWert={(e) => onWert(feld.art, e)}
+          fehler={fehler[feld.art]}
+          onBusy={(b) => onBusy(feld.art, b)}
+        />
+      ))}
+    </div>
+  );
+}
+
+function CodeZeile({
+  feld,
+  eingabe,
+  onWert,
+  fehler,
+  onBusy,
+}: {
+  feld: CodeFeld;
+  eingabe: CodeEingabe;
+  onWert: (e: CodeEingabe) => void;
+  fehler?: string;
+  onBusy: (busy: boolean) => void;
+}) {
+  const [liest, setLiest] = useState(false);
+  const [dateiFehler, setDateiFehler] = useState("");
+  const id = codeFeldName(feld.art);
+  const fin = feld.art === "fin";
+  const meldung = dateiFehler || fehler;
+  const stand = fin ? codeNormal("fin", eingabe.text).length : 0;
+
+  async function waehle(datei: File | undefined) {
+    setDateiFehler("");
+    if (!datei) return;
+    const ungueltig = validateFiles([datei]);
+    if (ungueltig) {
+      setDateiFehler(ungueltig);
+      return;
+    }
+    setLiest(true);
+    onBusy(true);
+    try {
+      const gelesen = await fotoVerkleinern(await imSpeicherHalten(datei));
+      onWert({ ...eingabe, datei: gelesen });
+    } catch (e) {
+      setDateiFehler(`Das Foto ließ sich nicht lesen (${fehlerText(e)}). Bitte noch einmal wählen oder die Zeichen eintippen.`);
+    } finally {
+      setLiest(false);
+      onBusy(false);
+    }
+  }
+
+  return (
+    <div
+      role="group"
+      aria-labelledby={`titel-${id}`}
+      className={`rounded-lg border p-3.5 sm:p-4 ${meldung ? "border-danger bg-danger-50" : "border-line bg-white"}`}
+    >
+      <p className="flex items-baseline justify-between gap-3">
+        <span id={`titel-${id}`} className="text-[15px] font-semibold text-navy">
+          {feld.name}
+        </span>
+        <span className="shrink-0 text-sm tabular-nums text-ink-600">{feld.laenge} Zeichen</span>
+      </p>
+      <p id={`hint-${id}`} className="mt-0.5 text-sm leading-snug text-ink-600">
+        {feld.hilfe}
+      </p>
+      {/* Halb Foto, halb Eintippen; die 17 Zeichen der Fahrgestellnummer bekommen am Handy die ganze Breite. */}
+      <div className={`mt-2.5 grid gap-2 ${fin ? "sm:grid-cols-2" : "grid-cols-2"}`}>
+        <label
+          className={`btn btn-secondary cursor-pointer gap-1.5 px-3 text-[15px] has-[:focus-visible]:outline has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand-600 ${
+            liest ? "pointer-events-none opacity-70" : ""
+          }`}
+        >
+          {liest ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden /> : <Camera className="h-5 w-5" aria-hidden />}
+          {liest ? (
+            "Liest …"
+          ) : (
+            <span>
+              Foto<span className="max-[379px]:hidden">{eingabe.datei ? " ändern" : " wählen"}</span>
+            </span>
+          )}
+          <input
+            type="file"
+            accept={UPLOAD_LIMITS.accept}
+            className="sr-only"
+            aria-label={`${feld.name}: Foto wählen`}
+            aria-describedby={`hint-${id}`}
+            disabled={liest}
+            onChange={(e) => {
+              const datei = e.target.files?.[0];
+              e.target.value = "";
+              void waehle(datei);
+            }}
+          />
+        </label>
+        <input
+          id={id}
+          name={id}
+          type="text"
+          className="field scroll-mt-28 px-3 font-mono tracking-wider placeholder:font-sans placeholder:tracking-normal"
+          placeholder="eintippen"
+          aria-label={`${feld.name}: ${feld.laenge} Zeichen eintippen`}
+          aria-invalid={!!meldung}
+          aria-describedby={[`hint-${id}`, meldung && `err-${id}`, fin && stand > 0 && `stand-${id}`].filter(Boolean).join(" ")}
+          autoComplete="off"
+          autoCorrect="off"
+          autoCapitalize={fin ? "characters" : "none"}
+          spellCheck={false}
+          maxLength={feld.laenge + (fin ? 6 : 2)}
+          value={eingabe.text}
+          onChange={(e) => onWert({ ...eingabe, text: e.target.value })}
+        />
+      </div>
+      {fin && stand > 0 && (
+        <p id={`stand-${id}`} className={`mt-1.5 text-sm tabular-nums ${stand === feld.laenge ? "font-semibold text-navy" : "text-ink-600"}`}>
+          {stand} von {feld.laenge}
+        </p>
+      )}
+      {eingabe.datei && (
+        <p className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm text-ink-800">
+          <Haken className="h-[0.6875rem] w-[0.9375rem]" />
+          <span className="min-w-0 break-all">
+            Foto gewählt <span className="text-ink-600">({formatBytes(eingabe.datei.size)})</span>
+          </span>
+          <button type="button" className="link inline-flex min-h-11 items-center" onClick={() => onWert({ ...eingabe, datei: null })}>
+            Entfernen
+          </button>
+        </p>
+      )}
+      <FieldError id={`err-${id}`} message={meldung} />
+    </div>
+  );
+}

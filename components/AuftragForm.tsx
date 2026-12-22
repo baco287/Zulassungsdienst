@@ -5,7 +5,8 @@ import { AlertCircle, Copy, Mail } from "lucide-react";
 import { getService, sortedServices } from "@/lib/services";
 import { calculateOrderPrice, centsToEuro, leistungsPreis, P } from "@/lib/pricing";
 import { site, whatsAppLink } from "@/lib/site";
-import { buildMessage, mailtoLink, submitOrder, type SubmitResult } from "@/lib/order";
+import { buildMessage, mailtoLink, submitOrder, UPLOAD_LIMITS, type SubmitResult } from "@/lib/order";
+import { codeFehler, codeFeldName, codeFelder, codesPflicht, type CodeArt, type CodeEingabe, type CodeWerte } from "@/lib/codes";
 import type { OrderRequest } from "@/lib/types";
 import { track } from "@/lib/analytics";
 import { leseUebergabe, schreibeUebergabe, uebergabeZeile, type Uebergabe } from "@/lib/kennzeichen/merkliste";
@@ -75,13 +76,52 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const leistungsNamen: Record<string, string> = Object.fromEntries(sortedServices.map((s) => [s.slug, s.shortName ?? s.name]));
 
 /** Schritt, in dem ein Feld steht – für Fehler, die erst der Server meldet. */
-const FELD_SCHRITT: Record<string, number> = { service: 0, serviceSlug: 0, codes: 1 };
+const CODE_ARTEN: CodeArt[] = ["vorne", "hinten", "schein", "brief", "fin"];
+const FELD_SCHRITT: Record<string, number> = {
+  service: 0,
+  serviceSlug: 0,
+  ...Object.fromEntries(CODE_ARTEN.map((art) => [codeFeldName(art), 1])),
+};
 /** Reihenfolge der Felder im Formular; das erste fehlerhafte bekommt den Fokus. */
-const FELDER: (keyof BestellFehler)[] = ["codes", "name", "phone", "contact", "email", "firma", "zip", "city", "consent", "sofortbeginn"];
-const FELD_ID: Partial<Record<keyof BestellFehler, string>> = { codes: "codes-ja", contact: "phone" };
+const FELDER: (keyof BestellFehler)[] = [
+  ...CODE_ARTEN.map(codeFeldName),
+  "name",
+  "phone",
+  "contact",
+  "email",
+  "firma",
+  "zip",
+  "city",
+  "consent",
+  "sofortbeginn",
+];
+const FELD_ID: Partial<Record<keyof BestellFehler, string>> = { contact: "phone" };
 
-function pruefeDetails(v: OrderRequest, a: Auswahl): BestellFehler {
-  return v.serviceSlug === "abmeldung" && a.codes === "" ? { codes: "Bitte wählen Sie eine Antwort." } : {};
+/** Felder für Codes und Fahrgestellnummer, die bei dieser Auswahl gelten (bei „nur hinten ein Schild“ ohne Siegel vorne). */
+function geltendeCodeFelder(v: OrderRequest, a: Auswahl) {
+  const pflicht = codesPflicht(v.serviceSlug);
+  if (pflicht && a.ohneCodes) return [];
+  return (codeFelder(v.serviceSlug) ?? []).filter((f) => !(pflicht && a.einSchild && f.art === "vorne"));
+}
+
+function pruefeDetails(v: OrderRequest, a: Auswahl, codes: CodeWerte): BestellFehler {
+  const pflicht = codesPflicht(v.serviceSlug);
+  const e: BestellFehler = {};
+  let bytes = 0;
+  let mitFoto: CodeArt | null = null;
+  for (const feld of geltendeCodeFelder(v, a)) {
+    const meldung = codeFehler(feld, codes[feld.art], pflicht);
+    if (meldung) e[codeFeldName(feld.art)] = meldung;
+    const datei = codes[feld.art]?.datei;
+    if (datei) {
+      bytes += datei.size;
+      mitFoto ??= feld.art;
+    }
+  }
+  if (mitFoto && bytes > UPLOAD_LIMITS.maxTotalBytes) {
+    e[codeFeldName(mitFoto)] = "Die Fotos sind zusammen größer als 25 MB. Bitte tippen Sie einzelne Codes ein, statt sie zu fotografieren.";
+  }
+  return e;
 }
 
 function pruefeBestellung(v: OrderRequest, a: Auswahl, online: boolean, sofortbeginn: boolean): BestellFehler {
@@ -114,10 +154,6 @@ function mitAuswahl(v: OrderRequest, a: Auswahl, wunsch: Uebergabe | null): Orde
   const cfg = leistungsPreis(v.serviceSlug);
   const zeilen: string[] = [];
   if (v.audience === "gewerblich" && a.firma.trim()) zeilen.push(`Firma: ${a.firma.trim()}`);
-  if (v.serviceSlug === "abmeldung" && a.codes) {
-    const text = { ja: "laut Kunde vorhanden", nein: "laut Kunde NICHT vorhanden", unsicher: "Kunde ist unsicher, bitte am Foto prüfen" };
-    zeilen.push(`Codefeld im Fahrzeugschein: ${text[a.codes]}`);
-  }
   if (cfg?.schilderMoeglich) {
     zeilen.push(a.schilder ? `Kennzeichenschilder: mitbestellen (${P.kennzeichen})` : "Kennzeichenschilder: nicht mitbestellen");
   }
@@ -140,6 +176,10 @@ export default function AuftragForm({ children }: { children?: ReactNode }) {
   /** Gewähltes Kennzeichen aus dem Kennzeichenassistenten. */
   const [wunsch, setWunsch] = useState<Uebergabe | null>(null);
   const [fehler, setFehler] = useState<BestellFehler>({});
+  /** Sicherheitscodes und Fahrgestellnummer: nur hier im Arbeitsspeicher, nie im Entwurf (sessionStorage). */
+  const [codes, setCodes] = useState<CodeWerte>({});
+  /** Codefelder, deren Foto gerade noch eingelesen wird. */
+  const codesLesen = useRef(new Set<CodeArt>());
   const [sendet, setSendet] = useState(false);
   const [result, setResult] = useState<SubmitResult | null>(null);
   const [zahlungMoeglich, setZahlungMoeglich] = useState(false);
@@ -174,7 +214,7 @@ export default function AuftragForm({ children }: { children?: ReactNode }) {
   );
   // Online bezahlt wird nur von Privatkunden mit Festpreis. Gewerbe zahlt auf Rechnung, und eine
   // Abmeldung ohne Sicherheitscodes geht online nicht – dafür nehmen wir kein Geld entgegen.
-  const ohneCodes = values.serviceSlug === "abmeldung" && auswahl.codes === "nein";
+  const ohneCodes = codesPflicht(values.serviceSlug) && auswahl.ohneCodes;
   const online = zahlungMoeglich && price !== null && values.audience === "privat" && !ohneCodes;
   const sendValues = useMemo(() => mitAuswahl(values, auswahl, wunsch), [values, auswahl, wunsch]);
   const nachricht = useMemo(() => buildMessage(sendValues, result?.reference), [sendValues, result?.reference]);
@@ -280,7 +320,13 @@ export default function AuftragForm({ children }: { children?: ReactNode }) {
 
   function aendereAuswahl(teil: Partial<Auswahl>) {
     setAuswahl((a) => ({ ...a, ...teil }));
-    setFehler((e) => ({ ...e, codes: undefined, firma: undefined }));
+    setFehler((e) => ({
+      ...e,
+      firma: undefined,
+      ...(teil.ohneCodes !== undefined || teil.einSchild !== undefined
+        ? Object.fromEntries(CODE_ARTEN.map((art) => [codeFeldName(art), undefined]))
+        : {}),
+    }));
     // Die Entscheidung hier gilt: Sonst würde Neuladen den im Kennzeichenassistenten gewählten
     // kostenpflichtigen Service wieder anhaken.
     const an = teil.kennzeichen === "service";
@@ -298,6 +344,7 @@ export default function AuftragForm({ children }: { children?: ReactNode }) {
       // Zusätze gehören zur gewählten Leistung. Nur der im Assistenten gewählte Service bleibt.
       const mitService = wunsch?.serviceGewaehlt && leistungsPreis(slug)?.wunschkennzeichenMoeglich;
       setAuswahl((a) => ({ ...LEERE_AUSWAHL, firma: a.firma, kennzeichen: mitService ? "service" : "zuteilen" }));
+      setCodes({});
       setValues((v) => ({ ...v, serviceSlug: slug }));
     }
     track("order_step", { step: ANALYSE_SCHRITT[1], service: slug });
@@ -323,7 +370,12 @@ export default function AuftragForm({ children }: { children?: ReactNode }) {
       return;
     }
     if (step === 1) {
-      const f = pruefeDetails(values, auswahl);
+      const liest = CODE_ARTEN.find((art) => codesLesen.current.has(art));
+      if (liest) {
+        zeigeFehler({ [codeFeldName(liest)]: "Das Foto wird noch eingelesen. Einen Moment bitte, dann noch einmal auf „Weiter“." });
+        return;
+      }
+      const f = pruefeDetails(values, auswahl, codes);
       if (Object.keys(f).length > 0) {
         track("order_step_error", { step: ANALYSE_SCHRITT[1], fields: Object.keys(f).join(","), service: values.serviceSlug });
         zeigeFehler(f);
@@ -338,10 +390,10 @@ export default function AuftragForm({ children }: { children?: ReactNode }) {
 
   async function bestellen() {
     track("order_submit_attempt", { step: ANALYSE_SCHRITT[LETZTER], service: values.serviceSlug });
-    const f = { ...pruefeDetails(values, auswahl), ...pruefeBestellung(values, auswahl, online, sofortbeginn) };
+    const f = { ...pruefeDetails(values, auswahl, codes), ...pruefeBestellung(values, auswahl, online, sofortbeginn) };
     if (Object.keys(f).length > 0) {
       track("order_error", { step: ANALYSE_SCHRITT[LETZTER], reason: "validierung", fields: Object.keys(f).join(",") });
-      if (f.codes) gehe(1);
+      if (Object.keys(f).some((feld) => FELD_SCHRITT[feld] === 1)) gehe(1);
       zeigeFehler(f);
       return;
     }
@@ -349,7 +401,10 @@ export default function AuftragForm({ children }: { children?: ReactNode }) {
     setSendet(true);
 
     // Dieselbe Bestellung noch einmal abgeschickt behält ihre Kennung, eine geänderte bekommt eine neue.
-    const inhalt = JSON.stringify([sendValues, online, price?.totalCents]);
+    // Von den Codes nur, ob etwas da ist – die Kennung samt Inhalt liegt im Entwurf (sessionStorage).
+    const codeFelderJetzt = geltendeCodeFelder(values, auswahl);
+    const codeStand = codeFelderJetzt.map((f) => [f.art, Boolean(codes[f.art]?.text.trim()), codes[f.art]?.datei?.size ?? 0]);
+    const inhalt = JSON.stringify([sendValues, online, price?.totalCents, codeStand, auswahl.ohneCodes, auswahl.einSchild]);
     if (vorgang.current?.inhalt !== inhalt) vorgang.current = { id: neueKennung(), inhalt };
 
     const ergebnis = await submitOrder({
@@ -358,6 +413,14 @@ export default function AuftragForm({ children }: { children?: ReactNode }) {
       files: [],
       startedAt: startedAt.current,
       vorgang: vorgang.current.id,
+      codes: codeFelder(values.serviceSlug)
+        ? {
+            fuer: codesPflicht(values.serviceSlug) ? "abmeldung" : "zulassung",
+            fehlen: ohneCodes,
+            einSchild: codesPflicht(values.serviceSlug) && auswahl.einSchild,
+            werte: Object.fromEntries(codeFelderJetzt.map((f) => [f.art, codes[f.art]]).filter(([, c]) => c)) as CodeWerte,
+          }
+        : undefined,
       zahlung:
         online && price
           ? {
@@ -545,7 +608,16 @@ export default function AuftragForm({ children }: { children?: ReactNode }) {
                   service={service}
                   auswahl={auswahl}
                   onAuswahl={aendereAuswahl}
-                  fehlerCodes={fehler.codes}
+                  codes={codes}
+                  onCode={(art: CodeArt, eingabe: CodeEingabe) => {
+                    setCodes((c) => ({ ...c, [art]: eingabe }));
+                    setFehler((x) => ({ ...x, [codeFeldName(art)]: undefined }));
+                  }}
+                  codeFehler={Object.fromEntries(CODE_ARTEN.map((art) => [art, fehler[codeFeldName(art)]]).filter(([, m]) => m))}
+                  onCodeBusy={(art: CodeArt, busy: boolean) => {
+                    if (busy) codesLesen.current.add(art);
+                    else codesLesen.current.delete(art);
+                  }}
                   wunsch={cfg?.wunschkennzeichenMoeglich ? wunsch : null}
                   onWunschEntfernen={() => {
                     setWunsch(null);
@@ -554,7 +626,7 @@ export default function AuftragForm({ children }: { children?: ReactNode }) {
                   online={online}
                 />
                 {/* Am Handy fest am unteren Rand: Gesamtpreis und „Weiter“ sind immer erreichbar. */}
-                <div className="sticky bottom-0 z-20 -mx-4 -mb-4 mt-7 flex items-center gap-3 rounded-b-[inherit] border-t border-line bg-white px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 sm:-mx-8 sm:-mb-8 sm:px-8 lg:static lg:mx-0 lg:mb-0 lg:px-0 lg:pb-0 lg:pt-5">
+                <div className="sticky bottom-[var(--unten-frei,0px)] z-20 -mx-4 -mb-4 mt-7 flex items-center gap-3 rounded-b-[inherit] border-t border-line bg-white px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 sm:-mx-8 sm:-mb-8 sm:px-8 lg:static lg:mx-0 lg:mb-0 lg:px-0 lg:pb-0 lg:pt-5">
                   <button type="button" onClick={() => gehe(0)} className="btn btn-ghost btn-sm -ml-2 px-2">
                     Zurück
                   </button>

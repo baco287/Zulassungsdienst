@@ -30,9 +30,6 @@ const OHNE_FENSTER = /^\/(auftrag|unterlagen|widerruf|gewerbe|auto-anmelden)(\/|
  */
 const SCHMALE_LEISTE = /^\/(auftrag|auto-anmelden)\/?$/;
 
-/** Rückkehr von Stripe: kein Formular, hier wird nach der Bestellung noch einmal gefragt. */
-const DANKE_PFAD = /^\/auftrag\/bezahlt(\/|$)/;
-
 const plausibleDomain = process.env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN ?? "";
 const plausibleSrc = process.env.NEXT_PUBLIC_PLAUSIBLE_SRC ?? "https://plausible.io/js/script.js";
 const matomoUrl = process.env.NEXT_PUBLIC_MATOMO_URL ?? "";
@@ -110,12 +107,15 @@ export default function Analytics() {
     if (value === "granted") offeneMelden();
   };
 
-  const dankeFrage = danke || DANKE_PFAD.test(pathname);
+  // Danke-Ansicht nach dem Absenden und /auftrag/bezahlt/, sobald bezahlt ist (dankeSeite in lib/metaPixel.ts). Bei offener
+  // Zahlung fragt /auftrag/bezahlt/ nicht: Das Fenster läge sonst über dem Knopf „Jetzt sicher bezahlen“.
+  const dankeFrage = danke;
   const fenster = werbeMessung && consent === null;
   const leiste = fenster && !dankeFrage && SCHMALE_LEISTE.test(pathname);
   const grossesFenster = fenster && (dankeFrage || !OHNE_FENSTER.test(pathname));
 
-  // Platz unter der schmalen Leiste, damit das Ende der Seite erreichbar bleibt.
+  // Platz unter der schmalen Leiste, damit das Ende der Seite erreichbar bleibt. --unten-frei hebt am Handy die
+  // feste „Weiter“-Leiste des Auftragsformulars über die Einwilligungsleiste, sonst läge sie darunter.
   const leisteRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = leisteRef.current;
@@ -123,6 +123,7 @@ export default function Analytics() {
     const vorher = document.body.style.paddingBottom;
     const anpassen = () => {
       document.body.style.paddingBottom = `${el.offsetHeight}px`;
+      document.documentElement.style.setProperty("--unten-frei", `${el.offsetHeight}px`);
     };
     anpassen();
     const ro = new ResizeObserver(anpassen);
@@ -130,6 +131,7 @@ export default function Analytics() {
     return () => {
       ro.disconnect();
       document.body.style.paddingBottom = vorher;
+      document.documentElement.style.removeProperty("--unten-frei");
     };
   }, [leiste]);
 

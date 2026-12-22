@@ -87,6 +87,17 @@ async function kontakt(p, daten = {}) {
 /** Das Formular lehnt Einsendungen in den ersten drei Sekunden ab (Bot-Schutz). */
 const reifen = (p) => p.waitForTimeout(3200);
 const leistung = (p, slug) => p.click(`button[data-slug="${slug}"]`);
+/** Gültige Codes und Fahrgestellnummer einer Abmeldung (ohne I, i, l, O, o bzw. I, O, Q). */
+const CODES = { vorne: "Ab3", hinten: "x7K", schein: "Ab3x7K9", fin: "WVWZZZ1KZ6W123456" };
+async function codes(p, werte = CODES) {
+  for (const [art, wert] of Object.entries(werte)) await p.fill(`#code_${art}`, wert);
+}
+/** Kleines PNG als „Handyfoto“. */
+const FOTO = {
+  name: "IMG_0815.png",
+  mimeType: "image/png",
+  buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=", "base64"),
+};
 
 try {
   console.log("\n— Erster Blick auf jedem Gerät");
@@ -163,6 +174,31 @@ try {
     await p.waitForTimeout(100);
     pruefe("ungültige E-Mail wird gemeldet und fokussiert", (await p.evaluate(() => document.activeElement.id)) === "email");
     pruefe("erledigte Felder ohne Meldung", (await p.locator("#err-name").count()) === 0);
+    await p.context().close();
+  }
+
+  console.log("\n— Codes bei Zulassungen freiwillig");
+  {
+    const p = await seite("iPhone SE");
+    await p.goto("/auftrag/?leistung=ummeldung");
+    await p.waitForSelector("text=Codes schon freigelegt?");
+    pruefe("Zulassung: Codefelder erst auf Wunsch", (await p.locator("#code_schein").count()) === 0);
+    pruefe("Zulassung: keine Siegel", (await p.locator("#code_vorne").count()) === 0);
+    await p.click("button:has-text('Codes eintragen')");
+    await p.waitForSelector("#code_brief");
+    await p.waitForTimeout(100);
+    pruefe("aufgeklappt: Fokus im ersten Feld", (await p.evaluate(() => document.activeElement.id)) === "code_schein");
+    pruefe("Fahrzeugbrief warnt vor dem Öffnen", await p.locator("text=macht den Brief ungültig").isVisible());
+    pruefe("Codefelder ohne seitlichen Überlauf", (await ueberlauf(p)) <= 0);
+    await bild(p, "zulassung-codes");
+    await p.fill("#code_brief", "Ab3");
+    await p.click("form button[type=submit]");
+    await p.waitForSelector("#err-code_brief");
+    pruefe("Eingetipptes wird geprüft", /genau 12 Zeichen/.test(await p.locator("#err-code_brief").innerText()));
+    await p.fill("#code_brief", "");
+    await p.click("form button[type=submit]");
+    await p.waitForSelector("#name");
+    pruefe("leere freiwillige Felder halten nicht auf", true);
     await p.context().close();
   }
 
@@ -285,12 +321,28 @@ try {
     const p = await seite("Galaxy S9+");
     await steuer({ tu: "stripe", abfrage: "aus=1" });
     await p.goto("/auftrag/?leistung=abmeldung");
-    await p.waitForSelector("#codes-ja");
+    await p.waitForSelector("#code_vorne");
     await p.click("form button[type=submit]");
-    await p.waitForSelector("#err-codes");
-    pruefe("Abmeldung: Frage nach dem Codefeld ist Pflicht", true);
-    await bild(p, "abmeldung-frage");
-    await p.check("#codes-ja");
+    await p.waitForSelector("#err-code_vorne");
+    await p.waitForTimeout(100);
+    pruefe("Abmeldung: Codes und FIN sind Pflicht", (await p.locator("[id^=err-code_]").count()) === 4);
+    pruefe("erstes fehlendes Codefeld hat den Fokus", (await p.evaluate(() => document.activeElement.id)) === "code_vorne");
+    pruefe("Meldung nennt Foto oder Zeichen", /Foto wählen oder die 3 Zeichen/.test(await p.locator("#err-code_vorne").innerText()));
+    await bild(p, "abmeldung-codes-fehlen");
+    await ganz(p, "abmeldung-codes-fehlen");
+    await codes(p, { ...CODES, vorne: "AO3" });
+    await p.click("form button[type=submit]");
+    await p.waitForSelector("#err-code_vorne");
+    pruefe("O im Code wird erklärt", /Ziffer 1 oder 0/.test(await p.locator("#err-code_vorne").innerText()));
+    pruefe("FIN zählt mit", (await p.locator("#stand-code_fin").innerText()).includes("17 von 17"));
+    await p.fill("#code_vorne", "Ab3");
+    await p.locator("#code_schein").fill("");
+    await p.locator("[aria-label='Fahrzeugschein: Foto wählen']").setInputFiles(FOTO);
+    await p.waitForSelector("text=Foto gewählt");
+    pruefe("Foto statt Zeichen wird angenommen", true);
+    const speicher = await p.evaluate(() => JSON.stringify(sessionStorage));
+    pruefe("Codes und FIN nicht im Zwischenspeicher", !speicher.includes("x7K") && !speicher.includes("WVWZZZ"), speicher.slice(0, 200));
+    await bild(p, "abmeldung-codes");
     await p.click("form button[type=submit]");
     await kontakt(p, { email: "stoerung@example.test" });
     await p.check("#consent");
@@ -299,6 +351,10 @@ try {
     await p.locator("form button[type=submit]").click();
     await p.waitForSelector("h2:has-text('Bestellung ist eingegangen')");
     pruefe("Bestellung geht trotz Ausfall ein", await p.locator("text=Es wurde nichts abgebucht").isVisible());
+    const sp = await steuer({ tu: "post" });
+    const team = sp.find((m) => /Abmeldung/.test(m.betreff))?.text ?? "";
+    pruefe("Teammail mit Codes, FIN und Foto", team.includes("x7K") && team.includes("WVWZZZ1KZ6W123456") && team.includes("Code-Fahrzeugschein-Teil-I.png"), team.slice(0, 300));
+    pruefe("Kundenmail ohne Codes", !sp.some((m) => m.an === "stoerung@example.test" && /x7K|WVWZZZ/.test(m.text + m.html)));
     await bild(p, "zahlung-gestoert");
     await p.click("button:has-text('Zahlung erneut versuchen')");
     await p.waitForSelector("text=lässt sich gerade nicht öffnen");
@@ -361,7 +417,8 @@ try {
     const p = await seite("iPhone 14");
     await steuer({ tu: "post" });
     await p.goto("/auftrag/?leistung=abmeldung");
-    await p.check("#codes-nein");
+    await p.check("#ohnecodes");
+    pruefe("ohne Codes: Codefelder verschwinden", (await p.locator("#code_vorne").count()) === 0);
     pruefe("ohne Codes: Hinweis statt Bestellung", await p.locator("text=geht die Abmeldung nicht online").isVisible());
     await p.click("form button[type=submit]");
     await kontakt(p, { email: null });
@@ -371,7 +428,7 @@ try {
     await p.locator("form button[type=submit]").click();
     await p.waitForSelector("h2:has-text('Anfrage ist eingegangen')");
     const post = await steuer({ tu: "post" });
-    pruefe("Team erfährt, dass Codes fehlen", post.some((m) => /NICHT vorhanden/.test(m.text)));
+    pruefe("Team erfährt, dass Codes fehlen", post.some((m) => /KEIN Codefeld/.test(m.text)));
     await bild(p, "anfrage-fertig");
     await p.context().close();
 

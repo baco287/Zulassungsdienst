@@ -8,10 +8,11 @@ import PaymentMethods from "../checkout/PaymentMethods";
 import { Auswahlzeile, FieldError, Textfeld } from "./Felder";
 import { ERSTATTUNG_KURZ } from "@/lib/payment";
 import type { Auswahl } from "@/lib/auftragSpeicher";
+import type { CodeArt } from "@/lib/codes";
 import type { OrderRequest } from "@/lib/types";
 
 export type BestellFehler = Partial<
-  Record<keyof OrderRequest | "codes" | "firma" | "sofortbeginn" | "summe" | "contact" | "dateien", string>
+  Record<keyof OrderRequest | `code_${CodeArt}` | "firma" | "sofortbeginn" | "summe" | "contact" | "dateien", string>
 >;
 
 interface Props {

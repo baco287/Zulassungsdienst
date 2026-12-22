@@ -18,6 +18,7 @@ import { analyseSitzung } from "./eigeneAnalyse";
 import { getService } from "./services";
 import { site, whatsAppLink } from "./site";
 import type { OrderRequest } from "./types";
+import { codeFeldName, codeNormal, type CodeArt, type CodeEingabe, type CodeWerte } from "./codes";
 
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
@@ -221,6 +222,16 @@ interface SubmitInput {
   /** Vorhandene Referenz, wenn Unterlagen nachgereicht werden. */
   reference?: string;
   /**
+   * Sicherheitscodes und Fahrgestellnummer aus Schritt 2 (lib/codes.ts). Gehen als eigene Felder und Fotos an
+   * api/auftrag.php, das sie prüft und nur in die E-Mail an das Team schreibt.
+   */
+  codes?: {
+    fuer: "abmeldung" | "zulassung";
+    fehlen: boolean;
+    einSchild: boolean;
+    werte: CodeWerte;
+  };
+  /**
    * Online-Zahlung (Stripe): nur die Auswahl, nie der Betrag – den berechnet der Server
    * selbst aus config/preise.json. Siehe docs/STRIPE-ZAHLUNG.md.
    */
@@ -253,6 +264,7 @@ export async function submitOrder({
   startedAt,
   reference,
   vorgang,
+  codes,
 }: SubmitInput): Promise<SubmitResult> {
   if (!endpointAvailable) {
     return {
@@ -296,7 +308,22 @@ export async function submitOrder({
   }
   if (vorgang) body.set("vorgang", vorgang);
   for (const file of files) body.append("dateien[]", file, file.name);
-  return senden(body, files);
+  const codeFotos: File[] = [];
+  if (codes) {
+    body.set("codes_fuer", codes.fuer);
+    if (codes.fehlen) body.set("codes_fehlen", "ja");
+    if (codes.einSchild) body.set("einschild", "ja");
+    for (const [art, eingabe] of Object.entries(codes.werte) as [CodeArt, CodeEingabe | undefined][]) {
+      if (!eingabe) continue;
+      const text = codeNormal(art, eingabe.text);
+      if (text) body.set(codeFeldName(art), text);
+      if (eingabe.datei) {
+        body.set(`codefoto[${art}]`, eingabe.datei, eingabe.datei.name);
+        codeFotos.push(eingabe.datei);
+      }
+    }
+  }
+  return senden(body, [...files, ...codeFotos]);
 }
 
 /** Angebotsanfrage eines Betriebs (components/GewerbeFormular.tsx). */

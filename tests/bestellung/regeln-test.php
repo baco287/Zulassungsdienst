@@ -16,6 +16,8 @@ $cent = static fn (string $l): int => (int) round($preise['leistungen'][$l]['pre
 $euro = static fn (int $c): string => number_format($c / 100, 2, ',', '.') . ' €';
 $schilder = (int) round($preise['zusatzleistungen']['kennzeichenschilder']['preis'] * 100);
 
+/** Gültige Codes und Fahrgestellnummer für eine Abmeldung (ohne I, i, l, O, o bzw. I, O, Q). */
+$codesAbm = ['codes_fuer' => 'abmeldung', 'code_vorne' => 'Ab3', 'code_hinten' => 'x7K', 'code_schein' => 'Ab3x7K9', 'code_fin' => 'WVWZZZ1KZ6W123456'];
 $bestellung = static fn (array $extra = []): array => $extra + [
     'kind' => 'auftrag', 'service' => 'Abmeldung', 'audience' => 'Privatkunde', 'name' => 'Erika Muster',
     'email' => 'erika@example.test', 'phone' => '0170 1234567', 'consent' => 'ja', 'startedAt' => (string) (time() - 60),
@@ -107,7 +109,7 @@ gleich(200, $u->melde('checkout.session.completed', ['client_reference_id' => 'K
 gleich(2, count($u->post()), 'und zugestellt');
 
 abschnitt('Abbruch und Fortsetzen');
-[, $a] = $u->sende('/api/auftrag.php', $bestellung(['leistung' => 'abmeldung', 'schilder' => 'lieferung']));
+[, $a] = $u->sende('/api/auftrag.php', $bestellung(['leistung' => 'abmeldung', 'schilder' => 'lieferung'] + $codesAbm));
 $u->post();
 $link2 = $a['zahlungslink'];
 $sitzung2 = array_key_last($u->stripe('liste=1')['sitzungen']);
@@ -198,6 +200,92 @@ usleep(300000);
 $post = $u->post();
 gleich([200, 2], [$st, count($post)], 'Unterlagen zugestellt und bestätigt');
 enthaelt('Unterlagen erhalten: ' . $ref, $post[1]['betreff'] ?? '', 'Betreff');
+
+abschnitt('Codes und Fahrgestellnummer');
+$abm = static fn (array $extra = []): array => $bestellung($extra + ['leistung' => 'abmeldung']);
+$ohne = static fn (array $c, string ...$weg): array => array_diff_key($c, array_flip($weg));
+[$st, $a] = $u->sende('/api/auftrag.php', $abm(['codes_fuer' => 'abmeldung']));
+gleich([422, 'code_vorne'], [$st, $a['field'] ?? ''], 'bezahlte Abmeldung ohne Codes wird abgelehnt');
+[$st, $a] = $u->sende('/api/auftrag.php', $abm(['codes_fuer' => 'abmeldung', 'codes_fehlen' => 'ja']));
+gleich([422, 'code_vorne'], [$st, $a['field'] ?? ''], 'auch mit „keine Codes“: ohne Codes kein Geld');
+[$st, $a] = $u->sende('/api/auftrag.php', $abm(['codes_fuer' => 'abmeldung', 'leistung' => 'abmeldung', 'service' => 'Neuzulassung']));
+gleich(422, $st, 'Pflicht hängt an der bezahlten Leistung, nicht am Namen aus dem Browser');
+[$st] = $u->sende('/api/auftrag.php', $abm(['email' => 'codes0@example.test']));
+usleep(300000);
+$post = $u->post();
+gleich(200, $st, 'Formular von vor der Umstellung (ohne codes_fuer): Auftrag kommt trotzdem an');
+enthaelt('Bitte Codes und Fahrgestellnummer beim Kunden anfordern', $post[0]['text'] ?? '', 'Team fordert die Codes an');
+enthaelt('Das brauchen wir von Ihnen', $post[1]['text'] ?? '', 'Kunde bekommt die Liste der Unterlagen');
+foreach ([
+    ['code_hinten', 'x7', 'genau 3 Zeichen'], ['code_vorne', 'A b', 'genau 3 Zeichen'], ['code_vorne', 'AO3', 'I, i, l und O'],
+    ['code_schein', 'Ab3x7K', 'genau 7 Zeichen'], ['code_schein', 'Ab3-7K9', 'nur Buchstaben und Ziffern'],
+    ['code_fin', 'WVWZZZ1KZ6W12345', 'hat 17 Zeichen, hier stehen 16'], ['code_fin', 'WVWZZZ1KZ6W12345Q', 'I, O und Q'],
+] as [$feld, $wert, $text]) {
+    [$st, $a] = $u->sende('/api/auftrag.php', $abm([$feld => $wert] + $codesAbm));
+    pruefe($st === 422 && ($a['field'] ?? '') === $feld && str_contains((string) ($a['error'] ?? ''), $text), "$feld „{$wert}“ wird abgelehnt");
+}
+[$st] = $u->sende('/api/auftrag.php', $abm(['code_fin' => 'wvw zzz-1kz.6w123456', 'email' => 'codes1@example.test'] + $codesAbm));
+usleep(300000);
+$post = $u->post();
+gleich(200, $st, 'FIN mit Leerzeichen, Punkt, Bindestrich und klein geschrieben wird angenommen');
+$team = $post[0]['text'] ?? '';
+foreach (['Codes und Fahrgestellnummer', 'Siegel vorne:', 'Ab3', 'x7K', 'Ab3x7K9', 'WVWZZZ1KZ6W123456'] as $t) {
+    enthaelt($t, $team, "Teammail enthält „{$t}“");
+}
+$kundenmail = array_values(array_filter($post, static fn (array $m): bool => $m['an'] === 'codes1@example.test'))[0] ?? ['text' => '', 'html' => ''];
+gleich(2, count($post), 'je eine Mail an Team und Kunde');
+$kunde = $kundenmail['text'] . $kundenmail['html'];
+foreach (['Ab3x7K9', 'WVWZZZ1KZ6W123456', 'x7K'] as $t) {
+    enthaelt_nicht($t, $kunde, "Kundenmail ohne „{$t}“");
+}
+enthaelt_nicht('Das brauchen wir von Ihnen', $kunde, 'Bestätigung fragt die Codes nicht noch einmal ab');
+$protokolle = (string) shell_exec('cat ' . escapeshellarg($u->wurzel) . '/formular-protokoll/* 2>/dev/null');
+enthaelt_nicht('Ab3x7K9', $protokolle, 'Zustellprotokoll ohne Codes');
+
+[$st] = $u->sende('/api/auftrag.php', $abm(['einschild' => 'ja', 'email' => 'codes2@example.test'] + $ohne($codesAbm, 'code_vorne')));
+usleep(300000);
+$post = $u->post();
+gleich(200, $st, 'nur hinten ein Kennzeichen: Siegel vorne entfällt');
+enthaelt('entfällt, nur hinten ein Kennzeichen', $post[0]['text'] ?? '', 'Teammail sagt es');
+
+$png = $u->wurzel . '/siegel.png';
+file_put_contents($png, base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII='));
+[$st, $a] = $u->sende('/api/auftrag.php', $abm([
+    'email' => 'codes3@example.test', 'code_fin' => 'ZFA1234', 'codefoto[schein]' => new CURLFile($png, 'image/png', 'IMG 0815.png'),
+    'codefoto[fin]' => new CURLFile($png, 'image/png', 'fin.png'),
+] + $ohne($codesAbm, 'code_schein', 'code_fin')));
+usleep(300000);
+$post = $u->post();
+gleich(200, $st, 'Fotos statt Zeichen; mit Foto darf die FIN kürzer sein (ältere Fahrzeuge)');
+enthaelt('Code-Fahrzeugschein-Teil-I.png', $post[0]['roh'] ?? '', 'Foto hängt mit sprechendem Namen an');
+enthaelt('Foto im Anhang (Code-Fahrgestellnummer.png)', $post[0]['text'] ?? '', 'Teammail verweist auf das Foto');
+[$st, $a] = $u->sende('/api/auftrag.php', $abm(['codefoto[hinten]' => new CURLFile($u->wurzel . '/schein.pdf', 'application/pdf', 'x.exe')] + $ohne($codesAbm, 'code_hinten')));
+gleich([415, 'code_hinten'], [$st, $a['field'] ?? ''], 'falsches Format wird am richtigen Feld gemeldet');
+
+$anfrageAbm = ['zahlung' => '', 'audience' => 'Privatkunde', 'leistung' => '', 'service' => 'Abmeldung'];
+[$st, $a] = $u->sende('/api/auftrag.php', $bestellung($anfrageAbm + ['codes_fuer' => 'abmeldung']));
+gleich([422, 'code_vorne'], [$st, $a['field'] ?? ''], 'Abmelde-Anfrage ohne Codes wird abgelehnt');
+[$st] = $u->sende('/api/auftrag.php', $bestellung($anfrageAbm + ['codes_fuer' => 'abmeldung', 'codes_fehlen' => 'ja', 'email' => 'codes4@example.test']));
+usleep(300000);
+$post = $u->post();
+gleich(200, $st, 'ohne Codes: kostenlose Anfrage wird angenommen');
+enthaelt('KEIN Codefeld', $post[0]['text'] ?? '', 'Team erfährt, dass die Codes fehlen');
+
+[$st] = $u->sende('/api/auftrag.php', $bestellung(['codes_fuer' => 'zulassung', 'email' => 'codes5@example.test']));
+usleep(300000);
+$post = $u->post();
+gleich(200, $st, 'Zulassung ohne Codes: freiwillig');
+enthaelt_nicht('Codes und Fahrgestellnummer', $post[0]['text'] ?? '', 'dann kein leerer Codeblock');
+enthaelt('Das brauchen wir von Ihnen', ($post[1]['text'] ?? ''), 'Zulassung: Bestätigung nennt die Unterlagen');
+[$st, $a] = $u->sende('/api/auftrag.php', $bestellung(['codes_fuer' => 'zulassung', 'code_brief' => 'Ab3x7K9Ab3x']));
+gleich([422, 'code_brief'], [$st, $a['field'] ?? ''], 'Zulassung: Eingetipptes wird trotzdem geprüft');
+[$st] = $u->sende('/api/auftrag.php', $bestellung(['codes_fuer' => 'zulassung', 'code_brief' => 'Ab3x7K9Ab3xZ', 'code_vorne' => 'Ab3', 'email' => 'codes6@example.test']));
+usleep(300000);
+$post = $u->post();
+gleich(200, $st, 'Zulassung mit Code aus dem Fahrzeugbrief');
+enthaelt('Ab3x7K9Ab3xZ', $post[0]['text'] ?? '', 'Teammail enthält ihn');
+enthaelt_nicht('Siegel vorne', $post[0]['text'] ?? '', 'Siegel gibt es bei Zulassungen nicht');
+enthaelt('Das brauchen wir von Ihnen', ($post[1]['text'] ?? ''), 'freiwillige Codes ersetzen die Unterlagen nicht');
 
 abschnitt('Kein Missbrauch der Kundenmail');
 [, $a] = $u->sende('/api/auftrag.php', $bestellung(['name' => 'Gewinn auf www.boese.example', 'message' => 'Klicken Sie hier', 'vehicle' => 'http://boese.example', 'email' => 'opfer@example.test']));
