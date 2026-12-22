@@ -11,6 +11,7 @@
 declare(strict_types=1);
 
 require __DIR__ . '/../api/analytics-lib.php';
+require __DIR__ . '/conversion-lib.php';
 
 kzp_require_auth();
 header('Content-Type: application/json; charset=utf-8');
@@ -440,6 +441,7 @@ try {
         'orderSteps' => $orderSteps, 'abandonByStep' => $abandonByStep, 'orderErrors' => $orderErrors,
         'orderByDevice' => $orderByDevice, 'services' => $services,
         'jsErrors' => $jsErrors, 'campaigns' => $campaigns, 'prev' => $prev,
+        'conversion' => kzp_conversion($pdo, $from),
     ]);
 } catch (Throwable $e) {
     antwort(['ok' => false, 'error' => 'Auswertung fehlgeschlagen: ' . $e->getMessage()], 500);

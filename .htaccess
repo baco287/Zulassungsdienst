@@ -30,7 +30,7 @@ AddCharset utf-8 .txt
 
 # ── Eigene Webanalyse: Zugang und Bibliothek nur per include, nie direkt abrufbar ──
 # (Erfassung: api/track.php · Dashboard: analytics/ – siehe docs/TRACKING.md)
-<FilesMatch "^analytics-(zugang|lib)\.php$">
+<FilesMatch "^(analytics-(zugang|lib)|conversion-lib)\.php$">
   Require all denied
 </FilesMatch>
 
