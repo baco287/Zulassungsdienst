@@ -114,10 +114,16 @@ try {
     pruefe(`${g}: nichts ragt seitlich heraus`, (await ueberlauf(p)) <= 0);
     await bild(p, `1-${g}`);
     await leistung(p, "halterwechsel");
-    await p.waitForSelector("text=Das brauchen wir von Ihnen");
+    await p.waitForSelector("text=Unterlagen: jetzt noch nichts nötig");
     pruefe(`${g}: Überschrift von Schritt 2 im Bild`, await frei(p.locator("form h2")));
     pruefe(`${g}: „Weiter“ erreichbar`, p.viewportSize().width >= 1024 || (await frei(p.locator("form button[type=submit]"))));
     pruefe(`${g}: nichts Kostenpflichtiges vorausgewählt`, !(await p.isChecked("#schilder")) && !(await p.isChecked("#kennzeichen-service")));
+    pruefe(`${g}: Kennzeichenfrage vor der Unterlagenliste`, await p.evaluate(() => {
+      const k = document.querySelector("#kennzeichen-zuteilen")?.getBoundingClientRect().top ?? Infinity;
+      const u = document.querySelector("#unterlagen-titel")?.getBoundingClientRect().top ?? -Infinity;
+      return k < u;
+    }));
+    pruefe(`${g}: Unterlagenliste zugeklappt`, (await p.locator("#unterlagen-titel ~ details[open]").count()) === 0);
     pruefe(`${g}: Schritt 2 ohne seitlichen Überlauf`, (await ueberlauf(p)) <= 0);
     await bild(p, `2-${g}`);
     await ganz(p, `2-${g}`);
@@ -125,6 +131,9 @@ try {
     await p.click("form button[type=submit]");
     await p.waitForSelector("#name");
     const klein3 = await zuKlein(p);
+    pruefe(`${g}: Schritt 3 erklärt, wie es weitergeht`, (await p.locator("text=So geht es weiter").count()) === 1);
+    pruefe(`${g}: erstes Feld sofort im Bild`, await frei(p.locator("#name")));
+    pruefe(`${g}: Hilfe per WhatsApp und Telefon am Bestellknopf`, (await p.locator("a[aria-label='Frage per WhatsApp']").count()) === 1 && (await p.locator("form a[aria-label=Anrufen]").count()) === 1);
     if (handy) pruefe(`${g}: Knöpfe und Felder mindestens 44 px hoch`, klein2.length + klein3.length === 0, JSON.stringify([...klein2, ...klein3]));
     pruefe(`${g}: Schritt 3 ohne seitlichen Überlauf`, (await ueberlauf(p)) <= 0);
     await bild(p, `3-${g}`);
@@ -157,7 +166,7 @@ try {
   {
     const p = await seite("iPhone 14");
     await p.goto("/auftrag/?leistung=halterwechsel");
-    await p.waitForSelector("text=Das brauchen wir von Ihnen");
+    await p.waitForSelector("text=Unterlagen: jetzt noch nichts nötig");
     pruefe("Direktlink ?leistung= führt zu Schritt 2", true);
     await p.click("form button[type=submit]");
     await p.locator("form button[type=submit]").click();

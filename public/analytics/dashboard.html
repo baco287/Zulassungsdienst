@@ -266,6 +266,7 @@
     <div class="nav__group">Menü</div>
     <a href="#/overview" data-page="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Übersicht</span></a>
     <a href="#/funnel" data-page="funnel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18l-7 8v6l-4 2v-8L3 4z"/></svg><span>Conversion-Funnel</span></a>
+    <a href="#/conversion" data-page="conversion"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/></svg><span>Conversion</span></a>
     <a href="#/assistent" data-page="assistent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/></svg><span>Auftrags-Assistent</span></a>
     <a href="#/traffic" data-page="traffic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg><span>Besucher &amp; Kampagnen</span></a>
     <a href="#/contacts" data-page="contacts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>Kontakte &amp; Anfragen</span></a>
@@ -355,6 +356,36 @@
       <div class="card">
         <div class="card__head"><div class="card__title"><span class="ic ic--blue"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 19V5M4 19h16M8 15v-4M12 15V8M16 15v-6M20 15v-9"/></svg></span><span>Wo steigen Besucher aus?<span class="card__sub">Höchste erreichte Stufe je Session</span></span></div></div>
         <div id="dropoffTable"></div>
+      </div>
+    </section>
+
+    <section class="page" id="page-conversion">
+      <div class="page-head"><div><h2>Conversion</h2><p>Wie viele Besucher werden zu Bestellungen – nach Quelle, Gerät, Leistung und Einstiegsseite. Ohne vermutlich automatische Aufrufe.</p></div></div>
+      <div class="kpis" id="cvKpis"></div>
+      <div id="cvHinweis" style="margin-bottom:16px;"></div>
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card__head"><div class="card__title"><span class="ic ic--acc"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18l-7 8v6l-4 2v-8L3 4z"/></svg></span><span>Bestellweg Schritt für Schritt<span class="card__sub">Besuche, die mindestens diese Stufe erreicht haben · Anteil, der zur nächsten Stufe weitergeht</span></span></div></div>
+        <div class="tbl-wrap" id="cvTrichter"></div>
+      </div>
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card__head"><div class="card__title"><span class="ic ic--blue"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span><span>Nach Quelle<span class="card__sub">Woher die Besucher kommen und wie viele davon bestellen</span></span></div></div>
+        <div class="tbl-wrap" id="cvQuellen"></div>
+      </div>
+      <div class="card" style="margin-bottom:16px;">
+          <div class="card__head"><div class="card__title"><span class="ic ic--violet"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></span><span>Nach Gerät</span></div></div>
+          <div class="tbl-wrap" id="cvGeraete"></div>
+      </div>
+      <div class="card" style="margin-bottom:16px;">
+          <div class="card__head"><div class="card__title"><span class="ic ic--green"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg></span><span>Nach Leistung<span class="card__sub">Besuche, die diese Leistung gewählt haben</span></span></div></div>
+          <div class="tbl-wrap" id="cvLeistungen"></div>
+      </div>
+      <div class="card">
+        <div class="card__head"><div class="card__title"><span class="ic ic--amber"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></span><span>Nach Einstiegsseite<span class="card__sub">Erste Seite des Besuchs, ab 3 Besuchen</span></span></div></div>
+        <div class="tbl-wrap" id="cvEinstiege"></div>
+      </div>
+      <div class="card" style="margin-top:16px;">
+        <div class="card__head"><div class="card__title"><span class="ic ic--red"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg></span><span>Wo Besucher das Formular verlassen<span class="card__sub">Schritt und zuletzt angetipptes Feld beim Verlassen der Seite (erfasst seit dieser Version, nie der Inhalt)</span></span></div></div>
+        <div class="tbl-wrap" id="cvAbbruch"></div>
       </div>
     </section>
 
@@ -1156,15 +1187,64 @@ async function load(days) {
     err.hidden = false; setTimeout(() => { if (seq === loadSeq) load(state.days); }, 30000);
   } finally { if (seq === loadSeq) { loading.hidden = true; document.querySelectorAll('.page').forEach(p => p.style.opacity = ''); } }
 }
+// Conversion (daten.php → conversion-lib.php)
+const LEISTUNG_NAME = { neuzulassung: 'Neuzulassung', ummeldung: 'Ummeldung', halterwechsel: 'Halterwechsel', wiederzulassung: 'Wiederzulassung', abmeldung: 'Abmeldung', adressaenderung: 'Adressänderung', kurzzeitkennzeichen: 'Kurzzeitkennzeichen', wunschkennzeichen: 'Wunschkennzeichen', saisonkennzeichen: 'Saisonkennzeichen', 'ersatz-dokumente': 'Ersatzpapiere' };
+const GERAET_NAME = { mobile: 'Handy', desktop: 'Computer', tablet: 'Tablet' };
+const quote = (a, b) => b > 0 ? fmtPct1(a / b * 100) : '–';
+function cvTabelle(rows, nameLabel, nameFn) {
+  if (!rows || !rows.length) return '<div class="empty">Noch keine Daten im Zeitraum.</div>';
+  const kopf = `<tr><th>${nameLabel}</th><th>Besuche</th><th>Bestellseite</th><th>Leistung gewählt</th><th>Letzter Schritt</th><th>Bestellt</th><th>Besuch → Bestellung</th><th>Begonnen → Bestellung</th><th>WhatsApp/Telefon</th></tr>`;
+  const zeilen = rows.map(r => `<tr>
+    <td class="path" style="max-width:280px" title="${esc(r.name)}">${esc(nameFn ? nameFn(r.name) : r.name)}</td>
+    <td class="num"><b>${fmtNum(r.besuche)}</b></td>
+    <td class="num">${fmtNum(r.bestellseite)}</td>
+    <td class="num">${fmtNum(r.begonnen)}</td>
+    <td class="num">${fmtNum(r.letzter)}</td>
+    <td class="num" style="color:${r.bestellt ? '#4ADE9E' : 'var(--dim)'}"><b>${fmtNum(r.bestellt)}</b></td>
+    <td class="num">${quote(r.bestellt, r.besuche)}</td>
+    <td class="num">${quote(r.bestellt, r.begonnen)}</td>
+    <td class="num">${fmtNum(r.kontakt)}</td></tr>`).join('');
+  return `<table class="tbl"><thead>${kopf}</thead><tbody>${zeilen}</tbody></table>`;
+}
+function renderConversion(d) {
+  const c = d.conversion; if (!c) { document.getElementById('cvKpis').innerHTML = '<div class="empty">Keine Conversion-Daten.</div>'; return; }
+  const g = c.gesamt, bez = c.bezahlt || { anzahl: 0, cent: 0 };
+  document.getElementById('cvKpis').innerHTML = [
+    kpiCard({ label: 'Besuche', value: fmtNum(g.besuche), sub: `ohne ${fmtNum(c.automatisch)} vermutlich automatische`, icon: ICONS.users, tone: 'blue' }),
+    kpiCard({ label: 'Leistung gewählt', value: fmtNum(g.begonnen), sub: `${quote(g.begonnen, g.besuche)} der Besuche`, icon: ICONS.form, tone: 'violet' }),
+    kpiCard({ label: 'Bestellungen', value: fmtNum(g.bestellt), sub: `${quote(g.bestellt, g.besuche)} der Besuche`, icon: ICONS.check, tone: 'green' }),
+    kpiCard({ label: 'Bezahlt', value: fmtNum(bez.anzahl), sub: `${fmtEuro(bez.cent)} laut Stripe`, icon: ICONS.pct, tone: 'acc' }),
+    kpiCard({ label: 'Dauer bis zur Bestellung', value: c.dauer.bestellungMedianSek == null ? '–' : fmtDur(c.dauer.bestellungMedianSek), sub: `Median aus ${fmtNum(c.dauer.bestellungN)} Bestellungen`, icon: ICONS.play, tone: 'white' }),
+    kpiCard({ label: 'Gewerbe-Anfragen', value: fmtNum(g.anfrage), sub: 'Angebotsanfragen von Betrieben', icon: ICONS.mail, tone: 'amber' }),
+  ].join('');
+  document.getElementById('cvHinweis').innerHTML = `<div class="note">${ICONS.info}<span><b>Begriffe:</b> Bestellung = Auftrag mit Festpreis ist beim Team eingegangen. Bezahlt = Stripe hat den Zahlungseingang bestätigt; Zahlungen sind bewusst nicht mit dem Besuch verknüpft und stehen deshalb nur als Summe. Erledigte Zulassungen zählt die Website noch nicht, dafür fehlt die Auftragsverfolgung. „Vermutlich automatisch“ sind Aufrufe am Computer ohne Herkunft, mit einer Seite, ohne Handlung und kürzer als 5 Sekunden (${fmtNum(c.automatisch)} im Zeitraum).${c.dauer.letzterOhneBestellungN ? ` Wer im letzten Schritt aufhört, bleibt dort im Median ${fmtDur(c.dauer.letzterOhneBestellungMedianSek)} (${fmtNum(c.dauer.letzterOhneBestellungN)} Besuche).` : ''}</span></div>`;
+  const stufen = Object.entries(c.stufen);
+  const max = Math.max(g.besuche, 1);
+  document.getElementById('cvTrichter').innerHTML = `<table class="tbl"><thead><tr><th>Stufe</th><th>Besuche</th><th>Anteil an allen</th><th>Weiter zur nächsten Stufe</th><th>Hier aufgehört</th></tr></thead><tbody>${stufen.map(([k, label], i) => {
+    const n = g[k] || 0, naechste = stufen[i + 1] ? (g[stufen[i + 1][0]] || 0) : null;
+    const rate = naechste == null || !n ? null : Math.round(naechste / n * 100);
+    return `<tr><td>${esc(label)}</td><td class="num"><div style="display:flex;align-items:center;gap:8px;justify-content:flex-end;"><span class="mini" style="width:${Math.max(pct0(n, max), 2)}px;max-width:90px;background:${C.acc}"></span><b>${fmtNum(n)}</b></div></td><td class="num">${quote(n, g.besuche)}</td><td class="num">${rate == null ? '' : `<span style="color:${rate >= 60 ? '#4ADE9E' : rate >= 30 ? C.amber : '#FF8A8A'}">${rate} %</span>`}</td><td class="num">${naechste == null ? '' : fmtNum(Math.max(n - naechste, 0))}</td></tr>`;
+  }).join('')}</tbody></table>`;
+  document.getElementById('cvQuellen').innerHTML = cvTabelle(c.quellen, 'Quelle');
+  document.getElementById('cvGeraete').innerHTML = cvTabelle(c.geraete, 'Gerät', n => GERAET_NAME[n] || n);
+  document.getElementById('cvLeistungen').innerHTML = cvTabelle(c.leistungen, 'Leistung', n => LEISTUNG_NAME[n] || n);
+  document.getElementById('cvEinstiege').innerHTML = cvTabelle(c.einstiege, 'Einstiegsseite');
+  const SCHRITT_NAME = { 1: 'Leistung', 2: 'Details', 4: 'Kontakt und Bestellung' };
+  const FELD_NAME = { name: 'Name', phone: 'Telefon', email: 'E-Mail', consent: 'Einwilligung', sofortbeginn: 'Sofortbeginn (Widerruf)', audience: 'Gewerbe', firma: 'Firma', vehicle: 'Fahrzeug', zip: 'PLZ', city: 'Wohnort', message: 'Anmerkung', schilder: 'Schilder', kennzeichenText: 'Kennzeichen-Wunsch' };
+  const ab = c.abbruchFelder || [];
+  document.getElementById('cvAbbruch').innerHTML = !ab.length ? '<div class="empty">Noch keine Abbrüche mit Feldangabe im Zeitraum.</div>'
+    : `<table class="tbl"><thead><tr><th>Schritt</th><th style="text-align:left">Zuletzt angetipptes Feld</th><th>Abbrüche</th></tr></thead><tbody>${ab.map(r => `<tr><td>${esc(SCHRITT_NAME[r.schritt] || r.schritt)}</td><td style="text-align:left">${esc(FELD_NAME[r.feld] || r.feld)}</td><td class="num"><b>${fmtNum(r.anzahl)}</b></td></tr>`).join('')}</tbody></table>`;
+}
+
 function renderAll() {
   const d = state.data, m = derive(d), ds = dailySeries(d, state.days);
-  const parts = [['Übersicht', () => renderOverview(d, m, ds)], ['Funnel', () => renderFunnel(d, m)], ['Assistent', () => renderAssistent(d, m, ds)],
+  const parts = [['Übersicht', () => renderOverview(d, m, ds)], ['Funnel', () => renderFunnel(d, m)], ['Conversion', () => renderConversion(d)], ['Assistent', () => renderAssistent(d, m, ds)],
                  ['Besucher', () => renderTraffic(d, m, ds)], ['Kontakte', () => renderContacts(d, m, ds)], ['Berichte', () => renderReports(d, m)]];
   for (const [name, fn] of parts) { try { fn(); } catch (e) { console.error('[Analytics] ' + name, e); } }
   if (state.page === 'reports') loadSessions(state.sessionFilter); else document.getElementById('sessionList').innerHTML = '';
   renderSessionFilters();
 }
-const PAGE_TITLES = { overview: 'Übersicht', funnel: 'Conversion-Funnel', assistent: 'Auftrags-Assistent', traffic: 'Besucher & Kampagnen', contacts: 'Kontakte & Anfragen', reports: 'Berichte' };
+const PAGE_TITLES = { overview: 'Übersicht', funnel: 'Conversion-Funnel', conversion: 'Conversion', assistent: 'Auftrags-Assistent', traffic: 'Besucher & Kampagnen', contacts: 'Kontakte & Anfragen', reports: 'Berichte' };
 function route() {
   const page = (location.hash.replace('#/', '') || 'overview').split('?')[0];
   state.page = PAGE_TITLES[page] ? page : 'overview';

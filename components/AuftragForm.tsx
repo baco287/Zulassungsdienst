@@ -195,6 +195,8 @@ export default function AuftragForm({ children }: { children?: ReactNode }) {
   const vorgang = useRef<{ id: string; inhalt: string } | undefined>(undefined);
   // Auswertung: Beginn, Schritt und Abschluss anonym zählen (lib/analytics.ts).
   const zaehlung = useRef({ begonnen: false, abgeschickt: false, abgebrochen: false, step: 0 });
+  /** Kennung (id) des zuletzt angetippten Felds, für die Abbruch-Auswertung. Nie der Inhalt. */
+  const letztesFeld = useRef("");
 
   const service = getService(values.serviceSlug);
   // Ohne gewählte Leistung gibt es nur Schritt 1 (z. B. Lesezeichen auf #schritt-3).
@@ -237,7 +239,7 @@ export default function AuftragForm({ children }: { children?: ReactNode }) {
       const z = zaehlung.current;
       if (z.begonnen && !z.abgeschickt && !z.abgebrochen) {
         z.abgebrochen = true;
-        track("order_abandon", { step: ANALYSE_SCHRITT[z.step] });
+        track("order_abandon", { step: ANALYSE_SCHRITT[z.step], ...(letztesFeld.current ? { fields: letztesFeld.current } : {}) });
       }
     };
     window.addEventListener("pagehide", verlassen);
@@ -599,7 +601,14 @@ export default function AuftragForm({ children }: { children?: ReactNode }) {
             })}
           </ol>
 
-          <form onSubmit={absenden} noValidate>
+          <form
+            onSubmit={absenden}
+            noValidate
+            onFocus={(e) => {
+              const id = (e.target as HTMLElement).id;
+              if (/^[a-z][a-z0-9_-]{0,39}$/i.test(id)) letztesFeld.current = id;
+            }}
+          >
             {step === 0 && <SchrittLeistung gewaehlt={values.serviceSlug} onWahl={waehleLeistung} />}
 
             {step === 1 && service && (
@@ -675,6 +684,7 @@ export default function AuftragForm({ children }: { children?: ReactNode }) {
                     scheitern
                   )
                 }
+                mitVollmacht={Boolean(service?.checklist.some((punkt) => /Vollmacht/.test(punkt)))}
                 onZurueck={() => gehe(1)}
               />
             )}

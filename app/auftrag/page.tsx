@@ -8,6 +8,11 @@ import { site, whatsAppLink } from "@/lib/site";
 import { ZEIT } from "@/lib/betrieb";
 import { fitTitle } from "@/lib/seo";
 import { STRIPE_ENABLED } from "@/lib/payment";
+import { Antwortzeit } from "@/components/feiertage/Sonderzeit";
+import { sonderzeitPhase } from "@/lib/servicezeit";
+
+/** Stand der Feiertags-Sonderzeit beim Bau; im Browser rechnet <Antwortzeit> selbst nach. */
+const SONDER_PHASE = sonderzeitPhase(new Date());
 
 export const metadata: Metadata = {
   title: fitTitle("Online-Auftrag – Zulassung jetzt beauftragen"),
@@ -38,7 +43,7 @@ export default function AuftragPage() {
             <div className="border-t-2 border-navy pt-4">
               <h2 className="text-base font-bold text-navy">Fragen vor der Bestellung?</h2>
               <p className="mt-2 text-[15px] leading-relaxed text-ink-600">
-                Schreiben Sie uns oder rufen Sie an. Wir antworten innerhalb unserer Servicezeiten ({site.contact.hours}).
+                Schreiben Sie uns oder rufen Sie an. Wir antworten <Antwortzeit beimBau={SONDER_PHASE} />.
               </p>
               <TrackedLink
                 href={whatsAppLink("Hallo KFZ-Zulassungsprofis, ich möchte eine Zulassung beauftragen.")}

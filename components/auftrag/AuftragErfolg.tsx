@@ -8,6 +8,8 @@ import WhatsAppIcon from "../WhatsAppIcon";
 import { followUpWhatsAppLink, type SubmitResult } from "@/lib/order";
 import { zahlungAbfragen, zahlungSeite } from "@/lib/zahlungsstand";
 import { site } from "@/lib/site";
+import { sonderzeitPhase } from "@/lib/servicezeit";
+import { Antwortzeit } from "../feiertage/Sonderzeit";
 import { track } from "@/lib/analytics";
 import { dankeSeite } from "@/lib/metaPixel";
 
@@ -93,7 +95,7 @@ export default function AuftragErfolg({ ergebnis, leistung, slug }: { ergebnis: 
 
       {!bestellung && (
         <p className="mt-4 text-[1.0625rem] leading-relaxed text-ink-600">
-          Wir melden uns innerhalb unserer Servicezeiten <span className="whitespace-nowrap">({site.contact.hours})</span> mit der
+          Wir melden uns <Antwortzeit beimBau={sonderzeitPhase(new Date())} /> mit der
           verbindlichen Festpreis-Bestätigung. Erst danach starten wir mit der Bearbeitung.
         </p>
       )}

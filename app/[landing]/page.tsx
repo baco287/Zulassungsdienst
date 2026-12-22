@@ -145,6 +145,28 @@ export default async function LandingPageView({ params }: { params: Promise<{ la
                   Frage per WhatsApp
                 </TrackedLink>
               </div>
+              {page.orderChoices && (
+                <nav aria-label="Leistung direkt beauftragen" className="mt-5 max-w-2xl">
+                  <p className="text-[15px] font-semibold text-navy">Oder direkt beauftragen:</p>
+                  <ul className="mt-1 flex flex-wrap gap-x-5">
+                    {page.orderChoices.map((slug) => {
+                      const s = getService(slug);
+                      return s ? (
+                        <li key={slug}>
+                          <TrackedLink
+                            href={`/auftrag/?leistung=${slug}`}
+                            event="cta_click"
+                            props={{ position: "landing_leistung", page: page.slug, service: slug }}
+                            className="link inline-flex min-h-11 items-center text-[15px]"
+                          >
+                            {s.shortName ?? s.name}
+                          </TrackedLink>
+                        </li>
+                      ) : null;
+                    })}
+                  </ul>
+                </nav>
+              )}
               <p className="mt-5 flex items-start gap-2 text-sm text-ink-500">
                 <CalendarDays className="mt-0.5 h-4 w-4 shrink-0 text-brand-700" aria-hidden />
                 <span>

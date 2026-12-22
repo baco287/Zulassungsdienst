@@ -40,6 +40,18 @@ export function SonderzeitHinweis({ beimBau, className = "" }: { beimBau: Phase;
   );
 }
 
+/**
+ * Wann wir antworten, als Satzteil: „innerhalb unserer Servicezeiten (Mo–Fr …)“ oder während der
+ * Sonderzeit „über die Feiertage rund um die Uhr (bis 4. Januar)“. Für Sätze wie „Wir antworten …“.
+ */
+export function Antwortzeit({ beimBau }: { beimBau: Phase }) {
+  const phase = usePhase(beimBau);
+  if (SONDERZEIT && phase === "aktiv") {
+    return <>über die Feiertage rund um die Uhr <span className="whitespace-nowrap">(bis {SONDERZEIT.bisText})</span></>;
+  }
+  return <>innerhalb unserer Servicezeiten <span className="whitespace-nowrap">({SERVICEZEITEN_TEXT})</span></>;
+}
+
 /** Auf der Feiertagsseite selbst: Hinweis, sobald die Sonderzeit vorbei ist. */
 export function SonderzeitVorbei({ beimBau, className = "" }: { beimBau: Phase; className?: string }) {
   const phase = usePhase(beimBau);

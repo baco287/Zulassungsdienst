@@ -39,6 +39,12 @@ export interface LandingPage {
   primaryService?: string;
   /** Beschriftung des Haupt-Buttons. */
   ctaLabel: string;
+  /**
+   * Weitere Leistungen als Direkt-Links unter den Buttons (Slugs aus lib/services.ts), für Seiten,
+   * deren Besucher ganz unterschiedliche Vorgänge haben (z. B. i-Kfz-Probleme). Jeder Link öffnet
+   * das Formular mit dieser Leistung.
+   */
+  orderChoices?: string[];
   /** Dokumenten-Checkliste. */
   /** photoHint: Hinweis „Für den Start genügen Handyfotos“ anzeigen (nur bei Unterlagen für KFZ-Zulassungsprofis). */
   checklist?: { title: string; items: string[]; photoHint?: boolean };
@@ -403,6 +409,7 @@ export const landingPages: LandingPage[] = [
     updated: "2026-11-03",
     primaryService: "neuzulassung",
     ctaLabel: "Zulassung ohne i-Kfz beauftragen",
+    orderChoices: ["neuzulassung", "ummeldung", "halterwechsel", "abmeldung", "wiederzulassung"],
     checklist: {
       title: "Vor dem nächsten Versuch prüfen",
       items: [
@@ -540,6 +547,7 @@ export const landingPages: LandingPage[] = [
     updated: "2026-11-03",
     primaryService: "neuzulassung",
     ctaLabel: "Antrag von uns stellen lassen",
+    orderChoices: ["neuzulassung", "ummeldung", "halterwechsel", "abmeldung", "wiederzulassung"],
     checklist: {
       title: "Diese Angaben sollten griffbereit sein",
       items: [

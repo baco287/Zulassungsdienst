@@ -383,6 +383,7 @@ $u->post();
 abschnitt('Auswertung der Zahlungen');
 mkdir($u->wurzel . '/web/analytics');
 copy($projekt . '/public/analytics/daten.php', $u->wurzel . '/web/analytics/daten.php');
+copy($projekt . '/public/analytics/conversion-lib.php', $u->wurzel . '/web/analytics/conversion-lib.php');
 file_put_contents($u->api . '/analytics-zugang.php', "<?php return ['user' => 'test', 'pass' => 'nur-fuer-den-test'];");
 gleich(401, $u->hole('/analytics/daten.php?days=7')[0], 'ohne Login gesperrt');
 [$st, $d] = $u->hole('/analytics/daten.php?days=7', ['Authorization: Basic ' . base64_encode('test:nur-fuer-den-test')]);
@@ -430,5 +431,50 @@ pruefe(in_array('besuchecht1', $besuche, true) && in_array('besuchecht2', $besuc
 gleich(2, (int) $db->query("SELECT COUNT(*) FROM events WHERE event = 'order_confirmed_server' AND meta LIKE '%\"test\":1%'")->fetchColumn(), 'gelöscht wird nichts, nur gekennzeichnet');
 $db->exec("INSERT INTO events (event, session_id, path, meta, created_at) VALUES ('page_view', 'besuchfremd', '/', '{\"test\":1}', '" . date('Y-m-d H:i:s') . "')");
 gleich($zahl($d, 'page_view') + 1, $zahl($auswertung(), 'page_view'), 'Kennzeichen aus dem Browser blendet nichts aus');
+
+abschnitt('Auswertung: Conversion nach Quelle, Gerät und Leistung');
+$ereignis = static function (string $sid, string $event, string $path, array $meta = [], int $step = 0, string $service = '', string $device = 'mobile', int $sek = 0) use ($db): void {
+    $db->prepare('INSERT INTO events (event, session_id, path, service, step, device, meta, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+        ->execute([$event, $sid, $path, $service, $step, $device, $meta ? json_encode($meta) : '', date('Y-m-d H:i:s', time() - 600 + $sek)]);
+};
+$conv = static fn (): array => $auswertung('days=7')['conversion'] ?? [];
+$gruppe = static fn (array $c, string $liste, string $name): array => array_column($c[$liste] ?? [], null, 'name')[$name] ?? [];
+$vorher = $conv();
+pruefe(isset($vorher['stufen'], $vorher['gesamt'], $vorher['quellen'], $vorher['bezahlt']), 'Dashboard bekommt die Conversion-Daten');
+// Meta-Besucher: tippt eine Leistung an und geht im Schritt Details
+$ereignis('convmeta01', 'session_start', '/auftrag/', ['utm_source' => 'meta-ads', 'utm_medium' => 'paid_social', 'landing' => '/auftrag/']);
+$ereignis('convmeta01', 'page_view', '/auftrag/');
+$ereignis('convmeta01', 'service_selected', '/auftrag/', ['position' => 'formular'], 0, 'neuzulassung', 'mobile', 2);
+$ereignis('convmeta01', 'order_step', '/auftrag/', [], 2, 'neuzulassung', 'mobile', 2);
+// Google-Besucher: kommt über eine Behördenseite und bestellt
+$ereignis('convgoog01', 'session_start', '/zulassungsstelle/hannover/', ['ref' => 'www.google.com', 'landing' => '/zulassungsstelle/hannover/'], 0, '', 'desktop');
+$ereignis('convgoog01', 'page_view', '/zulassungsstelle/hannover/', [], 0, '', 'desktop');
+$ereignis('convgoog01', 'cta_click', '/zulassungsstelle/hannover/', ['position' => 'zulassungsstelle_kopf'], 0, '', 'desktop', 20);
+$ereignis('convgoog01', 'page_view', '/auftrag/', [], 0, '', 'desktop', 21);
+$ereignis('convgoog01', 'order_start', '/auftrag/', [], 1, 'ummeldung', 'desktop', 25);
+$ereignis('convgoog01', 'order_step', '/auftrag/', [], 2, 'ummeldung', 'desktop', 25);
+$ereignis('convgoog01', 'order_step', '/auftrag/', [], 4, 'ummeldung', 'desktop', 40);
+$ereignis('convgoog01', 'order_submit_attempt', '/auftrag/', [], 4, 'ummeldung', 'desktop', 85);
+$ereignis('convgoog01', 'order_confirmed_server', '/auftrag/', ['kind' => 'auftrag'], 0, 'ummeldung', 'desktop', 86);
+// Prüfprogramm: eine Seite, keine Handlung, unter 5 Sekunden
+$ereignis('convbot001', 'session_start', '/kennzeichen/b/', ['landing' => '/kennzeichen/b/'], 0, '', 'desktop');
+$ereignis('convbot001', 'page_view', '/kennzeichen/b/', [], 0, '', 'desktop', 1);
+$c = $conv();
+gleich(1, ($c['automatisch'] ?? 0) - ($vorher['automatisch'] ?? 0), 'Prüfprogramm zählt als „vermutlich automatisch“');
+gleich(2, ($c['gesamt']['besuche'] ?? 0) - ($vorher['gesamt']['besuche'] ?? 0), 'und nicht bei den Besuchen');
+$m0 = $gruppe($vorher, 'quellen', 'Meta-Werbung');
+$m1 = $gruppe($c, 'quellen', 'Meta-Werbung');
+gleich(1, ($m1['details'] ?? 0) - ($m0['details'] ?? 0), 'Meta-Besucher erreicht den Schritt Details');
+gleich(0, ($m1['letzter'] ?? 0) - ($m0['letzter'] ?? 0), 'aber nicht den letzten Schritt');
+$g0 = $gruppe($vorher, 'quellen', 'Google-Suche');
+$g1 = $gruppe($c, 'quellen', 'Google-Suche');
+gleich(1, ($g1['bestellt'] ?? 0) - ($g0['bestellt'] ?? 0), 'Bestellung zählt bei Google-Suche');
+gleich(1, ($g1['abgeschickt'] ?? 0) - ($g0['abgeschickt'] ?? 0), '„Bestellen“ getippt zählt mit');
+$u0 = $gruppe($vorher, 'leistungen', 'ummeldung');
+$u1 = $gruppe($c, 'leistungen', 'ummeldung');
+gleich(1, ($u1['bestellt'] ?? 0) - ($u0['bestellt'] ?? 0), 'Bestellung zählt bei der bestellten Leistung');
+pruefe(($c['dauer']['bestellungMedianSek'] ?? null) !== null, 'Dauer bis zur Bestellung wird berechnet');
+$roh = json_encode($c, JSON_UNESCAPED_UNICODE);
+pruefe(!str_contains($roh, 'convgoog01') && !str_contains($roh, 'convmeta01'), 'keine Besuchskennungen in der Conversion-Auswertung');
 
 testabschluss();

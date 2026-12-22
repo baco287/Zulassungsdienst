@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { DocHintToggle, getDocHint } from "../DocHint";
 import KennzeichenSchild from "../kennzeichen/KennzeichenSchild";
 import Haken from "../ui/Haken";
@@ -8,6 +8,7 @@ import CodeFelder from "./CodeFelder";
 import { Auswahlzeile, Textfeld } from "./Felder";
 import { leistungsPreis, P, PRICE_CONFIG } from "@/lib/pricing";
 import { dauerKurz, ZEIT } from "@/lib/betrieb";
+import { track } from "@/lib/analytics";
 import type { Auswahl, KennzeichenWahl } from "@/lib/auftragSpeicher";
 import { codeFelder, codesPflicht, type CodeArt, type CodeEingabe, type CodeWerte } from "@/lib/codes";
 import type { Uebergabe } from "@/lib/kennzeichen/merkliste";
@@ -31,9 +32,31 @@ interface Props {
 
 const scheinHinweis = getDocHint("Zulassungsbescheinigung Teil I");
 
+function Unterlagenliste({ punkte }: { punkte: string[] }) {
+  return (
+    <ul className="mt-3 space-y-2 text-[15px] leading-snug text-ink-800">
+      {punkte.map((punkt) => {
+        const bild = getDocHint(punkt);
+        return (
+          <li key={punkt} className="flex items-start gap-2.5">
+            <Haken className="mt-1.5 h-[0.6875rem] w-[0.9375rem]" />
+            <span className="min-w-0 flex-1">
+              {punkt}
+              {bild && <DocHintToggle hint={bild} />}
+            </span>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 /**
- * Schritt 2: Passt die Leistung, was wird gebraucht, welche Zusätze?
+ * Schritt 2: Passt die Leistung, welche Zusätze, was wird später gebraucht?
  * Die Fragen richten sich nach der Leistung. Kostenpflichtige Zusätze sind nie vorausgewählt.
+ * Reihenfolge seit 12/2026: erst die Entscheidungen (Kennzeichen, Schilder), dann die Unterlagen als
+ * zugeklappte Liste. Vorher stand die Liste oben, und am Handy verließen die meisten Besucher hier
+ * das Formular (Analytics 17.–22.12.2026). Bei der Abmeldung bleiben die Pflicht-Codes oben.
  */
 export default function SchrittDetails({
   service,
@@ -57,6 +80,7 @@ export default function SchrittDetails({
   const schonEingetragen = Object.values(codes).some((c) => c && (c.text.trim() !== "" || c.datei));
   const [codesOffen, setCodesOffen] = useState(schonEingetragen || Object.keys(codeFehler).length > 0);
   const offen = codesOffen || schonEingetragen || Object.values(codeFehler).some(Boolean);
+  const listeGezaehlt = useRef(false);
 
   const kennzeichen: { wert: KennzeichenWahl; titel: string; text?: string; preis?: string }[] = [
     {
@@ -142,58 +166,6 @@ export default function SchrittDetails({
         </section>
       )}
 
-      <section className="mt-6" aria-labelledby="unterlagen-titel">
-        <h3 id="unterlagen-titel" className="text-base font-semibold text-navy">
-          {pflicht ? "Außerdem, falls zutreffend" : "Das brauchen wir von Ihnen"}
-        </h3>
-        <p className="mt-1 text-sm leading-relaxed text-ink-600">
-          {pflicht
-            ? `Das schicken Sie uns direkt nach der ${online ? "Bestellung" : "Anfrage"}.`
-            : `Jetzt noch nichts hochladen: Das geht direkt nach der ${online ? "Bestellung" : "Anfrage"}, Handyfotos genügen für den Start.`}
-        </p>
-        <ul className="mt-3 space-y-2 text-[15px] leading-snug text-ink-800">
-          {unterlagen.map((punkt) => {
-            const bild = getDocHint(punkt);
-            return (
-              <li key={punkt} className="flex items-start gap-2.5">
-                <Haken className="mt-1.5 h-[0.6875rem] w-[0.9375rem]" />
-                <span className="min-w-0 flex-1">
-                  {punkt}
-                  {bild && <DocHintToggle hint={bild} />}
-                </span>
-              </li>
-            );
-          })}
-        </ul>
-      </section>
-
-      {!pflicht && felder && (
-        <section className="mt-6 rounded-lg border border-line bg-canvas p-4 sm:p-5" aria-labelledby="codes-titel">
-          <h3 id="codes-titel" className="text-base font-semibold text-navy">
-            Codes schon freigelegt? <span className="font-normal text-ink-600">(freiwillig)</span>
-          </h3>
-          <p className="mt-1 text-sm leading-relaxed text-ink-600">
-            Dann tragen Sie sie gern schon hier ein, das macht es für uns einfacher. Legen Sie nichts extra frei, wir sagen Ihnen, ob
-            wir einen Code brauchen.
-          </p>
-          {offen ? (
-            <CodeFelder felder={felder} werte={codes} onWert={onCode} fehler={codeFehler} onBusy={onCodeBusy} />
-          ) : (
-            <button
-              type="button"
-              className="btn btn-secondary mt-3 px-4 text-[15px]"
-              aria-expanded={false}
-              onClick={() => {
-                setCodesOffen(true);
-                requestAnimationFrame(() => document.getElementById(`code_${felder[0].art}`)?.focus());
-              }}
-            >
-              Codes eintragen
-            </button>
-          )}
-        </section>
-      )}
-
       {mitKennzeichen && (
         <fieldset className="mt-7 min-w-0">
           <legend className="text-base font-semibold text-navy">Welches Kennzeichen möchten Sie?</legend>
@@ -274,6 +246,68 @@ export default function SchrittDetails({
             </Auswahlzeile>
           </div>
         </fieldset>
+      )}
+
+      {pflicht ? (
+        <section className="mt-6" aria-labelledby="unterlagen-titel">
+          <h3 id="unterlagen-titel" className="text-base font-semibold text-navy">
+            Außerdem, falls zutreffend
+          </h3>
+          <p className="mt-1 text-sm leading-relaxed text-ink-600">Das schicken Sie uns direkt nach der {online ? "Bestellung" : "Anfrage"}.</p>
+          <Unterlagenliste punkte={unterlagen} />
+        </section>
+      ) : (
+        <section className="mt-7 rounded-lg border border-line bg-canvas p-4 sm:p-5" aria-labelledby="unterlagen-titel">
+          <h3 id="unterlagen-titel" className="text-base font-semibold text-navy">
+            Unterlagen: jetzt noch nichts nötig
+          </h3>
+          <p className="mt-1 text-[15px] leading-relaxed text-ink-700">
+            Nach der {online ? "Bestellung" : "Anfrage"} schicken Sie uns Handyfotos, per WhatsApp oder über die Upload-Seite. Den Link
+            bekommen Sie mit der Bestätigung.
+            {unterlagen.some((punkt) => /eVB/.test(punkt)) && " Die eVB-Nummer bekommen Sie von Ihrer Kfz-Versicherung."}
+          </p>
+          <details
+            className="mt-2"
+            onToggle={(e) => {
+              if (e.currentTarget.open && !listeGezaehlt.current) {
+                listeGezaehlt.current = true;
+                track("tool_used", { tool: "unterlagenliste", service: service.slug });
+              }
+            }}
+          >
+            <summary className="link inline-flex min-h-11 cursor-pointer items-center text-[15px] font-semibold">
+              Was wir später brauchen ({unterlagen.length} Punkte)
+            </summary>
+            <Unterlagenliste punkte={unterlagen} />
+          </details>
+        </section>
+      )}
+
+      {!pflicht && felder && (
+        <section className="mt-6 rounded-lg border border-line bg-canvas p-4 sm:p-5" aria-labelledby="codes-titel">
+          <h3 id="codes-titel" className="text-base font-semibold text-navy">
+            Codes schon freigelegt? <span className="font-normal text-ink-600">(freiwillig)</span>
+          </h3>
+          <p className="mt-1 text-sm leading-relaxed text-ink-600">
+            Dann tragen Sie sie gern schon hier ein, das macht es für uns einfacher. Legen Sie nichts extra frei, wir sagen Ihnen, ob
+            wir einen Code brauchen.
+          </p>
+          {offen ? (
+            <CodeFelder felder={felder} werte={codes} onWert={onCode} fehler={codeFehler} onBusy={onCodeBusy} />
+          ) : (
+            <button
+              type="button"
+              className="btn btn-secondary mt-3 px-4 text-[15px]"
+              aria-expanded={false}
+              onClick={() => {
+                setCodesOffen(true);
+                requestAnimationFrame(() => document.getElementById(`code_${felder[0].art}`)?.focus());
+              }}
+            >
+              Codes eintragen
+            </button>
+          )}
+        </section>
       )}
     </div>
   );

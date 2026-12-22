@@ -2,11 +2,13 @@
 
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { Loader2, Lock } from "lucide-react";
+import { Loader2, Lock, Phone } from "lucide-react";
 import BehoerdenHinweis from "../BehoerdenHinweis";
 import PaymentMethods from "../checkout/PaymentMethods";
+import WhatsAppIcon from "../WhatsAppIcon";
 import { Auswahlzeile, FieldError, Textfeld } from "./Felder";
 import { ERSTATTUNG_KURZ } from "@/lib/payment";
+import { site, whatsAppLink } from "@/lib/site";
 import type { Auswahl } from "@/lib/auftragSpeicher";
 import type { CodeArt } from "@/lib/codes";
 import type { OrderRequest } from "@/lib/types";
@@ -30,6 +32,8 @@ interface Props {
   uebersicht: ReactNode;
   /** Meldung, wenn das Absenden gescheitert ist. */
   meldung?: ReactNode;
+  /** Für die Leistung ist eine Vollmacht nötig (Zulassungen; nicht bei der Abmeldung). */
+  mitVollmacht: boolean;
   onZurueck: () => void;
 }
 
@@ -46,9 +50,21 @@ export default function SchrittBestellung({
   sendet,
   uebersicht,
   meldung,
+  mitVollmacht,
   onZurueck,
 }: Props) {
   const gewerbe = values.audience === "gewerblich";
+  // Was nach dem Klick passiert, in drei Zeilen. Wer im letzten Schritt aufhört, sieht sonst nur
+  // Pflichtfelder und eine Zahlung, aber nicht, wie es weitergeht (Analytics 17.–22.12.2026).
+  const ablauf = [
+    online
+      ? "Sie bezahlen sicher über Stripe und bekommen die Bestätigung per E‑Mail."
+      : "Wir schicken Ihnen eine verbindliche Festpreis-Bestätigung.",
+    "Ihre Unterlagen schicken Sie danach als Handyfotos, per WhatsApp oder über die Upload-Seite.",
+    mitVollmacht
+      ? "Wir prüfen alles und erledigen den Rest bei der Behörde. Für die Vollmacht bestätigen Sie einmal digital Ihre Identität, den Link schicken wir Ihnen."
+      : "Wir prüfen alles und erledigen den Rest bei der Behörde.",
+  ];
   return (
     <div>
       <h2 tabIndex={-1} className="text-[1.375rem] font-bold leading-tight text-navy focus:outline-none sm:text-2xl">
@@ -232,7 +248,20 @@ export default function SchrittBestellung({
         </div>
       )}
 
-      <div className="mt-6">{uebersicht}</div>
+      <div className="mt-6 rounded-lg border border-line bg-canvas p-4">
+        <p className="text-[15px] font-semibold text-navy">So geht es weiter</p>
+        <ol className="mt-2 space-y-1.5 text-sm leading-snug text-ink-700">
+          {ablauf.map((text, i) => (
+            <li key={text} className="flex gap-2.5">
+              <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-white text-xs font-bold text-navy ring-1 ring-line" aria-hidden>
+                {i + 1}
+              </span>
+              <span className="min-w-0 flex-1">{text}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+      <div className="mt-4">{uebersicht}</div>
 
       <button type="submit" disabled={sendet} className="btn btn-primary btn-lg btn-block mt-4">
         {sendet ? (
@@ -248,6 +277,24 @@ export default function SchrittBestellung({
       </button>
 
       {meldung}
+
+      <div className="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[15px] text-ink-700">
+        <span>Noch eine Frage?</span>
+        <a
+          href={whatsAppLink("Hallo, ich habe eine Frage zur Bestellung.")}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="link inline-flex min-h-11 items-center gap-1.5"
+          aria-label="Frage per WhatsApp"
+        >
+          <WhatsAppIcon className="h-4 w-4" />
+          WhatsApp
+        </a>
+        <a href={`tel:${site.contact.phone.replace(/\s/g, "")}`} className="link inline-flex min-h-11 items-center gap-1.5" aria-label="Anrufen">
+          <Phone className="h-4 w-4" aria-hidden />
+          Anrufen
+        </a>
+      </div>
 
       <p className="mt-3 flex items-start justify-center gap-2 text-sm leading-relaxed text-ink-600">
         <Lock className="mt-0.5 h-4 w-4 shrink-0 text-accent-600" aria-hidden />
