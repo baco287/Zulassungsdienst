@@ -10,6 +10,8 @@ interface Props {
   secondaryLabel?: string;
   /** Vorbelegter Text der WhatsApp-Nachricht. */
   whatsAppText?: string;
+  /** Zeile unter dem Text; ohne Angabe die Servicezeiten. */
+  zeiten?: string;
 }
 
 /**
@@ -24,6 +26,7 @@ export default function CTASection({
   primaryHref = "/auftrag/",
   secondaryLabel = "Per WhatsApp fragen",
   whatsAppText = "Hallo KFZ-Zulassungsprofis, ich habe eine Frage zur Kfz-Zulassung.",
+  zeiten = `Servicezeiten: ${site.contact.hours}`,
 }: Props) {
   return (
     <section className="bg-white pb-14 pt-4 sm:pb-20 lg:pb-24" aria-labelledby="cta-title">
@@ -35,7 +38,7 @@ export default function CTASection({
                 {title}
               </h2>
               <p className="mt-3.5 max-w-[40em] text-lg leading-relaxed text-ink-600">{text}</p>
-              <p className="mt-3 text-[0.9375rem] text-ink-600">Servicezeiten: {site.contact.hours}</p>
+              <p className="mt-3 text-[0.9375rem] text-ink-600">{zeiten}</p>
             </div>
             <div className="flex flex-col gap-3 lg:w-[22rem]">
               <TrackedLink

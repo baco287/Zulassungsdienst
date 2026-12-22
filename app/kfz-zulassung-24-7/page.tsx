@@ -5,6 +5,7 @@ import CTASection from "@/components/CTASection";
 import { SourceList } from "@/components/ContentSections";
 import FaqAccordion from "@/components/FaqAccordion";
 import KennzeichenHinweis from "@/components/KennzeichenHinweis";
+import { SonderzeitHinweis } from "@/components/feiertage/Sonderzeit";
 import TrackedLink from "@/components/TrackedLink";
 import WhatsAppIcon from "@/components/WhatsAppIcon";
 import JetztStatus from "@/components/rund-um-die-uhr/JetztStatus";
@@ -18,7 +19,7 @@ import { STRIPE_ENABLED } from "@/lib/payment";
 import { P, priceDisclaimer } from "@/lib/pricing";
 import { gepruefteStellen, samstagsStellen } from "@/lib/samstagsoeffnung";
 import { fitTitle } from "@/lib/seo";
-import { SERVICE_STUNDEN } from "@/lib/servicezeit";
+import { SERVICE_STUNDEN, SONDERZEIT, sonderzeitPhase } from "@/lib/servicezeit";
 import { site, whatsAppLink } from "@/lib/site";
 
 /**
@@ -35,6 +36,12 @@ import { site, whatsAppLink } from "@/lib/site";
 
 const PFAD = "/kfz-zulassung-24-7/";
 const GEPRUEFT = "2026-12-15";
+/** Sonderzeit (z. B. Feiertage, config/betrieb.json) beim Bauen der Seite; der Hinweis rechnet im Browser weiter. */
+const SONDER_PHASE = sonderzeitPhase(new Date());
+const SONDER_AUSNAHME =
+  SONDERZEIT && SONDER_PHASE !== "vorbei"
+    ? ` Ausnahme: Vom ${SONDERZEIT.vonText} bis ${SONDERZEIT.bisText} bearbeitet unser Team Aufträge rund um die Uhr, auch an den Feiertagen.`
+    : "";
 
 const titel = "Kfz-Zulassung 24/7 online beauftragen";
 const beschreibung = `Auto abends, nachts oder am Wochenende an-, um- oder abmelden: Auftrag und Unterlagen 24/7 online, Bearbeitung ${site.contact.hours}. Ohne Behördentermin.`;
@@ -210,8 +217,7 @@ const faq = [
   },
   {
     question: "Was gilt an Feiertagen?",
-    answer:
-      "Auftrag und Upload funktionieren auch an Feiertagen. Die Zulassungsbehörden haben dann geschlossen, Ihr Auftrag ist am nächsten Werktag an der Reihe.",
+    answer: `Auftrag und Upload funktionieren auch an Feiertagen. Die Zulassungsbehörden haben dann geschlossen, Ihr Auftrag ist am nächsten Werktag an der Reihe.${SONDER_AUSNAHME}`,
   },
   {
     question: "Kann ich mein Auto am Sonntag selbst online zulassen?",
@@ -285,6 +291,7 @@ export default function RundUmDieUhrPage() {
                 Zulassung {P.zulassung}, Abmeldung {P.abmeldung}, inklusive amtlicher Gebühren und ohne Zuschlag für
                 Nacht oder Wochenende. Privater Zulassungsdienst, keine Behörde.
               </p>
+              <SonderzeitHinweis beimBau={SONDER_PHASE} className="mt-6 max-w-[42em]" />
             </div>
             <JetztStatus />
           </div>

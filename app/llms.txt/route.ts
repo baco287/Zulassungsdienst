@@ -9,6 +9,7 @@ import { site } from "@/lib/site";
 import { ZEIT } from "@/lib/betrieb";
 import { ERSTATTUNG_SATZ, PREIS_VORAB, STRIPE_ENABLED } from "@/lib/payment";
 import { cityIndexable, stelleIndexable } from "@/lib/indexGate";
+import { SONDERZEIT, sonderzeitPhase } from "@/lib/servicezeit";
 
 /**
  * /llms.txt – Kurzbeschreibung der Website für KI-Assistenten und
@@ -90,6 +91,11 @@ export function GET() {
     `- [Unterlagen-Checkliste](${u("/vorlagen/checkliste-zulassung/")})`,
     `- [Zulassung per WhatsApp](${u("/zulassung-per-whatsapp/")})`,
     `- [Kfz-Zulassung 24/7 beauftragen](${u("/kfz-zulassung-24-7/")}): Auftrag, Upload und Nachrichten rund um die Uhr, Prüfung und Bearbeitung ${site.contact.hours}`,
+    ...(SONDERZEIT && sonderzeitPhase(new Date()) !== "vorbei"
+      ? [
+          `- [Kfz-Zulassung über die Feiertage](${u("/kfz-zulassung-feiertage/")}): vom ${SONDERZEIT.vonLang} bis ${SONDERZEIT.bisLang} bearbeitet das Team Aufträge rund um die Uhr, auch an den Feiertagen; über den Antrag entscheidet die Zulassungsbehörde`,
+        ]
+      : []),
     `- [Online-Auftrag](${u("/auftrag/")})`,
     `- [Über uns und wer Ihre Zulassung bearbeitet](${u("/ueber-uns/")})`,
     `- [Datensicherheit](${u("/datensicherheit/")})`,

@@ -1,6 +1,6 @@
 "use client";
 
-import { SERVICE_BIS, SERVICEZEITEN_TEXT, uhrzeit, WOCHENTAGE } from "@/lib/servicezeit";
+import { SERVICE_BIS, SERVICEZEITEN_TEXT, SONDERZEIT, uhrzeit, WOCHENTAGE } from "@/lib/servicezeit";
 import { useServicestand } from "./useServicestand";
 
 const IMMER = [
@@ -11,13 +11,16 @@ const IMMER = [
 
 /**
  * „Gerade jetzt“: Was in diesem Moment geht und wann unser Team wieder da ist. Steht als Tafel
- * neben der Überschrift. Ohne JavaScript zeigt die letzte Zeile die festen Servicezeiten.
+ * neben der Überschrift. Ohne JavaScript zeigt die letzte Zeile die festen Servicezeiten
+ * (oder `ohneJs`). In einer Sonderzeit (config/betrieb.json) ist das Team rund um die Uhr da.
  */
-export default function JetztStatus() {
+export default function JetztStatus({ ohneJs = SERVICEZEITEN_TEXT }: { ohneJs?: string }) {
   const stand = useServicestand();
   const team = !stand
-    ? SERVICEZEITEN_TEXT
-    : stand.offen
+    ? ohneJs
+    : stand.rundUmDieUhr && SONDERZEIT
+      ? `rund um die Uhr im Einsatz, bis ${SONDERZEIT.bisText.replace(" ", "\u00a0")}`
+      : stand.offen
       ? `erreichbar bis ${uhrzeit(SERVICE_BIS)} Uhr`
       : `wieder da: ${stand.naechste}`;
 

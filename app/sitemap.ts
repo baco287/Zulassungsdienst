@@ -8,6 +8,7 @@ import { kennzeichen, publishedStellen } from "@/lib/zulassungsstellen";
 import { site } from "@/lib/site";
 import { SERVICEBEDINGUNGEN_FREIGEGEBEN } from "@/lib/features";
 import { cityIndexable, kennzeichenIndexable, stelleIndexable } from "@/lib/indexGate";
+import { SONDERZEIT, sonderzeitPhase } from "@/lib/servicezeit";
 
 export const dynamic = "force-static";
 
@@ -36,6 +37,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/vorlagen/checkliste-zulassung",
     "/zulassung-per-whatsapp",
     "/kfz-zulassung-24-7",
+    // Feiertagsseite nur, solange die Sonderzeit (config/betrieb.json) nicht vorbei ist
+    ...(SONDERZEIT && sonderzeitPhase(new Date()) !== "vorbei" ? ["/kfz-zulassung-feiertage"] : []),
     "/maxx",
     "/auftrag",
     "/faq",

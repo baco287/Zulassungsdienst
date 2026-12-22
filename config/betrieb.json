@@ -1,6 +1,6 @@
 {
   "$kommentar": "Zentrale Betriebsangaben von KFZ-Zulassungsprofis: Zeiten, Abwicklung, Regionen. Einzige Quelle für alle Zeit- und Ablaufversprechen der Website (Seiten, FAQ, Stadtseiten, strukturierte Daten, llms.txt). Preise stehen ausschließlich in config/preise.json. Werte mit \"status\": \"offen\" sind NICHT freigegeben und werden auf der Website nicht als Versprechen angezeigt. Nach jeder Änderung: 'stand' aktualisieren, Freigabe setzen, `npm run check:daten` ausführen.",
-  "stand": "2026-11-11",
+  "stand": "2026-12-22",
   "freigabe": {
     "freigegeben": false,
     "freigegebenVon": "",
@@ -146,6 +146,17 @@
       "wert": "Mo–Fr 8:00–18:00 Uhr",
       "status": "uebernommen",
       "quelle": "lib/site.ts"
+    }
+  },
+  "sonderzeiten": {
+    "$kommentar": "Zeiträume, in denen das Team abweichend von abwicklung.servicezeiten arbeitet. Gelesen von lib/servicezeit.ts (Status „Gerade jetzt“) und der Seite /kfz-zulassung-feiertage/. Tage in deutscher Zeit, „bis“ einschließlich. Nach dem Ende stellt sich die Anzeige im Browser von selbst um; Seite aus Sitemap und Index nimmt erst der nächste Deploy.",
+    "feiertage": {
+      "anlass": "Weihnachten und Neujahr",
+      "von": "2026-12-22",
+      "bis": "2027-01-04",
+      "rundUmDieUhr": true,
+      "status": "betreiberangabe",
+      "quelle": "Betreiberangabe vom 22.12.2026: Das Team bearbeitet Aufträge vom 22.12.2026 bis einschließlich 04.01.2027 rund um die Uhr, auch nachts, an Heiligabend, Silvester und an den Feiertagen. Über Anträge entscheidet die Zulassungsbehörde (vorsichtige Formulierung freigegeben)."
     }
   },
   "regionen": {

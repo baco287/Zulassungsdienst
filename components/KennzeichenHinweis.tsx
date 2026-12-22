@@ -6,7 +6,14 @@ import { KENNZEICHEN_HINWEIS, ZEIT } from "@/lib/betrieb";
  * Normalfall – und wer Schilder mitbestellt, plant die erste Fahrt nicht zu früh.
  * Alle Werte kommen aus config/betrieb.json (über lib/betrieb.ts).
  */
-export default function KennzeichenHinweis({ className = "" }: { className?: string }) {
+export default function KennzeichenHinweis({
+  className = "",
+  bedingung = KENNZEICHEN_HINWEIS.bedingung,
+}: {
+  className?: string;
+  /** Letzte Zeile (Bezug der Zeitangaben); ohne Angabe „… innerhalb unserer Servicezeiten“. */
+  bedingung?: string;
+}) {
   const zellen = [
     { label: "Bearbeitung", wert: `meist ${ZEIT.zulassung}` },
     { label: "Mit vorhandenen Schildern", wert: "sofort losfahren" },
@@ -34,7 +41,7 @@ export default function KennzeichenHinweis({ className = "" }: { className?: str
         <p className="text-[0.96875rem] leading-relaxed text-ink-700">
           {KENNZEICHEN_HINWEIS.fahren} {KENNZEICHEN_HINWEIS.vorhanden} {KENNZEICHEN_HINWEIS.eilig}
         </p>
-        <p className="mt-2.5 text-sm leading-relaxed text-ink-600">{KENNZEICHEN_HINWEIS.bedingung}</p>
+        <p className="mt-2.5 text-sm leading-relaxed text-ink-600">{bedingung}</p>
       </div>
     </aside>
   );
