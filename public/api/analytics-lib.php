@@ -138,10 +138,14 @@ function kzp_db(): PDO
 }
 
 /**
- * Besuche mit Testaufträgen aus der Zeit vor der Kennzeichnung (22.11.2026, 10:16 und 10:17 Uhr:
- * Prüfung des Mailversands). Neue Testaufträge erkennt api/auftrag.php am Wort „Testauftrag“.
+ * Besuche mit Testaufträgen aus der Zeit vor der Kennzeichnung.
+ * Neue Testaufträge erkennt api/auftrag.php am Wort „Testauftrag“.
  */
-const KZP_TEST_SESSIONS = ['260j1k6d6l1h3h636a0w', '1d3s6c5v3p322z5z6l0h'];
+const KZP_TEST_SESSIONS = [
+    '260j1k6d6l1h3h636a0w', '1d3s6c5v3p322z5z6l0h', // 22.11.2026, 10:16 und 10:17 Uhr: Mailversand geprüft
+    '6u1k0n2v4m716e713a6w', // 17.12.2026, 10:41 Uhr: Testbestellung bis zur Stripe-Seite
+    '334u42022n733n6t723g', // 17.12.2026, 18:43 Uhr: Testbestellung des Betreibers
+];
 
 /**
  * Datenbank für die Auswertungen: wie kzp_db(), aber ohne Testaufträge. Eine temporäre Sicht
