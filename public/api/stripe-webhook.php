@@ -96,6 +96,7 @@ $objektId  = (string) ($objekt['id'] ?? '');
 $sitzungId = str_starts_with($objektId, 'cs_') ? $objektId : '';
 $leistung  = (string) ($objekt['metadata']['leistung'] ?? '');
 $soll      = (string) ($objekt['metadata']['soll'] ?? '');
+$codesDa   = ($objekt['metadata']['codes'] ?? '') === 'ja';
 $kunde     = (string) ($objekt['customer_details']['email'] ?? $objekt['customer_email'] ?? $objekt['billing_details']['email'] ?? '');
 $warBezahlt = ($alt = zsLies($referenz)) !== null && $alt['status'] === 'bezahlt' && $alt['sitzung'] !== $sitzungId;
 
@@ -151,7 +152,7 @@ if ($typ === 'charge.dispute.created') {
         $betreff = 'DOPPELT BEZAHLT: ' . $referenz . ' (' . euroText($betrag) . ')';
         $hinweise[] = 'ACHTUNG: Dieser Auftrag war schon bezahlt. Bitte diese zweite Zahlung im Stripe-Dashboard erstatten.';
     } else {
-        $kundenmail = static fn (string &$a): bool => kmZahlungErhalten($kunde, $referenz, $betrag, $leistung, $a);
+        $kundenmail = static fn (string &$a): bool => kmZahlungErhalten($kunde, $referenz, $betrag, $leistung, $a, $codesDa);
     }
 }
 if ($test) {

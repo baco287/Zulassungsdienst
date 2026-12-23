@@ -25,6 +25,8 @@ export interface ZahlungAuskunft {
   betrag: string;
   /** Kürzel der Leistung, z. B. „halterwechsel“. */
   leistung: string;
+  /** true = Abmeldung mit allen Codes und FIN bestellt; nicht noch einmal nach Unterlagen fragen. */
+  codes?: boolean;
   checkoutUrl?: string;
   error?: string;
 }
@@ -56,6 +58,7 @@ export async function zahlungAbfragen({ sitzung, link, bezahlen }: Abfrage): Pro
       reference: text(d.reference),
       betrag: text(d.betrag),
       leistung: text(d.leistung),
+      codes: d.codes === true,
       checkoutUrl: stripeAdresse(d.checkoutUrl),
       error: text(d.error) || undefined,
     };

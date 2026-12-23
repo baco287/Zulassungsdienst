@@ -211,6 +211,24 @@ try {
     await p.context().close();
   }
 
+  console.log("\n— Nach der Zahlung: Abmeldung mit Codes");
+  {
+    const p = await seite("iPhone SE");
+    const antwort = { ok: true, stand: "bezahlt", reference: "KZP-20261223-CODE", betrag: "17,90 €", leistung: "abmeldung", codes: true };
+    await p.route("**/api/zahlung.php", (r) => r.fulfill({ contentType: "application/json", body: JSON.stringify(antwort) }));
+    await p.goto("/auftrag/bezahlt/?ref=KZP-20261223-CODE&session_id=cs_test_codes1234567");
+    await p.waitForSelector("h1:has-text('Zahlung ist eingegangen')");
+    pruefe("Codes liegen vor: nichts weiter zu tun", await p.locator("text=Sie müssen nichts weiter tun").isVisible());
+    pruefe("Codes liegen vor: kein Knopf „Unterlagen hochladen“", (await p.locator("main a.btn-primary:has-text('Unterlagen hochladen')").count()) === 0);
+    pruefe("Codes liegen vor: WhatsApp nur zum Melden", (await p.locator("a:has-text('Unterlagen per WhatsApp')").count()) === 0);
+    await bild(p, "zahlung-bezahlt-codes");
+    antwort.codes = false;
+    await p.goto("/auftrag/bezahlt/?ref=KZP-20261223-CODE&session_id=cs_test_codes1234567");
+    await p.waitForSelector("h1:has-text('Zahlung ist eingegangen')");
+    pruefe("ohne Merker: Unterlagen hochladen wie bisher", (await p.locator("main a.btn-primary:has-text('Unterlagen hochladen')").count()) === 1);
+    await p.context().close();
+  }
+
   console.log("\n— Zurück-Taste und Neuladen");
   {
     const p = await seite("Pixel 7");

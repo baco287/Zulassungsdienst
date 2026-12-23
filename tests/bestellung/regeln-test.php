@@ -69,6 +69,7 @@ $sitzung = array_key_last($u->stripe('liste=1')['sitzungen']);
 $s = $u->stripe('liste=1')['sitzungen'][$sitzung];
 gleich($cent('neuzulassung') + $schilder, $s['amount_total'], 'Stripe bekommt den richtigen Betrag');
 gleich('neuzulassung', $s['metadata']['leistung'], 'Kürzel steht bei Stripe');
+pruefe(!isset($s['metadata']['codes']), 'Zulassung: kein Merker „Codes liegen vor“');
 
 abschnitt('Rückkehr und Zahlungsmeldung');
 [, $a] = $u->sende('/api/zahlung.php', ['session_id' => $sitzung]);
@@ -101,7 +102,9 @@ gleich(400, $u->melde('checkout.session.completed', $obj, 'evt_x', true, 'whsec_
 gleich([200, 0], [$st, count($u->post())], 'Meldungen von autoabmelden-online.de werden übergangen');
 $obj2 = ['id' => 'cs_test_betrag1234567', 'client_reference_id' => 'KZP-20261217-BETR', 'amount_total' => 100, 'metadata' => ['referenz' => 'KZP-20261217-BETR', 'leistung' => 'abmeldung', 'soll' => '3400']] + $obj;
 $u->melde('checkout.session.completed', $obj2);
-enthaelt('BETRAG PRÜFEN', $u->post()[0]['betreff'] ?? '', 'abweichender Betrag fällt auf');
+$post = $u->post();
+enthaelt('BETRAG PRÜFEN', $post[0]['betreff'] ?? '', 'abweichender Betrag fällt auf');
+enthaelt('Fahrzeugschein mit freigelegtem Sicherheitscode', $post[1]['text'] ?? '', 'Abmeldung ohne Merker (Bestellung von vor dem 22.12.2026): Zahlungsmail nennt die Codes weiter');
 touch($u->post . '/AUSFALL');
 gleich(500, $u->melde('checkout.session.completed', ['client_reference_id' => 'KZP-20261217-MAIL', 'id' => 'cs_test_mail12345678'] + $obj, 'evt_mail')[0], 'Mailausfall: Stripe soll wiederholen');
 unlink($u->post . '/AUSFALL');
@@ -134,6 +137,21 @@ $u->melde('checkout.session.expired', ['id' => $neu, 'client_reference_id' => $r
 $post = $u->post();
 gleich(1, count($post), 'nicht bezahlt nach 24 Stunden: nur das Team erfährt es');
 enthaelt('Nicht bezahlt: ' . $ref2, $post[0]['betreff'] ?? '', 'Betreff');
+gleich('ja', $u->stripe('liste=1')['sitzungen'][$sitzung2]['metadata']['codes'] ?? '', 'Abmeldung mit allen Codes: Merker bei Stripe');
+pruefe(!str_contains(json_encode($u->stripe('liste=1')['sitzungen'][$sitzung2]), 'Ab3x7K9') && !str_contains(json_encode($u->stripe('liste=1')['sitzungen'][$sitzung2]), 'WVWZZZ'), 'die Codes selbst gehen nicht an Stripe');
+$u->stripe("sitzung=$neu&status=expired&zahlung=unpaid");
+[, $b] = $u->sende('/api/zahlung.php', ['z' => $link2, 'aktion' => 'bezahlen']);
+$neu2 = array_key_last($u->stripe('liste=1')['sitzungen']);
+pruefe(isset($b['checkoutUrl']) && $neu2 !== $neu, 'wieder abgelaufen: noch eine neue Zahlungsseite');
+gleich('ja', $u->stripe('liste=1')['sitzungen'][$neu2]['metadata']['codes'] ?? '', 'neue Zahlungsseite behält den Merker');
+$u->stripe("sitzung=$neu2&status=complete&zahlung=paid");
+[, $b] = $u->sende('/api/zahlung.php', ['session_id' => $neu2]);
+gleich([true, 'bezahlt'], [$b['codes'] ?? null, $b['stand'] ?? ''], 'Rückkehr meldet: Codes liegen vor');
+$u->melde('checkout.session.completed', $u->stripe('liste=1')['sitzungen'][$neu2] + ['customer_details' => ['email' => 'abm@example.test']], 'evt_codes');
+$post = $u->post();
+enthaelt('Zahlung erhalten: ' . $ref2, $post[1]['betreff'] ?? '', 'Kunde bekommt die Zahlungsbestätigung');
+enthaelt('haben wir mit Ihrer Bestellung bekommen', $post[1]['text'] ?? '', 'Zahlungsmail: Codes sind schon da');
+pruefe(!str_contains($post[1]['text'] ?? '', 'freigelegtem Sicherheitscode') && !str_contains($post[1]['text'] ?? '', '/unterlagen/?ref='), 'Zahlungsmail fragt nicht noch einmal nach Codes oder Unterlagen');
 
 abschnitt('Stripe fällt aus: Die Bestellung geht nicht verloren');
 $u->stripe('aus=1');

@@ -124,17 +124,21 @@ export default function ZahlungStatus() {
   const { stand, betrag } = auskunft;
   const offen = auskunft.ok && ["offen", "abgelaufen", "fehlgeschlagen"].includes(stand);
   const fertig = auskunft.ok && (stand === "bezahlt" || stand === "wartet");
+  // Abmeldung mit allen Codes und FIN: Es fehlt nichts, also nicht noch einmal nach Unterlagen fragen.
+  const allesDa = fertig && auskunft.codes === true && auskunft.leistung === "abmeldung";
 
   const inhalt =
     auskunft.ok && stand === "bezahlt"
       ? {
           titel: "Vielen Dank, Ihre Zahlung ist eingegangen",
-          text: `Laden Sie jetzt Ihre Unterlagen hoch, dann können wir beginnen. Wir arbeiten ${site.contact.hours}.`,
+          text: allesDa
+            ? "Ihre Sicherheitscodes und die Fahrgestellnummer haben wir. Sie müssen nichts weiter tun. Wir melden uns, falls etwas fehlt."
+            : `Laden Sie jetzt Ihre Unterlagen hoch, dann können wir beginnen. Wir arbeiten ${site.contact.hours}.`,
         }
       : auskunft.ok && stand === "wartet"
         ? {
             titel: "Ihre Zahlung ist unterwegs",
-            text: "Ihre Bank muss die Zahlung noch bestätigen. Bitte bezahlen Sie nicht noch einmal. Ihre Unterlagen können Sie schon hochladen.",
+            text: `Ihre Bank muss die Zahlung noch bestätigen. Bitte bezahlen Sie nicht noch einmal.${allesDa ? "" : " Ihre Unterlagen können Sie schon hochladen."}`,
           }
         : auskunft.ok && stand === "erstattet"
           ? { titel: "Ihre Zahlung wurde erstattet", text: "Der Betrag geht auf das Zahlungsmittel zurück, mit dem Sie bezahlt haben." }
@@ -175,7 +179,7 @@ export default function ZahlungStatus() {
           {fehler}
         </p>
       )}
-      {fertig && (
+      {fertig && !allesDa && (
         <Link href={`/unterlagen/?ref=${ref}`} className="btn btn-primary btn-lg mt-6 w-full max-w-[26rem]">
           Unterlagen hochladen
         </Link>
@@ -193,7 +197,7 @@ export default function ZahlungStatus() {
         className="btn btn-wa mt-3 w-full max-w-[26rem]"
       >
         <WhatsAppIcon className="h-5 w-5" />
-        {fertig ? "Unterlagen per WhatsApp senden" : "Per WhatsApp melden"}
+        {fertig && !allesDa ? "Unterlagen per WhatsApp senden" : "Per WhatsApp melden"}
       </a>
       {ref && (
         <dl className="mx-auto mt-6 grid max-w-[26rem] gap-y-2 rounded-xl border border-line bg-canvas px-4 py-3.5 text-left text-[0.9375rem]">

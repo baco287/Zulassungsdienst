@@ -53,6 +53,7 @@ if ($sitzungId !== '') {
         'reference' => $ref,
         'betrag'    => euroText((int) ($sitzung['amount_total'] ?? 0)),
         'leistung'  => (string) ($sitzung['metadata']['leistung'] ?? ''),
+        'codes'     => ($sitzung['metadata']['codes'] ?? '') === 'ja',
     ]);
 }
 
@@ -82,7 +83,8 @@ if (($_POST['aktion'] ?? '') !== 'bezahlen' || in_array($stand, ['bezahlt', 'war
 $url = is_array($alt) && ($alt['status'] ?? '') === 'open' ? ($alt['url'] ?? null) : null;
 if (!is_string($url)) {
     $fehler = '';
-    $url = checkoutAnlegen($ref, $link['preis'], '', $fehler, (int) ($z['versuch'] ?? 0) + 1);
+    // Der Merker „Codes liegen vor“ geht von der alten Zahlungsseite auf die neue über.
+    $url = checkoutAnlegen($ref, $link['preis'], '', $fehler, (int) ($z['versuch'] ?? 0) + 1, ($alt['metadata']['codes'] ?? '') === 'ja');
 }
 if ($url === null) {
     zahlungsProtokoll($ref, 'FORTSETZEN-FEHLER: ' . $fehler);

@@ -210,17 +210,21 @@ function stripeAufruf(string $methode, string $pfad, array $felder, string &$feh
  * Die Referenz steht in client_reference_id und in den Metadaten von Sitzung und Zahlung –
  * so findet das Team jede Zahlung im Stripe-Dashboard über die Suche nach „KZP-…“.
  * Kürzel und Sollbetrag stehen ebenfalls in den Metadaten; der Webhook vergleicht sie mit
- * dem tatsächlich bezahlten Betrag.
+ * dem tatsächlich bezahlten Betrag. codes=ja heißt nur: Die Abmeldung kam mit allen Codes, die
+ * Zahlungsbestätigung fragt sie nicht noch einmal ab. Die Codes selbst gehen nie an Stripe.
  *
  * @param array{leistung:string,positionen:list<array{name:string,cent:int}>,summe:int} $preis
  */
-function checkoutAnlegen(string $referenz, array $preis, string $email, string &$fehler, int $versuch = 0): ?string
+function checkoutAnlegen(string $referenz, array $preis, string $email, string &$fehler, int $versuch = 0, bool $codesDa = false): ?string
 {
     $meta = [
         'referenz' => $referenz,
         'leistung' => (string) ($preis['leistung'] ?? ''),
         'soll'     => (string) $preis['summe'],
     ];
+    if ($codesDa) {
+        $meta['codes'] = 'ja';
+    }
     $zurueck = ZAHLUNG_BASIS_URL . '/auftrag/bezahlt/?ref=' . rawurlencode($referenz);
     $token = zahlungToken($referenz, $preis);
     $felder = [
