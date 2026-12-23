@@ -369,7 +369,7 @@ if ($vorgangStand === 'neu') {
 $ergebnis = ['ok' => true, 'reference' => $ref];
 $stripeFehler = '';
 if ($zahlung !== null) {
-    $checkoutUrl = $zahlungMoeglich ? checkoutAnlegen($ref, $zahlung, $f['email'], $stripeFehler) : null;
+    $checkoutUrl = $zahlungMoeglich ? checkoutAnlegen($ref, $zahlung, $f['email'], $stripeFehler, 0, $codes['vollstaendig']) : null;
     if (!$zahlungMoeglich) {
         $stripeFehler = 'kein Stripe-Zugang hinterlegt';
         zsMerke($ref, 'offen', $zahlung['summe']);

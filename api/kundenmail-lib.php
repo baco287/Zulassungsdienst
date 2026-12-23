@@ -119,15 +119,20 @@ function kmGewerbe(string $an, string $name, string $referenz, array $gewerbe, s
     return kundenMail($an, 'Ihre Gewerbeanfrage ' . $referenz . ' ist eingegangen', $t, $antwort);
 }
 
-function kmZahlungErhalten(string $an, string $referenz, int $cent, string $leistung, string &$antwort): bool
+/** @param bool $codesDa Die Abmeldung kam mit allen Codes und der FIN (Stripe-Metadaten codes=ja). */
+function kmZahlungErhalten(string $an, string $referenz, int $cent, string $leistung, string &$antwort, bool $codesDa = false): bool
 {
     $t = [
         ['p', 'Guten Tag,'],
         ['p', 'Ihre Zahlung ist eingegangen. Vielen Dank! Wir beginnen jetzt mit der Bearbeitung.'],
         ['tabelle', [['Auftragsnummer', $referenz], ['Bezahlt', euroText($cent)]]],
         ['h', 'So geht es weiter'],
-        ['p', 'Haben Sie uns Ihre Unterlagen schon geschickt, prüfen wir sie und melden uns, falls etwas fehlt. Wenn nicht, schicken Sie sie uns bitte jetzt. Vorher können wir nicht beginnen.'],
     ];
+    if ($codesDa && $leistung === 'abmeldung') {
+        $t[] = ['p', 'Ihre Sicherheitscodes und die Fahrgestellnummer haben wir mit Ihrer Bestellung bekommen. Sie müssen nichts weiter tun. Wir melden uns, falls etwas fehlt oder ein Foto nicht lesbar ist.'];
+        return kundenMail($an, 'Zahlung erhalten: ' . $referenz, $t, $antwort);
+    }
+    $t[] = ['p', 'Haben Sie uns Ihre Unterlagen schon geschickt, prüfen wir sie und melden uns, falls etwas fehlt. Wenn nicht, schicken Sie sie uns bitte jetzt. Vorher können wir nicht beginnen.'];
     if (isset(KM_UNTERLAGEN[$leistung])) {
         $t[] = ['liste', KM_UNTERLAGEN[$leistung]];
     }
