@@ -110,7 +110,18 @@ Entwürfe, am 2. des Monats 7:10 Uhr Monatsbericht.
 **Kostenlimit** für Claude: 2 $ je Lauf, 4 $ am Tag, 30 $ im Monat. Wird es knapp, fragt das
 Center gar nicht erst. Ein Artikel kostet beim Vorbild etwa 0,65 $.
 
-## 6. Auf dem Server einrichten (vorbereitet, noch nicht ausgeführt)
+## 6. Auf dem Server einrichten
+
+**Stand 23.12.2026: eingerichtet.** Online unter https://seo.kfz-zulassungsprofis.de/ (A-Eintrag
+`seo` → 178.104.204.155 im KAS w0216162, Zertifikat von Let's Encrypt erneuert sich selbst).
+Benutzer `kfz` mit Rolle `freigabe`, Zugangsdaten nur am Mac in `seo-center/.zugang`.
+Eingeschaltet mit `AKTIVIEREN=freigabe`: Schreiben lassen, Freigeben und Veröffentlichen von Hand,
+**ohne Zeitplan**, weil das monatliche Ausgabenlimit der Claude-Organisation (50 $) im Dezember
+fast aufgebraucht war. Zeitplan einschalten mit `AKTIVIEREN=1` (siehe unten). Claude-Schlüssel
+`kfz-seo-agent` (gültig bis 23.12.2027) in `/etc/seo-kfz/env`, Deploy Key „SEO Center auf qx
+(seo.kfz-zulassungsprofis.de)“ mit Schreibrecht, Google-Schlüssel in
+`/etc/seo-kfz/google-dienstkonto.json`. Sicherung von nginx vor der Einrichtung unter
+`/root/nginx-sicherungen/` auf dem Server.
 
 Die Skripte fassen nur eigene Dinge an: Benutzer `seo-kfz`, Ordner `/opt/seo-center-kfz/`,
 `/var/lib/seo-kfz/`, `/etc/seo-kfz/`, `/var/backups/seo-kfz/`, die Dienste `seo-center-kfz`,
@@ -141,11 +152,17 @@ Datei).
 
 ## 7. Google Search Console
 
-Property `https://kfz-zulassungsprofis.de/`. Das Google-Konto, das bisher genutzt wird, hat keinen
-Zugriff darauf. Gewählt ist der Weg wie bei qontex.de: Ein Dienstkonto bekommt Zugriff auf die
-Property (als Nutzer oder, falls Google das ablehnt, über die Site Verification API als
-Inhaber), die Schlüsseldatei liegt nur auf dem Server, und `SEO_GOOGLE_DIENSTKONTO` zeigt
-darauf. Bis dahin zeigt das Center „nicht verbunden“ und erfindet keine Zahlen.
+Property `https://kfz-zulassungsprofis.de/`. Seit 21.12.2026 hat das QonteX-Dienstkonto
+`claude-seo@qontex-seo.iam.gserviceaccount.com` sich über die Site Verification API mit der Datei
+`public/google653664523a9ca1a6.html` als Inhaber bestätigt (Weg wie bei qontex.de). Inhaber sind
+damit das bisherige Konto info.deutschezulassung@gmail.com (Datei
+`public/google6005d05511276b1a.html`), Sezers Google-Konto, qontexit@gmail.com und das
+Dienstkonto. Beide Dateien nie löschen, sonst verliert das jeweilige Konto den Zugriff.
+
+Die Schlüsseldatei des Dienstkontos kommt auf dem Server nach `/etc/seo-kfz/`, nur für das
+Center lesbar, und `SEO_GOOGLE_DIENSTKONTO` zeigt darauf. Wird der Schlüssel je gesperrt oder
+getauscht, auch dort ändern (er gilt ebenso für qontex.de und die Kardiologie-Seite). Bis dahin
+zeigt das Center „nicht verbunden“ und erfindet keine Zahlen.
 
 ## 8. KI-Suche
 
@@ -162,10 +179,10 @@ Ohne Claude-Aufrufe und ohne Kosten.
 
 ## 9. Offen
 
-- Claude-Schlüssel für dieses Center anlegen und eintragen.
-- Google-Zugang für die Property einrichten (Abschnitt 7).
-- DNS-Eintrag `seo`, Einrichtung auf dem Server, Deploy Key bei GitHub (Abschnitt 6).
+- Zeitplan einschalten (`AKTIVIEREN=1`), sobald das Ausgabenlimit der Claude-Organisation reicht.
 - Der Aufruf von Claude ist ohne Paket mit `fetch` gebaut und bisher nur gegen nachgestellte
-  Antworten getestet. Beim ersten echten Lauf das Protokoll ansehen.
+  Antworten getestet. Beim ersten echten Entwurf das Protokoll ansehen.
 - Wettbewerber: keine vorgegebene Liste. Das Center nimmt nur, was es selbst findet.
 - Nur Deutschland. Andere Länder zählen nur in „alle Länder“.
+- Die 19 festen Ratgeber haben keinen Kasten „Kurz gesagt“ und erscheinen in der KI-Suche mit
+  „kurze Antwort fehlt“.
