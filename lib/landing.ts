@@ -6,3 +6,9 @@
 export const LANDINGPAGE = /^\/auto-anmelden(\/|$)/;
 
 export const istLandingpage = (pfad: string | null | undefined): boolean => LANDINGPAGE.test(pfad ?? "");
+
+/**
+ * Auftrag, Zahlungsstand und Unterlagen: ruhige Kopfzeile nur mit Logo, WhatsApp und Telefon, kurzer
+ * Fuß mit den Pflichtlinks. Wer bestellt, soll nicht vom Menü abgelenkt werden.
+ */
+export const istAuftrag = (pfad: string | null | undefined): boolean => /^\/(auftrag|unterlagen)(\/|$)/.test(pfad ?? "");

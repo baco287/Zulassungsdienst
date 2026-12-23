@@ -85,7 +85,7 @@ export default function ComparisonTable() {
               </th>
               <th scope="col" className="px-4 py-3 font-semibold">Zulassungsstelle</th>
               <th scope="col" className="px-4 py-3 font-semibold">i-Kfz selbst</th>
-              <th scope="col" className="bg-navy px-4 py-3 font-semibold text-white">KFZ-Zulassungsprofis</th>
+              <th scope="col" className="rounded-t-xl bg-brand-600 px-4 py-3 font-semibold text-white">KFZ-Zulassungsprofis</th>
             </tr>
           </thead>
           <tbody className="max-sm:block max-sm:space-y-3 sm:divide-y sm:divide-ink-100">

@@ -46,9 +46,9 @@ export default function KfzZulassungPage() {
               <Reveal key={city.slug} delay={Math.min((i % 3) * 0.05, 0.3)} className="h-full">
                 <Link
                   href={`/kfz-zulassung/${city.slug}/`}
-                  className="group flex h-full flex-col border-t-2 border-navy pt-4 pb-2"
+                  className="karte-link group flex h-full flex-col kachel"
                 >
-                  <h2 className="mt-4 font-display text-xl font-bold text-ink-900 group-hover:text-brand-800">
+                  <h2 className="font-display text-xl font-bold text-ink-900 group-hover:text-brand-800">
                     Kfz-Zulassung {city.name}
                   </h2>
                   <p className="mt-2 flex-1 text-sm leading-relaxed text-ink-600">

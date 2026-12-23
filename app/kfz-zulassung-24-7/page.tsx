@@ -298,9 +298,9 @@ export default function RundUmDieUhrPage() {
         </div>
       </section>
 
-      <section className="bg-navy py-14 text-white sm:py-20" aria-labelledby="woche-title">
+      <section className="bg-canvas py-14 sm:py-20" aria-labelledby="woche-title">
         <div className="container-page grid gap-x-16 gap-y-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,8fr)] lg:items-center">
-          <SectionHeading id="woche-title" title="Ihre Woche hat 168 Stunden. Nutzen Sie, welche Sie wollen." onDark>
+          <SectionHeading id="woche-title" title="Ihre Woche hat 168 Stunden. Nutzen Sie, welche Sie wollen.">
             An {SERVICE_STUNDEN} Stunden in der Woche arbeitet unser Team Aufträge ab. Beauftragen können Sie uns in
             allen anderen genauso. Was abends oder am Wochenende eingeht, liegt zu Beginn der nächsten Servicezeit schon
             vor.
@@ -338,7 +338,7 @@ export default function RundUmDieUhrPage() {
             <ul className="mt-5 space-y-3.5">
               {servicezeit.map((t) => (
                 <li key={t} className="flex items-baseline gap-3 leading-relaxed text-ink-700">
-                  <Haken className="h-[0.75rem] w-[1rem] translate-y-px" />
+                  <Haken className="h-5 w-5 translate-y-1" />
                   {t}
                 </li>
               ))}
@@ -356,7 +356,7 @@ export default function RundUmDieUhrPage() {
           <SectionHeading id="ablauf-title" title="Abends beauftragt: So geht es weiter" />
           <ol className="mt-9 grid gap-x-10 gap-y-8 sm:grid-cols-2 xl:grid-cols-4">
             {schritte.map((s, i) => (
-              <li key={s.title} className="border-t-2 border-navy pt-4">
+              <li key={s.title} className="kachel">
                 <h3 className="text-[1.125rem] font-bold leading-snug text-navy">
                   {i + 1}. {s.title}
                 </h3>
@@ -404,7 +404,7 @@ export default function RundUmDieUhrPage() {
                 <ul className="mt-4 space-y-2.5">
                   {b.items.map((t) => (
                     <li key={t} className="flex items-baseline gap-3 text-ink-700">
-                      <Haken className="h-[0.75rem] w-[1rem] translate-y-px" />
+                      <Haken className="h-5 w-5 translate-y-1" />
                       {t}
                     </li>
                   ))}
@@ -426,7 +426,7 @@ export default function RundUmDieUhrPage() {
           </SectionHeading>
           <dl className="mt-9 grid gap-x-10 gap-y-9 lg:grid-cols-3">
             {wege.map((w) => (
-              <div key={w.weg} className={`border-t-[3px] pt-4 ${w.weg === site.name ? "border-brand-600" : "border-navy"}`}>
+              <div key={w.weg} className={`kachel ${w.weg === site.name ? "!border-brand-600" : ""}`}>
                 <dt className="font-display text-[1.1875rem] font-bold text-navy">{w.weg}</dt>
                 {[
                   ["Wann möglich", w.wann],

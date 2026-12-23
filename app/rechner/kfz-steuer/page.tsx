@@ -135,7 +135,7 @@ export default function KfzSteuerRechnerPage() {
           </Reveal>
 
           <Reveal>
-            <div className="mt-12 rounded-2xl border border-ink-200 bg-ink-50/60 p-5">
+            <div className="mt-12 kasten">
               <h2 className="font-display text-sm font-bold text-ink-600">
                 Offizielle Quellen
               </h2>
@@ -175,7 +175,7 @@ export default function KfzSteuerRechnerPage() {
                     <li key={guide.slug}>
                       <Link
                         href={`/ratgeber/${guide.slug}/`}
-                        className="karte-link group flex h-full flex-col border-t-2 border-navy pt-4 pb-2"
+                        className="karte-link group flex h-full flex-col kachel"
                       >
                         <span className="font-display font-semibold text-ink-900 group-hover:text-brand-800">
                           {guide.title}

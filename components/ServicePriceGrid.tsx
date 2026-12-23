@@ -24,7 +24,7 @@ export default function ServicePriceGrid({ showExtras = true }: { showExtras?: b
   return (
     <div>
       {/* Gleiche Darstellung wie die Preistafel der Startseite (Klassen .pt-* in globals.css). */}
-      <div className="tafel tafel-breit">
+      <div className="tafel">
         <div className="pt-kopf" aria-hidden>
           <span>Leistung</span>
           <span>Das erledigen wir für Sie</span>

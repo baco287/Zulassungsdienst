@@ -28,7 +28,7 @@ export default function Breadcrumbs({ items }: { items: Crumb[] }) {
     <nav aria-label="Brotkrumen">
       <ol className="flex flex-wrap items-center gap-x-1.5 text-sm text-ink-600">
         <li>
-          <Link href="/" className="inline-flex min-h-7 items-center decoration-1 underline-offset-4 hover:text-navy hover:underline">
+          <Link href="/" className="inline-flex min-h-7 items-center transition-colors hover:text-brand-600">
             Startseite
           </Link>
         </li>
@@ -36,7 +36,7 @@ export default function Breadcrumbs({ items }: { items: Crumb[] }) {
           <li key={c.name} className="flex items-center gap-1.5">
             <ChevronRight className="h-3.5 w-3.5 text-ink-500" aria-hidden />
             {c.href ? (
-              <Link href={c.href} className="inline-flex min-h-7 items-center decoration-1 underline-offset-4 hover:text-navy hover:underline">
+              <Link href={c.href} className="inline-flex min-h-7 items-center transition-colors hover:text-brand-600">
                 {c.name}
               </Link>
             ) : (

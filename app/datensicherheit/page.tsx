@@ -78,8 +78,8 @@ export default function DatensicherheitPage() {
         <div className="grid gap-5 sm:grid-cols-2">
           {points.map((p, i) => (
             <Reveal key={p.title} delay={i * 0.04}>
-              <div className="h-full border-t-2 border-navy pt-4 pb-2">
-                <h2 className="mt-4 font-display text-lg font-bold text-ink-900">{p.title}</h2>
+              <div className="h-full kachel">
+                <h2 className="font-display text-lg font-bold text-ink-900">{p.title}</h2>
                 <p className="mt-2 text-sm leading-relaxed text-ink-600">{p.text}</p>
               </div>
             </Reveal>
@@ -128,7 +128,7 @@ export default function DatensicherheitPage() {
           </section>
         </Reveal>
 
-        <p className="rounded-2xl border border-ink-200 bg-ink-50/60 p-5 text-sm text-ink-700">
+        <p className="kasten text-sm text-ink-700">
           Fragen zum Datenschutz oder Wunsch nach Auskunft oder Löschung? Schreiben Sie an{" "}
           <a href={`mailto:${site.contact.email}`} className="font-semibold text-brand-700 underline">
             {site.contact.email}

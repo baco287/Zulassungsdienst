@@ -9,7 +9,7 @@ const ACHSE = [0, 6, 12, 18, 24];
 
 /**
  * Die Woche als Plan: sieben Tage zu je 24 Stunden. Mint = Auftrag und Unterlagen online,
- * blaues Feld = Servicezeit unseres Teams, weißer Strich = jetzt. Die Grafik ist Dekoration
+ * Blau = Servicezeit unseres Teams, dunkler Strich = jetzt. Die Grafik ist Dekoration
  * für Sehende; dieselbe Aussage steht als Text darunter (Legende).
  */
 export default function Wochenplan() {
@@ -21,11 +21,11 @@ export default function Wochenplan() {
           const heute = stand?.wochentag === i;
           return (
             <div key={tag} className="contents">
-              <span className={`self-center text-[0.9375rem] ${heute ? "font-bold text-white" : "text-white/80"}`}>
+              <span className={`self-center text-[0.9375rem] ${heute ? "font-bold text-navy" : "text-ink-700"}`}>
                 <span className="sm:hidden">{tag.slice(0, 2)}</span>
                 <span className="hidden sm:inline">{tag}</span>
               </span>
-              <span className="relative h-8 rounded-md bg-mint sm:h-9">
+              <span className="relative h-8 rounded-md bg-mint-200 sm:h-9">
                 {i < 5 && (
                   <span
                     className="absolute inset-y-1 flex items-center justify-center gap-1 whitespace-nowrap rounded-[0.3rem] bg-brand-600 text-[0.8125rem] font-semibold text-white"
@@ -37,7 +37,7 @@ export default function Wochenplan() {
                 )}
                 {heute && stand && (
                   <span
-                    className="absolute -inset-y-1.5 w-1 -translate-x-1/2 rounded-full bg-white ring-2 ring-navy"
+                    className="absolute -inset-y-1.5 w-1 -translate-x-1/2 rounded-full bg-navy ring-2 ring-white"
                     style={{ left: prozent(stand.minuten) }}
                   />
                 )}
@@ -46,7 +46,7 @@ export default function Wochenplan() {
           );
         })}
         <span />
-        <span className="relative mt-1 h-5 text-[0.8125rem] tabular-nums text-white/80">
+        <span className="relative mt-1 h-5 text-[0.8125rem] tabular-nums text-ink-600">
           {ACHSE.map((h) => (
             <span
               key={h}
@@ -60,18 +60,18 @@ export default function Wochenplan() {
         </span>
       </div>
 
-      <figcaption className="mt-6 flex flex-wrap gap-x-7 gap-y-2.5 text-[0.9375rem] text-white/90">
+      <figcaption className="mt-6 flex flex-wrap gap-x-7 gap-y-2.5 text-[0.9375rem] text-ink-700">
         <span className="flex items-center gap-2.5">
-          <span className="h-3.5 w-6 rounded-sm bg-mint" aria-hidden />
+          <span className="h-3.5 w-6 rounded-sm bg-mint-200" aria-hidden />
           Online beauftragen und hochladen: jeden Tag, 0 bis 24 Uhr
         </span>
         <span className="flex items-center gap-2.5">
-          <span className="h-3.5 w-6 rounded-sm bg-brand-600 ring-1 ring-white/50" aria-hidden />
+          <span className="h-3.5 w-6 rounded-sm bg-brand-600" aria-hidden />
           Prüfung und Bearbeitung: Montag bis Freitag
         </span>
         {stand && (
           <span className="flex items-center gap-2.5" aria-hidden>
-            <span className="h-4 w-1 rounded-full bg-white" />
+            <span className="h-4 w-1 rounded-full bg-navy" />
             Jetzt
           </span>
         )}

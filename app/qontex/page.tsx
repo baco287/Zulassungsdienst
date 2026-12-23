@@ -183,7 +183,7 @@ export default function QontexPage() {
           </p>
           <ul className="mt-9 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
             {leistungen.map((l) => (
-              <li key={l.name} className="border-t-2 border-navy pt-4">
+              <li key={l.name} className="kachel">
                 <h3 className="text-[1.0625rem] font-semibold text-navy">{l.name}</h3>
                 <p className="mt-1.5 text-[0.96875rem] leading-relaxed text-ink-600">{l.text}</p>
               </li>
@@ -194,7 +194,7 @@ export default function QontexPage() {
 
       <section className="bg-white py-14 sm:py-20 lg:pb-24" aria-labelledby="qontex-kontakt">
         <div className="container-page">
-          <div className="tafel tafel-breit">
+          <div className="tafel">
             <div className="grid gap-x-12 gap-y-7 px-5 py-7 sm:px-9 sm:py-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:px-11 lg:py-12">
               <div>
                 <h2 id="qontex-kontakt" className="h-abschnitt max-w-[20em] text-navy">

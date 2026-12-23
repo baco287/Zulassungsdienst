@@ -16,15 +16,17 @@ export default function HomeFaq() {
   };
 
   return (
-    <section id="faq" className="bg-white py-14 sm:py-20 lg:py-24" aria-labelledby="faq-title">
+    <section id="faq" className="bg-canvas py-14 sm:py-16 lg:py-24" aria-labelledby="faq-title">
       <div className="container-page grid gap-x-16 gap-y-7 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-        <div>
+        <div data-ein>
           <SectionHeading id="faq-title" title={faq.title} />
           <Link href={faq.mehr.href} className="link mt-5 inline-flex min-h-11 items-center">
             {faq.mehr.label}
           </Link>
         </div>
-        <FaqAccordion items={[...faq.items]} />
+        <div data-ein={90}>
+          <FaqAccordion items={[...faq.items]} />
+        </div>
       </div>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
     </section>

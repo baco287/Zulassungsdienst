@@ -75,7 +75,7 @@ export default function WunschkennzeichenGeneratorPage() {
           <ul className="order-last mt-7 grid max-w-[52rem] gap-2 text-[1rem] leading-snug sm:order-none sm:mt-5 sm:grid-cols-3 sm:gap-x-6">
             {zusagen.map((z) => (
               <li key={z.titel} className="flex items-baseline gap-2.5">
-                <Haken className="h-[0.8125rem] w-[1.0625rem] translate-y-px" />
+                <Haken className="h-5 w-5 translate-y-1" />
                 <span>
                   <strong className="font-semibold">{z.titel}</strong> <span className="text-ink-600">– {z.text}</span>
                 </span>
@@ -106,7 +106,7 @@ export default function WunschkennzeichenGeneratorPage() {
                 key={s.titel}
                 className="grid grid-cols-[2.75rem_minmax(0,1fr)] gap-x-4 border-t border-line py-6 last:border-b sm:grid-cols-[4.5rem_minmax(0,16rem)_minmax(0,1fr)] sm:gap-x-8"
               >
-                <p className="font-display text-[1.75rem] font-bold leading-none tabular-nums text-brand-600 sm:text-[2.25rem]" aria-hidden>
+                <p className="nummer" aria-hidden>
                   {i + 1}
                 </p>
                 <h3 className="text-[1.1875rem] font-semibold leading-snug text-navy">

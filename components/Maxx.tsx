@@ -34,7 +34,7 @@ export default function Maxx({ pose = "wave", className, label }: MaxxProps) {
   return (
     <svg
       viewBox={viewBoxes[pose]}
-      className={className}
+      className={`${className ?? ""}`}
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       role={label ? "img" : undefined}

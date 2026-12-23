@@ -79,7 +79,7 @@ export default function UeberUnsPage() {
 
           <Reveal className="mt-14">
             <div className="grid gap-x-12 gap-y-10 lg:grid-cols-2">
-              <section className="border-t-2 border-navy pt-5">
+              <section className="kachel">
                 <h2 className="text-2xl font-bold text-navy">Wer Ihre Zulassung bearbeitet</h2>
                 <p className="mt-4 leading-relaxed text-ink-700">
                   Jeder Auftrag wird von einer Person aus unserem Team betreut – von der Prüfung Ihrer Unterlagen bis
@@ -93,7 +93,7 @@ export default function UeberUnsPage() {
                   <li>· Über die Zulassung selbst entscheidet immer die Behörde.</li>
                 </ul>
               </section>
-              <section className="border-t-2 border-navy pt-5">
+              <section className="kachel">
                 <h2 className="text-2xl font-bold text-navy">Wer hinter {site.name} steht</h2>
                 <p className="mt-4 leading-relaxed text-ink-700">
                   {site.name} ist ein privater Zulassungsdienst – keine Behörde und kein Angebot einer Behörde.

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import KennzeichenSchild from "@/components/kennzeichen/KennzeichenSchild";
+import Auftragskarte from "@/components/ui/Auftragskarte";
 
 export const metadata: Metadata = {
   title: "Seite nicht gefunden",
@@ -18,26 +18,38 @@ const ziele = [
 
 export default function NotFound() {
   return (
-    <section className="flex min-h-[50vh] items-center justify-center px-4 py-20">
-      <div className="flex max-w-xl flex-col items-center text-center">
-        {/* Das Schild-Motiv der Seite: OH = Ostholstein, hier als „Oh je“ */}
-        <KennzeichenSchild kuerzel="OH" buchstaben="JE" ziffern="404" dekorativ className="w-[16rem] max-w-full" />
-        <h1 className="mt-8 h-seite text-navy">Seite nicht gefunden</h1>
-        <p className="mt-3 text-ink-600">
-          Diese Adresse gibt es nicht (mehr). Vielleicht suchen Sie eines dieser Ziele:
-        </p>
-        <ul className="mt-5 flex flex-wrap justify-center gap-x-5 gap-y-1">
-          {ziele.map((z) => (
-            <li key={z.href}>
-              <Link href={z.href} className="link inline-flex min-h-11 items-center">
-                {z.label}
+    <section>
+      <div className="container-page">
+        <div className="aufruf content-start">
+          <div>
+            <h1 className="aufruf-titel">Seite nicht gefunden</h1>
+            <p className="mt-5 max-w-[34em] text-[1.0625rem] leading-relaxed">
+              Diese Adresse gibt es nicht (mehr). Vielleicht suchen Sie eines dieser Ziele:
+            </p>
+            <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-1">
+              {ziele.map((z) => (
+                <li key={z.href}>
+                  <Link
+                    href={z.href}
+                    className="link inline-flex min-h-11 items-center text-[1.0625rem]"
+                  >
+                    {z.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="aufruf-karte">
+            <Auftragskarte kennung="404">
+              <p className="karte-zeile font-semibold">Fehler 404</p>
+              <p className="karte-leistung mt-1">Hier geht es weiter</p>
+              <hr className="karte-linie" />
+              <Link href="/" className="btn btn-primary btn-lg btn-block">
+                Zur Startseite
               </Link>
-            </li>
-          ))}
-        </ul>
-        <Link href="/" className="btn btn-primary mt-6">
-          Zur Startseite
-        </Link>
+            </Auftragskarte>
+          </div>
+        </div>
       </div>
     </section>
   );

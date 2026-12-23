@@ -182,7 +182,7 @@ export default function BezirkWahl({ bezirke, ladefehler, onNeuLaden, bezirk, ku
             id={`${id}-liste`}
             role="listbox"
             aria-label="Gefundene Zulassungsbezirke"
-            className="absolute inset-x-0 top-full z-30 mt-1.5 max-h-[21rem] overflow-auto rounded-[var(--radius-control)] border-[1.5px] border-navy bg-white py-1"
+            className="absolute inset-x-0 top-full z-30 mt-1.5 max-h-[21rem] overflow-auto rounded-[var(--radius-control)] border border-line bg-white shadow-elevated py-1"
           >
             {treffer.map((t, i) => (
               <li
@@ -193,7 +193,7 @@ export default function BezirkWahl({ bezirke, ladefehler, onNeuLaden, bezirk, ku
                 aria-selected={i === aktiv}
                 // Aktive Option mit Strich links – die helle Fläche allein wäre zu kontrastarm.
                 className={`flex min-h-12 cursor-pointer items-center justify-between gap-3 border-l-4 px-4 py-2 ${
-                  i === aktiv ? "border-navy bg-canvas" : "border-transparent"
+                  i === aktiv ? "border-brand-600 bg-brand-50" : "border-transparent"
                 }`}
                 onMouseEnter={() => setAktiv(i)}
                 // mousedown statt click: Der Klick käme erst nach dem blur des Felds an.

@@ -1,8 +1,10 @@
 "use client";
 
+import { Erreichbar } from "@/components/feiertage/Sonderzeit";
+import { brauchtVollmacht, unserTeil } from "@/lib/naechsteSchritte";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { CircleAlert, CircleCheck, Clock4, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { followUpWhatsAppLink } from "@/lib/order";
 import { zahlungAbfragen, type ZahlungAuskunft } from "@/lib/zahlungsstand";
 import { bestellungErledigt, leseZugang, schreibeZugang } from "@/lib/auftragSpeicher";
@@ -10,6 +12,7 @@ import { getService } from "@/lib/services";
 import { site } from "@/lib/site";
 import { track } from "@/lib/analytics";
 import { dankeSeite, zahlungMelden } from "@/lib/metaPixel";
+import NummernKarte from "../auftrag/NummernKarte";
 import WhatsAppIcon from "../WhatsAppIcon";
 
 /** Referenzen sehen aus wie KZP-20261130-AB2C (früher DZ-…). Alles andere wird nicht angezeigt. */
@@ -113,9 +116,11 @@ export default function ZahlungStatus() {
 
   if (!aufruf || !auskunft) {
     return (
-      <div className="mx-auto flex min-h-[26rem] max-w-[44rem] flex-col items-center justify-center rounded-[1.25rem] border-2 border-navy bg-white px-5" role="status">
-        <Loader2 className="h-9 w-9 animate-spin text-brand-600" aria-hidden />
-        <h1 className="mt-4 text-center text-[1.0625rem] font-normal text-ink-700">Wir prüfen den Stand Ihrer Zahlung …</h1>
+      <div className="aufruf min-h-[34rem] content-start" role="status">
+        <div>
+          <Loader2 className="h-9 w-9 animate-spin" aria-hidden />
+          <h1 className="aufruf-titel mt-5">Wir prüfen den Stand Ihrer Zahlung …</h1>
+        </div>
       </div>
     );
   }
@@ -133,7 +138,7 @@ export default function ZahlungStatus() {
           titel: "Vielen Dank, Ihre Zahlung ist eingegangen",
           text: allesDa
             ? "Ihre Sicherheitscodes und die Fahrgestellnummer haben wir. Sie müssen nichts weiter tun. Wir melden uns, falls etwas fehlt."
-            : `Laden Sie jetzt Ihre Unterlagen hoch, dann können wir beginnen. Wir arbeiten ${site.contact.hours}.`,
+            : "Laden Sie jetzt Ihre Unterlagen hoch, dann können wir beginnen.",
         }
       : auskunft.ok && stand === "wartet"
         ? {
@@ -154,84 +159,84 @@ export default function ZahlungStatus() {
                 text: `${auskunft.error ? `${auskunft.error} ` : ""}Haben Sie schon bezahlt, zahlen Sie bitte nicht noch einmal. Sie bekommen eine E-Mail, sobald die Zahlung bei uns ist.`,
               };
 
-  const Symbol = auskunft.ok && (stand === "bezahlt" || stand === "erstattet") ? CircleCheck : stand === "wartet" ? Clock4 : CircleAlert;
+  const leistung = getService(auskunft.leistung)?.name;
+  const zeilen = [
+    ...(leistung ? [{ name: "Leistung", wert: leistung }] : []),
+    ...(betrag ? [{ name: fertig ? "Bezahlt" : "Betrag", wert: betrag }] : []),
+  ];
 
   return (
-    <div className="mx-auto min-h-[26rem] max-w-[44rem] rounded-[1.25rem] border-2 border-navy bg-white px-4 pb-8 pt-6 text-center sm:px-10 sm:pt-7">
-      <Symbol
-        className={`mx-auto h-12 w-12 sm:h-14 sm:w-14 ${Symbol === CircleCheck ? "text-accent-600" : Symbol === Clock4 ? "text-brand-600" : "text-hinweis-900"}`}
-        strokeWidth={1.8}
-        aria-hidden
-      />
-      <h1 ref={titel} tabIndex={-1} className="h-abschnitt mt-4 text-navy focus:outline-none">
-        {inhalt.titel}
-      </h1>
-      <p className="mx-auto mt-4 max-w-[36rem] text-[1.0625rem] leading-relaxed text-ink-600">{inhalt.text}</p>
+    <div className="aufruf min-h-[34rem] content-start">
+      <div>
+        <h1 ref={titel} tabIndex={-1} className="aufruf-titel focus:outline-none">
+          {inhalt.titel}
+        </h1>
+        <p className="mt-4 max-w-[36em] text-[1.0625rem] leading-relaxed lg:mt-6 lg:text-lg">{inhalt.text}</p>
+      </div>
 
-      {offen && aufruf.link && (
-        <button type="button" onClick={bezahlen} disabled={laedt} className="btn btn-primary btn-lg mt-6 w-full max-w-[26rem]">
-          {laedt && <Loader2 className="h-5 w-5 animate-spin" aria-hidden />}
-          Jetzt sicher bezahlen
-        </button>
-      )}
-      {fehler && (
-        <p className="mx-auto mt-3 max-w-[26rem] text-[15px] font-medium text-danger" role="alert">
-          {fehler}
+      <NummernKarte nummer={ref} zeilen={zeilen}>
+        {offen && aufruf.link && (
+          <button type="button" onClick={bezahlen} disabled={laedt} className="btn btn-primary btn-lg btn-block">
+            {laedt && <Loader2 className="h-5 w-5 animate-spin" aria-hidden />}
+            Jetzt sicher bezahlen
+          </button>
+        )}
+        {fehler && (
+          <p className="text-[0.9375rem] font-semibold text-danger" role="alert">
+            {fehler}
+          </p>
+        )}
+        {fertig && !allesDa && (
+          <Link href={`/unterlagen/?ref=${ref}`} className="btn btn-primary btn-lg btn-block">
+            Unterlagen hochladen
+          </Link>
+        )}
+        {!auskunft.ok && (aufruf.sitzung || aufruf.link) && (
+          <button type="button" onClick={() => void pruefen(aufruf)} className="btn btn-primary btn-lg btn-block">
+            Noch einmal prüfen
+          </button>
+        )}
+        <a href={followUpWhatsAppLink(ref || "ohne Auftragsnummer")} target="_blank" rel="noopener noreferrer" className="btn btn-secondary btn-block">
+          <WhatsAppIcon className="h-5 w-5" color="brand" />
+          {fertig && !allesDa ? "Per WhatsApp senden" : "Per WhatsApp melden"}
+        </a>
+        <p className="text-[0.9375rem] leading-relaxed text-ink-800">
+          Oder anrufen:{" "}
+          <a href={`tel:${site.contact.phone.replace(/\s/g, "")}`} className="link whitespace-nowrap">
+            {site.contact.phoneDisplay}
+          </a>
+          , per E-Mail:{" "}
+          <a href={`mailto:${site.contact.email}`} className="link whitespace-nowrap">
+            {site.contact.email}
+          </a>
         </p>
-      )}
-      {fertig && !allesDa && (
-        <Link href={`/unterlagen/?ref=${ref}`} className="btn btn-primary btn-lg mt-6 w-full max-w-[26rem]">
-          Unterlagen hochladen
-        </Link>
-      )}
-      {!auskunft.ok && (aufruf.sitzung || aufruf.link) && (
-        <button type="button" onClick={() => void pruefen(aufruf)} className="btn btn-primary btn-lg mt-6 w-full max-w-[26rem]">
-          Noch einmal prüfen
-        </button>
-      )}
+      </NummernKarte>
 
-      <a
-        href={followUpWhatsAppLink(ref || "ohne Auftragsnummer")}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="btn btn-wa mt-3 w-full max-w-[26rem]"
-      >
-        <WhatsAppIcon className="h-5 w-5" />
-        {fertig && !allesDa ? "Unterlagen per WhatsApp senden" : "Per WhatsApp melden"}
-      </a>
-      {ref && (
-        <dl className="mx-auto mt-6 grid max-w-[26rem] gap-y-2 rounded-xl border border-line bg-canvas px-4 py-3.5 text-left text-[0.9375rem]">
-          <div className="flex items-baseline justify-between gap-x-4">
-            <dt className="text-ink-600">Auftragsnummer</dt>
-            <dd className="whitespace-nowrap text-right font-semibold text-navy" translate="no">
-              {ref}
-            </dd>
-          </div>
-          {getService(auskunft.leistung) && (
-            <div className="flex items-baseline justify-between gap-x-4">
-              <dt className="text-ink-600">Leistung</dt>
-              <dd className="text-right font-semibold text-navy">{getService(auskunft.leistung)?.name}</dd>
-            </div>
+      {(fertig || (offen && aufruf.link)) && (
+        <div className="aufruf-danach">
+          {!allesDa && (
+            <ol className="folge folge-gross" aria-label="So geht es weiter">
+              {[
+                ...(offen ? ["Sie bezahlen sicher über Stripe und bekommen die Bestätigung per E‑Mail."] : []),
+                offen
+                  ? "Danach schicken Sie uns die Unterlagen als Handyfotos, per WhatsApp oder über die Upload-Seite."
+                  : "Sie schicken die Unterlagen als Handyfotos, hier über die Upload-Seite oder per WhatsApp.",
+                unserTeil(brauchtVollmacht(auskunft.leistung)),
+              ].map((text, i) => (
+                <li key={text}>
+                  <span className="nummer" aria-hidden>
+                    {i + 1}
+                  </span>
+                  <span className="min-w-0">{text}</span>
+                </li>
+              ))}
+            </ol>
           )}
-          {betrag && (
-            <div className="flex items-baseline justify-between gap-x-4">
-              <dt className="text-ink-600">{fertig ? "Bezahlt" : "Betrag"}</dt>
-              <dd className="text-right font-semibold tabular-nums text-navy">{betrag}</dd>
-            </div>
-          )}
-        </dl>
+          <p className="mt-6 text-[0.9375rem]">
+            Wir sind für Sie da: <Erreichbar />.
+          </p>
+        </div>
       )}
-
-      <p className="mt-4 text-[0.9375rem] leading-relaxed text-ink-600">
-        Oder anrufen:{" "}
-        <a href={`tel:${site.contact.phone.replace(/\s/g, "")}`} className="link whitespace-nowrap">
-          {site.contact.phoneDisplay}
-        </a>
-        , per E-Mail:{" "}
-        <a href={`mailto:${site.contact.email}`} className="link whitespace-nowrap">
-          {site.contact.email}
-        </a>
-      </p>
     </div>
   );
 }

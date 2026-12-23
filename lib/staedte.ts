@@ -39,7 +39,7 @@ export const cities: City[] = [
       `Kfz-Zulassung in Berlin ohne LABO-Termin: Wir erledigen Neuzulassung, Ummeldung und Abmeldung bei der Berliner Behörde – Zulassung zum Festpreis von ${P.zulassung}.`,
     intro: [
       "Wer in Berlin ein Auto anmelden will und den Vorgang selbst bei der Zulassungsbehörde des LABO (Landesamt für Bürger- und Ordnungsangelegenheiten) erledigt, plant Terminbuchung, Anfahrt und Zeit vor Ort ein. Die Behörde hat zwei Standorte – in Friedrichshain-Kreuzberg und in Lichtenberg –, die laut Serviceportal Berlin für Terminkunden geöffnet sind.",
-      `Wir nehmen Ihnen den kompletten Vorgang ab: Sie fotografieren Ihre Unterlagen, erteilen die digitale Vollmacht – wir führen die Zulassung bei der Berliner Behörde durch; Papiere und mitbestellte B-Kennzeichen kommen per Post zu Ihnen nach Hause. Ohne Termin, ohne Wartemarke – die Bearbeitung dauert in der Regel ${ZEIT.zulassung} ab vollständigen Unterlagen, zuzüglich Versand.`,
+      `Wir nehmen Ihnen den kompletten Vorgang ab: Sie fotografieren Ihre Unterlagen, erteilen die digitale Vollmacht – wir führen die Zulassung bei der Berliner Behörde durch; Papiere und mitbestellte B-Kennzeichen kommen per Post zu Ihnen nach Hause. Ohne Termin, ohne Anstehen – die Bearbeitung dauert in der Regel ${ZEIT.zulassung} ab vollständigen Unterlagen, zuzüglich Versand.`,
     ],
     facts: [
       { label: "Kennzeichen-Kürzel", value: "B" },

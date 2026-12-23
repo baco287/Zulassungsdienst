@@ -138,7 +138,7 @@ export default function ZulassungsCheck() {
 function Zusammenfassung({ ergebnis }: { ergebnis: Ergebnis }) {
   const { Icon, farbe } = STATUS_ICON[ergebnis.online];
   return (
-    <div className="rounded-xl border-2 border-navy p-5 sm:p-6">
+    <div className="card p-5 sm:p-7">
       <h2 className="font-display text-sm font-semibold text-ink-600">Ihr Ergebnis</h2>
       <p className="mt-1 font-display text-2xl font-bold text-navy">{ergebnis.vorgangName}</p>
       <p className="mt-2 text-[0.9375rem] leading-relaxed text-ink-700">{ergebnis.vorgangText}</p>
@@ -220,7 +220,7 @@ function Details({ ergebnis }: { ergebnis: Ergebnis }) {
             <ul className="mt-2 space-y-2 text-[0.9375rem] text-ink-800">
               {g.items.map((item) => (
                 <li key={item} className="flex items-start gap-3">
-                  <Haken className="mt-1.5 h-[0.8125rem] w-[1.0625rem]" />
+                  <Haken className="mt-0.5 h-5 w-5" />
                   {item}
                 </li>
               ))}

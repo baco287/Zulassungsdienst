@@ -158,11 +158,11 @@ export default function ZulassungsCheckPage() {
                 dass Sie die Papiere besitzen (§ 21 FZV). In der Regel tragen Fahrzeugscheine ab 2015 und Fahrzeugbriefe
                 ab 2018 ein verdecktes Codefeld. Welche Codes ein Online-Antrag verlangt, hängt vom Vorgang ab:
               </p>
-              <div className="mt-4 overflow-x-auto">
+              <div className="mt-4 overflow-x-auto" tabIndex={0} role="region" aria-label="Sicherheitscodes und Identifizierung je Vorgang">
                 <table className="w-full border-collapse text-left text-sm">
                   <caption className="sr-only">Sicherheitscodes und Identifizierung je Vorgang bei i-Kfz</caption>
                   <thead>
-                    <tr className="border-b-2 border-ink-900">
+                    <tr className="border-b border-ink-300">
                       <th scope="col" className="py-2 pr-4 font-display font-semibold text-ink-900">Vorgang (online)</th>
                       <th scope="col" className="py-2 pr-4 font-display font-semibold text-ink-900">Benötigte Codes</th>
                       <th scope="col" className="py-2 font-display font-semibold text-ink-900">Online ausweisen</th>

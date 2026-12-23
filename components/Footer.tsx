@@ -1,3 +1,4 @@
+import { Erreichbar } from "./feiertage/Sonderzeit";
 import Link from "next/link";
 import { site, whatsAppLink } from "@/lib/site";
 import { sortedServices } from "@/lib/services";
@@ -47,13 +48,13 @@ const standorte: FooterLink[] = PRIORITAETSSTAEDTE.map((slug) => cities.find((c)
 function Col({ title, links, more }: { title: string; links: FooterLink[]; more?: FooterLink }) {
   return (
     <nav aria-label={title}>
-      <h2 className="border-t border-white/30 pt-3.5 text-[0.9375rem] font-semibold text-white">{title}</h2>
+      <h2 className="text-[1.0625rem] font-bold tracking-normal text-navy">{title}</h2>
       <ul className="mt-2 text-[0.9375rem]">
         {links.map((l) => (
           <li key={l.href}>
             <Link
               href={l.href}
-              className="inline-flex min-h-9 items-center decoration-1 underline-offset-4 hover:text-white hover:underline"
+              className="inline-flex min-h-9 items-center decoration-1 underline-offset-4 hover:text-brand-700 hover:underline"
             >
               {l.label}
             </Link>
@@ -63,7 +64,7 @@ function Col({ title, links, more }: { title: string; links: FooterLink[]; more?
           <li>
             <Link
               href={more.href}
-              className="inline-flex min-h-9 items-center font-semibold text-white underline decoration-1 underline-offset-4 hover:decoration-2"
+              className="inline-flex min-h-9 items-center font-semibold text-brand-700 underline decoration-brand-300 underline-offset-4 hover:decoration-current"
             >
               {more.label}
             </Link>
@@ -81,18 +82,18 @@ export default function Footer() {
     .map((s) => ({ href: `/leistungen/${s.slug}/`, label: s.shortName ?? s.name }));
 
   return (
-    <footer className="bg-navy text-white/80">
+    <footer className="border-t border-line bg-canvas text-ink-700">
       {/* Auf dem Handy zwei Linkspalten nebeneinander statt drei Bildschirme Linkliste */}
       {/* Auf Anzeigen-Landingpages nur die Pflichtlinks: keine Wege weg vom Auftrag. */}
       <AusserhalbLanding>
       <div className="container-page grid grid-cols-2 gap-x-5 gap-y-10 py-12 sm:gap-x-8 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1fr] lg:py-16">
         {/* Marke und Kontakt */}
         <div className="col-span-2 lg:col-span-1 lg:pr-6">
-          <Logo tone="dark" />
+          <Logo />
           <p className="mt-5 max-w-xs text-[0.9375rem] leading-relaxed">
             Kfz-Zulassung ohne eID-PIN und ohne Behördentermin – bundesweit, persönlich geprüft.
           </p>
-          <p className="mt-3 max-w-xs text-[0.9375rem] font-semibold leading-relaxed text-white">
+          <p className="mt-3 max-w-xs text-[0.9375rem] font-semibold leading-relaxed text-navy">
             Privater Zulassungsdienst, keine Behörde.
           </p>
 
@@ -103,7 +104,7 @@ export default function Footer() {
                 event="whatsapp_click"
                 props={{ position: "footer" }}
                 external
-                className="inline-flex min-h-10 items-center decoration-1 underline-offset-4 hover:text-white hover:underline"
+                className="inline-flex min-h-10 items-center decoration-1 underline-offset-4 hover:text-brand-700 hover:underline"
               >
                 WhatsApp-Chat
               </TrackedLink>
@@ -113,7 +114,7 @@ export default function Footer() {
                 href={`mailto:${site.contact.email}`}
                 event="email_click"
                 props={{ position: "footer" }}
-                className="inline-flex min-h-10 items-center decoration-1 underline-offset-4 hover:text-white hover:underline"
+                className="inline-flex min-h-10 items-center decoration-1 underline-offset-4 hover:text-brand-700 hover:underline"
               >
                 {site.contact.email}
               </TrackedLink>
@@ -123,12 +124,12 @@ export default function Footer() {
                 href={`tel:${site.contact.phone.replace(/\s/g, "")}`}
                 event="phone_click"
                 props={{ position: "footer" }}
-                className="inline-flex min-h-10 items-center decoration-1 underline-offset-4 hover:text-white hover:underline"
+                className="inline-flex min-h-10 items-center decoration-1 underline-offset-4 hover:text-brand-700 hover:underline"
               >
                 {site.contact.phoneDisplay}
               </TrackedLink>
             </li>
-            <li className="flex min-h-10 items-center">{site.contact.hours}</li>
+            <li className="py-2.5 leading-snug"><Erreichbar /></li>
           </ul>
         </div>
 
@@ -141,16 +142,16 @@ export default function Footer() {
       </AusserhalbLanding>
 
       {/* Betreiber und Rechtliches */}
-      <div className="border-t border-white/25">
-        <div className="container-page flex flex-col gap-4 py-7 text-sm text-white/80 lg:flex-row lg:items-center lg:justify-between">
+      <div className="border-t border-line">
+        <div className="container-page flex flex-col gap-4 py-7 text-sm lg:flex-row lg:items-center lg:justify-between">
           <p className="flex max-w-[60em] flex-wrap items-center leading-relaxed">
             © {new Date().getFullYear()} {site.name}
-            <span aria-hidden className="mx-2.5 text-white/40">
+            <span aria-hidden className="mx-2.5">
               |
             </span>
             <Link
               href="/qontex/"
-              className="inline-flex min-h-9 items-center underline decoration-white/40 decoration-1 underline-offset-4 hover:text-white hover:decoration-white"
+              className="inline-flex min-h-9 items-center underline decoration-ink-300 decoration-1 underline-offset-4 hover:text-brand-700 hover:decoration-current"
             >
               Website von QonteX
             </Link>
@@ -171,7 +172,7 @@ export default function Footer() {
               <Link
                 key={l.href}
                 href={l.href}
-                className="inline-flex min-h-9 items-center text-white underline decoration-1 underline-offset-4 hover:decoration-2"
+                className="inline-flex min-h-9 items-center underline decoration-ink-300 decoration-1 underline-offset-4 hover:text-brand-700 hover:decoration-current"
               >
                 {l.label}
               </Link>

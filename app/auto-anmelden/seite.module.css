@@ -1,49 +1,65 @@
 /*
- * Optik der Anzeigen-Landingpage /auto-anmelden/: Glas (Preiskarte, Schritte) und Ton
- * („Clay“: weiche, plastische Kacheln und Symbole), dazu ruhige Bewegung.
- * Nur Farben aus dem KFZ-Markenpaket (Navy #04183F, Blau #0058F8, Blaugrau #EEF1F6, Mint).
- * Bei „Bewegung reduzieren“ steht alles still.
+ * Anzeigen-Landingpage /auto-anmelden/: derselbe helle, ruhige Stil wie die Startseite.
+ * Weiße Karten mit feiner Linie, zartes Blau und Mint. Bei „Bewegung reduzieren“ steht alles still.
  */
 
-/* ── Kopf mit Showroom-Bild der Startseite ───────────────────────── */
+/* ── Kopf mit hellem Raum und 3D-Kennzeichen wie auf der Startseite (app/karte.css, .hero) ── */
 .kopf {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  background: linear-gradient(180deg, #f4f7fb 0%, #ffffff 100%);
+  background: linear-gradient(180deg, #eaf2ff 0%, #f6faff 62%, #ffffff 100%);
 }
-/* Szene nur ab 1024 px, verankert in der mittleren Spalte: Das Schild steht immer in der
-   Lücke zwischen Überschrift und Preiskarte und wandert nicht unter Text oder Karte. */
+/* Kennzeichen nur ab 1024 px, in der mittleren Spalte zwischen Überschrift und Preiskarte */
 .szene {
   display: none;
 }
 @media (min-width: 1024px) {
+  .kopf {
+    background: linear-gradient(180deg, #edf4ff 0%, #e6f0fb 100%);
+  }
+  .kopf::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    bottom: 0;
+    left: calc(39.7rem - 72.4vw);
+    width: calc(172.4vw - 39.7rem);
+    aspect-ratio: 1584 / 672;
+    background: url("../../assets/startseite/raum-2400.webp") no-repeat 0 0 / 100% 100%;
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 42%);
+    mask-image: linear-gradient(180deg, transparent 0%, #000 42%);
+  }
+  .kopf::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: linear-gradient(90deg, rgb(244 248 255 / 0.85) 0%, rgb(244 248 255 / 0.5) 34%, rgb(244 248 255 / 0) 52%);
+  }
   .szene {
     display: block;
     position: relative;
     align-self: stretch;
-    z-index: -1;
   }
   .szene img {
     position: absolute;
     left: 50%;
-    top: 50%;
-    width: 52rem;
+    top: 62%;
+    width: 15rem;
     max-width: none;
     height: auto;
-    transform: translate(-50%, -46%);
-    -webkit-mask-image: radial-gradient(closest-side, #000 62%, transparent 100%);
-    mask-image: radial-gradient(closest-side, #000 62%, transparent 100%);
+    transform: translate(-50%, -50%);
   }
 }
 @media (min-width: 1280px) {
   .szene img {
-    width: 64rem;
+    width: 21rem;
   }
 }
 @media (min-width: 1536px) {
   .szene img {
-    width: 70rem;
+    width: 25rem;
   }
 }
 /* „Ohne Behördentermin.“ bricht nicht um (≈ 12,3 em breit): Schriftgröße so, dass die Zeile
@@ -54,76 +70,50 @@
   }
 }
 
-/* ── Glas ─────────────────────────────────────────────────────────── */
+/* ── Karten ───────────────────────────────────────────────────────── */
 .glas {
-  background: linear-gradient(150deg, rgb(255 255 255 / 0.82), rgb(255 255 255 / 0.56));
-  -webkit-backdrop-filter: blur(22px) saturate(160%);
-  backdrop-filter: blur(22px) saturate(160%);
-  border: 1px solid rgb(255 255 255 / 0.85);
-  border-radius: 1.75rem;
-  box-shadow:
-    0 34px 70px -34px rgb(4 24 63 / 0.38),
-    0 10px 24px -14px rgb(4 24 63 / 0.18),
-    inset 0 1px 0 rgb(255 255 255 / 0.95),
-    inset 0 -12px 28px rgb(4 24 63 / 0.04);
+  background: #fff;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-3xl);
+  box-shadow: var(--shadow-elevated);
 }
 .glasPille {
-  background: rgb(255 255 255 / 0.66);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
-  border: 1px solid rgb(255 255 255 / 0.9);
-  box-shadow: 0 8px 20px -12px rgb(4 24 63 / 0.3), inset 0 1px 0 #fff;
+  background: #fff;
+  border: 1px solid var(--color-line);
 }
-
-/* ── Ton (Clay) ───────────────────────────────────────────────────── */
 .ton {
-  background: linear-gradient(160deg, #ffffff 0%, #f3f6fb 60%, #e9eef6 100%);
-  border-radius: 1.5rem;
-  box-shadow:
-    14px 18px 36px -18px rgb(4 24 63 / 0.22),
-    -8px -8px 22px rgb(255 255 255 / 0.95),
-    inset 2px 2px 3px rgb(255 255 255 / 0.95),
-    inset -4px -6px 12px rgb(4 24 63 / 0.05);
+  background: #fff;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
   transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 a.ton:hover,
 a.ton:focus-visible {
-  transform: translateY(-4px);
-  box-shadow:
-    18px 26px 44px -18px rgb(0 88 248 / 0.28),
-    -8px -8px 22px rgb(255 255 255 / 0.95),
-    inset 2px 2px 3px rgb(255 255 255 / 0.95),
-    inset -4px -6px 12px rgb(4 24 63 / 0.05);
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-card-hover);
 }
 .tonSymbol {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 3.25rem;
-  height: 3.25rem;
-  border-radius: 1.1rem;
-  color: #fff;
-  background: linear-gradient(150deg, #3f86ff 0%, #0058f8 55%, #0047cc 100%);
-  box-shadow:
-    0 12px 22px -10px rgb(0 88 248 / 0.65),
-    inset 2px 3px 4px rgb(255 255 255 / 0.45),
-    inset -3px -4px 8px rgb(0 30 110 / 0.35);
+  width: 3rem;
+  height: 3rem;
+  border-radius: 0.875rem;
+  color: var(--color-brand-600);
+  background: var(--color-brand-50);
 }
 .tonZahl {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 3rem;
-  height: 3rem;
+  width: 1.875rem;
+  height: 1.875rem;
   border-radius: 999px;
   font-weight: 700;
-  font-size: 1.25rem;
-  color: #fff;
-  background: linear-gradient(150deg, #1b3a78 0%, #04183f 70%);
-  box-shadow:
-    0 10px 20px -10px rgb(4 24 63 / 0.7),
-    inset 2px 3px 4px rgb(255 255 255 / 0.3),
-    inset -3px -4px 8px rgb(0 0 0 / 0.35);
+  font-size: 0.9375rem;
+  color: var(--color-navy);
+  background: var(--color-mint-200);
 }
 .tonHaken {
   display: inline-flex;
@@ -132,65 +122,21 @@ a.ton:focus-visible {
   width: 1.75rem;
   height: 1.75rem;
   flex-shrink: 0;
-  border-radius: 0.6rem;
-  color: #fff;
-  background: linear-gradient(150deg, #6be3b9, #2fbf8c);
-  box-shadow: 0 6px 12px -6px rgb(18 121 90 / 0.6), inset 1px 2px 2px rgb(255 255 255 / 0.5),
-    inset -2px -3px 5px rgb(18 121 90 / 0.35);
+  border-radius: 999px;
+  color: var(--color-mint-700);
+  background: var(--color-mint-200);
 }
 
-/* ── Flächen mit weichen Farbflecken ──────────────────────────────── */
+/* ── Zarte Fläche ─────────────────────────────────────────────────── */
 .flaeche {
   position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  background: #eef1f6;
-}
-.flaeche::before,
-.flaeche::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  border-radius: 999px;
-  filter: blur(70px);
-  opacity: 0.55;
-}
-.flaeche::before {
-  width: 28rem;
-  height: 28rem;
-  left: -8rem;
-  top: -10rem;
-  background: #bcd3ff;
-}
-.flaeche::after {
-  width: 24rem;
-  height: 24rem;
-  right: -6rem;
-  bottom: -10rem;
-  background: #c4f1df;
+  background: var(--color-canvas);
 }
 
 /* ── Abschluss ────────────────────────────────────────────────────── */
 .abschluss {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  border-radius: 2rem;
-  background: radial-gradient(120% 140% at 100% 0%, #1d4fb8 0%, #0c2a5f 40%, #04183f 75%);
-  box-shadow: 0 40px 80px -40px rgb(4 24 63 / 0.7), inset 0 1px 0 rgb(255 255 255 / 0.12);
-}
-.abschluss::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  width: 22rem;
-  height: 22rem;
-  left: -6rem;
-  bottom: -12rem;
-  border-radius: 999px;
-  background: #48d7a5;
-  filter: blur(90px);
-  opacity: 0.35;
+  border-radius: 1.5rem;
+  background: linear-gradient(115deg, #e4eeff 0%, #edf5ff 48%, #e6f8f1 100%);
 }
 
 /* ── Bewegung ─────────────────────────────────────────────────────── */
@@ -202,24 +148,6 @@ a.ton:focus-visible {
   to {
     opacity: 1;
     transform: none;
-  }
-}
-@keyframes schweben {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-8px);
-  }
-}
-@keyframes leuchten {
-  0%,
-  100% {
-    box-shadow: 0 0 0 0 rgb(72 215 165 / 0);
-  }
-  50% {
-    box-shadow: 0 0 0 6px rgb(72 215 165 / 0.18);
   }
 }
 .auftauchen {
@@ -239,17 +167,9 @@ a.ton:focus-visible {
   animation: anheben 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   animation-delay: var(--v, 0ms);
 }
-.schweben {
-  animation: schweben 6s ease-in-out 1s infinite;
-}
-.leuchten {
-  animation: leuchten 2.6s ease-in-out infinite;
-}
 @media (prefers-reduced-motion: reduce) {
   .auftauchen,
-  .anheben,
-  .schweben,
-  .leuchten {
+  .anheben {
     animation: none;
   }
   .ton {

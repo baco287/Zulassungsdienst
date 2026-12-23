@@ -65,9 +65,9 @@ export default function RechnerPage() {
               <Reveal key={tool.href} delay={i * 0.06} className="h-full">
                 <Link
                   href={tool.href}
-                  className="group flex h-full flex-col border-t-2 border-navy pt-4 pb-2"
+                  className="karte-link group flex h-full flex-col kachel"
                 >
-                  <h2 className="mt-4 font-display text-xl font-bold text-ink-900 group-hover:text-brand-800">
+                  <h2 className="font-display text-xl font-bold text-ink-900 group-hover:text-brand-800">
                     {tool.title}
                   </h2>
                   <p className="mt-2 flex-1 text-sm leading-relaxed text-ink-600">{tool.text}</p>

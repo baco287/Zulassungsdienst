@@ -1,14 +1,13 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { DocHintToggle, getDocHint } from "../DocHint";
+import { useState } from "react";
 import KennzeichenSchild from "../kennzeichen/KennzeichenSchild";
-import Haken from "../ui/Haken";
+import Aufklapper from "./Aufklapper";
 import CodeFelder from "./CodeFelder";
-import { Auswahlzeile, Textfeld } from "./Felder";
+import { Auswahlzeile, KleineWahl, Textfeld } from "./Felder";
+import UnterlagenSpaeter from "./UnterlagenSpaeter";
 import { leistungsPreis, P, PRICE_CONFIG } from "@/lib/pricing";
-import { dauerKurz, ZEIT } from "@/lib/betrieb";
-import { track } from "@/lib/analytics";
+import { ZEIT } from "@/lib/betrieb";
 import type { Auswahl, KennzeichenWahl } from "@/lib/auftragSpeicher";
 import { codeFelder, codesPflicht, type CodeArt, type CodeEingabe, type CodeWerte } from "@/lib/codes";
 import type { Uebergabe } from "@/lib/kennzeichen/merkliste";
@@ -30,33 +29,38 @@ interface Props {
   online: boolean;
 }
 
-const scheinHinweis = getDocHint("Zulassungsbescheinigung Teil I");
+/** Gibt es zu dieser Leistung vor dem Kontakt noch etwas zu fragen? Sonst entfällt der Schritt. */
+export function hatDetails(slug: string): boolean {
+  const cfg = leistungsPreis(slug);
+  return Boolean(cfg?.wunschkennzeichenMoeglich || cfg?.schilderMoeglich || codeFelder(slug));
+}
 
-function Unterlagenliste({ punkte }: { punkte: string[] }) {
-  return (
-    <ul className="mt-3 space-y-2 text-[15px] leading-snug text-ink-800">
-      {punkte.map((punkt) => {
-        const bild = getDocHint(punkt);
-        return (
-          <li key={punkt} className="flex items-start gap-2.5">
-            <Haken className="mt-1.5 h-[0.6875rem] w-[0.9375rem]" />
-            <span className="min-w-0 flex-1">
-              {punkt}
-              {bild && <DocHintToggle hint={bild} />}
-            </span>
-          </li>
-        );
-      })}
-    </ul>
-  );
+/** Name und Überschrift des Schritts, passend zur Leistung. */
+export const detailsTitel = (slug: string) =>
+  codesPflicht(slug)
+    ? { name: "Codes", frage: "Codes und Fahrgestellnummer" }
+    : { name: "Kennzeichen", frage: "Welches Kennzeichen möchten Sie?" };
+
+/** Die Angaben des Schritts in einer Zeile. Codes werden nie wiederholt, nur ob sie da sind. */
+export function detailsAntwort(slug: string, a: Auswahl, wunsch: Uebergabe | null): string {
+  if (codesPflicht(slug)) return a.ohneCodes ? "Kein Codefeld im Fahrzeugschein" : "Alle Angaben sind da";
+  const text = a.kennzeichenText.trim() || (wunsch && a.kennzeichen === "service" ? `${wunsch.kuerzel}-${wunsch.buchstaben} ${wunsch.ziffern}${wunsch.zusatz ?? ""}` : "");
+  const kennzeichen =
+    a.kennzeichen === "service"
+      ? `Wunschkennzeichen${text ? ` ${text}` : ""}`
+      : a.kennzeichen === "reserviert"
+        ? `Schon reserviert${text ? `: ${text}` : ""}`
+        : slug === "neuzulassung"
+          ? "Wird zugeteilt"
+          : "Behalten oder neu zuteilen";
+  // Kennzeichen nicht am Bindestrich umbrechen
+  return `${text ? kennzeichen.replace(text, text.replace(/-/g, "\u2011").replace(/\s+/g, "\u00a0")) : kennzeichen}, ${a.schilder ? "mit neuen Schildern" : "ohne neue Schilder"}`;
 }
 
 /**
- * Schritt 2: Passt die Leistung, welche Zusätze, was wird später gebraucht?
- * Die Fragen richten sich nach der Leistung. Kostenpflichtige Zusätze sind nie vorausgewählt.
- * Reihenfolge seit 12/2026: erst die Entscheidungen (Kennzeichen, Schilder), dann die Unterlagen als
- * zugeklappte Liste. Vorher stand die Liste oben, und am Handy verließen die meisten Besucher hier
- * das Formular (Analytics 17.–22.12.2026). Bei der Abmeldung bleiben die Pflicht-Codes oben.
+ * Schritt 2: Kennzeichen und Schilder oder, bei der Abmeldung, die Pflicht-Codes. Kostenpflichtiges
+ * ist nie vorausgewählt. Offen steht nur, was jeder beantworten muss; Unterlagen und freiwillige
+ * Codes sind zugeklappt (am Handy verließen hier die meisten das Formular, Analytics 12/2026).
  */
 export default function SchrittDetails({
   service,
@@ -71,16 +75,10 @@ export default function SchrittDetails({
   online,
 }: Props) {
   const cfg = leistungsPreis(service.slug);
-  const dauer = dauerKurz(service.slug);
   const pflicht = codesPflicht(service.slug);
   const felder = codeFelder(service.slug);
-  // Bei der Abmeldung stehen die Codes schon oben im Formular, hier bleibt nur der Rest.
-  const unterlagen = service.checklist.filter((punkt) => !punkt.startsWith("Bei Firmen") && !(pflicht && /Sicherheitscode/.test(punkt)));
-  const mitKennzeichen = Boolean(cfg?.wunschkennzeichenMoeglich);
-  const schonEingetragen = Object.values(codes).some((c) => c && (c.text.trim() !== "" || c.datei));
-  const [codesOffen, setCodesOffen] = useState(schonEingetragen || Object.keys(codeFehler).length > 0);
-  const offen = codesOffen || schonEingetragen || Object.values(codeFehler).some(Boolean);
-  const listeGezaehlt = useRef(false);
+  const mitFehler = Object.values(codeFehler).some(Boolean);
+  const [codesOffen, setCodesOffen] = useState(() => Object.values(codes).some((c) => c && (c.text.trim() !== "" || c.datei)));
 
   const kennzeichen: { wert: KennzeichenWahl; titel: string; text?: string; preis?: string }[] = [
     {
@@ -98,79 +96,52 @@ export default function SchrittDetails({
   ];
 
   return (
-    <div>
-      <h2 tabIndex={-1} className="text-[1.375rem] font-bold leading-tight text-navy focus:outline-none sm:text-2xl">
-        {service.name.replace(" / ", "\u00a0/ ")}
-      </h2>
-      {dauer && (
-        <p className="mt-1.5 text-[15px] leading-relaxed text-ink-600">
-          Bearbeitung: {dauer}, {ZEIT.bezug}.
-        </p>
-      )}
-
+    <>
       {pflicht && felder && (
-        <section className="mt-6 min-w-0" aria-labelledby="codes-titel">
-          <h3 id="codes-titel" className="text-base font-semibold text-navy">
-            Codes und Fahrgestellnummer
-          </h3>
-          <p className="mt-1 text-sm leading-relaxed text-ink-600">
-            Für die Online-Abmeldung brauchen wir die Sicherheitscodes. Wählen Sie je Feld ein Foto oder tippen Sie die Zeichen ein,
-            eins von beidem genügt. Bei den Codes zählt Groß- und Kleinschreibung.
-            {scheinHinweis && <DocHintToggle hint={scheinHinweis} />}
-          </p>
-          {!auswahl.ohneCodes && (
-            <>
-              <CodeFelder
-                felder={auswahl.einSchild ? felder.filter((f) => f.art !== "vorne") : felder}
-                werte={codes}
-                onWert={onCode}
-                fehler={codeFehler}
-                onBusy={onCodeBusy}
-              />
-              <p className="mt-3 text-sm leading-relaxed text-ink-600">
-                Noch nicht freigelegt? Ziehen Sie die Plaketten erst ab, wenn das Auto auf privatem Grund steht. Danach darf es nicht mehr
-                fahren.
-              </p>
-            </>
+        <section aria-label="Codes und Fahrgestellnummer">
+          {auswahl.ohneCodes ? (
+            <p className="rounded-xl border border-hinweis-300 bg-hinweis-50 p-4 text-[0.9375rem] leading-relaxed text-hinweis-900" role="status">
+              Ohne Codes geht die Abmeldung nicht online. Senden Sie uns eine kostenlose Anfrage, dann sagen wir Ihnen, welcher Weg für
+              Ihr Fahrzeug bleibt.
+            </p>
+          ) : (
+            <p className="weg-text">
+              Je Feld genügt ein Foto oder die eingetippten Zeichen. Bei den Codes zählt Groß- und Kleinschreibung.
+            </p>
           )}
-          <div className="mt-3 grid gap-2.5">
-            {!auswahl.ohneCodes && (
-              <Auswahlzeile
-                typ="checkbox"
-                name="einschild"
-                id="einschild"
-                checked={auswahl.einSchild}
-                onChange={(einSchild) => onAuswahl({ einSchild })}
-                titel="Nur hinten ein Kennzeichen"
-              >
-                Bei Motorrad, Roller und Anhänger. Das Siegel vorne entfällt dann.
-              </Auswahlzeile>
-            )}
-            <Auswahlzeile
-              typ="checkbox"
-              name="ohnecodes"
-              id="ohnecodes"
-              checked={auswahl.ohneCodes}
-              onChange={(ohneCodes) => onAuswahl({ ohneCodes })}
-              titel="Mein Fahrzeugschein hat kein Codefeld"
-            >
-              Meist wurde das Fahrzeug dann zuletzt vor 2015 angemeldet.
-            </Auswahlzeile>
+          <CodeFelder
+            felder={auswahl.ohneCodes ? [] : felder}
+            ausgelassen={auswahl.einSchild ? ["vorne"] : []}
+            werte={codes}
+            onWert={onCode}
+            fehler={codeFehler}
+            onBusy={onCodeBusy}
+            zusatz={{
+              vorne: (
+                <KleineWahl id="einschild" checked={auswahl.einSchild} onChange={(einSchild) => onAuswahl({ einSchild })}>
+                  Vorne ist kein Kennzeichen (Motorrad, Roller, Anhänger)
+                </KleineWahl>
+              ),
+            }}
+          />
+          <div className={auswahl.ohneCodes ? "mt-3" : "border-t border-line pt-2"}>
+            <KleineWahl id="ohnecodes" checked={auswahl.ohneCodes} onChange={(ohneCodes) => onAuswahl({ ohneCodes })}>
+              Mein Fahrzeugschein hat kein Codefeld (meist zuletzt vor 2015 angemeldet)
+            </KleineWahl>
           </div>
-          {auswahl.ohneCodes && (
-            <p className="mt-3 rounded-lg border-2 border-hinweis-300 bg-hinweis-50 p-4 text-[15px] leading-relaxed text-hinweis-900" role="status">
-              Ohne Codes geht die Abmeldung nicht online. Senden Sie uns eine kostenlose Anfrage, dann sagen wir Ihnen, welcher
-              Weg für Ihr Fahrzeug bleibt.
+          {!auswahl.ohneCodes && (
+            <p className="mt-2 rounded-xl bg-canvas p-3.5 text-[0.9375rem] leading-relaxed text-ink-700">
+              <strong className="font-semibold text-navy">Noch nicht freigelegt?</strong> Ziehen Sie die Plaketten erst ab, wenn das Auto auf
+              privatem Grund steht. Danach darf es nicht mehr fahren.
             </p>
           )}
         </section>
       )}
 
-      {mitKennzeichen && (
-        <fieldset className="mt-7 min-w-0">
-          <legend className="text-base font-semibold text-navy">Welches Kennzeichen möchten Sie?</legend>
+      {cfg?.wunschkennzeichenMoeglich && (
+        <fieldset className="min-w-0" aria-label="Welches Kennzeichen möchten Sie?">
           {wunsch && (
-            <div className="mt-3 grid gap-x-5 gap-y-2 rounded-lg border border-line bg-canvas p-4 sm:grid-cols-[13.5rem_minmax(0,1fr)] sm:items-center">
+            <div className="mb-4 grid gap-x-5 gap-y-2 sm:grid-cols-[13.5rem_minmax(0,1fr)] sm:items-center">
               <KennzeichenSchild
                 kuerzel={wunsch.kuerzel}
                 buchstaben={wunsch.buchstaben}
@@ -188,7 +159,7 @@ export default function SchrittDetails({
               </div>
             </div>
           )}
-          <div className="mt-3 grid gap-2.5">
+          <div className="wahl">
             {kennzeichen.map((k) => (
               <Auswahlzeile
                 key={k.wert}
@@ -200,14 +171,15 @@ export default function SchrittDetails({
                 titel={k.titel}
                 preis={k.preis}
               >
-                {k.text}
+                {/* Erklärung nur zur gewählten Antwort: So bleiben die drei Zeilen auf einen Blick lesbar. */}
+                {auswahl.kennzeichen === k.wert ? k.text : undefined}
               </Auswahlzeile>
             ))}
           </div>
           {auswahl.kennzeichen !== "zuteilen" && !(wunsch && auswahl.kennzeichen === "service") && (
             <Textfeld
               id="kennzeichenText"
-              className="mt-3"
+              className="mt-4"
               label={auswahl.kennzeichen === "reserviert" ? "Ihr reserviertes Kennzeichen" : "Ihre Wunschkombination"}
               zusatz="freiwillig"
               type="text"
@@ -229,9 +201,11 @@ export default function SchrittDetails({
       )}
 
       {cfg?.schilderMoeglich && (
-        <fieldset className="mt-7 min-w-0">
-          <legend className="text-base font-semibold text-navy">Neue Schilder?</legend>
-          <div className="mt-3">
+        <fieldset className="mt-7 min-w-0" aria-labelledby="schilder-titel">
+          <h3 id="schilder-titel" className="frage-titel">
+            Neue Schilder dazu?
+          </h3>
+          <div className="wahl mt-3">
             <Auswahlzeile
               typ="checkbox"
               name="schilder"
@@ -241,74 +215,32 @@ export default function SchrittDetails({
               titel="Kennzeichenschilder mitbestellen"
               preis={`+ ${P.kennzeichen}`}
             >
-              {PRICE_CONFIG.zusatzleistungen.kennzeichenschilder.bezeichnung.replace(/^Kennzeichenschilder \(|\)$/g, "")}. Per Post, meist
+              {PRICE_CONFIG.zusatzleistungen.kennzeichenschilder.bezeichnung.replace(/^Kennzeichenschilder \(|\)$/g, "")}. Meist
               in {ZEIT.kennzeichenDativ}. Nicht nötig, wenn Sie Ihre Schilder behalten oder selbst prägen lassen.
             </Auswahlzeile>
           </div>
         </fieldset>
       )}
 
-      {pflicht ? (
-        <section className="mt-6" aria-labelledby="unterlagen-titel">
-          <h3 id="unterlagen-titel" className="text-base font-semibold text-navy">
-            Außerdem, falls zutreffend
-          </h3>
-          <p className="mt-1 text-sm leading-relaxed text-ink-600">Das schicken Sie uns direkt nach der {online ? "Bestellung" : "Anfrage"}.</p>
-          <Unterlagenliste punkte={unterlagen} />
-        </section>
-      ) : (
-        <section className="mt-7 rounded-lg border border-line bg-canvas p-4 sm:p-5" aria-labelledby="unterlagen-titel">
-          <h3 id="unterlagen-titel" className="text-base font-semibold text-navy">
-            Unterlagen: jetzt noch nichts nötig
-          </h3>
-          <p className="mt-1 text-[15px] leading-relaxed text-ink-700">
-            Nach der {online ? "Bestellung" : "Anfrage"} schicken Sie uns Handyfotos, per WhatsApp oder über die Upload-Seite. Den Link
-            bekommen Sie mit der Bestätigung.
-            {unterlagen.some((punkt) => /eVB/.test(punkt)) && " Die eVB-Nummer bekommen Sie von Ihrer Kfz-Versicherung."}
-          </p>
-          <details
-            className="mt-2"
-            onToggle={(e) => {
-              if (e.currentTarget.open && !listeGezaehlt.current) {
-                listeGezaehlt.current = true;
-                track("tool_used", { tool: "unterlagenliste", service: service.slug });
-              }
+      <div className="mehr-liste">
+        <UnterlagenSpaeter service={service} online={online} />
+        {!pflicht && felder && (
+          <Aufklapper
+            id="codes"
+            titel="Codes schon freigelegt?"
+            zusatz="freiwillig"
+            hinweis="Dann können Sie sie gleich hier eintragen."
+            offen={codesOffen || mitFehler}
+            onWechsel={(an) => {
+              setCodesOffen(an);
+              if (an) requestAnimationFrame(() => document.getElementById(`code_${felder[0].art}`)?.focus());
             }}
           >
-            <summary className="link inline-flex min-h-11 cursor-pointer items-center text-[15px] font-semibold">
-              Was wir später brauchen ({unterlagen.length} Punkte)
-            </summary>
-            <Unterlagenliste punkte={unterlagen} />
-          </details>
-        </section>
-      )}
-
-      {!pflicht && felder && (
-        <section className="mt-6 rounded-lg border border-line bg-canvas p-4 sm:p-5" aria-labelledby="codes-titel">
-          <h3 id="codes-titel" className="text-base font-semibold text-navy">
-            Codes schon freigelegt? <span className="font-normal text-ink-600">(freiwillig)</span>
-          </h3>
-          <p className="mt-1 text-sm leading-relaxed text-ink-600">
-            Dann tragen Sie sie gern schon hier ein, das macht es für uns einfacher. Legen Sie nichts extra frei, wir sagen Ihnen, ob
-            wir einen Code brauchen.
-          </p>
-          {offen ? (
+            <p>Das macht es für uns einfacher. Legen Sie nichts extra frei, wir sagen Ihnen, ob wir einen Code brauchen.</p>
             <CodeFelder felder={felder} werte={codes} onWert={onCode} fehler={codeFehler} onBusy={onCodeBusy} />
-          ) : (
-            <button
-              type="button"
-              className="btn btn-secondary mt-3 px-4 text-[15px]"
-              aria-expanded={false}
-              onClick={() => {
-                setCodesOffen(true);
-                requestAnimationFrame(() => document.getElementById(`code_${felder[0].art}`)?.focus());
-              }}
-            >
-              Codes eintragen
-            </button>
-          )}
-        </section>
-      )}
-    </div>
+          </Aufklapper>
+        )}
+      </div>
+    </>
   );
 }

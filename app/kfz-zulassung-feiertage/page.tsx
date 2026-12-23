@@ -222,13 +222,13 @@ export default function FeiertagePage() {
         </div>
       </section>
 
-      <section className="bg-navy py-14 text-white sm:py-20" aria-labelledby="kalender-title">
+      <section className="bg-canvas py-14 sm:py-20" aria-labelledby="kalender-title">
         <div className="container-page">
           <div className="grid gap-x-16 gap-y-5 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end">
-            <h2 id="kalender-title" className="h-abschnitt text-white">
+            <h2 id="kalender-title" className="h-abschnitt text-navy">
               {S.tage.length} Tage, jeder von 0 bis 24 Uhr
             </h2>
-            <p className="max-w-[34em] text-lg leading-relaxed text-white/85">
+            <p className="max-w-[34em] text-lg leading-relaxed text-ink-600">
               Vom {S.vonText} bis einschließlich {S.bisText} arbeitet unser Team {STUNDEN} Stunden am Stück.
               Wochenende und Feiertage eingeschlossen.
             </p>
@@ -248,7 +248,7 @@ export default function FeiertagePage() {
             <ul className="liste mt-7">
               {beiUns.map((p) => (
                 <li key={p.title} className="flex items-baseline gap-3.5 py-4">
-                  <Haken className="h-[0.8125rem] w-[1.0625rem] shrink-0 translate-y-px" />
+                  <Haken className="h-5 w-5 translate-y-1" />
                   <span>
                     <span className="block text-[1.125rem] font-bold leading-snug text-navy">{p.title}</span>
                     <span className="mt-1 block text-[0.96875rem] leading-relaxed text-ink-600">{p.text}</span>
@@ -281,7 +281,7 @@ export default function FeiertagePage() {
           <SectionHeading id="ablauf-title" title="So läuft Ihr Auftrag zwischen den Jahren" />
           <ol className="mt-9 grid gap-x-10 gap-y-8 sm:grid-cols-2 xl:grid-cols-4">
             {schritte.map((s, i) => (
-              <li key={s.title} className="border-t-2 border-navy pt-4">
+              <li key={s.title} className="kachel">
                 <h3 className="text-[1.125rem] font-bold leading-snug text-navy">
                   {i + 1}. {s.title}
                 </h3>

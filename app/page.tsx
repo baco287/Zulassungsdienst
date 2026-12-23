@@ -34,22 +34,21 @@ export const metadata: Metadata = {
  * Startseite. Texte und Reihenfolge stehen in lib/homepage.ts, Preise in
  * config/preise.json, Zeiten in config/betrieb.json.
  *
- * Reihenfolge = Entscheidungsweg: Nutzen und Kennzeichen-Auswahl → Vertrauen →
- * Zulassungsstellen-Finder („Geht das bei meiner Behörde?“) → Kennzeichenassistent
- * (unser Erkennungsmerkmal) → Ablauf → Warum wir → „ohne eID“ → Preistafel
- * und was im Preis steckt → Datensicherheit → Fragen → Abschluss.
+ * Reihenfolge = Entscheidungsweg: Nutzen und Marke ziehen → Zusagen → Ablauf → Preise →
+ * Zulassungsstellen-Finder („Geht das bei meiner Behörde?“) → Kennzeichenassistent →
+ * „ohne eID“ → Warum wir und Datensicherheit → Fragen → Abschluss.
  */
 export default function HomePage() {
   return (
     <>
       <Hero />
       <TrustBar />
+      <ProcessSection />
+      <PricingSection />
       <StellenFinderSection />
       <KennzeichenTeaser />
-      <ProcessSection />
-      <WarumSection />
       <EidSection />
-      <PricingSection />
+      <WarumSection />
       <SecuritySection />
       <HomeFaq />
       <CTASection

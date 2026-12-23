@@ -1,73 +1,65 @@
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import Haken from "@/components/ui/Haken";
 import SectionHeading from "@/components/ui/SectionHeading";
 import { ohneEid } from "@/lib/homepage";
 
 /**
- * „Keine eID? Kein Problem.“ – der wichtigste Unterschied als Gegenüberstellung:
- * i-Kfz selbst nutzen oder Zulassungsservice mit Vollmacht. Unser Weg steht in
- * der Tafel (Umriss und blaues Band wie im Logo). Fair formuliert: i-Kfz wird
- * nicht schlechtgeredet.
+ * „Keine eID? Kein Problem.“ – der wichtigste Unterschied als zwei Karten: links i-Kfz selbst
+ * nutzen, rechts der Auftrag an uns. Fair formuliert: i-Kfz wird nicht schlechtgeredet.
  */
 export default function EidSection() {
   return (
-    <section id="ohne-eid" className="bg-navy py-14 text-white sm:py-20 lg:py-24" aria-labelledby="eid-title">
+    <section id="ohne-eid" className="bg-canvas py-14 sm:py-16 lg:py-24" aria-labelledby="eid-title">
       <div className="container-page">
-        <div className="grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
-          <div>
-            <SectionHeading id="eid-title" title={ohneEid.title} onDark>
-              {ohneEid.intro}
-            </SectionHeading>
-            <Link href={ohneEid.cta.href} className="btn btn-hell mt-8">
-              {ohneEid.cta.label}
-            </Link>
-          </div>
-
-          <div className="grid gap-5 sm:grid-cols-2 lg:gap-6">
-            {ohneEid.wege.map((weg) => {
-              const hell = weg.hervorgehoben;
-              return (
-                <article
-                  key={weg.key}
-                  className={hell ? "tafel text-navy" : "rounded-[0.75rem] border-[2.5px] border-white/40"}
-                >
-                  <div className="px-5 pb-3 pt-5 sm:px-6 sm:pt-6">
-                    <h3 className={`text-xl font-bold leading-snug ${hell ? "text-navy" : "text-white"}`}>
-                      {weg.title}
-                    </h3>
-                    <p className={`mt-1 text-[0.9375rem] ${hell ? "text-ink-600" : "text-white/80"}`}>
-                      {weg.untertitel}
-                    </p>
-                    <ul className="mt-4">
-                      {weg.punkte.map((p) => (
-                        <li
-                          key={p.text}
-                          className={`flex items-baseline gap-3 border-t py-3 text-[0.9375rem] leading-snug ${
-                            hell ? "border-line" : "border-white/25"
-                          }`}
-                        >
-                          {p.positiv ? (
-                            <Haken tone={hell ? "light" : "dark"} className="h-[0.75rem] w-[1rem] translate-y-px" />
-                          ) : (
-                            <span className={`w-[1rem] shrink-0 text-center font-bold ${hell ? "text-ink-500" : "text-white/70"}`} aria-hidden>
-                              –
-                            </span>
-                          )}
-                          <span>
-                            <span className="sr-only">{p.positiv ? "Vorteil: " : "Voraussetzung: "}</span>
-                            {p.text}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
+        <div data-ein>
+          <SectionHeading id="eid-title" title={ohneEid.title}>
+            {ohneEid.intro}
+          </SectionHeading>
         </div>
 
-        <div className="mt-10 grid gap-5 border-t border-white/25 pt-7 text-[0.9375rem] leading-relaxed text-white/85 md:grid-cols-2 md:gap-12 lg:mt-14">
+        <div className="mt-8 grid gap-5 lg:mt-11 lg:grid-cols-2 lg:gap-7">
+          {ohneEid.wege.map((weg, i) => {
+            const wir = weg.hervorgehoben;
+            return (
+              <article
+                key={weg.key}
+                data-ein={i * 120}
+                className={`card flex flex-col p-6 sm:p-8 ${wir ? "!border-brand-600 shadow-elevated outline outline-1 -outline-offset-1 outline-brand-600" : ""}`}
+              >
+                <h3 className="text-[1.375rem] font-bold leading-snug text-navy">{weg.title}</h3>
+                <p className="mt-1 text-[0.96875rem] text-ink-600">{weg.untertitel}</p>
+                <ul className="mt-5 grid gap-3.5">
+                  {weg.punkte.map((p) => (
+                    <li key={p.text} className="flex items-start gap-3 text-[1rem] leading-snug text-ink-700">
+                      {p.positiv ? (
+                        <Haken className="mt-px h-5 w-5" />
+                      ) : (
+                        <span className="mt-px flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-ink-100" aria-hidden>
+                          <span className="h-[2px] w-2 rounded-full bg-ink-500" />
+                        </span>
+                      )}
+                      <span>
+                        <span className="sr-only">{p.positiv ? "Vorteil: " : "Voraussetzung: "}</span>
+                        {p.text}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+                {wir && (
+                  <p className="mt-auto pt-7">
+                    <Link href={ohneEid.cta.href} className="btn btn-primary">
+                      {ohneEid.cta.label}
+                      <ArrowRight className="btn-pfeil" aria-hidden />
+                    </Link>
+                  </p>
+                )}
+              </article>
+            );
+          })}
+        </div>
+
+        <div data-ein className="mt-8 grid gap-4 text-[0.9375rem] leading-relaxed text-ink-600 md:grid-cols-2 md:gap-10">
           <p>{ohneEid.fair}</p>
           <p>{ohneEid.hinweis}</p>
         </div>

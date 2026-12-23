@@ -66,7 +66,7 @@ export default function RatgeberPage() {
               <Reveal key={guide.slug} delay={Math.min((i % 3) * 0.05, 0.3)} className="h-full">
                 <Link
                   href={`/ratgeber/${guide.slug}/`}
-                  className="karte-link group flex h-full flex-col border-t-2 border-navy pt-4 pb-2"
+                  className="karte-link group flex h-full flex-col kachel"
                 >
                   <h3 className="font-display text-lg font-bold text-ink-900 group-hover:text-brand-800">
                     {guide.title}
@@ -93,7 +93,7 @@ export default function RatgeberPage() {
               <li key={t.href}>
                 <Link
                   href={t.href}
-                  className="group flex h-full gap-3 border-t-2 border-navy pt-4 pb-2"
+                  className="karte-link group flex h-full gap-3 kachel"
                 >
                   <t.icon className="mt-0.5 h-5 w-5 shrink-0 text-brand-700" aria-hidden />
                   <span>

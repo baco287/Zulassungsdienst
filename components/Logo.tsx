@@ -1,67 +1,56 @@
 import { site } from "@/lib/site";
 
 /**
- * Logo von KFZ-Zulassungsprofis („DZ-Kennzeichen“, Stand 20.11.2026).
+ * Logo von KFZ-Zulassungsprofis („Das Wortschild“, Dezember 2026).
  *
- * Bildmarke: ein Kennzeichen – dunkler Rahmen, blaues Feld mit „D“, zwei
- * Schraubenpunkte, „Z“ und ein blauer Haken für die erledigte Zulassung.
- * Nachgezeichnet als Vektor nach der Vorlage
- * /Volumes/Medien/Bilder-Grafiken/Logos/Deutsche-Zulassung/KFZ-Zulassungsprofis-Logos/
- * 2026-11-20_Deutsche-Zulassung_Logo-DZ-quer_*.png (Maße und Farben aus der Vorlage gemessen).
- * Wortmarke: der Name in Manrope ExtraBold, wie in der Vorlage.
+ * „KFZ“ steht im Kennzeichen, dahinter läuft „Zulassungsprofis“ weiter: Der Name selbst ist
+ * das Logo. Das Schild ist ein Vektor (dieselben Formen wie in assets/brand/logo-formen.json),
+ * der Name wird in Archivo gesetzt, der Schrift der ganzen Website. Dateien für Symbole, Mails
+ * und Vorschaubilder erzeugt scripts/build-logo.sh.
  */
 
 export const logoColors = {
   navy: "#04183f",
   blue: "#0058f8",
-  dot: "#0b0f1a",
 } as const;
 
-/** Bildmarke allein (Kennzeichen „D · Z ✓“), Seitenverhältnis 808 : 306. */
+/** Das Schild allein, Seitenverhältnis 233 : 137. */
 export function LogoMark({ tone = "light", className }: { tone?: "light" | "dark"; className?: string }) {
   // Auf dunklem Grund bekommt das Schild einen hellen Rand, damit es sich abhebt.
   const rahmen = tone === "dark" ? "#ffffff" : logoColors.navy;
   return (
-    <svg viewBox="0 0 808 306" className={className} fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden focusable="false">
-      <rect width="808" height="306" rx="52" fill={rahmen} />
-      <rect x="20" y="20" width="768" height="266" rx="34" fill="#ffffff" />
-      {/* Blaues Feld: links gerundet wie das weiße Feld, als Pfad (keine clipPath-ID, die
+    <svg viewBox="0 0 233 137" className={className} xmlns="http://www.w3.org/2000/svg" aria-hidden focusable="false">
+      <rect width="233" height="137" rx="20" fill={rahmen} />
+      <rect x="8.5" y="8.5" width="216" height="120" rx="11.5" fill="#ffffff" />
+      {/* Blauer Streifen: links gerundet wie das weiße Feld, als Pfad (keine clipPath-ID, die
           doppelt vorkäme, wenn das Logo mehrfach auf der Seite steht) */}
-      <path d="M20 54a34 34 0 0 1 34-34h195v266H54a34 34 0 0 1-34-34V54Z" fill={logoColors.blue} />
-      {/* D */}
+      <path d="M20 8.5h8.5v120H20A11.5 11.5 0 0 1 8.5 117V20A11.5 11.5 0 0 1 20 8.5Z" fill={logoColors.blue} />
+      {/* KFZ */}
       <path
-        fillRule="evenodd"
-        d="M67 58h72c45 0 70 34 70 96s-25 96-70 96H67V58Zm40 34v124h28c22 0 33-20 33-62s-11-62-33-62h-28Z"
-        fill="#ffffff"
+        d="M50.3 102.8L50.3 34.1L65.3 34.1L65.3 65.1L85.4 34.1L102.1 34.1L83.2 62.6L102.7 102.8L85.8 102.8L73.1 75.2L65.3 84.4L65.3 102.8ZM110.3 102.8L110.3 34.1L150.5 34.1L150.5 46.6L125.3 46.6L125.3 63.5L146.9 63.5L146.9 76.1L125.3 76.1L125.3 102.8ZM153.1 102.8L153.1 96.6L180.8 46.6L155 46.6L155 34.1L201.3 34.1L201.3 40.3L173.5 90.2L202 90.2L202 102.8Z"
+        fill={logoColors.navy}
       />
-      {/* Schraubenpunkte */}
-      <circle cx="286" cy="153" r="17.5" fill={logoColors.dot} />
-      <circle cx="752" cy="153" r="17.5" fill={logoColors.dot} />
-      {/* Z */}
-      <path d="M356 58h155v35L402 216h109v34H354v-35L463 92H356V58Z" fill={logoColors.navy} />
-      {/* Haken */}
-      <path className="logo-haken" pathLength={1} d="M560 158l44 58 98-128" stroke={logoColors.blue} strokeWidth="31" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
 
+/** Alle Maße hängen an der Schriftgröße (1 em = Größe des Namens), das Verhältnis bleibt immer gleich. */
 export default function Logo({
   tone = "light",
-  className = "",
+  className = "text-[1.25rem] min-[340px]:text-[1.3125rem] min-[360px]:text-[1.375rem] min-[400px]:text-[1.5rem] sm:text-[1.625rem] min-[1180px]:text-[1.5rem] xl:text-[1.75rem]",
 }: {
-  /** "light" = auf hellem Grund, "dark" = auf Navy (Fußzeile). */
+  /** "light" = auf hellem Grund, "dark" = auf Logo-Blau oder Navy. */
   tone?: "light" | "dark";
+  /** Schriftgröße des Logos */
   className?: string;
 }) {
   return (
-    <span translate="no" className={`inline-flex items-center gap-2 sm:gap-2.5 ${className}`}>
-      <LogoMark tone={tone} className="h-5 w-auto shrink-0 min-[340px]:h-[1.375rem] min-[360px]:h-6 sm:h-7 min-[1180px]:h-[1.625rem] xl:h-7" />
-      <span
-        className={`logo-wort whitespace-nowrap font-wordmark text-[0.8125rem] font-extrabold leading-none tracking-[-0.025em] min-[340px]:text-[0.875rem] min-[360px]:text-[1rem] min-[400px]:text-[1.125rem] min-[1180px]:text-[0.9375rem] xl:text-[1.25rem] ${
-          tone === "dark" ? "text-white" : "text-[#04183f]"
-        }`}
-      >
-        {site.name}
+    <span translate="no" className={`inline-flex items-center gap-[0.24em] ${className}`}>
+      <span className="sr-only">{site.name}</span>
+      <LogoMark tone={tone} className="h-[1.37em] w-auto shrink-0" />
+      {/* feste Breite: Solange die Schrift noch lädt, verschiebt sich im Kopf nichts */}
+      <span aria-hidden className={`logo-wort w-[6.53em] whitespace-nowrap ${tone === "dark" ? "text-white" : "text-[#04183f]"}`}>
+        Zulassungsprofis
       </span>
     </span>
   );

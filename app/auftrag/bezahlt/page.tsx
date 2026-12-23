@@ -18,7 +18,7 @@ export const metadata: Metadata = {
  */
 export default function BezahltPage() {
   return (
-    <section className="bg-canvas pb-16 pt-10 sm:pb-20 sm:pt-14">
+    <section>
       <div className="container-page">
         <ZahlungStatus />
       </div>

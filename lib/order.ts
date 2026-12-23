@@ -20,6 +20,12 @@ import { site, whatsAppLink } from "./site";
 import type { OrderRequest } from "./types";
 import { codeFeldName, codeNormal, type CodeArt, type CodeEingabe, type CodeWerte } from "./codes";
 
+/** Neue (KZP-…) und frühere (DZ-…) Referenznummern. */
+export const REFERENZ = new RegExp(
+  `^(?:${site.referencePrefix}|${site.legacy.referencePrefix})-\\d{8}-[A-Z0-9]{4}$`,
+  "i",
+);
+
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
 /** Auf GitHub Pages läuft kein PHP – dort direkt den Fallback nutzen. */

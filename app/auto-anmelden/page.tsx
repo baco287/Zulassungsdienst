@@ -186,7 +186,7 @@ function Sterne({ anzahl, gross = false }: { anzahl: number; gross?: boolean }) 
 
 const whatsApp = whatsAppLink("Hallo KFZ-Zulassungsprofis, ich möchte mein Auto online anmelden.");
 
-/** Showroom-Szene der Startseite (public/images/startseite/), statisch */
+/** 3D-Kennzeichen der Startseite (public/images/startseite/) */
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 const bild = (name: string) => `${basePath}/images/startseite/${name}`;
 const srcset = (name: string, breiten: number[], typ: "avif" | "webp") =>
@@ -200,7 +200,7 @@ const h2 = "font-display text-[clamp(1.75rem,3vw,2.5rem)] font-bold leading-tigh
 export default function AutoAnmeldenPage() {
   return (
     <>
-      {/* ── Kopf: Botschaft links, Preis rechts, dazwischen das Schild der Szene ── */}
+      {/* ── Kopf: Botschaft links, Preis rechts, dazwischen das Kennzeichen ── */}
       <section className={s.kopf} aria-labelledby="titel">
 
         <div className="container-page grid gap-x-10 gap-y-7 py-10 lg:min-h-[38rem] lg:grid-cols-[minmax(0,1fr)_10rem_23rem] xl:grid-cols-[34rem_minmax(12rem,1fr)_23rem] 2xl:grid-cols-[34rem_minmax(16rem,1fr)_25rem] lg:items-center lg:py-16">
@@ -231,16 +231,16 @@ export default function AutoAnmeldenPage() {
           </div>
 
 
-          {/* Showroom-Szene mit Schild, nur Dekoration (alt=""); am Handy wird nichts geladen */}
+          {/* 3D-Kennzeichen, nur Dekoration (alt=""); am Handy wird nichts geladen */}
           <picture className={`${s.szene} lg:col-start-2 lg:row-start-1`}>
-            <source media="(min-width: 1024px)" type="image/avif" srcSet={srcset("hero-szene", [1600, 2200, 3000], "avif")} sizes="(min-width: 1280px) 76rem, 52rem" />
-            <source media="(min-width: 1024px)" type="image/webp" srcSet={srcset("hero-szene", [1600, 2200, 3000], "webp")} sizes="(min-width: 1280px) 76rem, 52rem" />
-            <img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="" width={3000} height={1700} decoding="async" />
+            <source media="(min-width: 1024px)" type="image/avif" srcSet={srcset("schild", [620, 1040], "avif")} sizes="(min-width: 1536px) 25rem, (min-width: 1280px) 21rem, 15rem" />
+            <source media="(min-width: 1024px)" type="image/webp" srcSet={srcset("schild", [620, 1040], "webp")} sizes="(min-width: 1536px) 25rem, (min-width: 1280px) 21rem, 15rem" />
+            <img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="" width={1040} height={680} decoding="async" />
           </picture>
 
           {haupt && (
             <div className={`${s.anheben} lg:col-start-3 lg:row-start-1`} style={v(150)}>
-              <TrackView event="price_box_view" props={{ position: "ads_auto_anmelden" }} className={`${s.glas} ${s.schweben} block p-6 sm:p-8`}>
+              <TrackView event="price_box_view" props={{ position: "ads_auto_anmelden" }} className={`${s.glas} block p-6 sm:p-8`}>
                 <section aria-labelledby="angebot-titel">
                   <h2 id="angebot-titel" className="text-lg font-semibold text-navy">
                     Auto anmelden zum Festpreis
@@ -394,12 +394,12 @@ export default function AutoAnmeldenPage() {
       {/* ── Abschluss (direkt unter den Fragen, gleiche weiße Fläche) ── */}
       <section className="bg-white pb-10 sm:pb-14 lg:pb-20">
         <div className="container-page">
-          <div className={`${s.abschluss} flex flex-col items-start gap-6 px-7 py-10 text-white sm:px-12 lg:flex-row lg:items-center lg:justify-between lg:py-14`}>
+          <div className={`${s.abschluss} flex flex-col items-start gap-6 px-7 py-10 text-navy sm:px-12 lg:flex-row lg:items-center lg:justify-between lg:py-14`}>
             <div>
               <h2 className="font-display text-[clamp(1.75rem,3vw,2.5rem)] font-bold leading-tight tracking-[-0.022em]">
                 Spar dir den Weg zur Zulassungsstelle.
               </h2>
-              <p className="mt-3 text-white/80">
+              <p className="mt-3 text-ink-700">
                 Festpreis {haupt?.preis ?? P.zulassung}
                 {AKTION ? ` bis ${aktionBisText}` : ""}. Fragen? {SERVICEZEIT} per WhatsApp oder Telefon.
               </p>
@@ -408,7 +408,7 @@ export default function AutoAnmeldenPage() {
               href="/auftrag/"
               event="cta_click"
               props={{ position: "ads_auto_anmelden_ende" }}
-              className="btn btn-on-dark btn-lg shrink-0"
+              className="btn btn-primary btn-lg shrink-0"
             >
               Jetzt online anmelden
               <ArrowRight className="h-5 w-5" aria-hidden />
@@ -454,7 +454,7 @@ export default function AutoAnmeldenPage() {
                 </p>
               </div>
               {/* Am Handy zum Wischen, ab Desktop alle fünf nebeneinander */}
-              <ul className="-mx-4 mt-6 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-4 sm:mx-0 sm:px-0 lg:grid lg:grid-cols-5 lg:overflow-visible lg:pb-0">
+              <ul tabIndex={0} aria-label="Bewertungen" className="-mx-4 mt-6 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-4 sm:mx-0 sm:px-0 lg:grid lg:grid-cols-5 lg:overflow-visible lg:pb-0">
                 {reviews.map((b) => (
                   <li key={b.author} className={`${s.glas} flex w-[82%] shrink-0 snap-start flex-col p-5 sm:w-[46%] lg:w-auto`}>
                     <Sterne anzahl={b.rating} />

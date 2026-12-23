@@ -135,7 +135,7 @@ export default function GewerbeFormular({ branche }: { branche?: string }) {
           titel={
             <span className="font-normal">
               Meine Angaben dürfen zur Bearbeitung meiner Anfrage verarbeitet werden. Details in der{" "}
-              <Link href="/datenschutz/" target="_blank" className="link">
+              <Link href="/datenschutz/" target="_blank" rel="noopener" className="link">
                 Datenschutzerklärung
               </Link>
               . *

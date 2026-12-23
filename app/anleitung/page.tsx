@@ -50,7 +50,7 @@ export default function AnleitungPage() {
                   Ihr Aufwand online: {ZEIT.auftrag}
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <Haken className="h-[0.6875rem] w-[0.9375rem]" />
+                  <Haken className="h-5 w-5" />
                   Zulassung in {ZEIT.zulassungDativ}
                 </span>
                 <span className="flex items-center gap-1.5">
@@ -101,7 +101,7 @@ export default function AnleitungPage() {
               className="grid scroll-mt-24 gap-6 rounded-3xl border border-ink-200 bg-white p-5 sm:p-7 items-center lg:grid-cols-2 print:break-inside-avoid print:grid-cols-2 print:gap-5 print:rounded-xl print:p-4 print:shadow-none"
             >
               <div className={i % 2 === 1 ? "lg:order-2 print:order-none" : ""}>
-                <span className="inline-flex h-10 w-10 items-center justify-center font-display text-lg font-bold text-brand-600">
+                <span className="nummer">
                   {i + 1}
                 </span>
                 <p className="mt-3 text-sm font-semibold text-ink-600">
@@ -115,7 +115,7 @@ export default function AnleitungPage() {
                   <ul className="mt-3 space-y-2">
                     {step.bullets.map((b) => (
                       <li key={b} className="flex items-start gap-2.5 text-sm text-ink-700">
-                        <Haken className="mt-[0.3125rem] h-[0.6875rem] w-[0.9375rem]" />
+                        <Haken className="mt-px h-5 w-5" />
                         {b}
                       </li>
                     ))}
@@ -158,7 +158,7 @@ export default function AnleitungPage() {
                 "Ihre Ansprechperson bleibt per WhatsApp erreichbar – vor, während und nach dem Vorgang",
               ].map((item) => (
                 <li key={item} className="flex items-start gap-2.5 text-sm text-ink-700">
-                  <Haken className="mt-[0.3125rem] h-[0.6875rem] w-[0.9375rem]" />
+                  <Haken className="mt-px h-5 w-5" />
                   {item}
                 </li>
               ))}
@@ -169,7 +169,7 @@ export default function AnleitungPage() {
             </p>
           </div>
 
-          <nav aria-label="Weiterlesen" className="no-print border-t-2 border-navy pt-5">
+          <nav aria-label="Weiterlesen" className="no-print kachel">
             <h2 className="font-display text-xl font-bold text-ink-900">Weiterlesen</h2>
             <ul className="mt-4 grid gap-2 sm:grid-cols-2">
               {[

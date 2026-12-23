@@ -70,7 +70,6 @@ export const finder = {
   fakten: [
     { wert: "{stellen}", text: "Zulassungsstellen in allen {laender} Bundesländern" },
     { wert: "{kuerzel}", text: "Kennzeichenkürzel, auch wieder eingeführte Altkennzeichen" },
-    { wert: "Geprüft", text: "Angaben mit Quelle von den offiziellen Behördenseiten" },
   ],
   alle: { label: "Alle Zulassungsstellen nach Bundesland", href: "/zulassungsstelle/" },
 } as const;
@@ -106,7 +105,7 @@ export const vertrauen: { items: TrustItem[]; betreiber: string } = {
 
 export const ablauf = {
   title: "In vier Schritten zur Zulassung",
-  lead: `Den Auftrag erteilen Sie in ${ZEIT.auftrag} – am Handy oder am Computer.`,
+  lead: `Das Formular dauert ca. 2 Minuten, mit Fotos und Unterschrift sind es ${ZEIT.auftrag}. Am Handy oder am Computer.`,
   schritte: [
     {
       title: "Zulassungsart wählen",
@@ -154,7 +153,7 @@ export const warum = {
     {
       key: "persoenlich",
       title: "Persönlich & erreichbar",
-      text: "Ein Team, das Ihre Fragen per WhatsApp, E-Mail und Telefon beantwortet – innerhalb unserer Servicezeiten.",
+      text: "Ein Team, das Ihre Fragen per WhatsApp, E‑Mail und Telefon beantwortet – innerhalb unserer Servicezeiten.",
     },
   ],
 } as const;
@@ -240,7 +239,7 @@ export const sicherheit = {
   title: "Ihre Unterlagen bleiben geschützt.",
   punkte: [
     { text: "Verschlüsselte Übertragung" },
-    { text: "Keine Tracking-Cookies" },
+    { text: "Werbe-Cookies nur mit Ihrer Einwilligung" },
     { text: "Persönliche Prüfung" },
     { text: "Löschung sensibler Kopien nach Abschluss im Rahmen der geltenden Vorgaben" },
     { text: "Hosting in Deutschland" },

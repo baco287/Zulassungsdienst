@@ -208,7 +208,7 @@ export default async function ZulassungsstellePage({ params }: { params: Promise
 
         <Reveal>
           <section className="grid gap-6 md:grid-cols-2">
-            <div className="border-t-2 border-navy pt-4">
+            <div className="kachel">
               <h2 className="font-display text-lg font-bold text-ink-900">
                 Behörde &amp; Zuständigkeit
               </h2>
@@ -247,7 +247,7 @@ export default async function ZulassungsstellePage({ params }: { params: Promise
               </dl>
             </div>
 
-            <div className="border-t-2 border-navy pt-4">
+            <div className="kachel">
               <h2 className="font-display text-lg font-bold text-ink-900">
                 Offizielle Links
               </h2>
@@ -412,7 +412,7 @@ export default async function ZulassungsstellePage({ params }: { params: Promise
             <h2 className="font-display text-2xl font-bold text-ink-900">Typische Unterlagen</h2>
             <div className="mt-4 grid gap-4 md:grid-cols-3">
               {checklistServices.map((s) => (
-                <div key={s.slug} className="border-t-2 border-navy pt-3">
+                <div key={s.slug} className="kachel">
                   <h3 className="font-display font-bold text-ink-900">{s.shortName ?? s.name}</h3>
                   <ul className="mt-2 list-disc space-y-1 pl-4 text-sm text-ink-700">
                     {s.checklist.slice(0, 5).map((item) => (

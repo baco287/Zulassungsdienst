@@ -1,11 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
 import Haken from "./ui/Haken";
 import { AlertCircle, Loader2, ShieldCheck, UploadCloud } from "lucide-react";
 import { site } from "@/lib/site";
-import { followUpWhatsAppLink, submitOrder, type SubmitResult } from "@/lib/order";
+import { followUpWhatsAppLink, REFERENZ, submitOrder, type SubmitResult } from "@/lib/order";
 import type { OrderRequest } from "@/lib/types";
 import DocumentUpload from "./DocumentUpload";
 import WhatsAppIcon from "./WhatsAppIcon";
@@ -23,12 +22,6 @@ import { getService } from "@/lib/services";
  * sodass die Dateien ohne Rückfrage dem richtigen Vorgang zugeordnet sind.
  */
 
-/** Neue (KZP-…) und frühere (DZ-…) Referenznummern. */
-const REFERENZ = new RegExp(
-  `^(?:${site.referencePrefix}|${site.legacy.referencePrefix})-\\d{8}-[A-Z0-9]{4}$`,
-  "i",
-);
-
 const empty: OrderRequest = {
   serviceSlug: "",
   audience: "privat",
@@ -43,7 +36,6 @@ const empty: OrderRequest = {
 };
 
 export default function UnterlagenForm() {
-  const reduced = useReducedMotion();
   const [values, setValues] = useState<OrderRequest>(empty);
   const [reference, setReference] = useState("");
   const [files, setFiles] = useState<File[]>([]);
@@ -55,6 +47,8 @@ export default function UnterlagenForm() {
   const [result, setResult] = useState<SubmitResult | null>(null);
   /** Leistung der Bestellung aus diesem Tab – für die passende Checkliste. */
   const [leistung, setLeistung] = useState("");
+  /** Name und Kontakt kommen aus der Bestellung in diesem Tab: Felder bleiben zu, bis jemand „Ändern“ drückt. */
+  const [bekannt, setBekannt] = useState(false);
   const startedAt = useRef(0);
 
   useEffect(() => {
@@ -69,6 +63,7 @@ export default function UnterlagenForm() {
       if (bestellung?.reference === ref.toUpperCase()) {
         setValues((v) => ({ ...v, name: bestellung.name, email: bestellung.email, phone: bestellung.phone }));
         setLeistung(bestellung.leistung);
+        setBekannt(bestellung.name.trim().length >= 3 && Boolean(bestellung.email || bestellung.phone));
       }
     }
   }, []);
@@ -124,6 +119,8 @@ export default function UnterlagenForm() {
         ...outcome.diagnose,
       });
       if (outcome.field) {
+        // Der Server beanstandet ein Feld: Dann müssen die Kontaktfelder sichtbar sein.
+        setBekannt(false);
         setFieldError({ field: outcome.field, message: outcome.error });
       } else {
         setError(outcome.error ?? "Die Übertragung ist fehlgeschlagen.");
@@ -136,11 +133,9 @@ export default function UnterlagenForm() {
 
   if (result?.ok) {
     return (
-      <motion.div
-        {...(reduced ? {} : { initial: { opacity: 0, y: 12 }, animate: { opacity: 1, y: 0 } })}
-      >
-        <Haken className="h-[1.375rem] w-[1.8125rem]" />
-        <h2 className="mt-4 text-2xl font-bold text-navy">
+      <div>
+        <Haken className="h-11 w-11" />
+        <h2 className="mt-4 text-navy">
           Unterlagen angekommen
         </h2>
         <p className="mt-3 max-w-[38em] text-ink-700">
@@ -148,39 +143,35 @@ export default function UnterlagenForm() {
           sie auf Vollständigkeit. Sollte etwas fehlen, melden wir uns bei Ihnen.
         </p>
         {result.reference && (
-          <p className="mt-5 inline-flex flex-col rounded-lg border border-line bg-canvas px-5 py-3">
-            <span className="text-sm font-semibold text-ink-600">
-              Referenz
-            </span>
-            <span className="font-display text-xl font-bold tracking-wide text-ink-900">
-              {result.reference}
-            </span>
+          <p className="nummer-streifen mt-5">
+            <span>Referenz</span>
+            <span className="text-[1.125rem] font-bold tabular-nums">{result.reference}</span>
           </p>
         )}
         <a
           href={followUpWhatsAppLink(result.reference ?? reference)}
           target="_blank"
           rel="noopener noreferrer"
-          className="btn-band mt-7 flex w-full items-center justify-center gap-2 rounded-control bg-brand-600 px-6 py-4 font-display font-semibold text-white transition-colors duration-200 hover:bg-brand-700"
+          className="btn btn-primary btn-lg btn-block mt-7"
         >
           <WhatsAppIcon className="h-5 w-5" />
           Zurück in den WhatsApp-Chat
         </a>
-      </motion.div>
+      </div>
     );
   }
 
   return (
     <div>
       {reference ? (
-        <p className="mb-6 flex items-center justify-between gap-3 rounded-xl border border-brand-200 bg-brand-50 px-4 py-3">
-          <span className="text-sm text-ink-700">Ihr Vorgang</span>
-          <span className="font-display font-bold tracking-wide text-ink-900">{reference}</span>
+        <p className="nummer-streifen mb-6 lg:hidden">
+          <span>Ihr Vorgang</span>
+          <span className="text-[1.125rem] font-bold tabular-nums">{reference}</span>
         </p>
       ) : (
         <div className="mb-6">
-          <label htmlFor="ref" className="mb-1.5 block text-sm font-semibold text-ink-800">
-            Referenznummer <span className="font-normal text-ink-500">(falls vorhanden)</span>
+          <label htmlFor="ref" className="field-label">
+            Referenznummer <span className="font-normal text-ink-600">(falls vorhanden)</span>
           </label>
           <input
             id="ref" name="reference" autoComplete="off" spellCheck={false}
@@ -190,16 +181,38 @@ export default function UnterlagenForm() {
             className={inputClass(false)}
             placeholder={`${site.referencePrefix}-20261120-A7F3`}
           />
-          <p className="mt-1.5 text-xs text-ink-500">
+          <p className="field-hint">
             Steht in unserer Bestätigung. Ohne Referenz ordnen wir die Unterlagen
             anhand Ihres Namens zu.
           </p>
         </div>
       )}
 
-      <div className="space-y-5">
+      <div>
+        <DocumentUpload
+          files={files}
+          onChange={setFiles}
+          serverError={fieldError.field === "dateien" ? fieldError.message : undefined}
+          checklist={getService(leistung)?.checklist}
+          label="Fotos oder PDF auswählen"
+          onBusyChange={setUploadBusy}
+        />
+      </div>
+
+      <div className="mt-8 space-y-5">
+        {bekannt ? (
+          <p className="flex flex-wrap items-center justify-between gap-x-6 border-y border-line py-1 text-ink-700">
+            <span className="min-w-0 break-words">
+              Von <strong className="font-semibold text-navy">{values.name}</strong>, {values.email || values.phone}
+            </span>
+            <button type="button" onClick={() => setBekannt(false)} className="link min-h-11 cursor-pointer">
+              Ändern
+            </button>
+          </p>
+        ) : (
+          <>
         <div>
-          <label htmlFor="u-name" className="mb-1.5 block text-sm font-semibold text-ink-800">
+          <label htmlFor="u-name" className="field-label">
             Vor- und Nachname *
           </label>
           <input
@@ -220,7 +233,7 @@ export default function UnterlagenForm() {
 
         <div className="grid gap-5 sm:grid-cols-2">
           <div>
-            <label htmlFor="u-email" className="mb-1.5 block text-sm font-semibold text-ink-800">
+            <label htmlFor="u-email" className="field-label">
               E-Mail
             </label>
             <input
@@ -234,7 +247,7 @@ export default function UnterlagenForm() {
             />
           </div>
           <div>
-            <label htmlFor="u-phone" className="mb-1.5 block text-sm font-semibold text-ink-800">
+            <label htmlFor="u-phone" className="field-label">
               Telefon / WhatsApp
             </label>
             <input
@@ -253,10 +266,12 @@ export default function UnterlagenForm() {
             <AlertCircle className="h-4 w-4 shrink-0" aria-hidden /> {fieldError.message}
           </p>
         )}
+          </>
+        )}
 
         <div>
-          <label htmlFor="u-message" className="mb-1.5 block text-sm font-semibold text-ink-800">
-            Anmerkung <span className="font-normal text-ink-500">(optional)</span>
+          <label htmlFor="u-message" className="field-label">
+            Anmerkung <span className="font-normal text-ink-600">(optional)</span>
           </label>
           <textarea
             id="u-message" name="message"
@@ -267,17 +282,6 @@ export default function UnterlagenForm() {
             placeholder="z. B. „Rückseite reiche ich morgen nach“"
           />
         </div>
-      </div>
-
-      <div className="mt-7">
-        <DocumentUpload
-          files={files}
-          onChange={setFiles}
-          serverError={fieldError.field === "dateien" ? fieldError.message : undefined}
-          checklist={getService(leistung)?.checklist}
-          label="Fotos oder PDF auswählen"
-          onBusyChange={setUploadBusy}
-        />
       </div>
 
       <label className="mt-6 flex cursor-pointer items-start gap-3 text-sm text-ink-700">
@@ -306,7 +310,7 @@ export default function UnterlagenForm() {
         type="button"
         onClick={send}
         disabled={sending || uploadBusy}
-        className="btn-band mt-6 flex w-full cursor-pointer items-center justify-center gap-2 rounded-control bg-brand-600 px-6 py-4 font-display text-base font-semibold text-white transition-colors duration-200 hover:bg-brand-700 disabled:cursor-wait disabled:bg-ink-400"
+        className="btn btn-primary btn-lg btn-block mt-6"
       >
         {sending ? (
           <>
@@ -327,7 +331,7 @@ export default function UnterlagenForm() {
       </p>
 
       {error && (
-        <div className="mt-5 rounded-lg border-2 border-hinweis-300 bg-hinweis-50 p-4" role="alert">
+        <div className="mt-5 border-l-4 border-hinweis-300 bg-hinweis-50 p-4" role="alert">
           <p className="flex items-start gap-2 text-sm font-semibold text-hinweis-900">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
             {error}

@@ -23,9 +23,9 @@ export const finderStadtSeiten = cities.filter(cityIndexable).map((c) => c.slug)
  */
 export default function StellenFinderSection() {
   return (
-    <section id="zulassungsstelle-finden" className="scroll-mt-24 border-b border-[var(--sp-linie)] bg-[var(--color-flaeche)] py-12 lg:py-16" aria-labelledby="finder-title">
-      <div className="container-page grid gap-x-14 gap-y-9 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:items-start">
-        <div>
+    <section id="zulassungsstelle-finden" className="scroll-mt-24 bg-canvas py-14 sm:py-16 lg:py-24" aria-labelledby="finder-title">
+      <div className="container-page grid gap-x-14 gap-y-9 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-center">
+        <div data-ein>
           <SectionHeading id="finder-title" title={finder.title}>
             {finder.lead}
           </SectionHeading>
@@ -33,18 +33,17 @@ export default function StellenFinderSection() {
             <StellenFinder frageVersteckt stadtSeiten={finderStadtSeiten} position="home_finder" />
           </div>
         </div>
-        <div className="lg:pt-2">
-          <dl className="grid gap-0">
+        <div data-ein={120}>
+          <dl className="grid grid-cols-2 gap-3 sm:gap-4">
             {finder.fakten.map((f) => (
-              <div key={f.text} className="flex items-baseline gap-4 border-t border-line py-3.5 first:border-t-2 first:border-navy">
-                <dt className="order-2 text-[1rem] leading-snug text-ink-600">{einsetzen(f.text)}</dt>
-                <dd className="order-1 w-[6.25rem] shrink-0 font-display text-[1.5rem] font-bold leading-none text-navy">
-                  {einsetzen(f.wert)}
-                </dd>
+              <div key={f.text} className="kachel flex flex-col gap-1">
+                <dt className="order-2 text-[0.9375rem] leading-snug text-ink-600">{einsetzen(f.text)}</dt>
+                <dd className="order-1 text-[1.875rem] font-bold leading-none sm:text-[2.25rem] tracking-tight text-brand-600">{einsetzen(f.wert)}</dd>
               </div>
             ))}
           </dl>
-          <p className="mt-4 text-[0.9375rem]">
+          <p className="mt-5 max-w-[34em] text-[0.9375rem] leading-relaxed text-ink-600">
+            Geprüfte Angaben mit Quelle von den offiziellen Behördenseiten.{" "}
             <Link href={finder.alle.href} className="link">
               {finder.alle.label}
             </Link>

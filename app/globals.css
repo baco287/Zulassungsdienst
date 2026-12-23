@@ -1,39 +1,30 @@
 @import "tailwindcss";
+@import "./karte.css";
+@import "./auftrag.css";
 
 /*
- * KFZ-Zulassungsprofis Designsystem v6 – „Das Schild“ (November 2026)
+ * KFZ-Zulassungsprofis Designsystem v8 – „Hell und ruhig“ (Dezember 2026)
  *
- * Leitidee: Alles kommt aus dem Logo, dem Kennzeichen „D · Z ✓“. Dunkelblauer
- * Rahmen, kräftig blaues Band, weißes Feld, blauer Haken. Das Erkennungsstück ist
- * das große Kennzeichen im Kopf der Startseite, das die gewählte Leistung zeigt.
- * Daneben bleibt alles ruhig: Weiß, ein kühles Hellgrau, Linien statt Karten.
+ * Nach der Bildvorlage des Betreibers: viel Weiß, zartes Blau, Mint als Zeichen für „erledigt“,
+ * weiße Karten mit runden Ecken und weichem Schatten, Schrift in normaler Größe und Breite.
+ * Auf jeder Seite dieselben Bausteine, auch im Auftrag.
  *
- * Flächen   Weiß · canvas (#eef1f6) · navy. Mehr Flächenfarben gibt es nicht.
- * navy      Logo-Dunkelblau: Text, Überschriften, Rahmen, dunkle Abschnitte, Fußzeile
- * brand-*   Logo-Blau (#0058f8): Hauptschaltflächen, Links, Fokus, Auswahl, Band.
- *           brand-50/100 sind bewusst neutral (Fläche wie canvas), keine hellblauen Kästen.
- * accent-*  Der Haken im Logo ist blau: accent-* zeigt deshalb auf das Logo-Blau
- *           (auf Navy das hellere accent-400). accent-50/100 neutral.
- * ink-*     Kühle Text- und Linienstufen (ink-600 Sekundärtext, ink-200 Linien)
+ * brand-600 Blau des Logos: Schaltflächen, Links, gewählte Zeile (Rand). Nie als große Fläche.
+ * brand-50  zartes Blau: gewählte Zeile, Kästen, Symbolkacheln
+ * canvas    zweiter Seitengrund neben Weiß
+ * mint      Haken, Schrittnummern, Strich unter Überschriften. Nie allein als Textfarbe auf Weiß.
  *
- * Kontraste (WCAG 2.2 AA): Weiß auf navy 18,3:1 · Weiß auf brand-600 5,6:1 ·
- * brand-600 auf Weiß 5,6:1 · ink-600 auf Weiß 9,0:1 · ink-500 auf canvas 5,4:1 ·
- * accent-400 auf navy 5,6:1.
+ * Kontraste (WCAG 2.2 AA): Weiß auf brand-600 5,6:1 · brand-700 auf brand-50 7,4:1 ·
+ * ink-600 auf Weiß 9,0:1 und auf canvas 8,4:1 · navy auf mint-200 12:1.
  *
- * Ein einziger Schatten (--shadow-buehne) für die Bühne des Kennzeichens, sonst
- * keine Schatten, keine Verläufe, keine Icon-Kacheln, keine Mini-Labels über
- * Überschriften, kein Pfeil in Schaltflächen. Bausteine stehen unten als Klassen
- * (.btn, .schild, .tafel, .liste, .field …) und als React-Komponenten in components/ui/.
- *
- * Schrift: Archivo (variable Breite) für alles – Überschriften breiter gesetzt,
- * die Schrift auf dem Kennzeichen schmal. Manrope bleibt nur für die Wortmarke im
- * Logo. Beide werden per next/font beim Build geladen und vom eigenen Server ausgeliefert.
+ * Bewegung: ganz dezent. Inhalte blenden beim Scrollen einmal sanft ein (SanftEinblenden.tsx),
+ * anklickbare Karten heben sich leicht an. Unter reduzierter Bewegung steht alles still.
  */
 @theme {
   /* Blau des Logo-Bands */
-  --color-brand-50: #eef1f6;
-  --color-brand-100: #e1e6ee;
-  --color-brand-200: #c9d5ea;
+  --color-brand-50: #eef4ff;
+  --color-brand-100: #dfe9ff;
+  --color-brand-200: #c3d7ff;
   --color-brand-300: #94b6fb;
   --color-brand-400: #5591fb;
   --color-brand-500: #2a74f9;
@@ -43,9 +34,9 @@
   --color-brand-900: #04286f;
 
   /* Text und Linien (kühles Grau, passend zum Logo-Dunkelblau) */
-  --color-ink-50: #eef1f6;
-  --color-ink-100: #e3e7ee;
-  --color-ink-200: #d3d9e3;
+  --color-ink-50: #f4f7fc;
+  --color-ink-100: #e9eef7;
+  --color-ink-200: #d6deeb;
   --color-ink-300: #b9c1ce;
   --color-ink-400: #8590a3;
   --color-ink-500: #56627a;
@@ -56,8 +47,8 @@
   --color-ink-950: #04183f;
 
   /* Der Haken des Logos (blau) */
-  --color-accent-50: #eef1f6;
-  --color-accent-100: #e1e6ee;
+  --color-accent-50: #eef4ff;
+  --color-accent-100: #dfe9ff;
   --color-accent-300: #94b6fb;
   --color-accent-400: #5591fb;
   --color-accent-500: #2a74f9;
@@ -69,9 +60,9 @@
   --color-navy-800: #0c2a5f;
   --color-navy-900: #020f2a;
   --color-punkt: #0b0f1a;
-  --color-canvas: #eef1f6;
+  --color-canvas: #f4f8ff;
   --color-surface: #ffffff;
-  --color-line: #d3d9e3;
+  --color-line: #e0e7f2;
   --color-muted: #3d4a5f;
   --color-wa: #25d366;
   --color-wa-ink: #0e7a5f;
@@ -85,47 +76,38 @@
   --color-hinweis-300: #d9b25e;
   --color-hinweis-900: #4f3500;
 
-  /* Startseite (Neugestaltung Dezember 2026, nach Bildvorlage): Mint als Akzent für
-     Striche, Haken und Schrittnummern, Hellblau für Auswahl und Symbolkacheln, eine
-     sehr helle Fläche. Mint trägt nie allein Text auf Weiß (Kontrast 1,9 : 1) –
-     Zahlen auf Mint stehen in mint-700 auf mint-50 (5,0 : 1). */
+  /* Mint: Haken, Schrittnummern, „gerade offen“. Nie allein als Textfarbe auf Weiß. */
   --color-mint: #48d7a5;
-  --color-mint-50: #e6f9f1;
+  --color-mint-50: #e8f9f2;
+  --color-mint-200: #b4f0d8;
   --color-mint-700: #12795a;
-  --color-hellblau: #eaf3ff;
-  --color-flaeche: #f7f9fd;
+  --color-flaeche: #f4f8ff;
 
   --font-sans: var(--font-archivo), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: "Archivo", "Archivo Kopf Ersatz", var(--font-archivo), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-wordmark: var(--font-wordmark-face), var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-archivo), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 
   /* max-w-6xl der Unterseiten = Seitenbreite von .container-page */
   --container-6xl: 80rem;
 
-  /* Ecken: wie am Kennzeichen des Logos gut gerundet, nach Größe gestuft. */
-  --radius-lg: 0.5rem;
-  --radius-xl: 0.625rem;
-  --radius-2xl: 0.75rem;
-  --radius-3xl: 1rem;
-  --radius-card: 0.75rem;
-  --radius-control: 0.625rem;
-  --radius-tafel: 1rem;
-  --radius-buehne: 1.375rem;
+  /* Ecken: Karten rund, Bedienelemente etwas enger */
+  --radius-lg: 0.625rem;
+  --radius-xl: 0.75rem;
+  --radius-2xl: 1rem;
+  --radius-3xl: 1.25rem;
+  --radius-card: 1.125rem;
+  --radius-control: 0.75rem;
 
-  /* Der einzige Schatten: die Bühne des Kennzeichens hebt sich von der grauen Fläche ab. */
-  --shadow-buehne: 0 1px 0 #d3d9e3, 0 30px 60px -40px rgb(4 24 63 / 0.45);
-
-  /* Sonst keine Schatten: Flächen werden durch Linien getrennt. */
-  --shadow-2xs: 0 0 #0000;
-  --shadow-xs: 0 0 #0000;
-  --shadow-sm: 0 0 #0000;
-  --shadow-md: 0 0 #0000;
-  --shadow-lg: 0 0 #0000;
-  --shadow-xl: 0 0 #0000;
-  --shadow-2xl: 0 0 #0000;
-  --shadow-card: 0 0 #0000;
-  --shadow-card-hover: 0 0 #0000;
-  --shadow-elevated: 0 0 #0000;
+  /* Schatten: weich und kühl, zwei Stufen */
+  --shadow-2xs: 0 1px 1px rgb(4 24 63 / 0.04);
+  --shadow-xs: 0 1px 2px rgb(4 24 63 / 0.05);
+  --shadow-sm: 0 1px 2px rgb(4 24 63 / 0.04), 0 6px 16px -10px rgb(4 24 63 / 0.12);
+  --shadow-md: var(--shadow-card);
+  --shadow-lg: var(--shadow-card);
+  --shadow-xl: var(--shadow-elevated);
+  --shadow-2xl: var(--shadow-elevated);
+  --shadow-card: 0 1px 2px rgb(4 24 63 / 0.04), 0 10px 28px -16px rgb(4 24 63 / 0.16);
+  --shadow-card-hover: 0 2px 4px rgb(4 24 63 / 0.04), 0 20px 40px -20px rgb(4 24 63 / 0.26);
+  --shadow-elevated: 0 2px 6px rgb(4 24 63 / 0.05), 0 28px 60px -28px rgb(4 24 63 / 0.32);
   --shadow-glow: 0 0 #0000;
 }
 
@@ -158,42 +140,13 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-/* Ersatzschrift für Überschriften, bis Archivo geladen ist. Next.js passt nur den normalen
-   Schnitt an; fett und breiter gesetzt brachen Überschriften sonst anders um, und die Seite
-   sprang beim Laden (Köln: CLS 0,195). Werte gemessen: Archivo 700 bei wdth 106 bzw. 112–114
-   ist 5 % bzw. 13 % breiter als Arial Bold. Nur ein lokaler Verweis, nichts wird geladen. */
-@font-face {
-  font-family: "Archivo Kopf Ersatz";
-  src: local("Arial Bold"), local("Arial-BoldMT");
-  font-weight: 400 900;
-  size-adjust: 105%;
-  ascent-override: 83.6%;
-  descent-override: 20%;
-  line-gap-override: 0%;
-}
-@media (min-width: 640px) {
-  @font-face {
-    font-family: "Archivo Kopf Ersatz";
-    src: local("Arial Bold"), local("Arial-BoldMT");
-    font-weight: 400 900;
-    size-adjust: 113%;
-    ascent-override: 77.7%;
-    descent-override: 18.6%;
-    line-gap-override: 0%;
-  }
-}
-
-/* Überschriften: dieselbe Schrift wie der Text, aber breiter gesetzt.
-   Am Handy etwas schmaler und mit Silbentrennung, damit lange deutsche
-   Wörter (Zulassungsbescheinigung …) in die Zeile passen. */
+/* Überschriften: Archivo in normaler Breite, kräftig, etwas enger gesetzt */
 h1, h2, h3, h4,
-.font-display {
-  font-family: var(--font-display);
-  font-variation-settings: "wdth" 106;
-}
+.font-display { font-family: var(--font-display); }
+h1, h2 { font-weight: 750; letter-spacing: -0.022em; }
+h3, h4 { letter-spacing: -0.012em; }
 h1, h2, h3, h4 {
   text-wrap: balance;
-  letter-spacing: -0.018em;
   overflow-wrap: break-word;
   /* Nur wirklich lange Wörter trennen (ab 12 Buchstaben), nie „anmel-den“. */
   hyphens: auto;
@@ -201,14 +154,9 @@ h1, h2, h3, h4 {
   -webkit-hyphenate-limit-before: 5;
   -webkit-hyphenate-limit-after: 5;
 }
+h1.font-display, h2.font-display { font-weight: 750; line-height: 1.18; }
 @media (min-width: 640px) {
-  h1, h2, h3, h4,
-  .font-display {
-    font-variation-settings: "wdth" 112;
-  }
-  h1, h2, h3, h4 {
-    hyphens: manual;
-  }
+  h1, h2, h3, h4 { hyphens: manual; }
 }
 
 /* Sichtbarer Fokus für Tastaturnavigation: blauer Ring mit weißem Innenabstand,
@@ -220,18 +168,18 @@ h1, h2, h3, h4 {
     outline-offset: 2px;
     box-shadow: 0 0 0 2px #fff;
   }
+  /* Überschriften, auf die das Programm springt (Bestätigung, nächster Schritt): kein Rahmen */
+  [tabindex="-1"]:focus-visible { outline: none; box-shadow: none; }
   .bg-navy :focus-visible,
-  .bg-navy-pattern :focus-visible,
   .bg-ink-900 :focus-visible,
-  .bg-ink-950 :focus-visible,
-  footer :focus-visible {
+  .bg-ink-950 :focus-visible {
     outline-color: #ffffff;
     box-shadow: none;
   }
 }
 
 ::selection {
-  background: #cddfff;
+  background: var(--color-brand-200);
   color: var(--color-navy);
 }
 
@@ -271,204 +219,95 @@ h1, h2, h3, h4 {
     .container-page { padding-inline: 3rem; }
   }
 
-  /* Größte Überschrift (Kopf der Startseite, neben dem Kennzeichen): breit und eng */
-  .h-kopf {
-    font-size: clamp(2.25rem, 4.3vw, 4rem);
-    line-height: 1.04;
-    font-weight: 700;
-    letter-spacing: -0.026em;
-    text-wrap: balance;
-  }
-  /* Seitenkopf der Unterseiten: gleiche Handschrift, eine Stufe kleiner */
+  /* Seitenkopf der Unterseiten */
   .h-seite {
-    font-size: clamp(1.875rem, 3.9vw, 3.25rem);
-    line-height: 1.06;
-    font-weight: 700;
-    letter-spacing: -0.024em;
+    font-size: clamp(1.8125rem, 1.35rem + 1.9vw, 2.875rem);
+    line-height: 1.12;
     text-wrap: balance;
   }
   /* Abschnittsüberschrift */
   .h-abschnitt {
-    font-size: clamp(1.625rem, 2.9vw, 2.5rem);
-    line-height: 1.1;
-    font-weight: 700;
-    letter-spacing: -0.022em;
+    font-size: clamp(1.5rem, 1.2rem + 1.25vw, 2.1875rem);
+    line-height: 1.18;
     text-wrap: balance;
   }
-  @media (min-width: 640px) {
-    .h-kopf, .h-seite, .h-abschnitt { font-variation-settings: "wdth" 114; }
+  /* Kurzer mintgrüner Strich unter einer Überschrift, wie mit der Hand gezogen */
+  .mint-strich {
+    display: block;
+    width: 5.5rem;
+    height: 0.625rem;
+    margin-top: 0.875rem;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 12' preserveAspectRatio='none'%3E%3Cpath d='M3 8.6C36 3.6 82 3 117 6.4' fill='none' stroke='%2348d7a5' stroke-width='4.5' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center / 100% 100%;
   }
 
-  /* Früher ein Mini-Label über jeder Überschrift. Bleibt als schlichte Zeile für die
-     wenigen Stellen, an denen sie etwas sagt (z. B. Kategorie einer Leistung). */
-  .eyebrow {
-    font-size: 0.9375rem;
-    font-weight: 500;
-    color: var(--color-ink-600);
-  }
-  .eyebrow-on-dark { color: rgb(255 255 255 / 0.8); }
-
-  /* Schlichter Kasten: Linie statt Schatten */
-  .card {
+  /* Weiße Karte: feine Linie, weicher Schatten */
+  .card,
+  .kachel {
     background: var(--color-surface);
     border: 1px solid var(--color-line);
     border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
   }
-  .card-interactive {
-    transition: border-color 0.15s ease, background-color 0.15s ease;
-  }
-  .card-interactive:hover {
-    border-color: var(--color-navy);
-  }
-
-  /* Die Tafel: dunkler Rahmen, blaues Band links – gebaut wie das Kennzeichen im Logo.
-     Für das, worauf es ankommt: Preise, Zusammenfassung, Auftrag. Die breite Tafel
-     trägt im Band das „D“ des Logos. */
+  .kachel { padding: 1.25rem 1.25rem 1.375rem; }
+  @media (min-width: 640px) { .kachel { padding: 1.5rem; } }
+  /* Preistafel, Zusammenfassung */
   .tafel {
     position: relative;
-    padding-left: 0.875rem;
-    border: 2.5px solid var(--color-navy);
-    border-radius: var(--radius-2xl);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
     background: #fff;
+    box-shadow: var(--shadow-card);
+    container-type: inline-size;
     overflow: hidden;
   }
-  .tafel::before {
-    content: "";
-    position: absolute;
-    inset: 0 auto 0 0;
-    width: 0.875rem;
-    background: var(--color-brand-600);
+  /* Symbolkachel: Linienzeichen auf zartem Blau oder Mint */
+  .symbol {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 0.875rem;
+    background: var(--color-brand-50);
+    color: var(--color-brand-600);
   }
-  @media (min-width: 768px) {
-    .tafel-breit {
-      padding-left: 3.5rem;
-      border-width: 3px;
-      border-radius: var(--radius-tafel);
-    }
-    .tafel-breit::before { width: 3.5rem; }
-    .tafel-breit::after {
-      content: "D";
-      position: absolute;
-      left: 0;
-      top: 1.125rem;
-      width: 3.5rem;
-      text-align: center;
-      color: #fff;
-      font-family: var(--font-display);
-      font-variation-settings: "wdth" 100;
-      font-size: 1.75rem;
-      font-weight: 800;
-      line-height: 1;
-    }
+  .symbol-mint { background: var(--color-mint-50); color: var(--color-mint-700); }
+  .symbol > svg { width: 1.5rem; height: 1.5rem; }
+  /* Runde Nummer einer festen Reihenfolge */
+  .nummer {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 1.875rem;
+    height: 1.875rem;
+    border-radius: 999px;
+    background: var(--color-mint-200);
+    color: var(--color-navy);
+    font-size: 0.9375rem;
+    font-weight: 700;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
   }
 
-  /* ── Das Schild: das große Kennzeichen im Kopf der Startseite ──
-     Exakt die Bauweise der Bildmarke (viewBox 808 × 306): Rahmen 20/808,
-     Band 229/808, Punkte r 17,5. Alle Maße in cqw der .schild-huelle, damit
-     Rahmen, Schrift und Haken bei jeder Breite im selben Verhältnis bleiben. */
+  /* Weiße Fläche des Kennzeichenassistenten */
   .buehne {
     background: #fff;
-    border-radius: var(--radius-buehne);
-    box-shadow: var(--shadow-buehne);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
     padding: 1.125rem 1rem 1.125rem;
   }
   @media (min-width: 640px) {
     .buehne { padding: 1.875rem 1.875rem 1.75rem; }
   }
-  .schild-huelle { container-type: inline-size; }
-  /* Höhe ausdrücklich aus der Breite (100cqw × 306/808) und eine Zeile über die volle
-     Höhe: Safari auf dem iPhone streckt die Rasterzeile sonst nicht auf die per
-     aspect-ratio errechnete Höhe – das blaue Band endete dann unter dem „D“.
-     aspect-ratio bleibt als Rückfall für Browser ohne Container-Einheiten. */
-  .schild {
-    display: grid;
-    grid-template-columns: 26% 1fr;
-    grid-template-rows: minmax(0, 1fr);
-    aspect-ratio: 808 / 306;
-    height: calc(100cqw * 306 / 808);
-    border: 2.5cqw solid var(--color-navy);
-    border-radius: 6.4cqw;
-    background: #fff;
-    overflow: hidden;
-    user-select: none;
-  }
-  .schild-band {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: var(--color-brand-600);
-    color: #fff;
-    font-family: var(--font-display);
-    font-variation-settings: "wdth" 100;
-    font-size: 17cqw;
-    font-weight: 800;
-    line-height: 1;
-  }
-  .schild-feld {
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 2.4cqw;
-    padding: 0 8cqw;
-    overflow: hidden;
-  }
-  .schild-feld::before,
-  .schild-feld::after {
-    content: "";
-    position: absolute;
-    top: 50%;
-    width: 2.2cqw;
-    aspect-ratio: 1;
-    border-radius: 50%;
-    background: var(--color-punkt);
-    transform: translateY(-50%);
-  }
-  .schild-feld::before { left: 3.4cqw; }
-  .schild-feld::after { right: 3.4cqw; }
-  /* Größe setzt SchildAuswahl je nach Wortlänge (höchstens 7,4 cqw). */
-  .schild-text {
-    font-family: var(--font-display);
-    font-variation-settings: "wdth" 62;
-    font-size: 7.4cqw;
-    font-weight: 800;
-    line-height: 1;
-    letter-spacing: 0.01em;
-    text-transform: uppercase;
-    white-space: nowrap;
-    color: var(--color-navy);
-  }
-  .schild-haken { flex: none; width: 8.5cqw; height: auto; }
-  /* Wechsel der Leistung: Schrift und Haken kommen kurz von unten (nur nach Klick). */
+  /* Wechsel eines Inhalts nach Klick: kommt kurz von unten. */
   @keyframes schildwechsel {
     from { opacity: 0; transform: translateY(0.9cqw); }
     to { opacity: 1; transform: none; }
   }
-  .schild-wechsel { animation: schildwechsel 0.22s cubic-bezier(0.2, 0.7, 0.3, 1) both; }
 
-  /* Auswahl unter dem Schild: sechs Leistungen mit Preis, blauer Strich = gewählt */
-  .schild-tabs {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    margin-top: 1.125rem;
-    border-top: 1px solid var(--color-line);
-  }
-  .schild-tab {
-    display: flex;
-    flex-direction: column;
-    gap: 0.0625rem;
-    min-height: 3.5rem;
-    padding: 0.625rem 0.25rem;
-    border-bottom: 1px solid var(--color-line);
-    background: none;
-    color: var(--color-navy);
-    font-size: 0.9375rem;
-    font-weight: 600;
-    line-height: 1.3;
-    text-align: left;
-    cursor: pointer;
-  }
-  .schild-tab:nth-child(2n) { padding-left: 0.875rem; border-left: 1px solid var(--color-line); }
   /* Streichpreis (components/ui/Streichpreis.tsx): alter Preis grau mit roter Linie vor dem Aktionspreis */
   .streichpreis {
     margin-inline-end: 0.4em;
@@ -480,30 +319,6 @@ h1, h2, h3, h4 {
     text-decoration-color: var(--color-danger);
     /* Dünne Linie: Eine dicke Linie läuft durch den Bauch der 9, „129“ liest sich dann wie „120“. */
     text-decoration-thickness: 1px;
-  }
-  .schild-tab-preis { font-size: 0.875rem; font-weight: 500; color: var(--color-ink-600); font-variant-numeric: tabular-nums; }
-  .schild-tab:hover { color: var(--color-brand-700); }
-  .schild-tab[aria-checked="true"] { box-shadow: inset 0 -3px 0 var(--color-brand-600); }
-  .schild-tab[aria-checked="true"] .schild-tab-preis { color: var(--color-navy); }
-  .schild-tab:focus-visible { outline-offset: -3px; box-shadow: inset 0 -3px 0 var(--color-brand-600); }
-  @media (min-width: 640px) {
-    .schild-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 1.5rem; }
-    .schild-tab {
-      flex-direction: row;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 0.625rem;
-      padding: 0.8125rem 0.25rem 0.75rem;
-      font-size: 1rem;
-    }
-    .schild-tab:nth-child(2n) { padding-left: 0.25rem; border-left: 0; }
-    .schild-tab:nth-child(3n + 2),
-    .schild-tab:nth-child(3n + 3) { padding-left: 1.125rem; border-left: 1px solid var(--color-line); }
-    .schild-tab-preis { font-size: 1rem; text-align: right; }
-    /* Nebeneinander ist im Reiter kein Platz: Streichpreis klein über dem Preis,
-       der Leistungsname steht auf Höhe des Preises. */
-    .schild-tabs:has(.streichpreis) .schild-tab { align-items: last baseline; }
-    .schild-tab-preis .streichpreis { display: block; margin-inline-end: 0; font-size: 0.8125em; line-height: 1.15; }
   }
 
   /* ── Kennzeichen-Vorschau (components/kennzeichen/KennzeichenSchild.tsx) ──
@@ -576,7 +391,7 @@ h1, h2, h3, h4 {
   .kz-wechsel { animation: schildwechsel 0.24s cubic-bezier(0.2, 0.7, 0.3, 1) both; }
 
   /* ── Kennzeichenassistent (components/kennzeichen/KennzeichenAssistent.tsx) ── */
-  /* Auswahlknopf: Stil, Suchoption, schnelle Antwort. Gewählt = Navy. */
+  /* Auswahlknopf: Stil, Suchoption, schnelle Antwort. Gewählt = zartes Blau mit blauem Rand. */
   .kz-chip {
     display: inline-flex;
     align-items: center;
@@ -584,8 +399,8 @@ h1, h2, h3, h4 {
     gap: 0.4375rem;
     min-height: 2.75rem;
     padding: 0.4375rem 0.9375rem;
-    border: 1.5px solid var(--color-ink-300);
-    border-radius: 999px;
+    border: 1.5px solid var(--color-ink-200);
+    border-radius: var(--radius-control);
     background: #fff;
     color: var(--color-navy);
     font-size: 0.9375rem;
@@ -594,14 +409,14 @@ h1, h2, h3, h4 {
     cursor: pointer;
     transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
   }
-  .kz-chip:hover { border-color: var(--color-navy); }
+  .kz-chip:hover { border-color: var(--color-brand-400); background: var(--color-brand-50); }
   .kz-chip[aria-pressed="true"],
-  .kz-chip[aria-checked="true"] { border-color: var(--color-navy); background: var(--color-navy); color: #fff; }
+  .kz-chip[aria-checked="true"] { border-color: var(--color-brand-600); background: var(--color-brand-50); color: var(--color-brand-700); }
   .kz-chip[disabled] { cursor: not-allowed; opacity: 0.55; }
   .kz-chip-ki { border-color: var(--color-brand-600); color: var(--color-brand-700); }
   .kz-chip-ki:hover { border-color: var(--color-brand-700); background: var(--color-canvas); }
 
-  /* Gespräch: Assistent links auf heller Fläche, Kunde rechts in Navy. */
+  /* Gespräch: Assistent links auf heller Fläche, Kunde rechts in Blau. */
   .kz-nachricht {
     max-width: 34em;
     padding: 0.6875rem 0.9375rem;
@@ -613,11 +428,11 @@ h1, h2, h3, h4 {
   .kz-nachricht-kunde {
     margin-left: auto;
     border-radius: 1rem 1rem 0.3125rem 1rem;
-    background: var(--color-navy);
+    background: var(--color-brand-600);
     color: #fff;
   }
 
-  /* Karte eines Vorschlags: Linie statt Schatten, gewählt mit blauem Rand. */
+  /* Karte eines Vorschlags, gewählt mit blauem Rand. */
   .kz-karte {
     display: flex;
     flex-direction: column;
@@ -625,6 +440,7 @@ h1, h2, h3, h4 {
     border: 1.5px solid var(--color-line);
     border-radius: var(--radius-3xl);
     background: #fff;
+    box-shadow: var(--shadow-card);
     transition: border-color 0.15s ease;
   }
   .kz-karte[data-gewaehlt="true"] { border-color: var(--color-brand-600); box-shadow: inset 0 0 0 1.5px var(--color-brand-600); }
@@ -657,49 +473,14 @@ h1, h2, h3, h4 {
   .kz-status[data-status="nicht_verfuegbar"] { color: var(--color-danger); }
   .kz-status[data-status="nicht_verfuegbar"]::before { border-color: var(--color-danger); background: var(--color-danger); }
 
-  /* Schrittnummer als kleines Kennzeichen „D | 01“ (nur für echte Reihenfolgen) */
-  .schritt-nr {
-    display: inline-flex;
-    align-items: stretch;
-    height: 2.5rem;
-    border: 3px solid var(--color-navy);
-    border-radius: 0.5625rem;
-    overflow: hidden;
-    background: #fff;
-    line-height: 1;
-  }
-  .schritt-nr-d {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 1.375rem;
-    background: var(--color-brand-600);
-    color: #fff;
-    font-size: 0.8125rem;
-    font-weight: 700;
-  }
-  .schritt-nr-zahl {
-    display: flex;
-    align-items: center;
-    padding: 0 0.75rem;
-    font-family: var(--font-display);
-    font-variation-settings: "wdth" 70;
-    font-size: 1.1875rem;
-    font-weight: 800;
-    font-variant-numeric: tabular-nums;
-    color: var(--color-navy);
-  }
-
-  /* Seitenkopf der Unterseiten: dieselbe hellgraue Fläche wie der Kopf der Startseite,
-     Linie unten, gleiche Abstände überall.
-     Darin: Brotkrümel, h1 (.h-seite), Einleitung, ggf. Schaltflächen und Kästen (weiß). */
+  /* Seitenkopf der Unterseiten: zartes Blau, das nach unten ins Weiße läuft. Darin Brotkrümel,
+     h1 (.h-seite), Einleitung, ggf. Schaltflächen und weiße Kästen. */
   .seitenkopf {
-    background: var(--color-canvas);
-    border-bottom: 1px solid var(--color-line);
-    padding-block: 1.5rem 2.25rem;
+    background: linear-gradient(180deg, #eaf2ff 0%, #f6faff 62%, #ffffff 100%);
+    padding-block: 1.25rem 2rem;
   }
   @media (min-width: 1024px) {
-    .seitenkopf { padding-block: 2.25rem 3.25rem; }
+    .seitenkopf { padding-block: 1.75rem 3rem; }
   }
 
   /* Zeilen der Preistafel (components/ui/Preistafel.tsx, ServicePriceGrid.tsx).
@@ -707,7 +488,6 @@ h1, h2, h3, h4 {
      dem Bildschirm – so passt sie in die volle Seitenbreite wie in eine Inhaltsspalte.
      Schmal: Name und Preis oben, Text darunter, dann Dauer und Schaltfläche.
      Ab 40rem Tafelbreite Tabelle, ab 68rem mit eigener Spalte für die Bearbeitungszeit. */
-  .tafel { container-type: inline-size; }
   .pt-kopf { display: none; }
   .pt-zeile {
     display: grid;
@@ -715,32 +495,39 @@ h1, h2, h3, h4 {
     column-gap: 0.875rem;
     row-gap: 0.25rem;
     align-items: baseline;
-    padding: 1rem 0.875rem;
+    padding: 1.125rem 1rem;
     border-top: 1px solid var(--color-line);
   }
   .pt-zeile:first-child { border-top: 0; }
   .pt-name {
     grid-area: 1 / 1;
-    font-size: 1.15625rem;
-    font-weight: 650;
+    font-size: 1.125rem;
+    font-weight: 700;
     line-height: 1.25;
+    hyphens: manual;
   }
   .pt-name a {
     display: inline-block;
     padding-block: 0.3125rem;
     margin-block: -0.3125rem;
   }
-  .pt-name a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
+  .pt-name a:hover { color: var(--color-brand-700); text-decoration: underline; text-underline-offset: 0.2em; }
   .pt-preis {
     grid-area: 1 / 2;
-    font-size: 1.15625rem;
-    font-weight: 650;
+    justify-self: end;
+    font-size: 1.1875rem;
+    font-weight: 700;
+    line-height: 1.25;
     font-variant-numeric: tabular-nums;
     text-align: right;
     white-space: nowrap;
   }
-  /* In der schmalen Preisspalte steht der Streichpreis klein über dem Preis. */
-  .pt-preis .streichpreis { display: block; margin-inline-end: 0; font-size: 0.8em; line-height: 1.2; }
+  .pt-preis .streichpreis {
+    margin-inline-end: 0.375rem;
+    font-size: 0.8em;
+    font-weight: 500;
+    color: var(--color-ink-500);
+  }
   .pt-text {
     grid-area: 2 / 1 / 3 / 3;
     padding-bottom: 0.5rem;
@@ -756,12 +543,14 @@ h1, h2, h3, h4 {
     line-height: 1.35;
     color: var(--color-ink-600);
   }
+  /* Startseite am Handy: Kurztexte stehen schon in der Auswahl im Kopf */
+  @container (max-width: 39.99rem) { .pt-knapp .pt-text { display: none; } }
   .pt-start { grid-area: 3 / 2; align-self: center; white-space: nowrap; }
   .pt-dauer-label { display: inline; }
   @container (min-width: 40rem) {
     .pt-kopf,
     .pt-zeile {
-      grid-template-columns: 10.5rem minmax(0, 1fr) 6.75rem auto;
+      grid-template-columns: 13rem minmax(0, 1fr) 10.5rem auto;
       column-gap: 1.5rem;
       row-gap: 0;
       align-items: center;
@@ -769,7 +558,8 @@ h1, h2, h3, h4 {
     }
     .pt-kopf {
       display: grid;
-      height: 2.875rem;
+      height: 3rem;
+      background: var(--color-canvas);
       font-size: 0.875rem;
       font-weight: 500;
       color: var(--color-ink-600);
@@ -777,24 +567,30 @@ h1, h2, h3, h4 {
     }
     .pt-k-dauer { display: none; }
     .pt-k-preis { text-align: right; }
-    .pt-zeile { min-height: 4.75rem; }
+    .pt-zeile { min-height: 5.25rem; transition: background-color 0.15s ease; }
     .pt-zeile:hover { background: var(--color-canvas); }
     .pt-name { grid-area: 1 / 1 / 3 / 2; font-size: 1.1875rem; }
     .pt-text { grid-area: 1 / 2; align-self: end; padding: 0.75rem 0 0; }
     .pt-dauer { grid-area: 2 / 2; align-self: start; padding-bottom: 0.75rem; }
-    .pt-preis { grid-area: 1 / 3 / 3 / 4; font-size: 1.1875rem; }
+    .pt-preis { grid-area: 1 / 3 / 3 / 4; font-size: 1.25rem; }
     .pt-start { grid-area: 1 / 4 / 3 / 5; justify-self: end; }
+  }
+  /* Tablet: Beschreibung steht unter dem Namen statt in einer schmalen Spalte */
+  @container (min-width: 40rem) and (max-width: 53.99rem) {
+    .pt-kopf,
+    .pt-zeile { grid-template-columns: minmax(0, 1fr) 10.5rem 8.5rem; }
+    .pt-kopf > :nth-child(2) { display: none; }
+    .pt-name { grid-area: 1 / 1; padding-top: 0.875rem; }
+    .pt-text { grid-area: 2 / 1; padding: 0.25rem 0 0; }
+    .pt-dauer { grid-area: 3 / 1; padding-bottom: 0.875rem; }
+    .pt-preis { grid-area: 1 / 2 / 4 / 3; }
+    .pt-start { grid-area: 1 / 3 / 4 / 4; }
   }
   @container (min-width: 68rem) {
     .pt-kopf,
-    .pt-zeile {
-      grid-template-columns: 12.25rem minmax(0, 1fr) 11.125rem 7rem auto;
-      padding: 0 1.5rem 0 1.75rem;
-    }
+    .pt-zeile { grid-template-columns: 12.5rem minmax(0, 1fr) 12rem 9.5rem auto; }
     .pt-k-dauer { display: block; }
-    .pt-zeile { min-height: 4.125rem; }
-    .pt-name { font-size: 1.25rem; }
-    .pt-preis { font-size: 1.25rem; }
+    .pt-zeile { min-height: 5rem; }
     .pt-name,
     .pt-preis,
     .pt-start { grid-area: auto; }
@@ -816,65 +612,6 @@ h1, h2, h3, h4 {
     }
   }
 
-  /* Auswahlzeilen im Online-Auftrag (Rolle „radio“), im Stil der Preistafel:
-     Linie zwischen den Zeilen, Auswahl mit Navy-Punkt und heller Fläche. */
-  .auswahl-zeile {
-    display: flex;
-    width: 100%;
-    align-items: flex-start;
-    gap: 0.875rem;
-    padding: 0.875rem 1rem;
-    border-top: 1px solid var(--color-line);
-    background: #fff;
-    text-align: left;
-    cursor: pointer;
-    transition: background-color 0.15s ease;
-  }
-  .auswahl-zeile:first-child { border-top: 0; }
-  .auswahl-zeile:hover { background: var(--color-canvas); }
-  .auswahl-zeile[aria-checked="true"] { background: var(--color-canvas); }
-  .auswahl-zeile:focus-visible { outline-offset: -3px; box-shadow: none; }
-  .auswahl-punkt {
-    flex: none;
-    width: 1.25rem;
-    height: 1.25rem;
-    margin-top: 0.1875rem;
-    border: 2px solid var(--color-ink-400);
-    border-radius: 50%;
-    background: #fff;
-  }
-  .auswahl-zeile:hover .auswahl-punkt { border-color: var(--color-navy); }
-  .auswahl-zeile[aria-checked="true"] .auswahl-punkt {
-    border-color: var(--color-brand-600);
-    box-shadow: inset 0 0 0 3.5px #fff;
-    background: var(--color-brand-600);
-  }
-
-  /* Auswahl, die direkt weiterführt (erster Schritt im Auftrag): ganze Zeile antippbar,
-     am Handy so flach, dass alle sechs Leistungen auf einen Bildschirm passen. */
-  .auswahl-schritt {
-    display: flex;
-    width: 100%;
-    min-height: 3.5rem;
-    align-items: center;
-    gap: 0.75rem;
-    padding: 0.4375rem 0.75rem 0.4375rem 0.875rem;
-    background: #fff;
-    text-align: left;
-    cursor: pointer;
-    transition: background-color 0.15s ease;
-  }
-  .auswahl-schritt:hover, .auswahl-schritt[aria-current="true"] { background: var(--color-canvas); }
-  .auswahl-schritt:focus-visible { outline-offset: -3px; box-shadow: none; }
-  .auswahl-schritt .streichpreis { margin-inline-end: 0; line-height: 1.2; }
-  /* Sehr schmale Handys: Platz für Preise mit Cent, damit die Kurzbeschreibung nicht umbricht */
-  @media (max-width: 359px) {
-    .auswahl-schritt { gap: 0.375rem; padding-inline: 0.625rem 0.375rem; }
-  }
-  @media (min-width: 640px) {
-    .auswahl-schritt { padding: 0.75rem 1rem; gap: 1rem; }
-  }
-
   /* Liste mit Linien: der Ersatz für Kartenreihen */
   .liste > * {
     border-top: 1px solid var(--color-line);
@@ -883,57 +620,60 @@ h1, h2, h3, h4 {
     border-bottom: 1px solid var(--color-line);
   }
 
-  /* Textlink: unterstrichen statt mit Pfeil */
+  /* Textlink: blau, feine Linie */
   .link {
     /* Bei Inline-Links unsichtbar: vergrößert nur die Tippfläche auf mind. 24 px Höhe */
     padding-block: 0.3em;
     font-weight: 600;
-    color: var(--color-navy);
+    color: var(--color-brand-700);
     text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
     text-decoration-thickness: 1.5px;
     text-underline-offset: 0.25em;
+    transition: text-decoration-color 0.18s ease;
   }
-  .link:hover { color: var(--color-brand-700); text-decoration-thickness: 2.5px; }
-  .link-on-dark { color: #fff; }
-  .link-on-dark:hover { color: #fff; text-decoration-thickness: 2.5px; }
+  .link:hover { text-decoration-color: currentColor; }
+  /* Fragen und Menüzeilen */
+  .frage-knopf { transition: color 0.18s ease; }
+  .frage-knopf:hover { color: var(--color-brand-700); }
+  .frage-knopf > svg { color: var(--color-brand-600); transition: rotate 0.25s ease; }
 
   .btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.625rem;
-    min-height: 3.25rem;
-    padding: 0.75rem 1.625rem;
+    min-height: 3rem;
+    padding: 0.6875rem 1.375rem;
     border-radius: var(--radius-control);
-    border: 2px solid transparent;
+    border: 1.5px solid transparent;
     font-family: var(--font-display);
-    font-variation-settings: "wdth" 106;
-    font-size: 1.03125rem;
+    font-size: 1rem;
     font-weight: 650;
     line-height: 1.2;
     text-align: center;
     cursor: pointer;
-    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease,
-      box-shadow 0.18s ease, transform 0.12s ease;
+    transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
   }
-  /* Hover im Schild-Motiv: Links schiebt sich wie das Euro-Feld am Kennzeichen ein Farbband
-     in die Schaltfläche. Drücken senkt sie um einen Pixel. Unter reduzierter Bewegung
-     erscheint das Band ohne Übergang (Regel am Dateiende). */
-  .btn:not([disabled]):not([aria-disabled="true"]):hover { box-shadow: inset 0.4375rem 0 0 var(--btn-band, var(--color-brand-600)); }
-  .btn:not([disabled]):not([aria-disabled="true"]):active { transform: translateY(1px); }
+  /* Der Pfeil einer Schaltfläche rückt beim Darüberfahren ein Stück vor */
+  .btn-pfeil { width: 1.125rem; height: 1.125rem; flex: none; transition: translate 0.18s ease; }
+  .btn:hover .btn-pfeil { translate: 0.1875rem 0; }
+  .btn:focus-visible { outline-offset: 3px; }
   .btn[disabled], .btn[aria-disabled="true"] { cursor: not-allowed; opacity: 0.6; }
-  .btn-lg { min-height: 3.5rem; padding-inline: 1.75rem; font-size: 1.0625rem; }
+  .btn-lg { min-height: 3.375rem; padding-inline: 1.625rem; font-size: 1.0625rem; }
   .btn-sm { min-height: 2.75rem; padding: 0.5rem 1.125rem; font-size: 0.9375rem; }
   .btn-block { width: 100%; }
 
-  /* Hauptschaltfläche im Logo-Blau; Navy für ruhigere Nebenaktionen auf hellen Flächen. */
   .btn-primary {
-    --btn-band: var(--color-navy);
     background: var(--color-brand-600);
     border-color: var(--color-brand-600);
     color: #fff;
   }
-  .btn-primary:hover { background: var(--color-brand-700); border-color: var(--color-brand-700); }
+  .btn-primary:not([disabled]):hover {
+    background: var(--color-brand-700);
+    border-color: var(--color-brand-700);
+    box-shadow: 0 10px 22px -12px rgb(0 88 248 / 0.7);
+  }
   .btn-navy {
     background: var(--color-navy);
     border-color: var(--color-navy);
@@ -944,15 +684,15 @@ h1, h2, h3, h4 {
   .btn-secondary {
     background: #fff;
     color: var(--color-navy);
-    border-color: var(--color-navy);
+    border-color: var(--color-ink-200);
   }
-  .btn-secondary:hover { background: var(--color-canvas); }
+  .btn-secondary:hover { background: var(--color-brand-50); border-color: var(--color-brand-300); }
 
   .btn-ghost { background: transparent; color: var(--color-navy); }
-  .btn-ghost:hover { background: var(--color-canvas); }
+  .btn-ghost:hover { background: var(--color-brand-50); }
 
   /* WhatsApp: Markengrün mit dunkler Schrift – Weiß auf #25d366 wäre zu kontrastarm. */
-  .btn-wa { --btn-band: var(--color-navy); background: var(--color-wa); border-color: var(--color-wa); color: var(--color-navy); }
+  .btn-wa { background: var(--color-wa); border-color: var(--color-wa); color: var(--color-navy); }
   .btn-wa:hover { background: #1fbe5b; border-color: #1fbe5b; }
 
   /* Auf dunkler Fläche: helle Hauptschaltfläche und heller Umriss */
@@ -971,7 +711,7 @@ h1, h2, h3, h4 {
     width: 100%;
     min-height: 3.25rem;
     padding: 0.8125rem 1rem;
-    border: 1.5px solid #7b8494;
+    border: 1.5px solid #8290a8;
     border-radius: var(--radius-control);
     background: #fff;
     color: var(--color-navy);
@@ -980,12 +720,18 @@ h1, h2, h3, h4 {
     outline: none;
     transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
   }
+  /* Auswahlfeld: eigener Pfeil mit Abstand zum Rand */
+  select.field {
+    appearance: none;
+    padding-right: 3rem;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10' fill='none' stroke='%2304183f' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2 2 6 6 6-6'/%3E%3C/svg%3E") calc(100% - 1.125rem) 50% / 1rem no-repeat #fff;
+  }
   .field::placeholder { color: var(--color-ink-500); opacity: 1; }
-  .field:hover { border-color: var(--color-navy); }
+  .field:hover { border-color: var(--color-brand-500); }
   .field:focus-visible,
   .field:focus {
     border-color: var(--color-brand-600);
-    box-shadow: 0 0 0 3px rgb(0 88 248 / 0.25);
+    box-shadow: 0 0 0 3px rgb(0 88 248 / 0.18);
     outline: none;
   }
   .field[aria-invalid="true"] {
@@ -1002,16 +748,6 @@ h1, h2, h3, h4 {
   }
   .field-hint { margin-top: 0.375rem; font-size: 0.875rem; color: var(--color-ink-600); }
 
-  /* Dunkler Abschnitt: einfarbig, ohne Lichtflecken */
-  .bg-navy-pattern {
-    background-color: var(--color-navy);
-  }
-}
-
-/* Frühere Verlaufs-Hintergründe: jetzt einfarbig */
-.bg-home,
-.bg-hero {
-  background: #ffffff;
 }
 
 /* Chat-Illustration: Nachricht klappt herein, Tipp-Punkte hüpfen */
@@ -1052,24 +788,9 @@ h1, h2, h3, h4 {
   }
 }
 
-/* ── Startseite: Neugestaltung Dezember 2026 (nach Bildvorlage) ─────────────────
-   Gilt nur für die Startseite (Klassen „sp-“). Helle Flächen, weiche Schatten für
-   Karten, Symbolkacheln in Hellblau, Mint als Akzent. Der Rest der Website bleibt
-   beim Designsystem v6 „Das Schild“. Vorlage und Bildquellen liegen außerhalb des Repos. */
-:root {
-  --sp-schatten: 0 1px 2px rgb(11 31 58 / 0.04), 0 14px 34px -18px rgb(11 31 58 / 0.2);
-  --sp-schatten-gross: 0 2px 6px rgb(11 31 58 / 0.05), 0 30px 70px -28px rgb(11 31 58 / 0.32);
-  --sp-linie: #e3e9f2;
-  --sp-strich: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 12' preserveAspectRatio='none'%3E%3Cpath d='M3 8.6C36 3.6 82 3 117 6.4' fill='none' stroke='%2348d7a5' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E");
-}
-
+/* ── Anzeigen-Landingpage /auto-anmelden/: Überschrift und Einleitung mit mintgrünem Strich ── */
 @layer components {
-  /* Mintgrüner Pinselstrich: unter dem letzten Wort der Überschrift … */
-  .sp-unterstrich {
-    position: relative;
-    display: inline-block;
-    white-space: nowrap;
-  }
+  .sp-unterstrich { position: relative; display: inline-block; white-space: nowrap; }
   .sp-unterstrich::after {
     content: "";
     position: absolute;
@@ -1077,351 +798,12 @@ h1, h2, h3, h4 {
     right: 0.08em;
     bottom: -0.2em;
     height: 0.2em;
-    background: var(--sp-strich) no-repeat center / 100% 100%;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 12' preserveAspectRatio='none'%3E%3Cpath d='M3 8.6C36 3.6 82 3 117 6.4' fill='none' stroke='%2348d7a5' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center / 100% 100%;
   }
-  /* … und als kurzer Strich unter Abschnittsköpfen */
-  .sp-strich {
-    display: block;
-    width: 5.5rem;
-    height: 0.75rem;
-    margin-top: 1.125rem;
-    background: var(--sp-strich) no-repeat left center / 100% 100%;
-  }
-
-  /* ── Kopf: Überschrift | 3D-Szene | Bestellkarte ──
-     Handy: Überschrift → Szene (kompakt) → Bestellkarte → Zusagen.
-     Ab 1024 px: links Text und Szene, rechts die Karte.
-     Ab 1280 px: drei Spalten; das Bild liegt als Bühne unter allen drei Spalten und ist
-     an der Mittelspalte ausgerichtet (4,2 × so breit wie sie), damit das Kennzeichen bei
-     jeder Breite genau zwischen Text und Karte steht. */
-  .sp-hero {
-    position: relative;
-    overflow: hidden;
-    background: linear-gradient(180deg, var(--color-flaeche) 0%, #edf3fb 100%);
-    --sp-pad-y: 1.5rem;
-  }
-  .sp-hero-raster {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "kopf" "karte" "rest" "bild";
-    row-gap: 1.125rem;
-    width: 100%;
-    max-width: 40rem;
-    margin-inline: auto;
-    padding: 1rem 1rem 0;
-  }
-  .sp-hero-text { display: contents; }
-  .sp-hero-kopf { grid-area: kopf; }
-  .sp-hero-rest { grid-area: rest; }
-  .sp-hero-karte { grid-area: karte; min-width: 0; }
-  .sp-hero-bild {
-    grid-area: bild;
-    display: block;
-    width: calc(100% + 2rem);
-    margin-inline: -1rem;
-  }
-  .sp-hero-bild img {
-    display: block;
-    width: 100%;
-    height: auto;
-    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent 100%),
-      linear-gradient(180deg, transparent 0, #000 9%, #000 90%, transparent 100%);
-    -webkit-mask-composite: source-in;
-    mask-image: linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent 100%),
-      linear-gradient(180deg, transparent 0, #000 9%, #000 90%, transparent 100%);
-    mask-composite: intersect;
-  }
+  .sp-h1 { font-size: clamp(2rem, 7vw, 3.25rem); line-height: 1.1; color: var(--color-navy); text-wrap: balance; }
+  .sp-lead { font-size: 1rem; line-height: 1.5; color: var(--color-ink-500); }
   @media (min-width: 640px) {
-    .sp-hero { --sp-pad-y: 2.25rem; }
-    .sp-hero-raster { padding: var(--sp-pad-y) 1.5rem 2.25rem; row-gap: 1.5rem; grid-template-areas: "kopf" "bild" "karte" "rest"; }
-    .sp-hero-bild { width: 100%; max-width: 34rem; margin-inline: auto; }
-  }
-  @media (min-width: 1024px) {
-    .sp-hero { --sp-pad-y: 3rem; }
-    .sp-hero-raster {
-      max-width: 83rem;
-      padding: var(--sp-pad-y) 2rem;
-      grid-template-columns: minmax(0, 1fr) 25rem;
-      grid-template-rows: auto auto 1fr;
-      grid-template-areas: "kopf karte" "bild karte" "rest karte";
-      column-gap: 3rem;
-      align-items: start;
-    }
-    .sp-hero-bild { max-width: 32rem; margin-inline: 0; }
-  }
-  @media (min-width: 1280px) {
-    .sp-hero { --sp-pad-y: 2.75rem; --sp-szene: min(29vw, 26rem); }
-    .sp-hero-raster {
-      max-width: 83rem;
-      padding-inline: 3rem;
-      grid-template-columns: minmax(0, 1fr) var(--sp-szene) 25rem;
-      grid-template-rows: auto;
-      grid-template-areas: "text bild karte";
-      column-gap: 0;
-      align-items: center;
-    }
-    .sp-hero-text { display: block; grid-area: text; position: relative; z-index: 1; padding-right: 1.25rem; }
-    .sp-hero-karte { position: relative; z-index: 1; }
-    .sp-hero-bild {
-      position: relative;
-      align-self: stretch;
-      width: auto;
-      max-width: none;
-      margin: calc(-1 * var(--sp-pad-y)) 0;
-    }
-    .sp-hero-bild img,
-    .sp-hero-bild::after {
-      position: absolute;
-      top: 0;
-      left: 50%;
-      width: calc(var(--sp-szene) * 4.2);
-      max-width: none;
-      height: 100%;
-      transform: translateX(-50%);
-    }
-    .sp-hero-bild img {
-      object-fit: cover;
-      object-position: 50% 50%;
-      -webkit-mask-image: none;
-      mask-image: none;
-    }
-    /* Links etwas aufhellen, damit der Text auf der Bühne ruhig steht */
-    .sp-hero-bild::after {
-      content: "";
-      pointer-events: none;
-      background: linear-gradient(90deg, rgb(247 249 253 / 0.92) 0%, rgb(247 249 253 / 0.62) 27%, rgb(247 249 253 / 0) 37%);
-    }
-  }
-  /* Sehr breite Bildschirme: Bühne endet weich statt mit Kante */
-  @media (min-width: 1700px) {
-    .sp-hero-bild img,
-    .sp-hero-bild::after {
-      -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 11%, #000 89%, transparent 100%);
-      mask-image: linear-gradient(90deg, transparent 0, #000 11%, #000 89%, transparent 100%);
-    }
-  }
-
-  .sp-h1 {
-    font-size: clamp(1.625rem, 7.2vw, 2.875rem);
-    line-height: 1.07;
-    font-weight: 800;
-    letter-spacing: -0.03em;
-    font-variation-settings: "wdth" 100;
-    color: var(--color-navy);
-    text-wrap: balance;
-  }
-  @media (min-width: 1024px) {
-    .sp-h1 { font-size: clamp(2.75rem, 3.6vw, 3.625rem); }
-  }
-  /* Drei Spalten: Die Überschrift darf über die Textspalte hinaus in die Bühne ragen
-     (wie in der Vorlage) – sie steht oberhalb der Objekte der Szene. */
-  @media (min-width: 1280px) {
-    .sp-h1 { font-size: clamp(2.625rem, 3.3vw, 3rem); margin-right: -10.5rem; }
-  }
-  .sp-lead {
-    margin-top: 0.625rem;
-    max-width: 33em;
-    font-size: 0.9375rem;
-    line-height: 1.45;
-    color: var(--color-ink-500);
-  }
-  @media (min-width: 640px) {
-    .sp-lead { margin-top: 1.25rem; font-size: 1.125rem; line-height: 1.55; }
-  }
-
-  /* Drei Zusagen mit grünem Haken */
-  .sp-vorteile { display: grid; gap: 0.75rem; }
-  .sp-vorteil {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.75rem;
-    font-size: 1rem;
-    line-height: 1.4;
-    color: var(--color-navy);
-  }
-  .sp-haken {
-    display: inline-flex;
-    flex: none;
-    align-items: center;
-    justify-content: center;
-    width: 1.375rem;
-    height: 1.375rem;
-    margin-top: 0.0625rem;
-    border-radius: 50%;
-    background: var(--color-mint);
-    color: #fff;
-  }
-
-  /* ── Bestellkarte ── */
-  .sp-karte {
-    background: #fff;
-    border: 1px solid var(--sp-linie);
-    border-radius: 1.25rem;
-    box-shadow: var(--sp-schatten-gross);
-    padding: 1rem 1rem 1.125rem;
-  }
-  @media (min-width: 640px) {
-    .sp-karte { padding: 1.625rem 1.5rem 1.375rem; }
-  }
-  .sp-karte-titel {
-    font-family: var(--font-display);
-    font-variation-settings: "wdth" 100;
-    font-size: 1.125rem;
-    font-weight: 800;
-    line-height: 1.2;
-    letter-spacing: -0.02em;
-    color: var(--color-navy);
-  }
-  @media (min-width: 640px) {
-    .sp-karte-titel { font-size: 1.25rem; }
-  }
-  .sp-wahl { display: grid; gap: 0.375rem; margin-top: 0.75rem; }
-  .sp-wahl-zeile {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    width: 100%;
-    min-height: 2.625rem;
-    padding: 0.4375rem 0.875rem;
-    border: 1px solid var(--sp-linie);
-    border-radius: 0.625rem;
-    background: #fff;
-    color: var(--color-navy);
-    font-size: 0.96875rem;
-    font-weight: 650;
-    line-height: 1.25;
-    text-align: left;
-    cursor: pointer;
-    transition: background-color 0.15s ease, border-color 0.15s ease;
-  }
-  .sp-wahl-zeile:hover { border-color: var(--color-brand-300); }
-  .sp-wahl-zeile[aria-checked="true"] {
-    border-color: var(--color-brand-300);
-    background: var(--color-hellblau);
-    box-shadow: inset 0 0 0 1px var(--color-brand-300);
-  }
-  .sp-wahl-zeile:focus-visible { outline-offset: 2px; }
-  .sp-wahl-punkt {
-    flex: none;
-    width: 1.125rem;
-    height: 1.125rem;
-    border: 1.5px solid var(--color-ink-300);
-    border-radius: 50%;
-    background: #fff;
-    transition: border-width 0.12s ease, border-color 0.12s ease;
-  }
-  .sp-wahl-zeile[aria-checked="true"] .sp-wahl-punkt { border: 5px solid var(--color-brand-600); }
-  .sp-wahl-name { flex: 1; min-width: 0; }
-  .sp-wahl-preis {
-    white-space: nowrap;
-    font-variant-numeric: tabular-nums;
-    font-weight: 700;
-  }
-  .sp-wahl-preis .streichpreis { font-size: 0.875em; margin-inline-end: 0.45em; }
-
-  .sp-zusatz {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    margin-top: 0.75rem;
-    padding: 0.75rem 0.875rem 0;
-    border-top: 1px solid var(--sp-linie);
-    font-size: 0.9375rem;
-    line-height: 1.3;
-    color: var(--color-navy);
-  }
-  .sp-zusatz-symbol {
-    display: inline-flex;
-    flex: none;
-    align-items: center;
-    justify-content: center;
-    width: 1.125rem;
-    height: 1.125rem;
-    border-radius: 0.3125rem;
-    background: var(--color-hellblau);
-    color: var(--color-brand-600);
-  }
-  .sp-zusatz[data-moeglich="false"] { color: var(--color-ink-500); }
-  .sp-zusatz[data-moeglich="false"] .sp-zusatz-symbol { background: var(--color-ink-100); color: var(--color-ink-400); }
-
-  .sp-start { gap: 0.75rem; border-radius: 0.75rem; }
-  .sp-start svg { transition: transform 0.15s ease; }
-  .sp-start:hover svg { transform: translateX(3px); }
-
-  /* ── Vertrauensleiste ── */
-  .sp-vertrauen-liste { display: grid; gap: 1.125rem 2rem; }
-  @media (min-width: 640px) {
-    .sp-vertrauen-liste { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  }
-  @media (min-width: 1280px) {
-    .sp-vertrauen-liste { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; }
-    .sp-vertrauen-liste > li { padding-inline: 1.25rem; border-left: 1px solid var(--sp-linie); }
-    .sp-vertrauen-liste > li:first-child { padding-left: 0; border-left: 0; }
-    .sp-vertrauen-liste > li:last-child { padding-right: 0; }
-  }
-
-  /* ── Karten (Ablauf, Vorteile) ── */
-  .sp-kachel {
-    position: relative;
-    background: #fff;
-    border: 1px solid var(--sp-linie);
-    border-radius: 1rem;
-    box-shadow: var(--sp-schatten);
-  }
-  .sp-symbol {
-    display: inline-flex;
-    flex: none;
-    align-items: center;
-    justify-content: center;
-    width: 3rem;
-    height: 3rem;
-    border-radius: 0.875rem;
-    background: var(--color-hellblau);
-    color: var(--color-brand-600);
-  }
-  .sp-symbol-mint { background: var(--color-mint-50); color: var(--color-mint-700); }
-  /* Abschnittskopf links neben Karten: etwas kleiner und normal breit gesetzt, damit
-     „KFZ-Zulassungsprofis?“ ungetrennt in die Spalte passt */
-  @media (min-width: 1280px) {
-    .sp-kopf-links .h-abschnitt {
-      font-size: 2rem;
-      font-variation-settings: "wdth" 100;
-      hyphens: manual;
-    }
-  }
-  .sp-nr {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 1.875rem;
-    height: 1.875rem;
-    border: 1.5px solid var(--color-mint);
-    border-radius: 50%;
-    background: var(--color-mint-50);
-    color: var(--color-mint-700);
-    font-size: 0.9375rem;
-    font-weight: 800;
-    line-height: 1;
-  }
-  .sp-schritte { display: grid; gap: 1rem; }
-  @media (min-width: 768px) {
-    .sp-schritte { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
-  }
-  @media (min-width: 1280px) {
-    .sp-schritte { grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 2.25rem; }
-  }
-  .sp-pfeil { display: none; }
-  @media (min-width: 1280px) {
-    .sp-pfeil {
-      position: absolute;
-      top: 50%;
-      right: -1.75rem;
-      display: block;
-      width: 1.25rem;
-      height: 1.25rem;
-      color: var(--color-navy);
-      transform: translateY(-50%);
-    }
+    .sp-lead { font-size: 1.125rem; line-height: 1.55; }
   }
 }
 
@@ -1485,37 +867,36 @@ h1, h2, h3, h4 {
   }
 }
 
-/* Ältere, frei gestylte blaue Schaltflächen (ohne .btn) bekommen über .btn-band dasselbe
-   Hover-Band wie .btn. Bewusst außerhalb der Layer, damit transition-colors aus den
-   Utilities das Band nicht vom Übergang ausnimmt; reduzierte Bewegung greift weiter (!important). */
-.btn-band {
-  transition-property: color, background-color, border-color, box-shadow, transform;
-  transition-duration: 0.18s;
-}
-.btn-band:not([disabled]):not([aria-disabled="true"]):hover { box-shadow: inset 0.4375rem 0 0 var(--color-navy); }
-.btn-band:not([disabled]):not([aria-disabled="true"]):active { transform: translateY(1px); }
+/* Ältere, frei gestylte Schaltflächen (ohne .btn) */
+.btn-band { transition: background-color 0.18s, border-color 0.18s, box-shadow 0.18s; }
+.btn-band:not([disabled]):hover { box-shadow: 0 10px 22px -12px rgb(0 88 248 / 0.7); }
 
-/* Logo im Kopf: Beim Darüberfahren wird der Name blau und der Haken zieht sich neu, wie
-   eine frisch erledigte Zulassung (die Animation nur ohne Wunsch nach reduzierter Bewegung). */
-.logo-wort { transition: color 0.18s; }
-.logo-link:hover .logo-wort { color: var(--color-brand-700); }
-@media (prefers-reduced-motion: no-preference) {
-  .logo-link:hover .logo-haken {
-    stroke-dasharray: 1;
-    animation: logo-haken 0.5s cubic-bezier(0.3, 0.7, 0.3, 1) both;
-  }
-}
-@keyframes logo-haken {
-  from { stroke-dashoffset: 1; }
-  to { stroke-dashoffset: 0; }
+/* Logo: der Name in Archivo, so schmal und kräftig wie das „KFZ“ im Schild (components/Logo.tsx) */
+.logo-wort {
+  font-family: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  font-weight: 750;
+  font-stretch: 76%;
+  letter-spacing: -0.015em;
+  line-height: 1;
 }
 
-/* Kartenlinks („Artikel lesen“, „Mehr erfahren“): die Linie oben wird blau, der Pfeil rückt vor. */
-.karte-link { transition: border-color 0.18s; }
-.karte-link:hover { border-color: var(--color-brand-600); }
-.karte-pfeil { transition: transform 0.18s; }
-.karte-link:hover .karte-pfeil { transform: translateX(0.25rem); }
+/* Anklickbare Karten heben sich leicht an, der Pfeil rückt vor */
+.karte-link { transition: translate 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease; }
+.karte-link:hover { translate: 0 -3px; border-color: var(--color-brand-200); box-shadow: var(--shadow-card-hover); }
+.karte-pfeil { transition: translate 0.18s; }
+.karte-link:hover .karte-pfeil { translate: 0.1875rem 0; }
 
 /* Überschriften, in denen ein langes Wort nicht getrennt werden soll (z. B. „Wunschkennzeichen“).
    Unlayered wie die Grundregel für h1–h4 oben, sonst gewinnt deren hyphens: auto. */
 .ohne-trennung { hyphens: manual; }
+
+/* Schmale Kennzeichen-Schrift, nur für Kennzeichenkürzel */
+.kopfschrift { font-stretch: 76%; font-weight: 750; }
+
+/* Sanftes Einblenden beim Scrollen (components/SanftEinblenden.tsx). Den Wartezustand setzt nur
+   das Skript, und nur für Inhalte unterhalb des Bildschirms: Ohne JavaScript, im Druck und bei
+   reduzierter Bewegung steht alles sofort da. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .ein-wartet { opacity: 0; translate: 0 14px; }
+  .ein-kommt { transition: opacity 0.55s ease-out var(--ein-spaeter, 0s), translate 0.55s ease-out var(--ein-spaeter, 0s); }
+}

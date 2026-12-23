@@ -35,7 +35,7 @@ export default function Preistafel({
 }) {
   return (
     <TrackView event="price_box_view" props={{ position }} className={className}>
-      <section id={id} className="tafel tafel-breit scroll-mt-24" aria-label={title}>
+      <section id={id} className="tafel scroll-mt-24" aria-label={title}>
         <div className="pt-kopf" aria-hidden>
           <span>Leistung</span>
           <span>Das erledigen wir für Sie</span>
@@ -43,7 +43,7 @@ export default function Preistafel({
           <span className="pt-k-preis">Festpreis</span>
           <span />
         </div>
-        <ul>
+        <ul className="pt-knapp">
           {vorgaenge.map((v) => {
             const e = getCatalogEntry(v.slug);
             if (!e) return null;

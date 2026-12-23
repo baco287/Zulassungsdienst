@@ -17,6 +17,7 @@ import { ZEIT } from "@/lib/betrieb";
 import { ORG_ID } from "@/lib/catalog";
 import { cityIndexable, robotsFor } from "@/lib/indexGate";
 import { fitTitle } from "@/lib/seo";
+import Auftragskarte from "@/components/ui/Auftragskarte";
 import Haken from "@/components/ui/Haken";
 
 const cityServices = ["neuzulassung", "ummeldung", "halterwechsel", "abmeldung"];
@@ -56,6 +57,8 @@ export default async function CityPage({
   const city = getCity(stadt);
   if (!city) notFound();
   const stelle = getZulassungsstelle(city.slug);
+  // Das Kennzeichenkürzel steht groß auf der Karte; „AC – die StädteRegion …“ liefert nur AC.
+  const kuerzel = city.facts.find((f) => f.label === "Kennzeichen-Kürzel")?.value.match(/^[A-ZÄÖÜ]{1,3}\b/)?.[0];
 
   const services = cityServices.map((s) => getService(s)).filter((s) => s !== undefined);
   const guides = cityGuides.map((g) => getGuide(g)).filter((g) => g !== undefined);
@@ -94,8 +97,8 @@ export default async function CityPage({
 
   return (
     <>
-      <section className="seitenkopf">
-        <div className="container-page">
+      <div className="container-page mitkarte" data-karte="vorn">
+        <header className="seitenkopf">
           <Breadcrumbs
             items={[
               { name: "Kfz-Zulassung", href: "/kfz-zulassung/" },
@@ -103,14 +106,35 @@ export default async function CityPage({
             ]}
           />
           <h1 className="mt-6 max-w-3xl h-seite text-navy">
-            Kfz-Zulassung {city.inName} – ohne Termin, ohne Wartemarke
+            <span className="whitespace-nowrap">Kfz-Zulassung</span> {city.inName} – ohne Termin, ohne Anstehen
           </h1>
-        </div>
-      </section>
+        </header>
 
-      <section className="py-14">
-        <div className="container-page grid gap-10 lg:grid-cols-[1fr_22rem]">
-          <div className="space-y-10">
+            <aside className="karte-spalte" aria-label="Auf einen Blick">
+              <Auftragskarte kennung={city.slug}>
+                <h2 className="karte-ueber">Auf einen Blick</h2>
+                <p className="karte-leistung mt-1">{city.name}</p>
+                {kuerzel && (
+                  <>
+                    <p className="karte-zeile mt-4">Kennzeichen-Kürzel</p>
+                    <p className="karte-preis mt-2">{kuerzel}</p>
+                  </>
+                )}
+                <dl className="karte-fakten">
+                  {city.facts.filter((fact) => fact.value !== kuerzel).map((fact) => (
+                    <div key={fact.label}>
+                      <dt>{fact.label}</dt>
+                      <dd>{fact.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <Link href="/auftrag/" className="btn btn-primary btn-lg btn-block mt-5">
+                  Auftrag starten
+                </Link>
+              </Auftragskarte>
+            </aside>
+
+        <div className="mitkarte-inhalt space-y-10">
             <BehoerdenHinweis className="max-w-3xl" />
 
             <div className="max-w-3xl space-y-4">
@@ -121,8 +145,30 @@ export default async function CityPage({
               ))}
             </div>
 
+              {stelle && (
+                <div className="kachel max-w-3xl">
+                  <p className="font-semibold">Zuständige Behörde vor Ort</p>
+                  <Link href={`/zulassungsstelle/${stelle.slug}/`} className="link mt-1 inline-block font-semibold">
+                    Zulassungsstelle {stelle.stadt}: Adresse &amp; Zuständigkeit
+                  </Link>
+                  {stelle.kuerzel.length > 0 && (
+                    <p className="mt-3 flex flex-wrap gap-1.5">
+                      {stelle.kuerzel.map((k) => (
+                        <Link
+                          key={k.code}
+                          href={`/kennzeichen/${kennzeichenSlug(k.code)}/`}
+                          className="rounded border-2 border-ink-900 bg-white px-2 font-display text-sm font-bold text-ink-900 hover:border-brand-700"
+                        >
+                          {k.code}
+                        </Link>
+                      ))}
+                    </p>
+                  )}
+                </div>
+              )}
+
             <Reveal>
-              <section className="rounded-2xl border border-brand-200 bg-brand-50/60 p-6 sm:p-7">
+              <section className="kasten">
                 <h2 className="flex items-start gap-3 font-display text-2xl font-bold text-ink-900">
                   <CalendarX2 className="mt-1 h-6 w-6 shrink-0 text-brand-700" aria-hidden />
                   Keinen Termin bei der Zulassungsstelle {city.inName} bekommen?
@@ -139,7 +185,7 @@ export default async function CityPage({
                     `Bearbeitung meist ${ZEIT.zulassung} ${ZEIT.bezug}, ${ZEIT.versand}`,
                   ].map((item) => (
                     <li key={item} className="flex items-start gap-3 text-ink-700">
-                      <Haken className="mt-[0.4375rem] h-[0.75rem] w-[1rem]" />
+                      <Haken className="mt-0.5 h-5 w-5" />
                       {item}
                     </li>
                   ))}
@@ -153,7 +199,7 @@ export default async function CityPage({
                   </Link>
                   <Link
                     href="/ratgeber/kein-termin-zulassungsstelle/"
-                    className="text-sm font-semibold text-brand-700 underline underline-offset-2 hover:text-brand-800"
+                    className="link inline-flex min-h-11 items-center"
                   >
                     Alle Optionen ohne Termin im Überblick
                   </Link>
@@ -171,7 +217,7 @@ export default async function CityPage({
                     <li key={service.slug}>
                       <Link
                         href={`/leistungen/${service.slug}/`}
-                        className="flex items-center gap-2 rounded-xl border border-ink-200 bg-white px-4 py-2.5 text-sm font-medium text-ink-800 transition-colors duration-200 hover:border-brand-300 hover:bg-brand-50 hover:text-brand-800"
+                        className="chip text-sm"
                       >
                         {service.shortName ?? service.name}
                       </Link>
@@ -202,7 +248,7 @@ export default async function CityPage({
                     <li key={guide.slug}>
                       <Link
                         href={`/ratgeber/${guide.slug}/`}
-                        className="karte-link group flex h-full flex-col border-t-2 border-navy pt-4 pb-2"
+                        className="karte-link group flex h-full flex-col kachel"
                       >
                         <span className="font-display font-semibold text-ink-900 group-hover:text-brand-800">
                           {guide.title}
@@ -217,59 +263,8 @@ export default async function CityPage({
                 </ul>
               </div>
             </Reveal>
-          </div>
-
-          <Reveal delay={0.1}>
-            <aside className="tafel h-fit py-6 pl-[2.75rem] pr-6 lg:sticky lg:top-24">
-              <h2 className="font-display text-lg font-bold text-ink-900">
-                Auf einen Blick
-              </h2>
-              <dl className="mt-4 space-y-4 text-sm">
-                {city.facts.map((fact) => (
-                  <div key={fact.label}>
-                    <dt className="font-semibold text-ink-500">{fact.label}</dt>
-                    <dd className="mt-0.5 text-ink-800">{fact.value}</dd>
-                  </div>
-                ))}
-              </dl>
-              {stelle && (
-                <div className="mt-5 rounded-xl border border-ink-200 bg-ink-50 p-4 text-sm">
-                  <p className="font-semibold text-ink-900">Zuständige Behörde vor Ort</p>
-                  <Link
-                    href={`/zulassungsstelle/${stelle.slug}/`}
-                    className="mt-1 inline-flex items-center gap-1 font-semibold text-brand-700 underline underline-offset-2"
-                  >
-                    Zulassungsstelle {stelle.stadt}: Adresse &amp; Zuständigkeit
-                  </Link>
-                  {stelle.kuerzel.length > 0 && (
-                    <p className="mt-2 flex flex-wrap gap-1.5">
-                      {stelle.kuerzel.map((k) => (
-                        <Link
-                          key={k.code}
-                          href={`/kennzeichen/${kennzeichenSlug(k.code)}/`}
-                          className="rounded border-2 border-ink-900 bg-white px-1.5 font-display text-xs font-bold text-ink-900 hover:border-brand-700"
-                        >
-                          {k.code}
-                        </Link>
-                      ))}
-                    </p>
-                  )}
-                </div>
-              )}
-              <Link
-                href={`/auftrag/`}
-                className="btn-band mt-6 flex w-full items-center justify-center gap-2 rounded-control bg-brand-600 px-5 py-3.5 font-display font-semibold text-white transition-colors duration-200 hover:bg-brand-700"
-              >
-                Auftrag starten
-              </Link>
-              <p className="mt-3 text-xs leading-relaxed text-ink-500">
-                Wir wickeln Ihren Vorgang digital bei der zuständigen Behörde ab –
-                Kennzeichen und Papiere kommen per versichertem Versand.
-              </p>
-            </aside>
-          </Reveal>
         </div>
-      </section>
+      </div>
 
       <section className="bg-ink-50 py-12">
         <div className="container-page">
@@ -279,7 +274,7 @@ export default async function CityPage({
               <li key={c.slug}>
                 <Link
                   href={`/kfz-zulassung/${c.slug}/`}
-                  className="flex items-center gap-2 rounded-xl border border-ink-200 bg-white px-4 py-2.5 text-sm font-medium text-ink-800 transition-colors duration-200 hover:border-brand-300 hover:bg-brand-50 hover:text-brand-800"
+                  className="chip text-sm"
                 >
                   {c.name}
                 </Link>

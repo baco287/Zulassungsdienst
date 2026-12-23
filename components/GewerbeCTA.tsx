@@ -11,7 +11,7 @@ export default function GewerbeCTA({ context }: { context?: string }) {
   return (
     <section id="gewerbe-anfrage" className="scroll-mt-24 py-14 sm:py-20" aria-labelledby="gewerbe-cta-title">
       <div className="container-page">
-        <div className="tafel tafel-breit">
+        <div className="tafel">
           <div className="grid grid-cols-[minmax(0,1fr)] gap-x-12 gap-y-7 px-4 py-7 sm:px-9 sm:py-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] lg:px-11 lg:py-12">
             <div>
               <h2 id="gewerbe-cta-title" className="h-abschnitt text-navy">

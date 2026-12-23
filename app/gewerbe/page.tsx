@@ -121,7 +121,7 @@ export default function GewerbePage() {
                     : `Abmeldungen meist ${ZEIT.abmeldung}, Zulassungen in ${ZEIT.zulassungDativ}`,
                 ].map((item) => (
                   <li key={item} className="flex items-start gap-3 text-ink-700">
-                    <Haken className="mt-[0.4375rem] h-[0.75rem] w-[1rem]" />
+                    <Haken className="mt-0.5 h-5 w-5" />
                     {item}
                   </li>
                 ))}
@@ -152,8 +152,8 @@ export default function GewerbePage() {
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {usps.map((u, i) => (
               <Reveal key={u.title} delay={i * 0.06}>
-                <div className="h-full border-t-2 border-navy pt-4 pb-2">
-                  <h2 className="mt-4 font-display text-lg font-bold text-ink-900">{u.title}</h2>
+                <div className="h-full kachel">
+                  <h2 className="font-display text-lg font-bold text-ink-900">{u.title}</h2>
                   <p className="mt-2 text-sm leading-relaxed text-ink-600">{u.text}</p>
                 </div>
               </Reveal>
@@ -172,8 +172,8 @@ export default function GewerbePage() {
           <div className="mt-10 grid gap-6 lg:grid-cols-3">
             {steps.map((s, i) => (
               <Reveal key={s.step} delay={i * 0.08}>
-                <div className="h-full border-t-2 border-navy pt-4 pb-2">
-                  <span className="block font-display text-lg font-bold leading-none text-brand-600 tabular-nums">
+                <div className="h-full kachel">
+                  <span className="nummer">
                     {s.step}
                   </span>
                   <h3 className="mt-4 font-display text-lg font-bold text-ink-900">{s.title}</h3>
@@ -201,9 +201,9 @@ export default function GewerbePage() {
               <Reveal key={seg.slug} delay={i * 0.06} className="h-full">
                 <Link
                   href={`/gewerbe/${seg.slug}/`}
-                  className="karte-link group flex h-full flex-col border-t-2 border-navy pt-4 pb-2"
+                  className="karte-link group flex h-full flex-col kachel"
                 >
-                  <h3 className="mt-4 font-display text-xl font-bold text-ink-900 group-hover:text-brand-800">
+                  <h3 className="font-display text-xl font-bold text-ink-900 group-hover:text-brand-800">
                     {seg.title}
                   </h3>
                   <p className="mt-2 flex-1 text-sm leading-relaxed text-ink-600">{seg.description}</p>

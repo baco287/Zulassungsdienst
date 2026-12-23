@@ -20,7 +20,7 @@ const nameVon = (tag: number) => {
 
 /**
  * Die Sonderzeit als Kalenderblatt: jeder Tag mit dem blauen Band „0–24 Uhr“ (blau = unser
- * Team, wie im Wochenplan der Seite /kfz-zulassung-24-7/). Heute ist weiß hinterlegt, vergangene
+ * Team, wie im Wochenplan der Seite /kfz-zulassung-24-7/). Heute ist blau umrandet, vergangene
  * Tage treten zurück. Beides erst im Browser, damit das HTML keinen Stand vom Build-Tag zeigt.
  */
 export default function FeiertagsKalender() {
@@ -42,17 +42,17 @@ export default function FeiertagsKalender() {
               key={tag}
               aria-current={heute ? "date" : undefined}
               className={`flex min-w-0 flex-col rounded-lg border px-1 pb-1.5 pt-2 text-center sm:px-2.5 sm:pb-2.5 sm:pt-3 sm:text-left ${
-                heute ? "border-white bg-white text-navy" : "border-white/25 bg-white/[0.06] text-white"
-              } ${vorbei ? "opacity-45" : ""}`}
+                heute ? "border-brand-600 bg-brand-50 text-navy outline outline-1 -outline-offset-1 outline-brand-600" : "border-line bg-white text-navy"
+              } ${vorbei ? "border-dashed opacity-90" : ""}`}
             >
-              <span className={`text-[0.75rem] sm:text-[0.875rem] ${heute ? "font-semibold" : "text-white/80"}`}>
+              <span className={`text-[0.75rem] sm:text-[0.875rem] ${heute ? "font-semibold" : "text-ink-600"}`}>
                 <span aria-hidden>{wochentag.slice(0, 2)}</span>
                 <span className="sr-only">{wochentag},</span>
               </span>
               <span className="font-display text-[1.25rem] font-bold leading-none tabular-nums sm:mt-0.5 sm:text-[2rem]">
                 {d.getUTCDate()}.
               </span>
-              <span className={`text-[0.6875rem] sm:text-[0.8125rem] ${heute ? "" : "text-white/80"}`}>{monat.format(tag)}</span>
+              <span className={`text-[0.6875rem] sm:text-[0.8125rem] ${heute ? "" : "text-ink-600"}`}>{monat.format(tag)}</span>
               <span className="mt-1 flex min-h-[0.5rem] justify-center sm:mt-2 sm:block sm:min-h-[2.4em]">
                 {name && (
                   <>
@@ -62,7 +62,7 @@ export default function FeiertagsKalender() {
                 )}
                 {heute && !name && <span className="sr-only text-[0.8125rem] font-semibold sm:not-sr-only">Heute</span>}
               </span>
-              <span className="mt-auto block rounded-[0.3rem] bg-brand-600 py-0.5 text-[0.6875rem] font-semibold text-white ring-1 ring-white/50 sm:py-1 sm:text-center sm:text-[0.8125rem]">
+              <span className="mt-auto block rounded-[0.3rem] bg-brand-600 py-0.5 text-[0.6875rem] font-semibold text-white sm:py-1 sm:text-center sm:text-[0.8125rem]">
                 0–24<span className="hidden sm:inline"> Uhr</span>
               </span>
             </li>
@@ -70,7 +70,7 @@ export default function FeiertagsKalender() {
         })}
       </ol>
 
-      <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-1.5 text-[0.875rem] text-white/90 sm:hidden">
+      <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-1.5 text-[0.875rem] text-ink-700 sm:hidden">
         {benannt.map((t) => (
           <li key={t} className="flex items-center gap-2 whitespace-nowrap">
             <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-mint" aria-hidden />
@@ -79,9 +79,9 @@ export default function FeiertagsKalender() {
         ))}
       </ul>
 
-      <figcaption className="mt-6 flex flex-wrap gap-x-7 gap-y-2.5 text-[0.9375rem] text-white/90">
+      <figcaption className="mt-6 flex flex-wrap gap-x-7 gap-y-2.5 text-[0.9375rem] text-ink-700">
         <span className="flex items-center gap-2.5">
-          <span className="h-3.5 w-6 rounded-sm bg-brand-600 ring-1 ring-white/50" aria-hidden />
+          <span className="h-3.5 w-6 rounded-sm bg-brand-600" aria-hidden />
           Unser Team bearbeitet Aufträge von 0 bis 24 Uhr
         </span>
         <span>

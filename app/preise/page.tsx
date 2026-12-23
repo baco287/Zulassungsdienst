@@ -18,61 +18,66 @@ export const metadata: Metadata = {
     `Preise inkl. MwSt., Gebühren und Versand: ${P.zulassung} je Zulassung, Abmeldung ${P.abmeldung}, Kennzeichen ${P.kennzeichen} – ohne versteckte Kosten.`,
 };
 
+const aufAnfrage = sortedServices.filter((s) => s.price.serviceFee === null && s.slug !== "privatkunden");
+
 const order: ServiceCategory[] = ["zulassung", "kennzeichen", "dokumente", "service"];
 
 export default function PreisePage() {
   return (
     <>
-      <section className="seitenkopf">
-        <div className="container-page">
-          <div className="mb-5">
+      <PriceCalculator
+        kopf={
+          <>
             <Breadcrumbs items={[{ name: "Preise" }]} />
-          </div>
-          <h1 className="h-seite text-navy">Preise</h1>
-          <p className="mt-4 max-w-2xl text-lg text-ink-600">
-            <strong>Transparent kalkuliert:</strong> Bei unseren Zulassungsleistungen sind
-            amtliche Gebühren und versicherter Versand bereits enthalten. Neue
-            Kennzeichenschilder kommen, falls benötigt, mit {P.kennzeichen} pro Paar dazu –
-            keine versteckten Kosten, keine Überraschungen. Die Bearbeitung dauert meist{" "}
-            {ZEIT.zulassung}; neue Kennzeichenschilder kommen per Post, in der Regel in{" "}
-            {ZEIT.kennzeichenDativ}.
-          </p>
-        </div>
-      </section>
+            <h1 className="mt-6 h-seite text-navy">Preise</h1>
+            <p className="mt-4 max-w-[34em] text-lg leading-relaxed text-ink-600">
+              Amtliche Gebühren und versicherter Versand sind bei unseren Zulassungsleistungen enthalten. Neue
+              Kennzeichenschilder kommen, falls benötigt, mit {P.kennzeichen} pro Paar dazu.
+            </p>
+          </>
+        }
+      >
+        <p className="mt-8 text-[0.9375rem] leading-relaxed text-ink-600">
+          Die Bearbeitung dauert meist {ZEIT.zulassung}; neue Kennzeichenschilder kommen per Post, in der Regel in{" "}
+          {ZEIT.kennzeichenDativ}. Preisstand: {new Date(PRICE_DATE).toLocaleDateString("de-DE")}.{" "}
+          {STRIPE_ENABLED
+            ? "Im Online-Formular sehen Sie den Endpreis, bevor Sie bestellen."
+            : "Den verbindlichen Endpreis bestätigen wir Ihnen vor Beginn der Bearbeitung."}
+        </p>
+        <BehoerdenHinweis className="mt-8" />
+      </PriceCalculator>
 
-      <section className="py-14">
+      <section className="pb-14">
         <div className="container-page space-y-12">
-          <BehoerdenHinweis className="max-w-3xl" />
-          <PriceCalculator />
-          <p className="-mt-6 text-sm text-ink-500">
-            Preisstand: {new Date(PRICE_DATE).toLocaleDateString("de-DE")}.{" "}
-            {STRIPE_ENABLED
-              ? "Im Online-Formular sehen Sie den Endpreis, bevor Sie bestellen."
-              : "Den verbindlichen Endpreis bestätigen wir Ihnen vor Beginn der Bearbeitung."}
-          </p>
           {order.map((cat) => {
-            const items = sortedServices.filter((s) => s.category === cat);
+            const items = sortedServices.filter((s) => s.category === cat && s.price.serviceFee !== null);
             if (items.length === 0) return null;
             return (
               <Reveal key={cat}>
                 <h2 className="text-2xl font-bold text-navy">
                   {categoryLabels[cat]}
                 </h2>
-                <div className="tafel tafel-breit mt-5">
-                <div className="overflow-x-auto">
-                  <table className="w-full min-w-[40rem] border-collapse bg-white text-[0.9375rem]">
-                    <thead>
-                      <tr className="border-b border-ink-200 bg-ink-50 text-left font-display text-sm text-ink-600">
-                        <th scope="col" className="px-5 py-3.5 font-semibold">Leistung</th>
-                        <th scope="col" className="px-5 py-3.5 text-right font-semibold">Preis</th>
-                        <th scope="col" className="px-5 py-3.5 text-right font-semibold">Amtliche Gebühren</th>
-                        <th scope="col" className="px-5 py-3.5 text-right font-semibold">Kennzeichen &amp; Versand</th>
+                <div className="tafel mt-5">
+                <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={`Preistabelle ${categoryLabels[cat]}`}>
+                  <table role="table" className="stapel w-full min-w-[40rem] table-fixed border-collapse bg-white text-[0.9375rem]">
+                    <colgroup className="max-sm:hidden">
+                      <col className="w-[34%]" />
+                      <col className="w-[22%]" />
+                      <col className="w-[20%]" />
+                      <col className="w-[24%]" />
+                    </colgroup>
+                    <thead role="rowgroup">
+                      <tr role="row" className="border-b border-ink-200 bg-ink-50 text-left font-display text-sm text-ink-600">
+                        <th role="columnheader" scope="col" className="px-5 py-3.5 font-semibold">Leistung</th>
+                        <th role="columnheader" scope="col" className="px-5 py-3.5 text-right font-semibold">Preis</th>
+                        <th role="columnheader" scope="col" className="px-5 py-3.5 text-right font-semibold">Amtliche Gebühren</th>
+                        <th role="columnheader" scope="col" className="px-5 py-3.5 text-right font-semibold">Kennzeichen &amp; Versand</th>
                       </tr>
                     </thead>
-                    <tbody>
+                    <tbody role="rowgroup">
                       {items.map((s) => (
-                        <tr key={s.slug} className="border-b border-ink-100 last:border-0 hover:bg-brand-50/40">
-                          <th scope="row" className="px-5 py-4 text-left font-medium text-ink-900">
+                        <tr role="row" key={s.slug} className="border-b border-ink-100 last:border-0 hover:bg-brand-50/40">
+                          <th role="rowheader" scope="row" className="px-5 py-4 text-left font-medium text-ink-900">
                             <Link
                               href={`/leistungen/${s.slug}/`}
                               className="-my-1.5 inline-block py-1.5 text-base font-semibold text-navy underline decoration-ink-300 decoration-1 underline-offset-4 hover:decoration-navy hover:decoration-2"
@@ -80,7 +85,7 @@ export default function PreisePage() {
                               {s.shortName ?? s.name}
                             </Link>
                           </th>
-                          <td className="px-5 py-4 text-right">
+                          <td role="cell" data-spalte="Preis" data-eigen="" className="px-5 py-4 text-right">
                             {s.price.serviceFee !== null ? (
                               <span className="font-display font-bold text-ink-900">
                                 <Streichpreis betrag={streichpreisText(s.slug)} />
@@ -99,7 +104,7 @@ export default function PreisePage() {
                               <span className="text-ink-500">auf Anfrage</span>
                             )}
                           </td>
-                          <td className="px-5 py-4 text-right text-ink-700">
+                          <td role="cell" data-spalte="Amtliche Gebühren" className="px-5 py-4 text-right text-ink-700">
                             {s.price.inclusive ? (
                               <span className="font-semibold text-navy">inklusive</span>
                             ) : s.price.officialFeeRange ? (
@@ -108,7 +113,7 @@ export default function PreisePage() {
                               "–"
                             )}
                           </td>
-                          <td className="px-5 py-4 text-right text-ink-700">
+                          <td role="cell" data-spalte="Kennzeichen & Versand" className="px-5 py-4 text-right text-ink-700">
                             {s.price.platesExtra ? (
                               <span>
                                 Schilder zzgl. {euro(plateFee)}
@@ -138,11 +143,30 @@ export default function PreisePage() {
             );
           })}
 
+          {/* Leistungen ohne Festpreis: eine Liste statt Tabellen voller „auf Anfrage“ */}
+          {aufAnfrage.length > 0 && (
+            <Reveal>
+              <h2 className="text-2xl font-bold text-navy">Preis auf Anfrage</h2>
+              <p className="mt-3 max-w-[40em] text-ink-700">
+                Hier hängt der Aufwand vom Einzelfall ab. Den Preis nennen wir Ihnen, bevor wir anfangen.
+              </p>
+              <ul className="mt-5 grid border-b border-line sm:grid-cols-2 sm:gap-x-12">
+                {aufAnfrage.map((s) => (
+                  <li key={s.slug} className="border-t border-line">
+                    <Link href={`/leistungen/${s.slug}/`} className="link flex min-h-14 items-center">
+                      {s.shortName ?? s.name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </Reveal>
+          )}
+
           {/* Gebühren-Erläuterung */}
           <Reveal>
-            <div className="grid gap-6 md:grid-cols-2">
-              <div className="rounded-2xl border border-ink-200 bg-white p-6">
-                <h2 className="font-display text-lg font-bold text-ink-900">
+            <div className="grid gap-x-12 gap-y-10 md:grid-cols-2">
+              <div className="kachel">
+                <h2 className="font-display text-xl font-bold text-ink-900">
                   Amtliche Gebühren im Detail
                 </h2>
                 <dl className="mt-4 space-y-2.5 text-sm text-ink-700">
@@ -178,8 +202,8 @@ export default function PreisePage() {
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-brand-200 bg-brand-50 p-6">
-                <h2 className="font-display text-lg font-bold text-ink-900">
+              <div className="kachel">
+                <h2 className="font-display text-xl font-bold text-ink-900">
                   Hinweis zu unseren Preisen
                 </h2>
                 <p className="mt-3 text-sm leading-relaxed text-ink-700">{priceDisclaimer}</p>
@@ -189,7 +213,7 @@ export default function PreisePage() {
                 <p className="mt-3 text-sm leading-relaxed text-ink-700">
                   <strong>Gewerbekunden:</strong> Autohäuser, Händler und Fuhrparks erhalten
                   individuelle Staffelpreise.{" "}
-                  <Link href="/kontakt" className="font-semibold text-brand-700 underline underline-offset-2">
+                  <Link href="/kontakt/" className="link inline-block py-1 font-semibold">
                     Angebot anfordern
                   </Link>
                 </p>

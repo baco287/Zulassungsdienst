@@ -181,19 +181,19 @@ export default function MaxxPage() {
       </section>
 
       {/* Eckdaten */}
-      <section className="bg-ink-950 py-5">
-        <div className="container-page flex flex-wrap justify-between gap-x-8 gap-y-3 text-sm font-medium text-ink-300">
+      <section className="border-y border-line bg-canvas py-5">
+        <div className="container-page flex flex-wrap justify-between gap-x-8 gap-y-3 text-sm font-medium text-ink-700">
           <span>
-            <b className="text-accent-400">{P.zulassung}</b> inkl. Gebühren – Schilder zzgl. {P.kennzeichen}
+            <b className="text-navy">{P.zulassung}</b> inkl. Gebühren – Schilder zzgl. {P.kennzeichen}
           </span>
           <span>
-            <b className="text-accent-400">{ZEIT.zulassung.split(" ")[0]}</b> {ZEIT.zulassung.split(" ")[1]} Bearbeitung
+            <b className="text-navy">{ZEIT.zulassung.split(" ")[0]}</b> {ZEIT.zulassung.split(" ")[1]} Bearbeitung
           </span>
           <span>
-            <b className="text-accent-400">0</b> Behördengänge
+            <b className="text-navy">0</b> Behördengänge
           </span>
           <span>
-            <b className="text-accent-400">Abmeldung</b> ohne Behördentermin
+            <b className="text-navy">Abmeldung</b> ohne Behördentermin
           </span>
         </div>
       </section>
@@ -210,7 +210,7 @@ export default function MaxxPage() {
 
           <ol className="mt-14 grid gap-6 sm:grid-cols-3">
             {steps.map((step, i) => (
-              <Reveal key={step.title} delay={i * 0.07} as="li" className="relative flex h-full flex-col items-center rounded-3xl border-2 border-ink-200 bg-white px-6 pb-7 pt-10 text-center">
+              <Reveal key={step.title} delay={i * 0.07} as="li" className="relative flex h-full flex-col items-center rounded-3xl border border-line bg-white shadow-card px-6 pb-7 pt-10 text-center">
                 <span className="absolute -top-5 flex h-10 w-10 items-center justify-center rounded-full border-4 border-white bg-brand-600 font-display text-base font-bold text-white">
                   {i + 1}
                 </span>
@@ -240,7 +240,7 @@ export default function MaxxPage() {
               <li key={slug}>
                 <Link
                   href={`/leistungen/${slug}/`}
-                  className="group flex h-full items-center justify-between gap-5 rounded-2xl border-2 border-ink-200 bg-white p-5 transition-colors duration-200 hover:border-brand-300"
+                  className="group flex h-full items-center justify-between gap-5 card karte-link p-5"
                 >
                   <div>
                     <p className="font-display text-lg font-bold text-ink-900 group-hover:text-brand-800">
@@ -288,7 +288,7 @@ export default function MaxxPage() {
               {needList.map((item) => (
                 <li key={item} className="flex items-center gap-3 text-lg text-ink-700">
                   <span
-                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent-400 font-display text-sm font-bold text-ink-900"
+                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-mint-200 font-display text-sm font-bold text-mint-700"
                     aria-hidden
                   >
                     ✓
@@ -335,17 +335,17 @@ export default function MaxxPage() {
       </section>
 
       {/* Abschluss */}
-      <section className="bg-ink-950 py-16 sm:py-20">
+      <section className="bg-brand-50 py-16 sm:py-20">
         <Reveal className="container-page *:max-w-3xl">
-          <Maxx pose="phone" className="mx-auto h-24 w-auto" />
-          <h2 className="mt-6 font-display text-3xl font-bold text-white sm:text-4xl">
+          <Maxx pose="phone" className="h-24 w-auto" />
+          <h2 className="mt-6 font-display text-3xl font-bold text-navy sm:text-4xl">
             Schreib Maxx. Dauert 30 Sekunden.
           </h2>
-          <p className="mt-4 max-w-xl text-lg text-ink-300">
+          <p className="mt-4 max-w-xl text-lg text-ink-700">
             Ein Satz genügt – Maxx meldet sich in unseren Servicezeiten und sagt dir
             genau, wie es weitergeht.
           </p>
-          <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <a
               href={chatCta}
               target="_blank"
@@ -357,12 +357,12 @@ export default function MaxxPage() {
             </a>
             <Link
               href="/auftrag"
-              className="flex items-center justify-center gap-2 rounded-xl border border-ink-700 px-8 py-4 font-display text-base font-semibold text-white transition-colors duration-200 hover:border-brand-500 hover:bg-ink-900"
+              className="btn btn-secondary btn-lg"
             >
               Lieber Formular
             </Link>
           </div>
-          <p className="mt-8 text-sm text-ink-500">
+          <p className="mt-8 text-sm text-ink-600">
             Maxx ist das Maskottchen von {site.name} – dahinter steckt ein echtes Team,
             das dich persönlich betreut. {site.contact.hours}.
           </p>

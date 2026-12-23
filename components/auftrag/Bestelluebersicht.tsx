@@ -1,95 +1,84 @@
-import type { ReactNode } from "react";
-import Haken from "../ui/Haken";
 import Streichpreis from "../ui/Streichpreis";
 import { centsToEuro, euro, leistungsPreis, streichpreisText, type OrderPrice } from "@/lib/pricing";
 import { dauerKurz, ZEIT } from "@/lib/betrieb";
 import type { Service } from "@/lib/types";
 
 /**
- * Was bestellt wird und was es kostet. Steht ab Desktop neben dem Formular und im letzten Schritt
- * direkt über „Zahlungspflichtig bestellen“ (§ 312j Abs. 2 BGB: Leistung und Gesamtpreis
- * unmittelbar vor der Bestellung, hervorgehoben).
+ * Was bestellt wird und was es kostet, als kleine Rechnung: Posten, Strich, Gesamtpreis. Steht am
+ * Computer in der Karte neben dem Formular und im letzten Schritt unmittelbar über dem Bestellknopf
+ * (§ 312j Abs. 2 BGB).
  */
 export default function Bestelluebersicht({
   service,
   price,
   schilder,
   online,
-  titel = "Ihre Bestellung",
-  aendern,
+  ohnePreis = false,
 }: {
-  service?: Service;
+  service: Service;
   price: OrderPrice | null;
   schilder: boolean;
   online: boolean;
-  titel?: string;
-  /** Schaltfläche „Ändern“ neben der Überschrift. */
-  aendern?: ReactNode;
+  /** Abmeldung ohne Codes: nur eine Anfrage, deshalb kein Preis. */
+  ohnePreis?: boolean;
 }) {
-  const cfg = service ? leistungsPreis(service.slug) : undefined;
+  const cfg = leistungsPreis(service.slug);
+  const summe = price && !ohnePreis ? centsToEuro(price.totalCents).replace(/\s/g, "\u202f") : null;
+  const dauer = dauerKurz(service.slug);
   return (
-    <section aria-label={titel} className="tafel py-4 pl-8 pr-4 sm:py-5 sm:pl-[2.25rem] sm:pr-5">
-      <div className="flex items-baseline justify-between gap-4">
-        <h3 className="text-lg font-bold text-navy">{titel}</h3>
-        {aendern}
-      </div>
-
-      {!service ? (
-        <p className="mt-2 text-[15px] leading-relaxed text-ink-600">
-          Wählen Sie eine Leistung. Hier sehen Sie dann, was sie kostet und was enthalten ist.
-        </p>
-      ) : price ? (
-        <div aria-live="polite">
-          <ul className="mt-2 divide-y divide-line text-[15px]">
+    <section aria-label="Ihre Bestellung">
+      <h3 className="karte-ueber">Ihre Bestellung</h3>
+      {price && summe ? (
+        <>
+          <ul className="karte-posten">
             {price.items.map((item) => (
-              <li key={item.key} className="flex items-start justify-between gap-4 py-2.5 text-ink-800">
-                <span>{item.label}</span>
-                <span className="shrink-0 font-semibold tabular-nums">
+              <li key={item.key}>
+                <span className="font-semibold text-navy">{item.label}</span>
+                <span className="shrink-0 font-semibold tabular-nums text-navy">
                   <Streichpreis betrag={streichpreisText(item.key)} />
                   {centsToEuro(item.cents)}
                 </span>
               </li>
             ))}
           </ul>
-          <p className="flex items-baseline justify-between gap-4 border-t-2 border-navy pt-3">
-            <span className="font-display text-base font-bold text-navy">Gesamtpreis</span>
-            <span className="font-display text-2xl font-bold tabular-nums text-navy">{centsToEuro(price.totalCents)}</span>
+          <p className="karte-summe" aria-live="polite">
+            <span className="font-semibold text-navy">Gesamtpreis</span>
+            <span className="karte-preis">{summe}</span>
           </p>
-          <ul className="mt-2.5 space-y-1.5 text-[0.9375rem] text-ink-700">
-            <li className="flex items-baseline gap-2.5">
-              <Haken className="h-[0.6875rem] w-[0.9375rem] translate-y-px" />
+          <ul className="mt-2.5 grid gap-1 text-[0.875rem] leading-snug text-ink-600">
+            <li>
               inkl. 19 % MwSt.{cfg?.enthaeltAmtlicheGebuehren ? " und amtlicher Gebühren" : ""}
+              {cfg?.enthaeltVersand ? ", Versand der Dokumente enthalten" : ", digital, kein Versand nötig"}
             </li>
-            <li className="flex items-baseline gap-2.5">
-              <Haken className="h-[0.6875rem] w-[0.9375rem] translate-y-px" />
-              {cfg?.enthaeltVersand ? "Versand der Dokumente enthalten" : "digital, kein Versand nötig"}
-            </li>
-            {dauerKurz(service.slug) && <li className="pl-[1.5625rem]">Bearbeitung: {dauerKurz(service.slug)}</li>}
-            {schilder && <li className="pl-[1.5625rem]">Kennzeichenschilder per Post: meist {ZEIT.kennzeichen}</li>}
+            {dauer && (
+              <li>
+                Bearbeitung: {dauer}, {ZEIT.bezug}
+              </li>
+            )}
+            {schilder && <li>Kennzeichenschilder per Post: meist {ZEIT.kennzeichen}</li>}
           </ul>
-        </div>
+        </>
       ) : (
         <div aria-live="polite">
-          <p className="mt-2 flex items-start justify-between gap-4 text-[15px] text-ink-800">
-            <span>{service.name}</span>
-            <span className="shrink-0 font-semibold">
-              {service.price.serviceFee !== null && service.slug === "wunschkennzeichen"
+          <p className="karte-leistung mt-1">{service.shortName ?? service.name}</p>
+          <p className="mt-3 font-semibold text-navy">
+            {ohnePreis
+              ? "Kostenlose Anfrage"
+              : service.price.serviceFee !== null && service.slug === "wunschkennzeichen"
                 ? `+ ${euro(service.price.serviceFee)}`
-                : "auf Anfrage"}
-            </span>
+                : "Preis auf Anfrage"}
           </p>
-          <p className="mt-2 text-sm leading-relaxed text-ink-600">
-            {service.slug === "wunschkennzeichen"
-              ? "Zusatz zu einer Zulassung, amtliche Gebühr enthalten."
-              : "Für diese Leistung nennen wir Ihnen den Festpreis mit unserer Bestätigung."}
+          <p className="mt-1 text-[0.9375rem] leading-snug text-ink-600">
+            {ohnePreis
+              ? "Wir sagen Ihnen, welcher Weg für Ihr Fahrzeug bleibt."
+              : service.slug === "wunschkennzeichen"
+                ? "Zusatz zu einer Zulassung, amtliche Gebühr enthalten."
+                : "Für diese Leistung nennen wir Ihnen den Festpreis mit unserer Bestätigung."}
           </p>
         </div>
       )}
-
-      {service && !online && (
-        <p className="mt-3 border-t border-line pt-3 text-sm leading-relaxed text-ink-600">
-          Verbindlich wird der Preis mit unserer Festpreis-Bestätigung.
-        </p>
+      {!online && !ohnePreis && (
+        <p className="mt-3 text-[0.875rem] leading-snug text-ink-600">Verbindlich wird der Preis mit unserer Festpreis-Bestätigung.</p>
       )}
     </section>
   );

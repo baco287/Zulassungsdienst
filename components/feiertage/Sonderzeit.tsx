@@ -52,6 +52,24 @@ export function Antwortzeit({ beimBau }: { beimBau: Phase }) {
   return <>innerhalb unserer Servicezeiten <span className="whitespace-nowrap">({SERVICEZEITEN_TEXT})</span></>;
 }
 
+/**
+ * Erreichbarkeit als Satzteil oder Zeile: die üblichen Servicezeiten, in der Sonderzeit „bis 4. Januar
+ * rund um die Uhr, danach Mo–Fr …“. Startet immer mit den üblichen Zeiten (so steht es auch im HTML
+ * und in der Suche) und wechselt im Browser, solange die Sonderzeit läuft.
+ */
+export function Erreichbar() {
+  const phase = usePhase(null);
+  if (SONDERZEIT && phase === "aktiv") {
+    return (
+      <>
+        bis {SONDERZEIT.bisText.replace(" ", "\u00a0")} rund um die Uhr, danach{" "}
+        <span className="whitespace-nowrap">{SERVICEZEITEN_TEXT}</span>
+      </>
+    );
+  }
+  return <span className="whitespace-nowrap">{SERVICEZEITEN_TEXT}</span>;
+}
+
 /** Auf der Feiertagsseite selbst: Hinweis, sobald die Sonderzeit vorbei ist. */
 export function SonderzeitVorbei({ beimBau, className = "" }: { beimBau: Phase; className?: string }) {
   const phase = usePhase(beimBau);

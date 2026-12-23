@@ -1,3 +1,4 @@
+import Titel from "@/components/ui/Titel";
 import Image from "next/image";
 import Link from "next/link";
 import PapiereErkennen from "./PapiereErkennen";
@@ -20,7 +21,7 @@ export function headingId(heading: string): string {
 export function TableOfContents({ sections }: { sections: ContentSection[] }) {
   if (sections.length < 3) return null;
   return (
-    <nav aria-label="Inhaltsverzeichnis" className="rounded-2xl border border-ink-200 bg-ink-50/60 p-5">
+    <nav aria-label="Inhaltsverzeichnis" className="kasten">
       <p className="font-display text-sm font-bold text-ink-600">Inhalt</p>
       <ol className="mt-3 space-y-0.5 text-sm">
         {sections.map((section, i) => (
@@ -46,7 +47,7 @@ export default function ContentSections({ sections }: { sections: ContentSection
       {sections.map((section) => (
         <Reveal key={section.heading}>
           <section id={headingId(section.heading)} className="scroll-mt-24">
-            <h2 className="font-display text-2xl font-bold text-ink-900">{section.heading}</h2>
+            <h2 className="font-display text-2xl font-bold text-ink-900"><Titel text={section.heading} /></h2>
             {section.paragraphs.map((para) => (
               <p key={para.slice(0, 60)} className="mt-4 leading-relaxed text-ink-700">
                 {para}
@@ -56,32 +57,35 @@ export default function ContentSections({ sections }: { sections: ContentSection
               <ul className="mt-4 space-y-2.5">
                 {section.list.map((item) => (
                   <li key={item} className="flex items-start gap-3 text-ink-700">
-                    <Haken className="mt-[0.4375rem] h-[0.75rem] w-[1rem]" />
+                    <Haken className="mt-0.5 h-5 w-5" />
                     {item}
                   </li>
                 ))}
               </ul>
             )}
             {section.table && (
-              <div className="mt-5 overflow-x-auto rounded-xl border border-ink-200">
-                <table className="w-full min-w-[36rem] border-collapse text-sm">
-                  <thead>
-                    <tr className="bg-ink-50 text-left">
+              <div className="mt-5 overflow-x-auto border-t-[5px] border-feld" tabIndex={0} role="region" aria-label={section.heading ? `Tabelle: ${section.heading}` : "Tabelle"}>
+                <table role="table" className="stapel w-full min-w-[36rem] border-collapse text-sm">
+                  <thead role="rowgroup">
+                    <tr role="row" className="bg-ink-50 text-left">
                       {section.table.headers.map((h) => (
-                        <th key={h} scope="col" className="px-4 py-3 font-display font-semibold text-ink-800">
+                        <th key={h} role="columnheader" scope="col" className="px-4 py-3 font-display font-semibold text-ink-800">
                           {h}
                         </th>
                       ))}
                     </tr>
                   </thead>
-                  <tbody>
+                  <tbody role="rowgroup">
                     {section.table.rows.map((row, ri) => {
                       const href = section.table?.rowLinks?.[ri];
                       return (
-                        <tr key={row.join("|")} className="border-t border-ink-200">
+                        <tr role="row" key={row.join("|")} className="border-t border-ink-200">
                           {row.map((cell, ci) => (
                             <td
                               key={`${row[0]}-${ci}`}
+                              role="cell"
+                              data-spalte={section.table?.headers[ci]}
+                              data-eigen={ci > 0 && /KFZ-Zulassungsprofis|Zulassungsdienst/.test(section.table?.headers[ci] ?? "") ? "" : undefined}
                               className={`px-4 py-3 align-top ${
                                 ci === 0
                                   ? "font-medium text-ink-800"
@@ -151,7 +155,7 @@ export default function ContentSections({ sections }: { sections: ContentSection
 export function SourceList({ sources }: { sources?: { label: string; href: string }[] }) {
   if (!sources || sources.length === 0) return null;
   return (
-    <section className="rounded-2xl border border-ink-200 bg-ink-50/60 p-5">
+    <section className="kasten">
       <h2 className="font-display text-sm font-bold text-ink-600">Offizielle Quellen</h2>
       <ul className="mt-3 space-y-0.5 text-sm">
         {sources.map((source) => (

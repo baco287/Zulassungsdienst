@@ -88,12 +88,12 @@ export default function FaqPage() {
             Alles Wichtige rund um Ablauf, Kosten und Unterlagen. Ihre Frage ist nicht
             dabei? Schreiben Sie uns einfach.
           </p>
-          <nav aria-label="Themen" className="mt-7 flex flex-wrap justify-center gap-2">
+          <nav aria-label="Themen" className="mt-7 flex flex-wrap gap-2">
             {gruppen.map((g) => (
               <a
                 key={g.id}
                 href={`#${g.id}`}
-                className="inline-flex min-h-11 items-center rounded-full border border-line bg-white px-4 text-sm font-semibold text-navy transition-colors duration-200 hover:border-brand-300 hover:text-brand-700"
+                className="chip text-sm"
               >
                 {g.title}
               </a>

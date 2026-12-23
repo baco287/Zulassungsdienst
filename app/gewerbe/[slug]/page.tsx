@@ -98,9 +98,9 @@ export default async function GewerbeSegmentPage({
           <div className="mt-12 grid gap-6 sm:grid-cols-2">
             {segment.benefits.map((b, i) => (
               <Reveal key={b.title} delay={i * 0.05}>
-                <div className="h-full border-t-2 border-navy pt-4 pb-2">
+                <div className="h-full kachel">
                   <h2 className="flex items-start gap-3 font-display text-lg font-bold text-ink-900">
-                    <Haken className="mt-[0.4375rem] h-[0.75rem] w-[1rem]" />
+                    <Haken className="mt-0.5 h-5 w-5" />
                     {b.title}
                   </h2>
                   <p className="mt-2 pl-8 text-sm leading-relaxed text-ink-600">{b.text}</p>
@@ -120,7 +120,7 @@ export default async function GewerbeSegmentPage({
                     <li key={service.slug}>
                       <Link
                         href={`/leistungen/${service.slug}/`}
-                        className="flex items-center gap-2 rounded-xl border border-ink-200 bg-white px-4 py-2.5 text-sm font-medium text-ink-800 transition-colors duration-200 hover:border-brand-300 hover:bg-brand-50 hover:text-brand-800"
+                        className="chip text-sm"
                       >
                         {service.shortName ?? service.name}
                       </Link>
@@ -156,7 +156,7 @@ export default async function GewerbeSegmentPage({
               <li key={seg.slug}>
                 <Link
                   href={`/gewerbe/${seg.slug}/`}
-                  className="flex items-center gap-2 rounded-xl border border-ink-200 bg-white px-4 py-2.5 text-sm font-medium text-ink-800 transition-colors duration-200 hover:border-brand-300 hover:bg-brand-50 hover:text-brand-800"
+                  className="chip text-sm"
                 >
                   {seg.name}
                 </Link>

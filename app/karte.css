@@ -1,0 +1,307 @@
+/*
+ * Karten und Abschnitte: Bestellkarte, Kopf der Startseite, Seiten mit Karte im Kopf, Auswahl der
+ * Leistung, Leiste am Handy, Kästen und Tabellen. Wird in app/globals.css eingebunden.
+ */
+@layer components {
+  /* ── Die weiße Karte mit Preis und Knopf: auf jeder Seite dieselbe ── */
+  .karte {
+    padding: 1.375rem 1.25rem 1.5rem;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-3xl);
+    background: #fff;
+    color: var(--color-navy);
+    box-shadow: var(--shadow-elevated);
+  }
+  @media (min-width: 640px) { .karte { padding: 1.625rem; } }
+  .karte-zeile { font-size: 0.9375rem; line-height: 1.45; color: var(--color-ink-600); }
+  .karte-leistung { font-size: 1.375rem; font-weight: 750; line-height: 1.2; letter-spacing: -0.015em; text-wrap: balance; }
+  .karte-preis {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 0.625rem;
+    font-size: 2.625rem;
+    font-weight: 750;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    font-variant-numeric: lining-nums tabular-nums;
+    white-space: nowrap;
+  }
+  .karte-preis[data-lang="true"] { font-size: 2.25rem; }
+  .karte-preis .streichpreis { margin: 0; font-size: 0.45em; font-weight: 500; letter-spacing: 0; }
+  .karte-linie { height: 0; margin: 1.125rem 0; border: 0; border-top: 1px solid var(--color-line); }
+  .karte-liste { display: grid; gap: 0.5rem; font-size: 0.9375rem; line-height: 1.4; }
+  .karte-liste > div { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+  .karte-liste dt { color: var(--color-ink-600); }
+  .karte-liste dd { font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+  /* Fakten mit langen Werten: untereinander statt links und rechts */
+  .karte-fakten { display: grid; gap: 0.75rem; margin-top: 1rem; font-size: 0.9375rem; line-height: 1.4; }
+  .karte-fakten dt { color: var(--color-ink-600); }
+  .karte-fakten dd { font-weight: 600; }
+  /* Rufnummer auf der Karte (Kontakt) */
+  .karte-ruf { font-size: clamp(1.5rem, 8cqw, 2rem); font-weight: 750; line-height: 1.15; letter-spacing: -0.02em; white-space: nowrap; }
+  /* Neuer Inhalt nach einer Wahl blendet kurz ein */
+  @keyframes karte-ein { from { opacity: 0.25; } to { opacity: 1; } }
+  .karte-inhalt { animation: karte-ein 0.28s ease-out both; }
+
+  /* Spalte, in der eine Karte steht (Leistungsseite, Preisrechner) */
+  .karte-spalte { container-type: inline-size; max-width: 28rem; }
+
+  /* ── Seite mit Karte im Kopf (Leistung, Stadt, Ratgeber): Die Karte steht neben Überschrift und
+     Inhalt und bleibt beim Scrollen stehen. Am Handy folgt sie ihrer Stelle im HTML. ── */
+  .mitkarte { position: relative; isolation: isolate; }
+  .mitkarte > .seitenkopf { position: relative; background: none; padding-block: 1.25rem 1.75rem; }
+  .mitkarte > .seitenkopf::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0 calc(50% - 50vw);
+    background: linear-gradient(180deg, #eaf2ff 0%, #f6faff 62%, #ffffff 100%);
+  }
+  .mitkarte-inhalt { min-width: 0; max-width: 48rem; padding-block: 2rem 3.5rem; }
+  .mitkarte > .karte-spalte { width: 100%; margin-inline: auto; }
+  @media (max-width: 1023px) {
+    .mitkarte[data-karte="vorn"] > .seitenkopf::before { bottom: -9rem; }
+    .mitkarte[data-karte="vorn"] > .mitkarte-inhalt { padding-top: 2.75rem; }
+    .mitkarte[data-karte="hinten"] > .karte-spalte { padding-bottom: 3.5rem; }
+    .mitkarte[data-karte="mitte"] > .mitkarte-inhalt { padding-bottom: 2rem; }
+    .mitkarte > .mitkarte-nachsatz { padding-bottom: 3rem; }
+  }
+  @media (min-width: 1024px) {
+    .mitkarte {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 23rem;
+      grid-template-rows: auto 1fr;
+      column-gap: clamp(3rem, 6vw, 6.5rem);
+    }
+    .mitkarte > * { grid-column: 1; }
+    .mitkarte > .seitenkopf { padding-block: 1.75rem 2.25rem; }
+    .mitkarte > .seitenkopf::before { display: none; }
+    .mitkarte::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset: 0 calc(50% - 50vw) auto;
+      height: 24rem;
+      background: linear-gradient(180deg, #eaf2ff 0%, #f6faff 62%, #ffffff 100%);
+    }
+    .mitkarte > .mitkarte-inhalt { grid-row: 2; padding-block: 1.75rem 5rem; }
+    .mitkarte > .karte-spalte { position: sticky; top: 6.25rem; grid-column: 2; grid-row: 1 / 3; align-self: start; margin: 2.5rem 0 4rem; }
+    /* Dritter Teil unter dem Inhalt (Preisrechner) */
+    .mitkarte:has(> .mitkarte-nachsatz) { grid-template-rows: auto auto 1fr; }
+    .mitkarte:has(> .mitkarte-nachsatz) > .karte-spalte { grid-row: 1 / 4; }
+    .mitkarte:has(> .mitkarte-nachsatz) > .mitkarte-inhalt { padding-bottom: 0; }
+    .mitkarte > .mitkarte-nachsatz { grid-row: 3; max-width: 48rem; padding-bottom: 5rem; }
+  }
+
+  /* Feste Leiste am Handy */
+  .handy-leiste {
+    border-top: 1px solid var(--color-line);
+    background: #fff;
+    color: var(--color-navy);
+    box-shadow: 0 -10px 30px -18px rgb(4 24 63 / 0.35);
+  }
+
+  /* ── Auswahl der Leistung im Auftrag: sechs Karten ── */
+  .wahlkarten { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+  .wahlkarte {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.1875rem;
+    min-height: 5.5rem;
+    padding: 0.5625rem 0.75rem;
+    border: 1.5px solid var(--color-ink-200);
+    border-radius: 0.875rem;
+    background: #fff;
+    color: var(--color-navy);
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+  }
+  .wahlkarte-name { display: block; font-size: 1.0625rem; font-weight: 700; line-height: 1.2; letter-spacing: -0.01em; }
+  .wahlkarte-kurz { display: block; margin-top: 0.0625rem; font-size: 0.8125rem; line-height: 1.25; color: var(--color-ink-600); }
+  .wahlkarte-preis { font-size: 1.0625rem; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
+  .wahlkarte-preis .streichpreis { font-size: 0.875em; }
+  .wahlkarte-haken { position: absolute; right: 0.75rem; bottom: 0.6875rem; opacity: 0; }
+  @media (hover: hover) {
+    .wahlkarte:hover { border-color: var(--color-brand-400); box-shadow: var(--shadow-card); }
+  }
+  .wahlkarte[aria-current="true"],
+  .wahlkarte:active { border-color: var(--color-brand-600); background: var(--color-brand-50); }
+  .wahlkarte[aria-current="true"] .wahlkarte-haken { opacity: 1; }
+  @media (max-width: 359px) {
+    .wahlkarte { padding-inline: 0.5625rem; }
+    .wahlkarte-name, .wahlkarte-preis { font-size: 0.96875rem; }
+    .wahlkarte-kurz { font-size: 0.78125rem; }
+  }
+  @media (min-width: 640px) {
+    .wahlkarten { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.875rem; }
+    .wahlkarte { gap: 0.375rem; min-height: 8.5rem; padding: 1.125rem; }
+    .wahlkarte-name { font-size: 1.125rem; }
+    .wahlkarte-kurz { margin-top: 0.25rem; font-size: 0.875rem; }
+    .wahlkarte-preis { font-size: 1.25rem; }
+    .wahlkarte-haken { right: 1.125rem; bottom: 1.125rem; }
+  }
+
+  /* ── Kopf der Startseite: heller Raum, 3D-Kennzeichen, Bestellkarte rechts ── */
+  .hero { position: relative; isolation: isolate; overflow: hidden; background: linear-gradient(180deg, #e6f0ff 0%, #f4f8ff 60%, #ffffff 100%); }
+  .hero-raster {
+    display: grid;
+    gap: 1rem;
+    padding-block: 1.25rem 1.75rem;
+    grid-template-areas: "kopf" "karte" "rest" "bild";
+  }
+  .hero-text { display: contents; }
+  .hero-kopf { grid-area: kopf; }
+  .hero-karte { grid-area: karte; min-width: 0; }
+  .hero-rest { grid-area: rest; }
+  .hero-bild { grid-area: bild; display: block; width: min(100%, 26rem); margin-inline: auto; }
+  .hero-bild img { display: block; width: 100%; height: auto; }
+  .hero-titel { font-size: clamp(1.875rem, 8.2vw, 2.75rem); line-height: 1.1; letter-spacing: -0.028em; }
+  .hero-lead { font-size: 1rem; line-height: 1.55; color: var(--color-ink-600); }
+  .hero-vorteile { display: grid; gap: 0.75rem; font-size: 1rem; line-height: 1.45; }
+  .hero-vorteile > li { display: flex; align-items: flex-start; gap: 0.75rem; }
+  @media (min-width: 640px) {
+    .hero-raster { gap: 1.75rem; padding-block: 2.5rem 3rem; }
+    .hero-lead { font-size: 1.125rem; }
+    .hero-karte { width: 100%; max-width: 30rem; margin-inline: auto; }
+  }
+  @media (min-width: 1024px) {
+    /* Der Raum ist so breit und so weit links, dass der Fernsehturm immer in der Lücke zwischen
+       Kennzeichen und Bestellkarte steht: Turm bei 71 % der Bildbreite = Seitenmitte + 11,5 rem.
+       Er steht unten auf und läuft oben weich aus, weil der Kopf höher sein kann als das Bild. */
+    .hero { background: linear-gradient(180deg, #edf4ff 0%, #e6f0fb 100%); }
+    .hero::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      bottom: 0;
+      left: calc(39.7rem - 72.4vw);
+      width: calc(172.4vw - 39.7rem);
+      aspect-ratio: 1584 / 672;
+      background: url("../assets/startseite/raum-2400.webp") no-repeat 0 0 / 100% 100%;
+      -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 42%);
+      mask-image: linear-gradient(180deg, transparent 0%, #000 42%);
+    }
+    /* Heller Schleier links, damit der Text ruhig steht */
+    .hero::after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      background: linear-gradient(90deg, rgb(244 248 255 / 0.85) 0%, rgb(244 248 255 / 0.5) 34%, rgb(244 248 255 / 0) 52%);
+    }
+    .hero-raster {
+      grid-template-columns: minmax(0, 1fr) 23rem;
+      grid-template-areas: none;
+      column-gap: 3rem;
+      align-items: start;
+      padding-block: 2.5rem 2.75rem;
+    }
+    .hero-text { display: block; grid-area: 1 / 1; position: relative; z-index: 1; padding-top: 1.25rem; }
+    .hero-kopf { max-width: 34rem; }
+    .hero-rest { max-width: 24rem; margin-top: 1.5rem; }
+    .hero-bild { grid-area: 1 / 1; align-self: end; justify-self: end; width: 21rem; margin: 0 -1.5rem 0 0; }
+    .hero-karte { grid-area: 1 / 2; max-width: none; margin: 0; }
+    .hero-titel { font-size: 2.5rem; }
+  }
+  @media (min-width: 1280px) {
+    .hero-raster { grid-template-columns: minmax(0, 1fr) 24rem; column-gap: 4rem; padding-block: 3rem 3.25rem; }
+    .hero-titel { font-size: 2.875rem; }
+    .hero-kopf { max-width: 33rem; }
+    .hero-kopf .hero-lead { max-width: 25rem; }
+    .hero-rest { max-width: 22.5rem; }
+    .hero-bild { width: 32rem; align-self: center; margin: 7rem -3.375rem 0 0; }
+  }
+
+  /* Zeilen der Bestellkarte im Kopf */
+  .hero-wahl { display: grid; gap: 0.375rem; }
+  .hero-zeile {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    min-height: 2.875rem;
+    padding: 0.4375rem 0.875rem;
+    border: 1.5px solid var(--color-line);
+    border-radius: 0.75rem;
+    background: #fff;
+    font-size: 1rem;
+    line-height: 1.25;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.16s ease, background-color 0.16s ease;
+  }
+  .hero-zeile:hover { border-color: var(--color-brand-300); }
+  .hero-zeile[aria-checked="true"] { border-color: var(--color-brand-600); background: var(--color-brand-50); }
+  .hero-punkt { flex: none; width: 1.25rem; height: 1.25rem; border: 1.5px solid #8290a8; border-radius: 50%; background: #fff; transition: border-width 0.16s ease, border-color 0.16s ease; }
+  .hero-zeile[aria-checked="true"] .hero-punkt { border: 0.375rem solid var(--color-brand-600); }
+
+  /* ── Zusagen unter dem Kopf ── */
+  .zusagen { display: grid; gap: 1.25rem 2rem; }
+  .zusagen > li { display: flex; align-items: flex-start; gap: 0.875rem; }
+  .zusagen svg { flex: none; width: 1.75rem; height: 1.75rem; color: var(--color-brand-600); }
+  @media (min-width: 640px) { .zusagen { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1024px) { .zusagen { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (min-width: 1280px) { .zusagen { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1.25rem 1.75rem; } }
+
+  /* ── Ablauf: vier Karten, am Computer mit Pfeil dazwischen ── */
+  .ablauf { display: grid; gap: 0.875rem; }
+  .ablauf > li { position: relative; }
+  .ablauf-pfeil { display: none; }
+  @media (min-width: 640px) { .ablauf { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; } }
+  @media (min-width: 1024px) {
+    .ablauf { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2.25rem; }
+    .ablauf-pfeil { display: block; position: absolute; top: 2.25rem; right: -1.8125rem; width: 1.375rem; height: 1.375rem; color: var(--color-ink-400); }
+  }
+
+  /* Abschluss am Seitenende */
+  .abschluss {
+    display: grid;
+    gap: 1.75rem 4rem;
+    padding: 2rem 1.375rem;
+    border-radius: 1.5rem;
+    background: linear-gradient(115deg, #e4eeff 0%, #edf5ff 48%, #e6f8f1 100%);
+  }
+  @media (min-width: 640px) { .abschluss { padding: 2.75rem; } }
+  @media (min-width: 1024px) { .abschluss { grid-template-columns: minmax(0, 1fr) 19rem; align-items: center; padding: 3.5rem 4rem; } }
+
+  /* Kasten im Text */
+  .kasten { padding: 1.25rem; border-radius: var(--radius-card); background: var(--color-brand-50); }
+  @media (min-width: 640px) { .kasten { padding: 1.625rem 1.75rem; } }
+
+  /* Kurzer Verweis zum Weiterklicken (verwandte Leistungen, Städte) */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0.375rem 1rem;
+    border: 1px solid var(--color-ink-200);
+    border-radius: 999px;
+    background: #fff;
+    font-weight: 600;
+    color: var(--color-navy);
+    transition: border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+  }
+  .chip:hover { border-color: var(--color-brand-300); background: var(--color-brand-50); color: var(--color-brand-700); }
+}
+
+/* Ab hier außerhalb der Layer: schlägt die Utilities der einzelnen Zellen und Knöpfe. */
+/* ── Tabelle am Handy: jede Zeile wird ein Abschnitt, Spaltenname links, Wert rechts ── */
+@media (max-width: 639px) {
+  .stapel, .stapel tbody { display: block; min-width: 0 !important; }
+  .stapel thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .stapel tr { display: grid; padding-block: 1rem; border-top: 1px solid var(--color-line); border-bottom: 0; }
+  .stapel tr:first-child { border-top: 0; }
+  .stapel :is(th, td) { display: grid; grid-template-columns: minmax(6.5rem, 2fr) 3fr; gap: 0.875rem; padding: 0.3125rem 0; text-align: left; }
+  .stapel :is(th, td):first-child { display: block; padding-bottom: 0.4375rem; font-size: 1.0625rem; font-weight: 700; color: var(--color-navy); }
+  .stapel :is(th, td):not(:first-child)::before { content: attr(data-spalte); font-weight: 400; color: var(--color-ink-600); }
+  .stapel [data-eigen] { order: 1; margin-inline: -0.75rem; padding: 0.5rem 0.75rem; border-radius: 0.625rem; background: var(--color-brand-50); color: var(--color-navy); }
+  .stapel tr:has([data-eigen]) > :first-child { order: 0; }
+  .stapel tr:has([data-eigen]) > :not(:first-child, [data-eigen]) { order: 2; }
+}
+
+/* Kleine Zeile oben auf der Karte: Textschrift, auch wenn sie eine Überschrift ist (schlägt h1–h4 aus globals.css) */
+.karte-ueber { font-size: 0.9375rem; font-weight: 600; line-height: 1.4; letter-spacing: 0; color: var(--color-ink-600); }

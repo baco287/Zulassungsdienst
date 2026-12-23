@@ -13,7 +13,9 @@ import WhatsAppIcon from "@/components/WhatsAppIcon";
 import { getLandingPage, landingPages } from "@/lib/landingpages";
 import { getGuide } from "@/lib/ratgeber";
 import { getService } from "@/lib/services";
-import { euro, leistungsPreis, offerGueltigkeit, P, schemaPrice, streichpreisText } from "@/lib/pricing";
+import { leistungsPreis, markenBetrag, offerGueltigkeit, P, schemaPrice, streichpreisText } from "@/lib/pricing";
+import Auftragskarte from "@/components/ui/Auftragskarte";
+import Titel from "@/components/ui/Titel";
 import Streichpreis from "@/components/ui/Streichpreis";
 import { site, whatsAppLink } from "@/lib/site";
 import { ORG_ID } from "@/lib/catalog";
@@ -118,7 +120,7 @@ export default async function LandingPageView({ params }: { params: Promise<{ la
           <div className="mt-6 grid gap-10 lg:grid-cols-[1fr_20rem]">
             <div>
               <h1 className="h-seite text-navy">
-                {page.h1}
+                <Titel text={page.h1} />
               </h1>
               {page.intro.map((p) => (
                 <p key={p.slice(0, 50)} className="mt-4 max-w-2xl text-lg leading-relaxed text-ink-600">
@@ -130,7 +132,7 @@ export default async function LandingPageView({ params }: { params: Promise<{ la
                   href={orderHref}
                   event="cta_click"
                   props={{ position: "landing", page: page.slug }}
-                  className="btn-band inline-flex items-center justify-center gap-2 rounded-control bg-brand-600 px-7 py-4 font-display text-base font-semibold text-white transition-colors duration-200 hover:bg-brand-700"
+                  className="btn btn-primary btn-lg"
                 >
                   {page.ctaLabel}
                 </TrackedLink>
@@ -177,34 +179,42 @@ export default async function LandingPageView({ params }: { params: Promise<{ la
             </div>
 
             {primary && primaryPrice && (
-              <aside className="h-fit rounded-2xl border-2 border-brand-200 bg-white p-6">
-                <p className="font-display text-sm font-semibold text-ink-600">
-                  {primary.shortName ?? primary.name} über uns
-                </p>
-                <p className="mt-2 font-display text-4xl font-bold text-ink-900">
-                  <Streichpreis betrag={streichpreisText(primary.slug)} className="text-[0.6em]" />
-                  {euro(primaryPrice.preis)}
-                </p>
-                <p className="mt-1 text-xs leading-relaxed text-ink-500">
-                  Festpreis inkl. MwSt. und amtlicher Gebühren
-                  {primaryPrice.enthaeltVersand ? ", inkl. Versand" : ""}
-                  {primaryPrice.schilderMoeglich ? `. Kennzeichenschilder optional ${P.kennzeichen}.` : "."}
-                </p>
-                <p className="mt-4 text-sm text-ink-700">Dauer: {primary.duration}</p>
-                <TrackedLink
-                  href={orderHref}
-                  event="cta_click"
-                  props={{ position: "landing_aside", page: page.slug }}
-                  className="btn-band mt-5 flex items-center justify-center gap-2 rounded-control bg-brand-600 px-5 py-3 font-display text-sm font-semibold text-white transition-colors duration-200 hover:bg-brand-700"
-                >
-                  Auftrag starten
-                </TrackedLink>
-                <Link
-                  href="/preise/"
-                  className="mt-2 block py-1.5 text-center text-sm font-semibold text-brand-700 underline-offset-2 hover:underline"
-                >
-                  Alle Preise
-                </Link>
+              <aside className="karte-spalte">
+                <Auftragskarte kennung={primary.slug}>
+                  <p className="karte-ueber font-semibold">Über uns</p>
+                  <p className="karte-leistung mt-1">{primary.shortName ?? primary.name}</p>
+                  <p className="karte-preis mt-5" data-lang={markenBetrag(primaryPrice.preis).length > 5}>
+                    {markenBetrag(primaryPrice.preis)}
+                    <Streichpreis betrag={streichpreisText(primary.slug, true)} />
+                  </p>
+                  <p className="karte-zeile mt-4">
+                    Festpreis inkl. MwSt. und amtlicher Gebühren{primaryPrice.enthaeltVersand ? ", inkl. Versand" : ""}
+                  </p>
+                  <hr className="karte-linie" />
+                  <dl className="karte-liste">
+                    <div>
+                      <dt>Dauer</dt>
+                      <dd>{primary.duration}</dd>
+                    </div>
+                    {primaryPrice.schilderMoeglich && (
+                      <div>
+                        <dt>Schilder auf Wunsch</dt>
+                        <dd>zzgl. {P.kennzeichen}</dd>
+                      </div>
+                    )}
+                  </dl>
+                  <TrackedLink
+                    href={orderHref}
+                    event="cta_click"
+                    props={{ position: "landing_aside", page: page.slug }}
+                    className="btn btn-primary btn-lg btn-block mt-5"
+                  >
+                    Auftrag starten
+                  </TrackedLink>
+                  <Link href="/preise/" className="link mt-4 inline-block font-semibold">
+                    Alle Preise
+                  </Link>
+                </Auftragskarte>
               </aside>
             )}
           </div>
@@ -230,7 +240,7 @@ export default async function LandingPageView({ params }: { params: Promise<{ la
                 <ol className="mt-5 space-y-4">
                   {page.steps.items.map((step, i) => (
                     <li key={step.title} className="flex gap-4">
-                      <span className="flex h-9 w-9 shrink-0 items-center justify-center font-display text-lg font-bold text-brand-600">
+                      <span className="nummer">
                         {i + 1}
                       </span>
                       <span>
@@ -246,7 +256,7 @@ export default async function LandingPageView({ params }: { params: Promise<{ la
 
           {page.checklist && (
             <Reveal>
-              <section className="rounded-2xl border border-brand-200 bg-brand-50/60 p-6">
+              <section className="kasten">
                 <h2 className="font-display text-xl font-bold text-ink-900">
                   {page.checklist.title}
                 </h2>
@@ -308,7 +318,7 @@ export default async function LandingPageView({ params }: { params: Promise<{ la
                     <li key={l.slug}>
                       <Link
                         href={`/${l.slug}/`}
-                        className="group flex h-full flex-col border-t-2 border-navy pt-4 pb-2"
+                        className="karte-link group flex h-full flex-col kachel"
                       >
                         <span className="font-display font-semibold text-ink-900 group-hover:text-brand-800">
                           {l.navTitle}
@@ -321,7 +331,7 @@ export default async function LandingPageView({ params }: { params: Promise<{ la
                     <li key={g.slug}>
                       <Link
                         href={`/ratgeber/${g.slug}/`}
-                        className="group flex h-full flex-col border-t-2 border-navy pt-4 pb-2"
+                        className="karte-link group flex h-full flex-col kachel"
                       >
                         <span className="text-sm font-semibold text-ink-600">Ratgeber</span>
                         <span className="mt-1 font-display font-semibold text-ink-900 group-hover:text-brand-800">
@@ -337,7 +347,7 @@ export default async function LandingPageView({ params }: { params: Promise<{ la
 
           {relatedServices.length > 0 && (
             <Reveal>
-              <section className="rounded-2xl border border-brand-200 bg-brand-50/60 p-6">
+              <section className="kasten">
                 <h2 className="font-display text-xl font-bold text-ink-900">Passende Leistungen</h2>
                 <ul className="mt-4 flex flex-wrap gap-3">
                   {relatedServices.map((service) => (

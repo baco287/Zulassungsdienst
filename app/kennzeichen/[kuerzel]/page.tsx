@@ -73,7 +73,7 @@ export default async function KennzeichenDetail({ params }: { params: Promise<{ 
           <Breadcrumbs items={[{ name: "Kennzeichen", href: "/kennzeichen/" }, { name: k.code }]} />
           <div className="mt-6 flex flex-col gap-6 sm:flex-row sm:items-center">
             <span
-              className="inline-flex h-20 min-w-[9rem] items-center justify-center rounded-lg border-4 border-ink-900 bg-white px-5 font-display text-4xl font-bold tracking-wider text-ink-900"
+              className="kopfschrift inline-flex h-20 min-w-[9rem] items-center justify-center self-start rounded-lg border-4 border-ink-900 bg-white px-5 text-5xl tracking-wide text-ink-900 sm:self-center"
               aria-hidden
             >
               {k.code}
@@ -120,7 +120,7 @@ export default async function KennzeichenDetail({ params }: { params: Promise<{ 
           ))}
         </section>
 
-        <section className="rounded-2xl border border-brand-200 bg-brand-50/60 p-6">
+        <section className="kasten">
           <h2 className="font-display text-xl font-bold text-ink-900">
             {k.code}-Wunschkennzeichen
           </h2>

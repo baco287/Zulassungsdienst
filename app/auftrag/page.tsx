@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Haken from "@/components/ui/Haken";
 import AuftragForm from "@/components/AuftragForm";
 import BehoerdenHinweis from "@/components/BehoerdenHinweis";
 import TrackedLink from "@/components/TrackedLink";
@@ -25,66 +24,69 @@ export const metadata: Metadata = {
   other: { "kfz-zahlung": STRIPE_ENABLED ? "online" : "aus" },
 };
 
+/**
+ * Direktlink (?leistung=…) oder Entwurf im Tab: Das fertige HTML zeigt Schritt 1, das Formular öffnet
+ * aber gleich einen späteren. Bis dahin bleibt die Liste unsichtbar, sonst springt das Bild
+ * (app/auftrag.css, `.auftrag-direkt`; nach drei Sekunden erscheint sie in jedem Fall).
+ */
+const DIREKT = `try{if(/[?&]leistung=/.test(location.search)||sessionStorage.getItem("kzp:auftrag:v2"))document.documentElement.classList.add("auftrag-direkt")}catch(e){}`;
+
 export default function AuftragPage() {
   return (
-    <section className="bg-canvas pb-16 pt-3 sm:pb-20 sm:pt-11">
+    <div className="auftrag-seite bg-canvas pb-14 sm:pb-20">
+      <script dangerouslySetInnerHTML={{ __html: DIREKT }} />
       <div className="container-page">
-        {/* Am Handy nur Überschrift und Formular: Alle Leistungen mit Preis sollen ohne Scrollen zu sehen
-            sein. Einleitung und Hinweise stehen dort unter dem Formular. */}
-        <h1 className="h-seite text-navy max-sm:text-[1.375rem] max-[359px]:text-[1.1875rem]">Zulassung online beauftragen</h1>
-        <p className="mt-3 max-w-2xl text-lg leading-relaxed text-ink-700 max-sm:hidden">
-          {STRIPE_ENABLED
-            ? `${ZEIT.anfrage.replace("ca. ", "Ca. ")}: Leistung wählen, Angaben machen, sicher online bezahlen. Den Rest übernehmen wir.`
-            : `${ZEIT.anfrage.replace("ca. ", "Ca. ")}, unverbindlich: Wir melden uns mit Ihrer Festpreis-Bestätigung und der Liste der nächsten Schritte.`}
-        </p>
-
-        <div className="mt-3 sm:mt-8">
-          <AuftragForm>
-            <div className="border-t-2 border-navy pt-4">
-              <h2 className="text-base font-bold text-navy">Fragen vor der Bestellung?</h2>
-              <p className="mt-2 text-[15px] leading-relaxed text-ink-600">
+        <AuftragForm
+          kopf={
+            <>
+              {/* Am Handy nur die Überschrift: Alle Leistungen mit Preis sollen ohne Scrollen zu sehen sein. */}
+              <h1 className="auftrag-titel">Zulassung online beauftragen</h1>
+              <p className="mt-3 max-w-[34em] text-[1.0625rem] leading-relaxed max-sm:hidden">
+                {STRIPE_ENABLED
+                  ? `${ZEIT.anfrage.replace("ca. ", "Ca. ")} für das Formular: Leistung wählen, Angaben machen, sicher online bezahlen. Den Rest übernehmen wir.`
+                  : `${ZEIT.anfrage.replace("ca. ", "Ca. ")} für das Formular, unverbindlich: Wir melden uns mit Ihrer Festpreis-Bestätigung und der Liste der nächsten Schritte.`}
+              </p>
+            </>
+          }
+          hilfe={
+            <div className="text-[0.9375rem] leading-relaxed text-ink-700">
+              <p className="text-[1.125rem] font-bold leading-snug text-navy">Fragen vor der Bestellung?</p>
+              <p className="mt-1.5">
                 Schreiben Sie uns oder rufen Sie an. Wir antworten <Antwortzeit beimBau={SONDER_PHASE} />.
               </p>
-              <TrackedLink
-                href={whatsAppLink("Hallo KFZ-Zulassungsprofis, ich möchte eine Zulassung beauftragen.")}
-                event="whatsapp_click"
-                props={{ position: "auftrag_seitenleiste" }}
-                external
-                className="btn btn-wa btn-sm btn-block mt-4"
-              >
-                <WhatsAppIcon className="h-5 w-5" />
-                WhatsApp öffnen
-              </TrackedLink>
-              <p className="mt-3 text-[0.9375rem] text-ink-700">
-                Oder anrufen:{" "}
+              <p className="mt-1 flex flex-wrap gap-x-5">
+                <TrackedLink
+                  href={whatsAppLink("Hallo KFZ-Zulassungsprofis, ich möchte eine Zulassung beauftragen.")}
+                  event="whatsapp_click"
+                  props={{ position: "auftrag_seitenleiste" }}
+                  external
+                  className="link inline-flex min-h-11 items-center gap-1.5"
+                >
+                  <WhatsAppIcon className="h-4 w-4" />
+                  WhatsApp öffnen
+                </TrackedLink>
                 <TrackedLink
                   href={`tel:${site.contact.phone.replace(/\s/g, "")}`}
                   event="phone_click"
                   props={{ position: "auftrag_seitenleiste" }}
-                  className="link"
+                  className="link inline-flex min-h-11 items-center"
                 >
                   {site.contact.phoneDisplay}
                 </TrackedLink>
               </p>
             </div>
-          </AuftragForm>
-        </div>
+          }
+        />
 
-        <div className="mt-8 max-w-[52rem] sm:mt-10">
-          <p className="flex items-baseline gap-2.5 text-[0.96875rem] leading-relaxed text-ink-700">
-            <Haken className="h-[0.75rem] w-[1rem] translate-y-px" />
-            <span>
-              <strong className="font-semibold text-navy">Keine eID? Kein Problem.</strong> Wir übernehmen Ihre Zulassung bundesweit –
-              auch ohne Online-Ausweis und ohne AusweisApp. Für die Vollmacht bestätigen Sie Ihre Identität einmalig digital.
-            </span>
+        <div className="mt-10 max-w-[52rem] border-t border-line pt-6 text-[0.9375rem] leading-relaxed text-ink-700 sm:mt-14">
+          <p>
+            <strong className="font-semibold text-navy">Keine eID? Kein Problem.</strong> Wir übernehmen Ihre Zulassung bundesweit – auch
+            ohne Online-Ausweis und ohne AusweisApp. Für die Vollmacht bestätigen Sie Ihre Identität einmalig digital.
           </p>
-          <p className="mt-3 flex items-baseline gap-2.5 text-[0.96875rem] leading-relaxed text-ink-700">
-            <Haken className="h-[0.75rem] w-[1rem] translate-y-px" />
-            <span>Ihre Daten werden verschlüsselt übertragen und ausschließlich zur Auftragsabwicklung verwendet.</span>
-          </p>
-          <BehoerdenHinweis hell className="mt-5" />
+          <p className="mt-3">Ihre Daten werden verschlüsselt übertragen und ausschließlich zur Auftragsabwicklung verwendet.</p>
+          <BehoerdenHinweis schlicht className="mt-3" />
         </div>
       </div>
-    </section>
+    </div>
   );
 }

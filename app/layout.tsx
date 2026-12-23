@@ -1,8 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo, Manrope } from "next/font/google";
+import { Archivo } from "next/font/google";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import MobileCTA from "@/components/MobileCTA";
+import SanftEinblenden from "@/components/SanftEinblenden";
 import { AktionsLeiste } from "@/components/AktionHinweis";
 import Analytics from "@/components/Analytics";
 import { site } from "@/lib/site";
@@ -10,20 +11,13 @@ import { NOINDEX } from "@/lib/features";
 import "./globals.css";
 import { ORG_ID, WEBSITE_ID } from "@/lib/catalog";
 
-/* Schriften: Archivo (variable Breite) für Text und Überschriften, Manrope nur für
-   die Wortmarke im Logo. Beide werden beim Build geladen und vom eigenen Server
-   ausgeliefert (next/font) – es entsteht keine Verbindung zu Google beim Seitenaufruf. */
+/* Schrift: Archivo (variable Breite) für Text, Überschriften und Logo. Sie wird beim Build
+   geladen und vom eigenen Server ausgeliefert (next/font) – es entsteht keine Verbindung zu
+   Google beim Seitenaufruf. */
 const archivo = Archivo({
   subsets: ["latin"],
   axes: ["wdth"],
   variable: "--font-archivo",
-  display: "swap",
-});
-
-const wordmark = Manrope({
-  subsets: ["latin"],
-  weight: "800",
-  variable: "--font-wordmark-face",
   display: "swap",
 });
 
@@ -124,7 +118,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="de" className={`${archivo.variable} ${wordmark.variable}`}>
+    <html lang="de" className={archivo.variable}>
       <body className="flex min-h-screen flex-col">
         <a href="#hauptinhalt" className="skip-link">
           Zum Hauptinhalt springen
@@ -136,6 +130,7 @@ export default function RootLayout({
         </main>
         <Footer />
         <MobileCTA />
+        <SanftEinblenden />
         <Analytics />
         <script
           type="application/ld+json"

@@ -70,7 +70,7 @@ const Abschluss = forwardRef<HTMLHeadingElement, Props>(function Abschluss(
       : { href: `/zulassungsstelle/${bezirk.slug}/`, text: `Zulassungsstelle ${bezirk.name}`, wo: `bei der Zulassungsstelle ${bezirk.name}`, extern: false };
 
   return (
-    <section aria-labelledby={`${id}-titel`} className="tafel tafel-breit mt-8">
+    <section aria-labelledby={`${id}-titel`} className="tafel mt-8">
       <div className="grid gap-x-10 gap-y-6 px-4 py-6 sm:px-8 sm:py-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start">
         <div>
           <KennzeichenSchild kuerzel={auswahl.kuerzel} buchstaben={auswahl.buchstaben} ziffern={auswahl.ziffern} zusatz={auswahl.zusatz} wechsel={name} />

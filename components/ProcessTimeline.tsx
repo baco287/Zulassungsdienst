@@ -14,7 +14,7 @@ export default function ProcessTimeline() {
           key={s.title}
           className="grid grid-cols-[2.75rem_minmax(0,1fr)] gap-x-4 border-t border-line py-6 last:border-b sm:grid-cols-[4.5rem_minmax(0,16rem)_minmax(0,1fr)] sm:gap-x-8"
         >
-          <p className="font-display text-[1.75rem] font-bold leading-none tabular-nums text-brand-600 sm:text-[2.25rem]" aria-hidden>
+          <p className="nummer" aria-hidden>
             {i + 1}
           </p>
           <h2 className="text-[1.1875rem] font-semibold leading-snug text-navy">

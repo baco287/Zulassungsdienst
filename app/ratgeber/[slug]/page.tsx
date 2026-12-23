@@ -2,6 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CalendarDays, ArrowRight } from "lucide-react";
+import Auftragskarte from "@/components/ui/Auftragskarte";
+import Streichpreis from "@/components/ui/Streichpreis";
+import { markenBetrag, streichpreisText } from "@/lib/pricing";
+import Titel from "@/components/ui/Titel";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import CTASection from "@/components/CTASection";
 import ContentSections, { SourceList, TableOfContents } from "@/components/ContentSections";
@@ -60,6 +64,7 @@ export default async function GuidePage({
   const relatedServices = guide.relatedServices
     .map((s) => getService(s))
     .filter((s) => s !== undefined);
+  const hauptleistung = relatedServices[0];
   const relatedGuides = guide.relatedGuides
     .map((g) => getGuide(g))
     .filter((g) => g !== undefined);
@@ -100,13 +105,13 @@ export default async function GuidePage({
 
   return (
     <>
-      <section className="seitenkopf">
-        <div className="container-page *:max-w-3xl">
+      <article className="container-page mitkarte" data-karte="hinten">
+        <header className="seitenkopf">
           <Breadcrumbs
             items={[{ name: "Ratgeber", href: "/ratgeber/" }, { name: guide.title }]}
           />
           <h1 className="mt-6 h-seite text-navy">
-            {guide.title}
+            <Titel text={guide.title} />
           </h1>
           <p className="mt-4 text-lg text-ink-600">{guide.description}</p>
           <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-ink-500">
@@ -121,24 +126,24 @@ export default async function GuidePage({
                   .slice(0, 2)
                   .join("")}
               </span>
-              Von <strong className="text-ink-700">{site.company.responsible}</strong>, Inhaber
-              von {site.name}
+              <span>
+                Von <strong className="text-ink-700">{site.company.responsible}</strong>, Inhaber von{" "}
+                <Titel text={site.name} />
+              </span>
             </span>
             <span className="flex items-center gap-2">
               <CalendarDays className="h-4 w-4 text-brand-700" aria-hidden />
-              Aktualisiert am{" "}
-              <time dateTime={guide.dateModified}>
-                {dateFormat.format(new Date(guide.dateModified))}
-              </time>
+              <span>
+                Aktualisiert am{" "}
+                <time dateTime={guide.dateModified}>{dateFormat.format(new Date(guide.dateModified))}</time>
+              </span>
             </span>
           </div>
-        </div>
-      </section>
+        </header>
 
-      <article className="py-14">
-        <div className="container-page *:max-w-3xl space-y-10">
+        <div className="mitkarte-inhalt space-y-10">
           {guide.summary && (
-            <section aria-labelledby="kurz-gesagt" className="rounded-2xl border border-brand-200 bg-brand-50/60 p-6">
+            <section aria-labelledby="kurz-gesagt" className="kasten">
               <h2 id="kurz-gesagt" className="font-display text-xl font-bold text-ink-900">
                 Kurz gesagt
               </h2>
@@ -173,32 +178,6 @@ export default async function GuidePage({
             </Reveal>
           )}
 
-          {relatedServices.length > 0 && (
-            <Reveal>
-              <section className="rounded-2xl border border-brand-200 bg-brand-50/60 p-6">
-                <h2 className="font-display text-xl font-bold text-ink-900">
-                  Lieber erledigen lassen?
-                </h2>
-                <p className="mt-2 text-sm leading-relaxed text-ink-600">
-                  KFZ-Zulassungsprofis übernimmt den kompletten Behördenvorgang für Sie –
-                  digital, zum Festpreis und ohne Termin.
-                </p>
-                <ul className="mt-4 flex flex-wrap gap-3">
-                  {relatedServices.map((service) => (
-                    <li key={service.slug}>
-                      <Link
-                        href={`/leistungen/${service.slug}/`}
-                        className="btn-band flex items-center gap-2 rounded-control bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors duration-200 hover:bg-brand-700"
-                      >
-                        {service.shortName ?? service.name}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            </Reveal>
-          )}
-
           {relatedGuides.length > 0 && (
             <Reveal>
               <section>
@@ -210,7 +189,7 @@ export default async function GuidePage({
                     <li key={rel.slug}>
                       <Link
                         href={`/ratgeber/${rel.slug}/`}
-                        className="karte-link group flex h-full flex-col border-t-2 border-navy pt-4 pb-2"
+                        className="karte-link group flex h-full flex-col kachel"
                       >
                         <span className="font-display font-semibold text-ink-900 group-hover:text-brand-800">
                           {rel.title}
@@ -227,6 +206,43 @@ export default async function GuidePage({
             </Reveal>
           )}
         </div>
+
+        {hauptleistung && (
+          <aside className="karte-spalte" aria-label="Lieber erledigen lassen?">
+            <Auftragskarte kennung={hauptleistung.slug}>
+              <p className="karte-ueber font-semibold">Lieber erledigen lassen?</p>
+              <p className="karte-leistung mt-1">{hauptleistung.shortName ?? hauptleistung.name}</p>
+              {hauptleistung.price.serviceFee !== null && (
+                <p className="karte-preis mt-5" data-lang={markenBetrag(hauptleistung.price.serviceFee).length > 5}>
+                  {hauptleistung.slug === "wunschkennzeichen" ? "+ " : ""}
+                  {markenBetrag(hauptleistung.price.serviceFee)}
+                  <Streichpreis betrag={streichpreisText(hauptleistung.slug, true)} />
+                </p>
+              )}
+              <p className="karte-zeile mt-4">
+                {hauptleistung.price.note ??
+                  "KFZ-Zulassungsprofis übernimmt den kompletten Behördenvorgang für Sie – digital, zum Festpreis und ohne Termin."}
+              </p>
+              <Link href={`/leistungen/${hauptleistung.slug}/`} className="btn btn-primary btn-lg btn-block mt-5">
+                So läuft es ab
+              </Link>
+              {relatedServices.length > 1 && (
+                <>
+                  <hr className="karte-linie" />
+                  <ul className="flex flex-wrap gap-x-5 gap-y-1">
+                    {relatedServices.slice(1).map((service) => (
+                      <li key={service.slug}>
+                        <Link href={`/leistungen/${service.slug}/`} className="link inline-flex min-h-9 items-center text-[0.9375rem]">
+                          {service.shortName ?? service.name}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+            </Auftragskarte>
+          </aside>
+        )}
       </article>
 
       <CTASection />

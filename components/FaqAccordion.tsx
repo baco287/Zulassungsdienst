@@ -1,5 +1,6 @@
 "use client";
 
+import Titel from "@/components/ui/Titel";
 import { useId, useState } from "react";
 import { Minus, Plus } from "lucide-react";
 
@@ -39,9 +40,11 @@ export default function FaqAccordion({
                 aria-expanded={open}
                 aria-controls={panelId}
                 onClick={() => setOpenIndex(open ? null : i)}
-                className="flex min-h-[3.5rem] w-full cursor-pointer items-center justify-between gap-5 py-4 text-left font-display text-[1.0625rem] font-semibold leading-snug text-navy decoration-2 underline-offset-4 hover:underline"
+                className="frage-knopf flex min-h-[3.5rem] w-full cursor-pointer items-center justify-between gap-5 py-4 text-left font-display text-[1.0625rem] font-semibold leading-snug text-navy"
               >
-                {item.question}
+                <span className="min-w-0">
+                  <Titel text={item.question} />
+                </span>
                 {open ? (
                   <Minus className="h-5 w-5 shrink-0" strokeWidth={2.25} aria-hidden />
                 ) : (

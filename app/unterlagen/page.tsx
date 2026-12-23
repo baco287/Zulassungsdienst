@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
-import { Clock4, Lock } from "lucide-react";
+import { Erreichbar } from "@/components/feiertage/Sonderzeit";
 import PapiereErkennen from "@/components/PapiereErkennen";
 import UnterlagenForm from "@/components/UnterlagenForm";
-import { site, whatsAppLink } from "@/lib/site";
+import UnterlagenKarte from "@/components/auftrag/UnterlagenKarte";
+import WhatsAppIcon from "@/components/WhatsAppIcon";
+import { whatsAppLink } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Unterlagen hochladen",
@@ -16,76 +18,55 @@ export const metadata: Metadata = {
 export default function UnterlagenPage() {
   return (
     <>
-    <section className="bg-ink-50 py-14 sm:py-16">
-      <div className="container-page grid gap-10 lg:grid-cols-[1fr_20rem]">
-        <div>
-          <h1 className="h-seite text-navy">
-            Unterlagen hochladen
-          </h1>
-          <p className="mt-4 max-w-2xl text-lg text-ink-600">
-            Fahrzeugschein, Ausweis, eVB-Nummer: einfach mit dem Handy abfotografieren
-            und hier hochladen. Scans und PDFs gehen genauso.
-          </p>
-          <div className="mt-8 rounded-2xl border border-ink-200 bg-white p-6 sm:p-8">
+    <section className="bg-canvas pb-14 sm:pb-20">
+      <div className="container-page">
+        <div className="auftrag">
+          <div className="auftrag-kopf">
+            <h1 className="h-seite max-sm:text-[2rem]">Unterlagen hochladen</h1>
+            <p className="mt-3 max-w-[34em] text-[1.0625rem] leading-relaxed">
+              Fahrzeugschein, Ausweis, eVB-Nummer: einfach mit dem Handy abfotografieren und hier hochladen. Scans und PDFs gehen genauso.
+            </p>
+          </div>
+
+          <div className="auftrag-blatt">
             <UnterlagenForm />
           </div>
-        </div>
 
-        <aside className="space-y-5 lg:pt-24">
-          <div className="rounded-2xl border border-ink-200 bg-white p-6">
-            <h2 className="font-display text-base font-bold text-ink-900">
-              Gute Fotos, schnellere Bearbeitung
-            </h2>
-            <ul className="mt-3 space-y-2 text-sm text-ink-600">
-              <li className="flex gap-2">
-                <span className="mt-[0.45rem] h-1.5 w-1.5 shrink-0 rounded-full bg-brand-500" aria-hidden />
-                Dokument flach auf den Tisch legen, von oben fotografieren
-              </li>
-              <li className="flex gap-2">
-                <span className="mt-[0.45rem] h-1.5 w-1.5 shrink-0 rounded-full bg-brand-500" aria-hidden />
-                Alle vier Ecken müssen im Bild sein
-              </li>
-              <li className="flex gap-2">
-                <span className="mt-[0.45rem] h-1.5 w-1.5 shrink-0 rounded-full bg-brand-500" aria-hidden />
-                Kein Blitz – lieber ans Fenster stellen
-              </li>
-              <li className="flex gap-2">
-                <span className="mt-[0.45rem] h-1.5 w-1.5 shrink-0 rounded-full bg-brand-500" aria-hidden />
-                Sicherheitscode am Fahrzeugschein vorher freilegen
-              </li>
-            </ul>
+          <div className="unterlagen-spalte">
+          <div className="unterlagen-karte">
+            <UnterlagenKarte />
           </div>
+          <aside className="unterlagen-hilfe text-[0.9375rem] leading-relaxed text-ink-700">
+            <h2 className="text-[1.5rem] leading-tight text-navy">Gute Fotos, schnellere Bearbeitung</h2>
+            <ul className="liste mt-3 [&>li]:py-2.5">
+              <li>Dokument flach auf den Tisch legen, von oben fotografieren</li>
+              <li>Alle vier Ecken müssen im Bild sein</li>
+              <li>Kein Blitz – lieber ans Fenster stellen</li>
+              <li>Sicherheitscodes nur freilegen, wenn Sie das Auto abmelden oder wir Sie darum bitten</li>
+            </ul>
 
-          <div className="rounded-2xl border border-ink-200 bg-white p-6">
-            <h2 className="font-display text-base font-bold text-ink-900">
-              Lieber per WhatsApp?
-            </h2>
-            <p className="mt-2 text-sm text-ink-600">
-              Sie können uns die Fotos auch einfach in den Chat schicken – dieselbe
-              Bearbeitung, derselbe Ansprechpartner.
+            <h2 className="mt-9 text-[1.5rem] leading-tight text-navy">Lieber per WhatsApp?</h2>
+            <p className="mt-2">
+              Sie können uns die Fotos auch einfach in den Chat schicken – dieselbe Bearbeitung, derselbe Ansprechpartner.
             </p>
             <a
               href={whatsAppLink("Hallo KFZ-Zulassungsprofis, ich möchte meine Unterlagen schicken.")}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn-band mt-4 flex w-full items-center justify-center gap-2 rounded-control bg-brand-600 px-4 py-3 font-display text-sm font-semibold text-white transition-colors duration-200 hover:bg-brand-700"
+              className="btn btn-secondary mt-4"
             >
+              <WhatsAppIcon className="h-5 w-5" color="brand" />
               WhatsApp öffnen
             </a>
-          </div>
 
-          <div className="rounded-2xl border border-ink-200 bg-white p-6 text-sm text-ink-600">
-            <p className="flex items-start gap-2">
-              <Lock className="mt-0.5 h-4 w-4 shrink-0 text-brand-700" aria-hidden />
-              Die Übertragung ist verschlüsselt. Ihre Unterlagen werden nicht auf dem
-              Webserver gespeichert, sondern direkt an Ihre Ansprechperson zugestellt.
+            <p className="mt-9 border-t border-line pt-4">
+              Die Übertragung ist verschlüsselt. Ihre Unterlagen werden nicht auf dem Webserver gespeichert, sondern direkt an Ihre
+              Ansprechperson zugestellt.
             </p>
-            <p className="mt-3 flex items-start gap-2">
-              <Clock4 className="mt-0.5 h-4 w-4 shrink-0 text-brand-700" aria-hidden />
-              Wir prüfen eingehende Unterlagen {site.contact.hours}.
-            </p>
+            <p className="mt-3">Wir prüfen eingehende Unterlagen <Erreichbar />.</p>
+          </aside>
           </div>
-        </aside>
+        </div>
       </div>
     </section>
 

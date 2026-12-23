@@ -54,6 +54,11 @@ export function euro(value: number): string {
   });
 }
 
+/** Betrag für die große Zahl auf der Karte: ohne „,00“ und mit schmalem Leerzeichen. */
+export function markenBetrag(value: number): string {
+  return euro(value).replace(/,00(?=\s*€)/, "").replace(/\s/g, "\u202f");
+}
+
 /** Formatiert eine Spanne, z. B. "ca. 12,80 – 18,00 €". */
 export function euroRange([min, max]: readonly [number, number] | [number, number]): string {
   if (min === max) return `ca. ${euro(min)}`;

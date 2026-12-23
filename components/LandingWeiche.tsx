@@ -2,9 +2,10 @@
 
 import type { ReactNode } from "react";
 import { usePathname } from "next/navigation";
-import { istLandingpage } from "@/lib/landing";
+import { istAuftrag, istLandingpage } from "@/lib/landing";
 
-/** Zeigt den Inhalt überall außer auf Anzeigen-Landingpages (lib/landing.ts). */
+/** Zeigt den Inhalt überall außer auf Anzeigen-Landingpages und im Auftrag (lib/landing.ts). */
 export function AusserhalbLanding({ children }: { children: ReactNode }) {
-  return istLandingpage(usePathname()) ? null : <>{children}</>;
+  const pfad = usePathname();
+  return istLandingpage(pfad) || istAuftrag(pfad) ? null : <>{children}</>;
 }

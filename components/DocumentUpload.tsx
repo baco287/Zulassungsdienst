@@ -135,30 +135,19 @@ export default function DocumentUpload({
   return (
     <div>
       {checklist && checklist.length > 0 && (
-        <div className="mb-4 rounded-2xl border border-brand-200 bg-brand-50 p-4 sm:p-5">
-          <p className="font-display text-[15px] font-bold text-navy">Diese Unterlagen brauchen wir:</p>
-          <ul className="mt-2.5 space-y-1.5 text-[15px] text-ink-800">
+        <div className="mb-6">
+          <p className="frage-titel">Diese Unterlagen brauchen wir</p>
+          <ul className="punkte-liste mt-3">
             {checklist.map((item) => {
               const hint = getDocHint(item);
               return (
                 <li key={item}>
-                  <span className="flex gap-2">
-                    <span
-                      className="mt-[0.55rem] h-1.5 w-1.5 shrink-0 rounded-full bg-brand-600"
-                      aria-hidden
-                    />
-                    <span>
-                      {item}
-                      {hint && <DocHintToggle hint={hint} />}
-                    </span>
-                  </span>
+                  {item}
+                  {hint && <DocHintToggle hint={hint} />}
                 </li>
               );
             })}
           </ul>
-          <p className="mt-3 text-sm text-ink-600">
-            Einfach mit dem Handy abfotografieren – Scans oder PDFs gehen genauso.
-          </p>
         </div>
       )}
 
@@ -173,8 +162,8 @@ export default function DocumentUpload({
           setDragging(false);
           void addFiles(e.dataTransfer.files);
         }}
-        className={`rounded-lg border-2 px-5 py-6 transition-colors duration-150 ${
-          dragging ? "border-navy bg-white" : "border-ink-300 bg-canvas"
+        className={`rounded-control border-2 border-dashed px-5 py-6 transition-colors duration-150 ${
+          dragging ? "border-brand-600 bg-brand-50" : "border-ink-300 bg-canvas"
         }`}
       >
         <p className="text-base font-semibold text-navy">{label}</p>

@@ -1,24 +1,12 @@
 /**
- * Der Haken aus dem Logo – das einzige Bildzeichen der Seite neben dem Logo selbst.
- * Steht für „enthalten“ und „erledigt“. Rein dekorativ; die Bedeutung steht im Text.
+ * Haken im mintgrünen Kreis: steht überall für „enthalten“ und „erledigt“.
+ * Rein dekorativ; die Bedeutung steht im Text.
  */
-export default function Haken({
-  tone = "light",
-  className = "h-[0.8125rem] w-[1.0625rem]",
-}: {
-  /** "light" = auf heller Fläche (Logo-Blau), "dark" = auf Navy (helleres Blau). */
-  tone?: "light" | "dark";
-  className?: string;
-}) {
+export default function Haken({ className = "h-5 w-5" }: { className?: string }) {
   return (
-    <svg viewBox="0 0 17 13" fill="none" className={`shrink-0 ${className}`} aria-hidden focusable="false">
-      <path
-        d="M1.5 6.8l4.6 4.6L15.5 1.6"
-        stroke={tone === "dark" ? "#5591fb" : "#0058f8"}
-        strokeWidth="2.6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
+    <svg viewBox="0 0 20 20" fill="none" className={`shrink-0 ${className}`} aria-hidden focusable="false">
+      <circle cx="10" cy="10" r="10" fill="var(--color-mint-200)" />
+      <path d="M5.9 10.4l2.7 2.7 5.6-6.1" stroke="var(--color-mint-700)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }

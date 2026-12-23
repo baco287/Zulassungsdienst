@@ -45,7 +45,7 @@ export default function StellenSuche({ stellen }: { stellen: StellenEintrag[] })
             href={`#land-${norm(land).replace(/[^a-z0-9]+/g, "-")}`}
             className="rounded-md border border-ink-200 bg-white px-3 py-1 text-sm text-ink-700 hover:border-brand-400 hover:text-brand-800"
           >
-            {land} <span className="text-ink-400">({list.length})</span>
+            {land} <span className="text-ink-600">({list.length})</span>
           </a>
         ))}
       </nav>
@@ -59,7 +59,7 @@ export default function StellenSuche({ stellen }: { stellen: StellenEintrag[] })
                 <li key={z.slug}>
                   <Link
                     href={`/zulassungsstelle/${z.slug}/`}
-                    className="group flex h-full gap-3 border-t-2 border-navy pt-4 pb-2"
+                    className="karte-link group flex h-full gap-3 kachel"
                   >
                     <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-brand-700" aria-hidden />
                     <span>

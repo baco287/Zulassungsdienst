@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import { istLandingpage } from "@/lib/landing";
+import { istAuftrag, istLandingpage } from "@/lib/landing";
 import TrackedLink from "@/components/TrackedLink";
 import Streichpreis from "@/components/ui/Streichpreis";
 import { AKTION, AKTION_ENDE, AKTION_TEXT, aktionBisText, P, streichpreisText } from "@/lib/pricing";
@@ -55,28 +55,31 @@ function Restzeit({ tage }: { tage: number | null }) {
 /** Glatte Beträge ohne „,00“ */
 const kurz = (text: string) => text.replace(/,00(?=\s*€)/, "");
 
+/** Wer schon bestellt hat, braucht keine Werbung für den Rabatt mehr. */
+const NACH_DER_BESTELLUNG = /^\/(auftrag\/bezahlt|unterlagen)(\/|$)/;
+
 /** Schmale Leiste über der Kopfzeile auf allen Seiten. */
 export function AktionsLeiste() {
   const tage = useAktionsTage();
   // Im Auftrag selbst wäre der Link ein Verweis auf dieselbe Seite und kostet am Handy eine Zeile.
   const pfad = usePathname() ?? "";
-  const imAuftrag = pfad.startsWith("/auftrag");
+  const imAuftrag = istAuftrag(pfad);
   // Landingpage: Preis und Countdown stehen dort direkt auf der Bestellkarte.
-  if (!AKTION || !AKTION_TEXT || tage === -1 || istLandingpage(pfad)) return null;
+  if (!AKTION || !AKTION_TEXT || tage === -1 || istLandingpage(pfad) || NACH_DER_BESTELLUNG.test(pfad)) return null;
   return (
-    <aside aria-label={AKTION_TEXT.titel} className="no-print bg-brand-600 text-white">
-      <div className="container-page py-2 text-center text-[0.875rem] leading-snug sm:text-[0.9375rem]">
-        <p className="[&_.streichpreis]:text-white [&_.streichpreis]:decoration-white">
+    <aside aria-label={AKTION_TEXT.titel} className="no-print border-b border-line bg-brand-50 text-navy">
+      <div className="container-page py-1.5 text-center text-[0.8125rem] leading-snug sm:py-2 sm:text-[0.9375rem]">
+        <p className="sm:leading-[1.8125rem]">
           <strong className="font-semibold">{AKTION_TEXT.titel}:</strong> Zulassung{" "}
           <Streichpreis betrag={streichpreisText(AKTION.leistungen[0], true)} />
-          <strong className="font-semibold">{kurz(P.zulassung)}</strong> – nur bis {aktionBisText}
+          <strong className="font-bold text-brand-700">{kurz(P.zulassung)}</strong> – nur bis {aktionBisText}
           <Restzeit tage={tage} />.
           {!imAuftrag && (
             <TrackedLink
               href="/auftrag/"
               event="cta_click"
               props={{ position: "aktionsleiste" }}
-              className="ml-2 inline-block whitespace-nowrap py-1 font-semibold underline decoration-2 underline-offset-[0.2em] hover:decoration-[3px]"
+              className="link ml-2 inline-block whitespace-nowrap py-1 sm:py-0"
             >
               Jetzt sichern
             </TrackedLink>
@@ -98,9 +101,9 @@ export function AktionHinweis({
   className = "",
 }: {
   slug: string;
-  /** Fläche des Kastens: „grau“ auf Weiß, „weiss“ auf grauer Fläche */
-  flaeche?: "grau" | "weiss";
-  /** Kleinere Schrift und weniger Innenabstand (Bestellkarte im Kopf der Startseite); Text unverändert */
+  /** Fläche des Kastens: „grau“ auf Weiß, „weiss“ auf grauer Fläche, „karte“ ohne Kasten in der weißen Karte */
+  flaeche?: "grau" | "weiss" | "karte";
+  /** Kleinere Schrift und weniger Innenabstand; Text unverändert */
   kompakt?: boolean;
   className?: string;
 }) {
@@ -108,11 +111,11 @@ export function AktionHinweis({
   if (!AKTION || !AKTION_TEXT || !AKTION.leistungen.includes(slug) || tage === -1) return null;
   return (
     <p
-      className={`rounded-control leading-snug text-ink-700 ${
-        kompakt ? "px-3 py-2 text-[0.8125rem]" : "px-3.5 py-2.5 text-[0.9375rem]"
-      } ${flaeche === "weiss" ? "border border-line bg-white" : "bg-canvas"} ${className}`}
+      className={`leading-snug text-ink-600 ${kompakt ? "text-[0.8125rem]" : "text-[0.9375rem]"} ${
+        flaeche === "karte" ? "border-t border-line pt-3.5" : `rounded-control ${kompakt ? "px-3 py-2" : "px-3.5 py-2.5"} ${flaeche === "weiss" ? "border border-line bg-white" : "bg-canvas"}`
+      } ${className}`}
     >
-      <strong className="font-semibold text-brand-700">
+      <strong className={`font-semibold ${flaeche === "karte" ? "text-navy" : "text-brand-700"}`}>
         {AKTION_TEXT.titel} – nur bis {aktionBisText}
         <Restzeit tage={tage} />.
       </strong>{" "}

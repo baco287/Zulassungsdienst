@@ -72,23 +72,8 @@ export async function createOgImage({ kicker, title, subtitle }: OgProps) {
           position: "relative",
         }}
       >
-        {/* Blaues Band links mit „D“ – dasselbe Motiv wie im Logo (Kennzeichen) */}
-        <div
-          style={{
-            width: 76,
-            height: "100%",
-            background: colors.blue,
-            display: "flex",
-            justifyContent: "center",
-            paddingTop: 40,
-            color: colors.text,
-            fontSize: 54,
-            fontWeight: 700,
-            lineHeight: 1,
-          }}
-        >
-          D
-        </div>
+        {/* Blaues Band links – dasselbe Motiv wie im Schild des Logos */}
+        <div style={{ width: 76, height: "100%", background: colors.blue, display: "flex" }} />
 
         <div
           style={{

@@ -1,0 +1,198 @@
+/*
+ * Auftrag, Zahlung und Bestätigung. Wird in app/globals.css eingebunden.
+ *
+ * Der Auftrag ist ein weißes Blatt mit vier Zeilen (`.weg`), von denen immer nur eine offen ist.
+ * Am Computer steht rechts daneben die Karte mit dem Preis, im letzten Schritt der Ablauf danach.
+ * Am Handy bleibt der Preis mit „Weiter“ am unteren Rand stehen, solange ein Schritt länger ist.
+ */
+@layer components {
+  .auftrag { position: relative; }
+  .auftrag-kopf { padding-block: 0.875rem 0.75rem; }
+  .auftrag-titel { font-size: clamp(1.125rem, 0.6rem + 2.7vw, 2.5rem); line-height: 1.15; }
+
+  /* Das Blatt */
+  .auftrag-blatt { margin-inline: -1rem; padding-inline: 1rem; border-block: 1px solid var(--color-line); background: #fff; }
+
+  /* Direktlink: erst zeigen, wenn der richtige Schritt offen ist (app/auftrag/page.tsx) */
+  @keyframes weg-zeigen { to { visibility: visible; } }
+  .auftrag-direkt .weg:not([data-geladen]) { visibility: hidden; animation: weg-zeigen 0s 3s forwards; }
+
+  /* ── Die Schritte: erledigt (Haken, Antwort, „Ändern“), offen, kommend (grau) ── */
+  /* Beim Schrittwechsel steht die zuletzt erledigte Zeile direkt unter der Kopfleiste (scroll-padding in globals.css ist größer) */
+  @media (max-width: 1023px) { .wegpunkt { scroll-margin-top: -1.4rem; } }
+  .wegpunkt + .wegpunkt { border-top: 1px solid var(--color-line); }
+  .wegpunkt-kopf { position: relative; display: grid; grid-template-columns: 1.75rem minmax(0, 1fr) auto; align-items: center; gap: 0.75rem; min-height: 3.5rem; padding-block: 0.625rem; }
+  .wegpunkt-zeichen {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border: 1.5px solid var(--color-ink-300);
+    border-radius: 999px;
+    font-size: 0.875rem;
+    font-weight: 700;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-ink-600);
+  }
+  .wegpunkt-zeichen > svg { width: 1rem; height: 1rem; }
+  .wegpunkt[data-stand="aktiv"] .wegpunkt-zeichen { border-color: var(--color-brand-600); background: var(--color-brand-600); color: #fff; }
+  .wegpunkt[data-stand="fertig"] .wegpunkt-zeichen { border-color: var(--color-mint-200); background: var(--color-mint-200); color: var(--color-mint-700); }
+  .wegpunkt-kopf > h2 { grid-column: 2 / 4; font-size: clamp(1.125rem, 0.4rem + 3.8vw, 1.375rem); line-height: 1.2; }
+  .wegpunkt-text { font-size: 0.9375rem; line-height: 1.35; }
+  .wegpunkt-name { font-weight: 600; color: var(--color-ink-600); }
+  .wegpunkt[data-stand="fertig"] .wegpunkt-name { display: block; font-size: 0.8125rem; font-weight: 400; }
+  .wegpunkt-antwort { display: block; font-weight: 600; color: var(--color-navy); overflow-wrap: anywhere; }
+  .wegpunkt-aendern { min-height: 2.75rem; padding-left: 0.5rem; font-size: 0.9375rem; font-weight: 600; color: var(--color-brand-700); text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); text-underline-offset: 0.25em; cursor: pointer; }
+  /* Die ganze Zeile ist antippbar */
+  .wegpunkt-aendern::after { content: ""; position: absolute; inset: 0 -1rem; }
+  .wegpunkt-aendern:hover { text-decoration-color: currentColor; }
+  .wegpunkt-inhalt { padding-bottom: 1.25rem; animation: karte-ein 0.28s ease-out both; }
+  .weg-text { font-size: 0.9375rem; line-height: 1.55; color: var(--color-ink-700); }
+
+  /* Preis und „Weiter“ */
+  .weg-fuss {
+    position: sticky;
+    z-index: 20;
+    bottom: var(--unten-frei, 0px);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin: 1.25rem -1rem -1.25rem;
+    padding: 0.625rem 1rem max(0.75rem, env(safe-area-inset-bottom));
+    border-top: 1px solid var(--color-line);
+    background: #fff;
+  }
+  .weg-fuss-preis { font-size: 1.5rem; font-weight: 750; line-height: 1.15; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--color-navy); }
+
+  /* Zwischenüberschrift */
+  .frage-titel { font-size: 1.125rem; font-weight: 700; line-height: 1.3; color: var(--color-navy); }
+
+  /* Aufklappbare Zeilen für alles, was nicht jeder braucht */
+  .mehr-liste { margin-top: 1.5rem; border-block: 1px solid var(--color-line); }
+  .mehr + .mehr { border-top: 1px solid var(--color-line); }
+  .mehr-knopf { display: flex; width: 100%; min-height: 3.25rem; align-items: center; gap: 1rem; padding-block: 0.625rem; font-size: 0.9375rem; line-height: 1.35; text-align: left; cursor: pointer; }
+  .mehr-pfeil { flex: none; width: 1.25rem; height: 1.25rem; color: var(--color-brand-600); transition: rotate 0.2s ease; }
+  .mehr-knopf[aria-expanded="true"] .mehr-pfeil { rotate: 180deg; }
+  .mehr-knopf:hover .text-navy { color: var(--color-brand-700); }
+  .mehr-inhalt { padding-bottom: 1.125rem; font-size: 0.9375rem; line-height: 1.55; color: var(--color-ink-700); animation: karte-ein 0.28s ease-out both; }
+
+  /* Kleines Ankreuzfeld ohne Kasten */
+  .klein-wahl { display: flex; align-items: center; gap: 0.75rem; min-height: 2.75rem; padding-block: 0.375rem; font-size: 0.9375rem; line-height: 1.35; color: var(--color-ink-800); cursor: pointer; }
+
+  /* Codes: am Handy untereinander, sonst Name links und Eingabe rechts */
+  .code-zeile { display: grid; gap: 0.5rem; padding-block: 0.875rem; border-top: 1px solid var(--color-line); }
+  @media (min-width: 640px) { .code-zeile { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 1.5rem; } }
+
+  /* Auswahl: jede Antwort eine eigene Zeile. Gewählt = zartes Blau mit blauem Rand. */
+  .wahl { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.625rem; }
+  .wahl-zeile {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.875rem;
+    min-height: 3.375rem;
+    padding: 0.875rem 1rem;
+    border: 1.5px solid var(--color-ink-200);
+    border-radius: 0.875rem;
+    background: #fff;
+    cursor: pointer;
+    transition: border-color 0.16s ease, background-color 0.16s ease;
+  }
+  .wahl-zeile:hover { border-color: var(--color-brand-300); }
+  .wahl-zeile:has(:checked) { border-color: var(--color-brand-600); background: var(--color-brand-50); }
+  .wahl-zeile[data-fehler="true"] { border-color: var(--color-danger); background: var(--color-danger-50); }
+  .wahl-zeile:has(:focus-visible) { outline: 3px solid var(--color-brand-600); outline-offset: 2px; }
+  .wahl-zeile input:focus-visible { outline: none; box-shadow: none; }
+  /* Einwilligungen: viel Text, deshalb etwas kleiner gesetzt */
+  .wahl-klein .wahl-zeile { padding: 0.75rem 0.875rem; }
+  .wahl-klein .wahl-zeile > span > span > span > span { display: block; font-size: 0.9375rem; line-height: 1.45; }
+  @media (max-width: 359px) { .wahl-zeile { gap: 0.625rem; padding-inline: 0.75rem; } }
+
+  /* Reihenfolge nach der Bestellung */
+  .folge { display: grid; gap: 0.875rem; margin-top: 1rem; font-size: 0.9375rem; line-height: 1.5; color: var(--color-ink-700); }
+  .folge > li { display: grid; grid-template-columns: 1.875rem minmax(0, 1fr); gap: 0.875rem; align-items: start; }
+  .folge > li > :last-child { padding-top: 0.1875rem; }
+  .folge-gross { max-width: 38em; margin-top: 1.5rem; font-size: 1.0625rem; }
+  .folge-gross > li > :last-child { padding-top: 0.0625rem; }
+
+  /* Unterlagen: Liste mit feinen Linien; rechts die Karte, darunter die Tipps */
+  .punkte-liste { border-block: 1px solid var(--color-line); font-size: 1rem; line-height: 1.45; color: var(--color-ink-700); }
+  .punkte-liste > li { padding-block: 0.6875rem; }
+  .punkte-liste > li + li { border-top: 1px solid var(--color-line); }
+  .unterlagen-karte { display: none; }
+  .unterlagen-hilfe { padding-top: 2rem; }
+  @media (min-width: 1024px) {
+    .unterlagen-spalte { grid-column: 2 !important; grid-row: 1 / 4; align-self: start; margin-top: 2.5rem; }
+    .unterlagen-karte { display: block; margin-bottom: 1.5rem; }
+    .unterlagen-hilfe { padding: 1.625rem; border: 1px solid var(--color-line); border-radius: var(--radius-3xl); background: #fff; }
+  }
+
+  /* Schmaler Streifen mit der Auftragsnummer */
+  .nummer-streifen {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    padding: 0.875rem 1.125rem;
+    border: 1px solid var(--color-brand-200);
+    border-radius: 0.875rem;
+    background: var(--color-brand-50);
+  }
+
+  /* Offene Bestellung: angelegt, aber noch nicht bezahlt */
+  .auftrag-offen { margin-bottom: 1.5rem; padding: 1.125rem; border: 1px solid var(--color-brand-200); border-radius: var(--radius-card); background: var(--color-brand-50); }
+
+  /* ── Preis: kleine Rechnung in der Karte und über dem Bestellknopf ── */
+  .karte-posten { display: grid; gap: 0.5rem; margin-top: 0.75rem; font-size: 0.9375rem; line-height: 1.4; }
+  .karte-posten > li { display: flex; justify-content: space-between; gap: 1rem; animation: karte-ein 0.28s ease-out both; }
+  .karte-summe { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 1rem; margin-top: 0.875rem; padding-top: 0.75rem; border-top: 1px solid var(--color-line); }
+  .karte-summe .karte-preis { font-size: 2rem; }
+  .kasse { margin-top: 1rem; padding: 1.125rem; border: 1px solid var(--color-brand-200); border-radius: 1.125rem; background: var(--color-brand-50); }
+  .kasse .karte-summe { border-color: var(--color-brand-200); }
+  /* Unter dem Bestellknopf: fehlende Pflichtangaben, ein Klick springt zur ersten */
+  .fehlt-noch { display: block; width: 100%; min-height: 2.75rem; margin-top: 0.75rem; padding-block: 0.25rem; font-size: 0.9375rem; font-weight: 600; line-height: 1.4; text-align: left; cursor: pointer; }
+  .fehlt-noch > span { font-weight: 400; color: var(--color-brand-700); text-decoration: underline; text-underline-offset: 0.2em; }
+  .fehlt-noch:hover > span { text-decoration-thickness: 2px; }
+
+  .auftrag-seitenspalte:not(:empty) { margin-top: 1.25rem; }
+  @media (max-width: 1023px) { html:has(.weg-fuss) { scroll-padding-bottom: 6rem; } }
+
+  @media (min-width: 640px) {
+    .auftrag-blatt { margin-inline: 0; padding-inline: 2rem; border: 1px solid var(--color-line); border-radius: var(--radius-3xl); box-shadow: var(--shadow-card); }
+    .auftrag-kopf { padding-block: 1.75rem 1.5rem; }
+    .wegpunkt-kopf { grid-template-columns: 2rem minmax(0, 1fr) auto; gap: 1rem; min-height: 4.25rem; }
+    .wegpunkt-zeichen { width: 2rem; height: 2rem; font-size: 0.9375rem; }
+    .wegpunkt-text { font-size: 1rem; }
+    .wegpunkt-kopf > h2 { font-size: 1.5rem; }
+    .wegpunkt[data-stand="aktiv"] > .wegpunkt-kopf { padding-top: 1.25rem; }
+    .wegpunkt-inhalt { padding: 0.375rem 0 2rem 3rem; }
+    .wegpunkt-aendern::after { inset-inline: -2rem; }
+    .weg-fuss { margin: 1.75rem 0 0; padding-inline: 0; }
+    .kasse { padding: 1.5rem; }
+  }
+
+  @media (min-width: 1024px) {
+    .auftrag { display: grid; grid-template-columns: minmax(0, 1fr) 23rem; column-gap: clamp(2rem, 3.5vw, 3.5rem); align-items: start; }
+    .auftrag-kopf { grid-column: 1 / 3; padding-block: 2.25rem 1.75rem; }
+    .auftrag-seitenspalte { position: sticky; top: 6rem; margin-top: 0 !important; }
+    .auftrag-seitenspalte .karte { padding: 1.5rem 1.625rem; }
+    .auftrag-blatt { padding-inline: 2.25rem; }
+    .weg-fuss { position: static; justify-content: flex-start; padding: 0; border: 0; }
+  }
+
+  /* ── Bestätigung und Zahlungsstand: Text links, Karte mit der Nummer rechts ── */
+  main:has(.aufruf) { background: linear-gradient(180deg, #eaf2ff 0%, #f6faff 24rem, #ffffff 44rem); }
+  .aufruf { display: grid; gap: 1.5rem; padding-block: 1.75rem 3rem; }
+  .aufruf-titel { font-size: clamp(1.75rem, 1.3rem + 2vw, 2.75rem); line-height: 1.14; text-wrap: balance; }
+  .aufruf-zeichen { display: inline-flex; align-items: center; justify-content: center; width: 3.25rem; height: 3.25rem; border-radius: 999px; background: var(--color-mint-200); color: var(--color-navy); }
+  .aufruf-karte { container-type: inline-size; width: 100%; max-width: 30rem; margin-inline: auto; }
+  .karte-nummer { font-size: clamp(1.25rem, 7.4cqw, 1.625rem); font-weight: 750; line-height: 1.2; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  @media (min-width: 1024px) {
+    .aufruf { grid-template-columns: minmax(0, 1fr) 24rem; grid-template-rows: auto 1fr; column-gap: clamp(2.5rem, 5.5vw, 6rem); padding-block: 3.5rem 5rem; }
+    .aufruf-karte { grid-column: 2; grid-row: 1 / 3; margin: 0; }
+    .aufruf-danach { grid-column: 1; grid-row: 2; }
+  }
+}

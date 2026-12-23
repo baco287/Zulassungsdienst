@@ -191,7 +191,7 @@ gtag('config', ${JSON.stringify(gadsId)}, { 'anonymize_ip': true });`}
             <p id="consent-leiste" className="text-[12px] leading-snug text-ink-700 sm:flex-1 sm:text-[13px]">
               <span className="font-semibold text-ink-900">Dürfen wir messen, ob unsere Werbung hilft?</span> Dafür{" "}
               {werbeDienste()} Cookies, Daten gehen auch in die USA. Jederzeit änderbar in der{" "}
-              <Link href="/datenschutz/" className="font-semibold text-brand-700 underline">
+              <Link href="/datenschutz/" className="-my-1.5 inline-block py-1.5 font-semibold text-brand-700 underline">
                 Datenschutzerklärung
               </Link>
               .
@@ -200,14 +200,14 @@ gtag('config', ${JSON.stringify(gadsId)}, { 'anonymize_ip': true });`}
               <button
                 type="button"
                 onClick={() => decide("denied")}
-                className="flex-1 cursor-pointer rounded-lg border-2 border-ink-300 px-3 py-1 font-display text-[13px] font-semibold text-ink-800 hover:bg-ink-50 sm:flex-none sm:px-4"
+                className="btn-band flex-1 cursor-pointer rounded-lg border-2 border-ink-300 px-3 py-1 font-display text-[13px] font-semibold text-ink-800 hover:bg-ink-50 sm:flex-none sm:px-4"
               >
                 Ablehnen
               </button>
               <button
                 type="button"
                 onClick={() => decide("granted")}
-                className="flex-1 cursor-pointer rounded-lg border-2 border-ink-300 px-3 py-1 font-display text-[13px] font-semibold text-ink-800 hover:bg-ink-50 sm:flex-none sm:px-4"
+                className="btn-band flex-1 cursor-pointer rounded-lg border-2 border-ink-300 px-3 py-1 font-display text-[13px] font-semibold text-ink-800 hover:bg-ink-50 sm:flex-none sm:px-4"
               >
                 Einverstanden
               </button>
@@ -233,7 +233,7 @@ gtag('config', ${JSON.stringify(gadsId)}, { 'anonymize_ip': true });`}
             gekommen bist und uns danach kontaktiert oder bestellt hast. Dabei werden Daten auch in die USA
             übertragen. Ohne Einwilligung funktioniert die Website genauso. Du kannst deine Entscheidung jederzeit in
             der{" "}
-            <Link href="/datenschutz/" className="font-semibold text-brand-700 underline">
+            <Link href="/datenschutz/" className="-my-1.5 inline-block py-1.5 font-semibold text-brand-700 underline">
               Datenschutzerklärung
             </Link>{" "}
             ändern.
@@ -242,14 +242,14 @@ gtag('config', ${JSON.stringify(gadsId)}, { 'anonymize_ip': true });`}
             <button
               type="button"
               onClick={() => decide("denied")}
-              className="flex-1 cursor-pointer rounded-xl border-2 border-ink-300 px-4 py-2.5 font-display text-sm font-semibold text-ink-800 hover:bg-ink-50"
+              className="btn-band flex-1 cursor-pointer rounded-xl border-2 border-ink-300 px-4 py-2.5 font-display text-sm font-semibold text-ink-800 hover:bg-ink-50"
             >
               Ablehnen
             </button>
             <button
               type="button"
               onClick={() => decide("granted")}
-              className="flex-1 cursor-pointer rounded-xl border-2 border-ink-300 px-4 py-2.5 font-display text-sm font-semibold text-ink-800 hover:bg-ink-50"
+              className="btn-band flex-1 cursor-pointer rounded-xl border-2 border-ink-300 px-4 py-2.5 font-display text-sm font-semibold text-ink-800 hover:bg-ink-50"
             >
               Einverstanden
             </button>

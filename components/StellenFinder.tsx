@@ -159,7 +159,7 @@ export default function StellenFinder({
         tabIndex={-1}
         role="group"
         aria-label={`Zulassungsstelle ${b.name}`}
-        className="rounded-[var(--radius-control)] border-[1.5px] border-navy bg-white p-5 outline-none sm:p-7"
+        className="rounded-[var(--radius-control)] border border-line bg-white shadow-elevated p-5 outline-none sm:p-7"
       >
         <p className="text-[0.9375rem] text-ink-600">Ihre Zulassungsstelle</p>
         <h3 className="mt-1 font-display text-[1.3125rem] font-bold leading-tight text-navy sm:text-[1.75rem]">
@@ -301,7 +301,7 @@ export default function StellenFinder({
             id={`${id}-liste`}
             role="listbox"
             aria-label="Gefundene Zulassungsstellen"
-            className="absolute inset-x-0 top-full z-30 mt-1.5 max-h-[21rem] overflow-auto rounded-[var(--radius-control)] border-[1.5px] border-navy bg-white py-1"
+            className="absolute inset-x-0 top-full z-30 mt-1.5 max-h-[21rem] overflow-auto rounded-[var(--radius-control)] border border-line bg-white shadow-elevated py-1"
           >
             {nurUnscharf && (
               <li role="presentation" className="px-4 pb-1 pt-2 text-sm font-medium text-ink-600">
@@ -321,7 +321,7 @@ export default function StellenFinder({
                 role="option"
                 aria-selected={i === aktiv}
                 className={`flex min-h-12 cursor-pointer items-center justify-between gap-3 border-l-4 px-4 py-2 ${
-                  i === aktiv ? "border-navy bg-canvas" : "border-transparent"
+                  i === aktiv ? "border-brand-600 bg-brand-50" : "border-transparent"
                 }`}
                 onMouseEnter={() => setAktiv(i)}
                 // mousedown statt click: Der Klick käme erst nach dem blur des Felds an.

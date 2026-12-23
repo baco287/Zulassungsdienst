@@ -23,6 +23,8 @@ function Lupe({ blatt, a }: { blatt: PapierBlatt; a: Ausschnitt }) {
         <img
           src={`${basis}${blatt.bild}-gross.webp`}
           alt=""
+          width={blatt.breite}
+          height={blatt.hoehe}
           loading="lazy"
           decoding="async"
           style={{
@@ -71,7 +73,7 @@ export default function PapiereErkennen({
                 {marke && (
                   <p
                     className={`rounded-md px-2.5 py-1 font-display text-sm font-semibold leading-tight ${
-                      noetig ? "bg-navy text-white" : "border border-ink-300 text-ink-700"
+                      noetig ? "bg-brand-600 text-white" : "border border-ink-300 text-ink-700"
                     }`}
                   >
                     {marke}

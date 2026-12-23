@@ -1,7 +1,8 @@
 "use client";
 
+import { brauchtVollmacht, unserTeil } from "@/lib/naechsteSchritte";
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { AlertCircle, Copy, Mail } from "lucide-react";
+import { AlertCircle, ArrowRight, Copy, Loader2, Mail, Phone } from "lucide-react";
 import { getService, sortedServices } from "@/lib/services";
 import { calculateOrderPrice, centsToEuro, leistungsPreis, P } from "@/lib/pricing";
 import { site, whatsAppLink } from "@/lib/site";
@@ -20,24 +21,35 @@ import {
   type Auswahl,
   type LetzteBestellung,
 } from "@/lib/auftragSpeicher";
-import { onlineZahlungAktiv } from "@/lib/payment";
+import { onlineZahlungAktiv, STRIPE_ENABLED } from "@/lib/payment";
 import { zahlungSeite } from "@/lib/zahlungsstand";
 import { metaEreignis, zahlungMerken } from "@/lib/metaPixel";
 import AuftragErfolg from "./auftrag/AuftragErfolg";
 import Bestelluebersicht from "./auftrag/Bestelluebersicht";
 import { zeigeElement } from "./auftrag/Felder";
-import SchrittBestellung, { type BestellFehler } from "./auftrag/SchrittBestellung";
-import SchrittDetails from "./auftrag/SchrittDetails";
+import SchrittAbschluss, { type BestellFehler } from "./auftrag/SchrittAbschluss";
+import SchrittDetails, { detailsAntwort, detailsTitel, hatDetails } from "./auftrag/SchrittDetails";
+import SchrittKontakt from "./auftrag/SchrittKontakt";
 import SchrittLeistung from "./auftrag/SchrittLeistung";
+import UnterlagenSpaeter from "./auftrag/UnterlagenSpaeter";
+import Wegpunkt from "./auftrag/Wegpunkt";
+import PaymentMethods from "./checkout/PaymentMethods";
+import Auftragskarte from "./ui/Auftragskarte";
 import WhatsAppIcon from "./WhatsAppIcon";
 
 /**
- * Auftragsformular in drei Schritten: Leistung → Details → Bestellen.
+ * Auftragsformular als Liste aus vier kurzen Schritten: Leistung, Kennzeichen (oder Codes), Kontakt,
+ * Prüfen und bezahlen. Offen ist immer nur einer. Erledigte klappen zu einer Zeile mit der Antwort
+ * und „Ändern“ zusammen, kommende stehen grau darunter. So passt jeder Schritt am Handy auf rund
+ * einen Bildschirm, und der Kunde sieht jederzeit, was er angegeben hat und was noch kommt.
  *
- * Aufbau nach den Abbrüchen im alten Formular (vier Schritte, 29 von 312 kamen bis zum letzten):
  *   1. Ein Tipp auf die Leistung führt direkt weiter; alle sechs Preise sind am Handy sofort zu sehen.
- *   2. Voraussetzungen, Unterlagen und Zusätze passend zur Leistung. Nichts Kostenpflichtiges vorausgewählt.
- *   3. Name, Telefon und E-Mail genügen. Leistung und Gesamtpreis stehen direkt über dem Bestellknopf.
+ *   2. Nur die Fragen zur Leistung. Gibt es keine (Adressänderung), entfällt der Schritt.
+ *      Nichts Kostenpflichtiges ist vorausgewählt.
+ *   3. Name, Telefon und E-Mail genügen.
+ *   4. Einwilligungen, dann Leistung und Gesamtpreis direkt über dem Bestellknopf.
+ * Wer später etwas ändert, kommt mit „Weiter“ direkt zum nächsten offenen Schritt zurück.
+ *
  * Unterlagen kommen erst nach der Bestellung (/unterlagen/?ref=…): Der Upload mitten im Formular war
  * eine der größten Abbruchstellen und ließ den Versand am Handy scheitern.
  *
@@ -61,26 +73,27 @@ const LEER: OrderRequest = {
   consent: false,
 };
 
-const SCHRITTE = ["Leistung", "Details", "Bestellen"] as const;
-const LETZTER = SCHRITTE.length - 1;
+const LEISTUNG = 0;
+const DETAILS = 1;
+const KONTAKT = 2;
+const ABSCHLUSS = 3;
 
-/**
- * Schrittnummern für die Auswertung. Der letzte Schritt bleibt die 4 wie im früheren Formular mit
- * vier Schritten, damit „bis zum letzten Schritt gekommen“ über die Umstellung hinweg vergleichbar
- * bleibt (KZP_LETZTER_SCHRITT in public/api/analytics-lib.php). Schritt 3 gibt es nicht mehr.
- */
-const ANALYSE_SCHRITT = [1, 2, 4] as const;
+/** Schrittnummern für die Auswertung; die 4 ist der letzte Schritt (KZP_LETZTER_SCHRITT in public/api/analytics-lib.php). */
+const ANALYSE_SCHRITT = [1, 2, 3, 4] as const;
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 const leistungsNamen: Record<string, string> = Object.fromEntries(sortedServices.map((s) => [s.slug, s.shortName ?? s.name]));
 
-/** Schritt, in dem ein Feld steht – für Fehler, die erst der Server meldet. */
 const CODE_ARTEN: CodeArt[] = ["vorne", "hinten", "schein", "brief", "fin"];
+/** Schritt, in dem ein Feld steht. */
 const FELD_SCHRITT: Record<string, number> = {
-  service: 0,
-  serviceSlug: 0,
-  ...Object.fromEntries(CODE_ARTEN.map((art) => [codeFeldName(art), 1])),
+  service: LEISTUNG,
+  serviceSlug: LEISTUNG,
+  ...Object.fromEntries(CODE_ARTEN.map((art) => [codeFeldName(art), DETAILS])),
+  ...Object.fromEntries(["name", "phone", "contact", "email", "firma", "zip", "city"].map((feld) => [feld, KONTAKT])),
+  consent: ABSCHLUSS,
+  sofortbeginn: ABSCHLUSS,
 };
 /** Reihenfolge der Felder im Formular; das erste fehlerhafte bekommt den Fokus. */
 const FELDER: (keyof BestellFehler)[] = [
@@ -124,7 +137,7 @@ function pruefeDetails(v: OrderRequest, a: Auswahl, codes: CodeWerte): BestellFe
   return e;
 }
 
-function pruefeBestellung(v: OrderRequest, a: Auswahl, online: boolean, sofortbeginn: boolean): BestellFehler {
+function pruefeKontakt(v: OrderRequest, a: Auswahl, online: boolean): BestellFehler {
   const e: BestellFehler = {};
   if (v.name.trim().length < 3) e.name = "Bitte geben Sie Ihren Vor- und Nachnamen an.";
   // Telefon ist Pflicht (Vorgabe des Betreibers, 24.11.2026).
@@ -144,10 +157,29 @@ function pruefeBestellung(v: OrderRequest, a: Auswahl, online: boolean, sofortbe
   if (v.zip.trim() !== "" && !/^\d{5}$/.test(v.zip.trim())) {
     e.zip = "Eine Postleitzahl hat fünf Ziffern. Sie können das Feld auch leer lassen.";
   }
+  return e;
+}
+
+function pruefeAbschluss(v: OrderRequest, online: boolean, sofortbeginn: boolean): BestellFehler {
+  const e: BestellFehler = {};
   if (!v.consent) e.consent = "Bitte stimmen Sie der Verarbeitung Ihrer Daten zu.";
   if (online && !sofortbeginn) e.sofortbeginn = "Bitte bestätigen Sie, dass wir sofort mit der Bearbeitung beginnen sollen.";
   return e;
 }
+
+/** Fehlende Pflichtangaben in Kurzform, in der Reihenfolge des Formulars. */
+const KURZ_NAMEN: Partial<Record<keyof BestellFehler, string>> = {
+  name: "Name",
+  phone: "Telefon",
+  email: "E-Mail",
+  firma: "Firma",
+  zip: "Postleitzahl",
+  consent: "Datenschutz",
+  sofortbeginn: "Sofortbeginn",
+};
+const fehlendeAngaben = (f: BestellFehler): string[] => FELDER.filter((x) => f[x]).flatMap((x) => KURZ_NAMEN[x] ?? []);
+
+const leer = (f: BestellFehler): boolean => Object.keys(f).length === 0;
 
 /** Hängt die Auswahl aus Schritt 2 als Klartext an die Anmerkung an – so kommt sie beim Team an. */
 function mitAuswahl(v: OrderRequest, a: Auswahl, wunsch: Uebergabe | null): OrderRequest {
@@ -168,7 +200,15 @@ function mitAuswahl(v: OrderRequest, a: Auswahl, wunsch: Uebergabe | null): Orde
   return zeilen.length === 0 ? v : { ...v, message: [v.message.trim(), ...zeilen].filter(Boolean).join("\n") };
 }
 
-export default function AuftragForm({ children }: { children?: ReactNode }) {
+export default function AuftragForm({
+  kopf,
+  hilfe,
+}: {
+  /** Überschrift und Einleitung der Seite. */
+  kopf: ReactNode;
+  /** Hilfe unter der Karte (am Computer, bis zum letzten Schritt). */
+  hilfe: ReactNode;
+}) {
   const [schritt, setStep] = useState(0);
   const [values, setValues] = useState<OrderRequest>(LEER);
   const [auswahl, setAuswahl] = useState<Auswahl>(LEERE_AUSWAHL);
@@ -189,6 +229,9 @@ export default function AuftragForm({ children }: { children?: ReactNode }) {
   /** true, sobald ein gespeicherter Entwurf gelesen wurde – vorher nichts überschreiben. */
   const [geladen, setGeladen] = useState(false);
 
+  /** Schritte, die schon mit „Weiter“ abgeschlossen wurden. */
+  const [bestanden, setBestanden] = useState<Record<number, boolean>>({});
+
   const rahmen = useRef<HTMLDivElement>(null);
   const schrittGewechselt = useRef(false);
   const startedAt = useRef(0);
@@ -200,7 +243,8 @@ export default function AuftragForm({ children }: { children?: ReactNode }) {
 
   const service = getService(values.serviceSlug);
   // Ohne gewählte Leistung gibt es nur Schritt 1 (z. B. Lesezeichen auf #schritt-3).
-  const step = service ? schritt : 0;
+  const mitDetails = hatDetails(values.serviceSlug);
+  const step = !service ? LEISTUNG : schritt === DETAILS && !mitDetails ? KONTAKT : schritt;
   const cfg = leistungsPreis(values.serviceSlug);
   const price = useMemo(
     () =>
@@ -269,9 +313,12 @@ export default function AuftragForm({ children }: { children?: ReactNode }) {
     const mitService = uebergabe?.serviceGewaehlt && leistungsPreis(leistung)?.wunschkennzeichenMoeglich;
     setAuswahl(mitService ? { ...a, kennzeichen: "service" } : a);
 
-    const start = leistung ? (gleiche ? Math.max(entwurf.step, direkt ? 1 : 0) : 1) : 0;
-    const ziel = Math.min(Math.max(start, 0), LETZTER);
+    // Der erste Schritt nach der Leistung; Codes liegen nie im Entwurf und müssen nach dem Neuladen noch einmal angegeben werden.
+    const erster = hatDetails(leistung) ? DETAILS : KONTAKT;
+    const start = leistung ? (gleiche ? Math.max(entwurf.step, direkt ? erster : LEISTUNG) : erster) : LEISTUNG;
+    const ziel = codesPflicht(leistung) && !a.ohneCodes ? Math.min(start, DETAILS) : Math.min(start, ABSCHLUSS);
     setStep(ziel);
+    setBestanden({ [DETAILS]: ziel > DETAILS, [KONTAKT]: ziel > KONTAKT });
     window.history.replaceState(window.history.state, "", `${window.location.pathname}${window.location.search}${ziel > 0 ? `#schritt-${ziel + 1}` : ""}`);
     if (direkt) {
       begonnen(direkt);
@@ -291,7 +338,7 @@ export default function AuftragForm({ children }: { children?: ReactNode }) {
   // Die Zurück-Taste des Browsers führt einen Schritt zurück statt aus dem Formular hinaus.
   useEffect(() => {
     const zurueckTaste = () => {
-      const n = Number(window.location.hash.match(/^#schritt-([23])$/)?.[1] ?? 1) - 1;
+      const n = Number(window.location.hash.match(/^#schritt-([2-4])$/)?.[1] ?? 1) - 1;
       schrittGewechselt.current = true;
       setFehler({});
       setStep(n);
@@ -303,7 +350,10 @@ export default function AuftragForm({ children }: { children?: ReactNode }) {
   // Nach jedem Schrittwechsel: Formularanfang ins Bild, Fokus auf die neue Überschrift (Screenreader).
   useEffect(() => {
     if (!schrittGewechselt.current) return;
-    rahmen.current?.scrollIntoView({ block: "start", behavior: "instant" });
+    // Am Computer das ganze Blatt, am Handy ab der zuletzt erledigten Zeile: Sie zeigt, was gerade übernommen wurde.
+    const aktiv = rahmen.current?.querySelector(".wegpunkt[data-stand=aktiv]");
+    const ziel = window.matchMedia("(min-width: 1024px)").matches ? aktiv?.closest(".auftrag-blatt") : (aktiv?.previousElementSibling ?? aktiv);
+    (ziel ?? rahmen.current)?.scrollIntoView({ block: "start", behavior: "instant" });
     rahmen.current?.querySelector<HTMLElement>("h2")?.focus({ preventScroll: true });
   }, [step, result?.ok]);
 
@@ -349,8 +399,30 @@ export default function AuftragForm({ children }: { children?: ReactNode }) {
       setCodes({});
       setValues((v) => ({ ...v, serviceSlug: slug }));
     }
-    track("order_step", { step: ANALYSE_SCHRITT[1], service: slug });
-    gehe(1);
+    const ziel = naechster(LEISTUNG, slug);
+    track("order_step", { step: ANALYSE_SCHRITT[ziel], service: slug });
+    gehe(ziel);
+  }
+
+  /** Der nächste Schritt, der noch offen ist. Schon abgeschlossene, gültige werden übersprungen. */
+  function naechster(von: number, slug = values.serviceSlug): number {
+    const gleich = slug === values.serviceSlug;
+    if (von < DETAILS && hatDetails(slug) && !(gleich && bestanden[DETAILS] && leer(pruefeDetails(values, auswahl, codes)))) return DETAILS;
+    if (von < KONTAKT && !(bestanden[KONTAKT] && leer(pruefeKontakt(values, auswahl, values.audience === "privat")))) return KONTAKT;
+    return ABSCHLUSS;
+  }
+
+  /** Schließt den offenen Schritt ab oder zeigt, was darin fehlt. */
+  function weiter(f: BestellFehler) {
+    if (!leer(f)) {
+      track("order_step_error", { step: ANALYSE_SCHRITT[step], fields: Object.keys(f).join(","), service: values.serviceSlug });
+      zeigeFehler(f);
+      return;
+    }
+    setBestanden((b) => ({ ...b, [step]: true }));
+    const ziel = naechster(step);
+    track("order_step", { step: ANALYSE_SCHRITT[ziel], service: values.serviceSlug });
+    gehe(ziel);
   }
 
   /** Zeigt Fehler an und bringt das erste betroffene Feld mit Fokus ins Bild. */
@@ -367,36 +439,46 @@ export default function AuftragForm({ children }: { children?: ReactNode }) {
   function absenden(e: FormEvent) {
     e.preventDefault();
     if (sendet) return;
-    if (step === 0) {
-      if (service) gehe(1);
+    if (step === LEISTUNG) {
+      if (service) gehe(naechster(LEISTUNG));
       return;
     }
-    if (step === 1) {
+    if (step === DETAILS) {
       const liest = CODE_ARTEN.find((art) => codesLesen.current.has(art));
       if (liest) {
         zeigeFehler({ [codeFeldName(liest)]: "Das Foto wird noch eingelesen. Einen Moment bitte, dann noch einmal auf „Weiter“." });
         return;
       }
-      const f = pruefeDetails(values, auswahl, codes);
-      if (Object.keys(f).length > 0) {
-        track("order_step_error", { step: ANALYSE_SCHRITT[1], fields: Object.keys(f).join(","), service: values.serviceSlug });
-        zeigeFehler(f);
-        return;
-      }
-      track("order_step", { step: ANALYSE_SCHRITT[2], service: values.serviceSlug });
-      gehe(2);
+      weiter(pruefeDetails(values, auswahl, codes));
+      return;
+    }
+    if (step === KONTAKT) {
+      weiter(pruefeKontakt(values, auswahl, online));
       return;
     }
     void bestellen();
   }
 
+  const alleFehler = (): BestellFehler => ({
+    ...pruefeDetails(values, auswahl, codes),
+    ...pruefeKontakt(values, auswahl, online),
+    ...pruefeAbschluss(values, online, sofortbeginn),
+  });
+
+  /** Öffnet den Schritt mit der ersten fehlenden Angabe und zeigt die Meldungen dort. */
+  function fuehreZu(f: BestellFehler) {
+    const erstes = FELDER.find((feld) => f[feld]);
+    const ziel = erstes ? FELD_SCHRITT[erstes] : undefined;
+    if (ziel !== undefined && ziel !== step) gehe(ziel);
+    zeigeFehler(f);
+  }
+
   async function bestellen() {
-    track("order_submit_attempt", { step: ANALYSE_SCHRITT[LETZTER], service: values.serviceSlug });
-    const f = { ...pruefeDetails(values, auswahl, codes), ...pruefeBestellung(values, auswahl, online, sofortbeginn) };
-    if (Object.keys(f).length > 0) {
-      track("order_error", { step: ANALYSE_SCHRITT[LETZTER], reason: "validierung", fields: Object.keys(f).join(",") });
-      if (Object.keys(f).some((feld) => FELD_SCHRITT[feld] === 1)) gehe(1);
-      zeigeFehler(f);
+    track("order_submit_attempt", { step: ANALYSE_SCHRITT[ABSCHLUSS], service: values.serviceSlug });
+    const f = alleFehler();
+    if (!leer(f)) {
+      track("order_error", { step: ANALYSE_SCHRITT[ABSCHLUSS], reason: "validierung", fields: Object.keys(f).join(",") });
+      fuehreZu(f);
       return;
     }
     setFehler({});
@@ -440,17 +522,13 @@ export default function AuftragForm({ children }: { children?: ReactNode }) {
 
     if (!ergebnis.ok) {
       track("order_error", {
-        step: ANALYSE_SCHRITT[LETZTER],
+        step: ANALYSE_SCHRITT[ABSCHLUSS],
         reason: ergebnis.reason ?? "server",
         fields: ergebnis.field ?? "",
         service: values.serviceSlug,
         ...ergebnis.diagnose,
       });
-      if (ergebnis.field) {
-        const ziel = FELD_SCHRITT[ergebnis.field];
-        if (ziel !== undefined && ziel !== step) gehe(ziel);
-        zeigeFehler({ [ergebnis.field]: ergebnis.error });
-      }
+      if (ergebnis.field) fuehreZu({ [ergebnis.field]: ergebnis.error });
       return;
     }
 
@@ -476,9 +554,22 @@ export default function AuftragForm({ children }: { children?: ReactNode }) {
       if (online && price && ergebnis.reference) zahlungMerken(ergebnis.reference, price.totalCents / 100);
       window.location.assign(ergebnis.checkoutUrl);
     } else if (ergebnis.zahlungFehler) {
-      track("order_error", { step: ANALYSE_SCHRITT[LETZTER], reason: "zahlung", service: values.serviceSlug });
+      track("order_error", { step: ANALYSE_SCHRITT[ABSCHLUSS], reason: "zahlung", service: values.serviceSlug });
     }
   }
+
+  // Am Bestellknopf steht, was noch fehlt. Ein Tipp führt hin.
+  const fehlt = step === ABSCHLUSS ? alleFehler() : {};
+  const fehltText = fehlendeAngaben(fehlt);
+  const zumFehlenden = () => {
+    const erstes = FELDER.find((f) => fehlt[f]);
+    if (!erstes) return;
+    if (FELD_SCHRITT[erstes] !== step) fuehreZu(fehlt);
+    else zeigeElement(document.getElementById(FELD_ID[erstes] ?? erstes));
+  };
+  const summe = price && !ohneCodes ? centsToEuro(price.totalCents).replace(/\s/g, "\u202f") : "";
+  // Vor dem Laden im Browser steht der Normalfall da, damit nichts umspringt.
+  const mitZahlung = !geladen ? STRIPE_ENABLED : service ? online : zahlungMoeglich;
 
   if (result?.ok && result.reference) {
     return (
@@ -488,24 +579,10 @@ export default function AuftragForm({ children }: { children?: ReactNode }) {
     );
   }
 
-  const uebersicht = (aendern: boolean) => (
-    <Bestelluebersicht
-      service={service}
-      price={price}
-      schilder={Boolean(cfg?.schilderMoeglich && auswahl.schilder)}
-      online={online}
-      aendern={
-        aendern && (
-          <button type="button" onClick={() => gehe(1)} disabled={sendet} className="link -my-2 inline-flex min-h-11 cursor-pointer items-center text-sm">
-            Ändern
-          </button>
-        )
-      }
-    />
-  );
-
-  const scheitern = result && !result.ok && !result.field && (
-    <div className="mt-4 rounded-lg border-2 border-hinweis-300 bg-hinweis-50 p-4" role="alert">
+  // Meldungen zu Feldern stehen am Feld; alles andere hier am Knopf.
+  const amFeld = result?.field && (FELD_SCHRITT[result.field] !== undefined || result.field === "summe");
+  const scheitern = result && !result.ok && !amFeld && (
+    <div className="mt-4 rounded-xl border border-line bg-white p-4" role="alert">
       <p className="flex items-start gap-2 text-[15px] font-semibold text-hinweis-900">
         <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden />
         <span>
@@ -515,12 +592,12 @@ export default function AuftragForm({ children }: { children?: ReactNode }) {
       </p>
       {result.fallback && (
         <>
-          <div className="mt-4 flex flex-col gap-3 sm:flex-row">
-            <a href={whatsAppLink(nachricht)} target="_blank" rel="noopener noreferrer" className="btn btn-wa flex-1">
+          <div className="mt-4 grid gap-3">
+            <a href={whatsAppLink(nachricht)} target="_blank" rel="noopener noreferrer" className="btn btn-wa">
               <WhatsAppIcon className="h-5 w-5" />
               Per WhatsApp senden
             </a>
-            <a href={mailtoLink(sendValues)} className="btn btn-secondary flex-1">
+            <a href={mailtoLink(sendValues)} className="btn btn-secondary">
               <Mail className="h-5 w-5" aria-hidden />
               Per E-Mail senden
             </a>
@@ -546,157 +623,248 @@ export default function AuftragForm({ children }: { children?: ReactNode }) {
     </div>
   );
 
-  return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_21.5rem] lg:items-start">
-      <div>
-        {offen && (
-          <div className="mb-4 rounded-lg border-2 border-hinweis-300 bg-hinweis-50 p-4 text-hinweis-900" role="status">
-            <p className="text-[15px] leading-relaxed">
-              <strong className="font-semibold">Ihre Bestellung {offen.reference} ist bei uns, aber noch nicht bezahlt.</strong> Sie müssen
-              nicht noch einmal bestellen.
-            </p>
-            <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2">
-              <a href={zahlungSeite(offen.reference, offen.zahlungslink)} className="btn btn-primary btn-sm">
-                Jetzt bezahlen
-              </a>
-              <button type="button" onClick={() => setOffen(null)} className="link inline-flex min-h-11 cursor-pointer items-center text-[15px]">
-                Etwas anderes bestellen
-              </button>
-            </div>
-          </div>
+  const uebersicht = service && (
+    <Bestelluebersicht service={service} price={price} schilder={Boolean(cfg?.schilderMoeglich && auswahl.schilder)} online={online} ohnePreis={ohneCodes} />
+  );
+
+  const kasse = (
+    <div className="kasse">
+      {uebersicht}
+      <button id="bestellen" type="submit" disabled={sendet} className="btn btn-primary btn-lg btn-block mt-4 px-3">
+        {sendet ? (
+          <>
+            <Loader2 className="h-5 w-5 animate-spin" aria-hidden />
+            {online ? "Zahlung wird vorbereitet…" : "Wird gesendet…"}
+          </>
+        ) : online ? (
+          "Zahlungspflichtig bestellen"
+        ) : (
+          "Anfrage kostenlos absenden"
         )}
+      </button>
+      {fehler.summe ? (
+        <p className="mt-3 flex items-start gap-2 text-[0.9375rem] font-semibold text-danger" role="alert">
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+          <span>
+            {fehler.summe}{" "}
+            <button type="button" className="link cursor-pointer" onClick={() => window.location.reload()}>
+              Seite neu laden
+            </button>
+          </span>
+        </p>
+      ) : (
+        scheitern
+      )}
+      {fehltText.length > 0 && !fehler.summe && (
+        <button type="button" onClick={zumFehlenden} className="fehlt-noch">
+          Fehlt noch: <span>{fehltText.join(", ")}</span>
+        </button>
+      )}
+      <PaymentMethods online={online} />
+    </div>
+  );
 
-        <div ref={rahmen} className="card scroll-mt-24 px-4 pb-4 pt-3.5 sm:p-8">
-          <ol className="mb-4 grid grid-cols-3 gap-2 sm:mb-7 sm:gap-4" aria-label="Fortschritt">
-            {SCHRITTE.map((label, i) => {
-              const erreicht = i <= step;
-              const text = (
-                <>
-                  <span className="sr-only">{`Schritt ${i + 1} von ${SCHRITTE.length}: `}</span>
-                  {label}
-                </>
-              );
-              return (
-                <li
-                  key={label}
-                  aria-current={i === step ? "step" : undefined}
-                  className={`border-t-[3px] text-[13px] leading-tight sm:text-sm ${
-                    erreicht ? "border-brand-600 text-navy" : "border-ink-200 text-ink-600"
-                  } ${i === step ? "font-semibold" : "font-medium"}`}
-                >
-                  {i < step ? (
-                    <button
-                      type="button"
-                      onClick={() => gehe(i)}
-                      disabled={sendet}
-                      className="-mb-3 flex min-h-11 w-full cursor-pointer items-start pb-3 pt-1.5 text-left underline decoration-ink-300 underline-offset-4 hover:decoration-navy"
-                    >
-                      {text}
-                    </button>
-                  ) : (
-                    <span className="block pt-1.5">{text}</span>
-                  )}
-                </li>
-              );
-            })}
-          </ol>
+  /** „Weiter“ steht unter den Fragen; am Handy bleibt es mit dem Preis am unteren Rand stehen, solange der Schritt länger ist. */
+  const fuss = (
+    <div className="weg-fuss">
+      <p className="lg:hidden" aria-live="polite">
+        <span className="block text-[0.8125rem] font-semibold leading-tight text-ink-600">{summe ? "Gesamtpreis" : "Anfrage"}</span>
+        <span className="weg-fuss-preis">{summe || "kostenlos"}</span>
+      </p>
+      <button type="submit" className="btn btn-primary min-w-[9.5rem] px-6 lg:min-h-14 lg:min-w-[13rem]">
+        Weiter
+        <ArrowRight className="btn-pfeil" aria-hidden />
+      </button>
+    </div>
+  );
 
-          <form
-            onSubmit={absenden}
-            noValidate
-            onFocus={(e) => {
-              const id = (e.target as HTMLElement).id;
-              if (/^[a-z][a-z0-9_-]{0,39}$/i.test(id)) letztesFeld.current = id;
-            }}
-          >
-            {step === 0 && <SchrittLeistung gewaehlt={values.serviceSlug} onWahl={waehleLeistung} />}
-
-            {step === 1 && service && (
-              <>
-                <SchrittDetails
-                  service={service}
-                  auswahl={auswahl}
-                  onAuswahl={aendereAuswahl}
-                  codes={codes}
-                  onCode={(art: CodeArt, eingabe: CodeEingabe) => {
-                    setCodes((c) => ({ ...c, [art]: eingabe }));
-                    setFehler((x) => ({ ...x, [codeFeldName(art)]: undefined }));
-                  }}
-                  codeFehler={Object.fromEntries(CODE_ARTEN.map((art) => [art, fehler[codeFeldName(art)]]).filter(([, m]) => m))}
-                  onCodeBusy={(art: CodeArt, busy: boolean) => {
-                    if (busy) codesLesen.current.add(art);
-                    else codesLesen.current.delete(art);
-                  }}
-                  wunsch={cfg?.wunschkennzeichenMoeglich ? wunsch : null}
-                  onWunschEntfernen={() => {
-                    setWunsch(null);
-                    schreibeUebergabe(null);
-                  }}
-                  online={online}
-                />
-                {/* Am Handy fest am unteren Rand: Gesamtpreis und „Weiter“ sind immer erreichbar. */}
-                <div className="sticky bottom-[var(--unten-frei,0px)] z-20 -mx-4 -mb-4 mt-7 flex items-center gap-3 rounded-b-[inherit] border-t border-line bg-white px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 sm:-mx-8 sm:-mb-8 sm:px-8 lg:static lg:mx-0 lg:mb-0 lg:px-0 lg:pb-0 lg:pt-5">
-                  <button type="button" onClick={() => gehe(0)} className="btn btn-ghost btn-sm -ml-2 px-2">
-                    Zurück
-                  </button>
-                  <div className="ml-auto flex items-center gap-4">
-                    {price && !ohneCodes && (
-                      <p className="text-right text-sm leading-tight text-ink-600 lg:hidden">
-                        Gesamt
-                        <span className="block font-display text-base font-bold tabular-nums text-navy">{centsToEuro(price.totalCents)}</span>
-                      </p>
-                    )}
-                    <button type="submit" className="btn btn-primary px-5 min-[360px]:min-w-[8.5rem]">
-                      Weiter
-                    </button>
-                  </div>
-                </div>
-              </>
-            )}
-
-            {step === LETZTER && (
-              <SchrittBestellung
-                values={values}
+  const titel = service ? detailsTitel(service.slug) : { name: "Details", frage: "" };
+  const abschluss = mitZahlung ? "Prüfen und bezahlen" : "Prüfen und absenden";
+  const schritte: { id: number; name: string; frage: string; antwort?: string; inhalt: ReactNode }[] = [
+    {
+      id: LEISTUNG,
+      name: "Leistung",
+      frage: "Was möchten Sie erledigen?",
+      antwort: service?.shortName ?? service?.name,
+      inhalt: <SchrittLeistung gewaehlt={values.serviceSlug} onWahl={waehleLeistung} />,
+    },
+    ...(service && !mitDetails
+      ? []
+      : [
+          {
+            id: DETAILS,
+            ...titel,
+            antwort: detailsAntwort(values.serviceSlug, auswahl, cfg?.wunschkennzeichenMoeglich ? wunsch : null),
+            inhalt: service && (
+              <SchrittDetails
+                service={service}
                 auswahl={auswahl}
-                fehler={fehler}
-                setze={setze}
                 onAuswahl={aendereAuswahl}
-                sofortbeginn={sofortbeginn}
-                onSofortbeginn={(an) => {
-                  setSofortbeginn(an);
-                  setFehler((x) => ({ ...x, sofortbeginn: undefined }));
+                codes={codes}
+                onCode={(art: CodeArt, eingabe: CodeEingabe) => {
+                  setCodes((c) => ({ ...c, [art]: eingabe }));
+                  setFehler((x) => ({ ...x, [codeFeldName(art)]: undefined }));
+                }}
+                codeFehler={Object.fromEntries(CODE_ARTEN.map((art) => [art, fehler[codeFeldName(art)]]).filter(([, m]) => m))}
+                onCodeBusy={(art: CodeArt, busy: boolean) => {
+                  if (busy) codesLesen.current.add(art);
+                  else codesLesen.current.delete(art);
+                }}
+                wunsch={cfg?.wunschkennzeichenMoeglich ? wunsch : null}
+                onWunschEntfernen={() => {
+                  setWunsch(null);
+                  schreibeUebergabe(null);
                 }}
                 online={online}
-                sendet={sendet}
-                uebersicht={uebersicht(true)}
-                meldung={
-                  fehler.summe ? (
-                    <p className="mt-3 flex items-start gap-2 text-[15px] font-medium text-danger" role="alert">
-                      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-                      <span>
-                        {fehler.summe}{" "}
-                        <button type="button" className="link cursor-pointer" onClick={() => window.location.reload()}>
-                          Seite neu laden
-                        </button>
-                      </span>
-                    </p>
-                  ) : (
-                    scheitern
-                  )
-                }
-                mitVollmacht={Boolean(service?.checklist.some((punkt) => /Vollmacht/.test(punkt)))}
-                onZurueck={() => gehe(1)}
               />
-            )}
-          </form>
-        </div>
-      </div>
+            ),
+          },
+        ]),
+    {
+      id: KONTAKT,
+      name: "Kontakt",
+      frage: "Wie erreichen wir Sie?",
+      antwort: [values.audience === "gewerblich" ? auswahl.firma : "", values.name, values.phone.replace(/\s+/g, "\u00a0"), values.email]
+        .map((x) => x.trim())
+        .filter(Boolean)
+        .join(", "),
+      inhalt: <SchrittKontakt values={values} auswahl={auswahl} fehler={fehler} setze={setze} onAuswahl={aendereAuswahl} online={online} />,
+    },
+    {
+      id: ABSCHLUSS,
+      name: abschluss,
+      frage: abschluss,
+      inhalt: (
+        <SchrittAbschluss
+          consent={values.consent}
+          onConsent={(an) => setze("consent", an)}
+          sofortbeginn={sofortbeginn}
+          onSofortbeginn={(an) => {
+            setSofortbeginn(an);
+            setFehler((x) => ({ ...x, sofortbeginn: undefined }));
+          }}
+          fehler={fehler}
+          online={online}
+          kasse={kasse}
+        />
+      ),
+    },
+  ];
 
-      {/* Seitenleiste: Zusammenfassung ab Desktop; im letzten Schritt steht sie über dem Bestellknopf. */}
-      <aside className="grid gap-5 lg:sticky lg:top-24">
-        {step !== LETZTER && <div className="hidden lg:block">{uebersicht(false)}</div>}
-        {children}
-      </aside>
+  return (
+    <div ref={rahmen}>
+      <form
+        className="auftrag"
+        onSubmit={absenden}
+        noValidate
+        onFocus={(e) => {
+          const id = (e.target as HTMLElement).id;
+          if (/^[a-z][a-z0-9_-]{0,39}$/i.test(id)) letztesFeld.current = id;
+        }}
+      >
+        <div className="auftrag-kopf">{kopf}</div>
+
+        <div className="auftrag-blatt">
+          {offen && (
+            <div className="auftrag-offen" role="status">
+              <p className="text-[0.9375rem] leading-relaxed">
+                <strong className="font-semibold">Ihre Bestellung {offen.reference} ist bei uns, aber noch nicht bezahlt.</strong> Sie müssen
+                nicht noch einmal bestellen.
+              </p>
+              <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2">
+                <a href={zahlungSeite(offen.reference, offen.zahlungslink)} className="btn btn-primary">
+                  Jetzt bezahlen
+                </a>
+                <button type="button" onClick={() => setOffen(null)} className="link inline-flex min-h-11 cursor-pointer items-center">
+                  Etwas anderes bestellen
+                </button>
+              </div>
+            </div>
+          )}
+
+          <ol className="weg" data-geladen={geladen || undefined} aria-label="Fortschritt">
+            {schritte.map((s, i) => (
+              <Wegpunkt
+                key={s.id}
+                nummer={i + 1}
+                anzahl={schritte.length}
+                stand={s.id === step ? "aktiv" : s.id < step ? "fertig" : "offen"}
+                name={s.name}
+                frage={s.frage}
+                antwort={s.antwort}
+                onAendern={() => gehe(s.id)}
+                gesperrt={sendet}
+              >
+                {s.id === step && s.inhalt}
+                {s.id === step && (step === DETAILS || step === KONTAKT) && fuss}
+              </Wegpunkt>
+            ))}
+          </ol>
+        </div>
+
+        <aside className="auftrag-seitenspalte" aria-label={step === ABSCHLUSS ? "So geht es weiter" : "Ihre Bestellung"}>
+          {step !== ABSCHLUSS ? (
+            <div className="hidden lg:block">
+              <Auftragskarte kennung={service?.slug ?? "leer"}>
+                {service ? (
+                  uebersicht
+                ) : (
+                  <>
+                    <h3 className="karte-ueber">Ihre Bestellung</h3>
+                    <p className="karte-leistung mt-1">Noch keine Leistung gewählt</p>
+                    <p className="karte-zeile mt-2">Wählen Sie eine Leistung. Preis, Dauer und alles, was enthalten ist, stehen dann hier.</p>
+                  </>
+                )}
+              </Auftragskarte>
+              <div className="px-1 pt-6">{hilfe}</div>
+            </div>
+          ) : (
+            service && (
+              <Auftragskarte kennung="danach">
+                <h3 className="frage-titel">So geht es weiter</h3>
+                <ol className="folge">
+                  {[
+                    online
+                      ? "Sie bezahlen sicher über Stripe und bekommen die Bestätigung per E\u2011Mail."
+                      : "Wir schicken Ihnen eine verbindliche Festpreis-Bestätigung.",
+                    "Ihre Unterlagen schicken Sie danach als Handyfotos, per WhatsApp oder über die Upload-Seite.",
+                    unserTeil(brauchtVollmacht(service.slug)),
+                  ].map((text, i) => (
+                    <li key={text}>
+                      <span className="nummer" aria-hidden>
+                        {i + 1}
+                      </span>
+                      <span className="min-w-0">{text}</span>
+                    </li>
+                  ))}
+                </ol>
+                {!mitDetails && (
+                  <div className="mehr-liste">
+                    <UnterlagenSpaeter service={service} online={online} />
+                  </div>
+                )}
+                <div className="mt-4 flex flex-wrap items-center gap-x-4 border-t border-line pt-3 text-[0.9375rem]">
+                  <span className="w-full pt-1 font-semibold text-navy">Noch eine Frage?</span>
+                  <a
+                    href={whatsAppLink("Hallo, ich habe eine Frage zur Bestellung.")}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="link inline-flex min-h-11 items-center gap-1.5"
+                    aria-label="Frage per WhatsApp"
+                  >
+                    <WhatsAppIcon className="h-4 w-4" />
+                    WhatsApp
+                  </a>
+                  <a href={`tel:${site.contact.phone.replace(/\s/g, "")}`} className="link inline-flex min-h-11 items-center gap-1.5" aria-label="Anrufen">
+                    <Phone className="h-4 w-4" aria-hidden />
+                    Anrufen
+                  </a>
+                </div>
+              </Auftragskarte>
+            )
+          )}
+        </aside>
+      </form>
     </div>
   );
 }

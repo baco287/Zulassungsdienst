@@ -57,7 +57,7 @@ export function Textfeld({ id, label, zusatz, hinweis, fehler, onWert, className
   );
 }
 
-/** Große Auswahlzeile mit Radio- oder Ankreuzfeld; die ganze Fläche ist antippbar. */
+/** Auswahlzeile mit Radio- oder Ankreuzfeld; die ganze Fläche ist antippbar. Steht immer in einem `.wahl`-Streifen. */
 export function Auswahlzeile({
   typ,
   name,
@@ -83,12 +83,7 @@ export function Auswahlzeile({
   beschriebenDurch?: string;
 }) {
   return (
-    <label
-      htmlFor={id}
-      className={`flex min-h-[3.25rem] cursor-pointer items-start gap-3 rounded-lg border px-4 py-3.5 transition-colors duration-150 has-[:focus-visible]:outline has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand-600 ${
-        fehler ? "border-danger bg-danger-50" : "border-ink-300 bg-white hover:border-navy has-[:checked]:border-navy has-[:checked]:bg-canvas"
-      }`}
-    >
+    <label htmlFor={id} className="wahl-zeile" data-fehler={fehler || undefined}>
       <input
         id={id}
         name={name}
@@ -97,15 +92,32 @@ export function Auswahlzeile({
         onChange={(e) => onChange(e.target.checked)}
         aria-invalid={fehler || undefined}
         aria-describedby={beschriebenDurch}
-        className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer scroll-mt-28 accent-navy"
+        className="h-[1.375rem] w-[1.375rem] shrink-0 cursor-pointer scroll-mt-28 accent-brand-600"
       />
       <span className="min-w-0 flex-1">
-        <span className="flex flex-wrap items-baseline justify-between gap-x-3">
-          <span className="text-[15px] font-semibold text-navy">{titel}</span>
-          {preis && <span className="text-[15px] font-bold tabular-nums text-navy">{preis}</span>}
+        <span className="flex items-baseline justify-between gap-x-3">
+          <span className="text-base font-semibold leading-snug text-navy">{titel}</span>
+          {preis && <span className="shrink-0 text-base font-bold tabular-nums text-navy">{preis}</span>}
         </span>
-        {children && <span className="mt-0.5 block text-sm leading-snug text-ink-600">{children}</span>}
+        {children && <span className="mt-0.5 block text-[0.9375rem] leading-snug text-ink-700">{children}</span>}
       </span>
+    </label>
+  );
+}
+
+/** Kleines Ankreuzfeld ohne Kasten für Ausnahmen und Nebenangaben. */
+export function KleineWahl({ id, checked, onChange, children }: { id: string; checked: boolean; onChange: (an: boolean) => void; children: ReactNode }) {
+  return (
+    <label htmlFor={id} className="klein-wahl">
+      <input
+        id={id}
+        name={id}
+        type="checkbox"
+        checked={checked}
+        onChange={(e) => onChange(e.target.checked)}
+        className="h-5 w-5 shrink-0 cursor-pointer accent-brand-600"
+      />
+      <span className="min-w-0">{children}</span>
     </label>
   );
 }
