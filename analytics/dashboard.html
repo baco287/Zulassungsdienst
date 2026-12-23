@@ -513,9 +513,9 @@ const localDay = x => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2,
 const C = { acc: '#4C8DFF', amber: '#F5A500', blue: '#38BDF8', violet: '#8B5CF6', green: '#10B981', red: '#EF4444', grey: '#6B7280' };
 const DEVICE_LABELS = { mobile: 'Smartphone', desktop: 'Desktop', tablet: 'Tablet' };
 const CONTACT_LABELS = { whatsapp: 'WhatsApp', tel: 'Anruf (tel:)', mail: 'E-Mail' };
-// Seit Dezember 2026 drei Schritte: Leistung, Details, Kontakt und Bestellung (letzter Schritt zählt weiter als 4,
-// damit die Zahlen vergleichbar bleiben). Schritt 3 „Unterlagen“ gab es nur im früheren Formular.
-const STEP_LABELS = { 1: 'Leistung wählen', 2: 'Details', 3: 'Unterlagen (früheres Formular)', 4: 'Kontakt und Bestellung' };
+// Vier Schritte: Leistung, Kennzeichen oder Codes, Kontakt, Prüfen und bezahlen. Bis zur Umstellung auf die Schrittliste
+// stand der Kontakt mit im letzten Schritt (4), und die 3 waren im ersten Formular die Unterlagen. Beim Vergleich beachten.
+const STEP_LABELS = { 1: 'Leistung wählen', 2: 'Kennzeichen oder Codes', 3: 'Kontakt', 4: 'Prüfen und bezahlen' };
 const FIELD_LABELS = { serviceSlug: 'Leistung', service: 'Leistung', name: 'Name', email: 'E-Mail', phone: 'Telefon', contact: 'Kontaktweg (E-Mail oder Telefon)', zip: 'PLZ', city: 'Ort', vehicle: 'Fahrzeug', message: 'Nachricht', consent: 'Einwilligung', dateien: 'Unterlagen', audience: 'Kundentyp' };
 const REASON_LABELS = { validierung: 'Eingabe unvollständig', server: 'Server hat abgelehnt', netz: 'Nicht beim Server angekommen', antwort: 'Server antwortet unerwartet', vorschau: 'Vorschau ohne Versand', unbestaetigt: 'Eingang nicht bestätigt', datei_unlesbar: 'Datei nicht lesbar' };
 // Technische Angaben eines gescheiterten Versands (lib/order.ts, SubmitDiagnose): Dateien, Dauer, HTTP-Status, Meldung des Browsers.
@@ -1229,7 +1229,7 @@ function renderConversion(d) {
   document.getElementById('cvGeraete').innerHTML = cvTabelle(c.geraete, 'Gerät', n => GERAET_NAME[n] || n);
   document.getElementById('cvLeistungen').innerHTML = cvTabelle(c.leistungen, 'Leistung', n => LEISTUNG_NAME[n] || n);
   document.getElementById('cvEinstiege').innerHTML = cvTabelle(c.einstiege, 'Einstiegsseite');
-  const SCHRITT_NAME = { 1: 'Leistung', 2: 'Details', 4: 'Kontakt und Bestellung' };
+  const SCHRITT_NAME = { 1: 'Leistung', 2: 'Kennzeichen oder Codes', 3: 'Kontakt', 4: 'Prüfen und bezahlen' };
   const FELD_NAME = { name: 'Name', phone: 'Telefon', email: 'E-Mail', consent: 'Einwilligung', sofortbeginn: 'Sofortbeginn (Widerruf)', audience: 'Gewerbe', firma: 'Firma', vehicle: 'Fahrzeug', zip: 'PLZ', city: 'Wohnort', message: 'Anmerkung', schilder: 'Schilder', kennzeichenText: 'Kennzeichen-Wunsch' };
   const ab = c.abbruchFelder || [];
   document.getElementById('cvAbbruch').innerHTML = !ab.length ? '<div class="empty">Noch keine Abbrüche mit Feldangabe im Zeitraum.</div>'

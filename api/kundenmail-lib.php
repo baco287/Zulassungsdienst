@@ -28,7 +28,7 @@ const KM_ABSENDER      = 'KFZ-Zulassungsprofis';
 /** Muss zu site.contact in lib/site.ts passen (tests/bestellung/regeln-test.php vergleicht). */
 const KM_TELEFON       = '0179 / 152 82 05';
 const KM_WHATSAPP      = 'https://wa.me/491791528205';
-/** Logo für dunklen Grund, 840 × 80, Hintergrund genau #04183f wie der Kopf der Mail. */
+/** Logo für dunklen Grund, 840 × 126, Hintergrund genau #04183f wie der Kopf der Mail. */
 const KM_LOGO          = __DIR__ . '/mail-logo.png';
 const KM_LOGO_ID       = 'logo@kfz-zulassungsprofis.de';
 const KM_ZEITEN        = 'Mo–Fr 8:00–18:00 Uhr';
@@ -307,7 +307,7 @@ function kmHtml(string $betreff, array $bausteine, bool $mitLogo = false): strin
         return '<a href="' . $e($b[2]) . '" style="display:inline-block;margin:' . $abstand . ';padding:14px 22px;border-radius:8px;font-size:16px;font-weight:700;text-decoration:none;' . $farbe . '">' . $e($b[1]) . '</a>';
     };
     $marke = $mitLogo
-        ? '<img src="cid:' . KM_LOGO_ID . '" width="294" height="28" alt="' . KM_ABSENDER . '" style="display:block;width:294px;max-width:100%;height:auto;border:0;font-size:18px;font-weight:700;color:#ffffff">'
+        ? '<img src="cid:' . KM_LOGO_ID . '" width="240" height="36" alt="' . KM_ABSENDER . '" style="display:block;width:240px;max-width:100%;height:auto;border:0;font-size:18px;font-weight:700;color:#ffffff">'
         : KM_ABSENDER;
     foreach ($bausteine as $b) {
         switch ($b[0]) {

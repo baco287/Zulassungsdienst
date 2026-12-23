@@ -53,8 +53,8 @@ const KZP_EVENTS = [
 /** Ereignisse, die nur der Server selbst schreiben darf (nicht über track.php). */
 const KZP_SERVER_EVENTS = ['order_confirmed_server', 'documents_confirmed_server', 'order_failed_server', 'payment_confirmed_server', 'b2b_confirmed_server'];
 
-/** Schritt des Assistenten, ab dem „letzter Schritt erreicht“ gilt (components/AuftragForm.tsx sendet 1, 2 und 4;
- *  die 3 war bis Dezember 2026 der Unterlagen-Schritt, die 4 bleibt der letzte, damit Zahlen vergleichbar sind). */
+/** Schritt des Assistenten, ab dem „letzter Schritt erreicht“ gilt (components/AuftragForm.tsx sendet 1 bis 4: Leistung, Kennzeichen oder
+ *  Codes, Kontakt, Prüfen und bezahlen. Vor der Schrittliste gehörte der Kontakt mit zur 4). */
 const KZP_LETZTER_SCHRITT = 4;
 
 /**
