@@ -187,20 +187,12 @@ von PDF-Dateien an die KI werden im Admin-Bereich einzeln eingeschaltet.
 | `php tests/sachbearbeiter/modell-test.php` | echte Aufrufe mit zwölf künstlichen Dokumenten (von Hand, rund 2 Cent) |
 | `KZP_ASSISTENT_DIR=<Ordner> php tests/sachbearbeiter/vorschau-fuellen.php` | lokale Vorschau mit einem Testauftrag füllen, ohne Kosten |
 
-## SEO-Autopilot
+## SEO Center
 
-Prüft jeden Morgen automatisch die Live-Website (Erreichbarkeit, Indexierung, Titel,
-Preise, Marke, Inhalte, FAQ) und zeigt das Ergebnis im SEO Center unter `/seo/` – gleicher
-Login wie `/analytics/`. Er liest nur und ändert nichts an der Website. Zeitplan:
-`.github/workflows/seo-autopilot.yml`.
-
-Betrieb, Benachrichtigungen, Search-Console-Anbindung und Fehlerfälle:
-`docs/SEO-AUTOPILOT.md`. Aufbau und Verträge: `seo-autopilot/README.md`.
-
-| Befehl | Zweck |
-|---|---|
-| `npm run seo:center` | SEO Center lokal ansehen: http://localhost:3500/seo/ |
-| `npm run seo:daily`, `npm run seo:weekly` | Prüflauf vom eigenen Rechner (Ergebnis bleibt lokal in `seo-autopilot/data/`) |
-| `npm run seo:test` | Tests des Autopiloten (ohne Netz) |
+Seit 23.12.2026 unter https://seo.kfz-zulassungsprofis.de/ auf dem QonteX-Server (eigener Login):
+Google-Zahlen, Technik-Prüfung, KI-Suche und Ratgeber-Entwürfe, die erst nach Freigabe online
+gehen. Anleitung: `docs/SEO-CENTER-NEU.md`. Das frühere Center unter `/seo/` und der
+SEO-Autopilot (`seo-autopilot/`, GitHub-Ablauf `seo-autopilot.yml`) sind seit 23.12.2026
+abgeschaltet und entfernt; ihr Stand liegt in der Git-Geschichte.
 
 Prüfdaten (Befunde, Berichte, Search-Console-Zahlen) gehören nie ins Repository.
