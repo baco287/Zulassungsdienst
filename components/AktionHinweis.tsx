@@ -13,7 +13,8 @@ import { AKTION, AKTION_ENDE, AKTION_TEXT, aktionBisText, P, streichpreisText } 
  *
  * Der Tage-Countdown wird erst im Browser berechnet (die Seiten sind statisch und
  * würden sonst den Stand vom Build-Tag zeigen). Ist der Stichtag vorbei, blenden sich
- * Leiste und Hinweis von selbst aus – die Preise selbst stellt erst ein neuer Deploy um.
+ * Leiste, Hinweis und Streichpreise von selbst aus (Klasse `aktion-vorbei`, app/globals.css) –
+ * die Preise selbst stellt erst der Build am Stichtag um (scripts/preiswechsel.mjs).
  */
 
 /** Ganze Tage bis zum Ende (0 = letzter Tag, -1 = vorbei); null vor dem ersten Rendern im Browser. */
@@ -25,6 +26,7 @@ function useAktionsTage(): number | null {
     const rechnen = () => {
       const rest = ende - Date.now();
       setTage(rest < 0 ? -1 : Math.floor(rest / 86_400_000));
+      document.documentElement.classList.toggle("aktion-vorbei", rest < 0);
     };
     rechnen();
     const t = window.setInterval(rechnen, 60_000);
@@ -92,7 +94,7 @@ export function AktionsLeiste() {
 
 /**
  * Hinweis direkt am Preis einer Leistung, die zur Aktion gehört: Stichtag, Countdown,
- * Grund und dass danach wieder der reguläre Preis gilt. Für andere Leistungen nichts.
+ * Grund und was danach gilt. Für andere Leistungen nichts.
  */
 export function AktionHinweis({
   slug,

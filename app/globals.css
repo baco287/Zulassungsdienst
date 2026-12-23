@@ -308,6 +308,9 @@ h1.font-display, h2.font-display { font-weight: 750; line-height: 1.18; }
     to { opacity: 1; transform: none; }
   }
 
+  /* Aktion vorbei, neuer Build noch nicht da: kein Vergleichspreis mehr (components/AktionHinweis.tsx) */
+  .aktion-vorbei :is([data-streichpreis], [data-streichpreis-jetzt]) { display: none; }
+
   /* Streichpreis (components/ui/Streichpreis.tsx): alter Preis grau mit roter Linie vor dem Aktionspreis */
   .streichpreis {
     margin-inline-end: 0.4em;

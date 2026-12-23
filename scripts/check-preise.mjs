@@ -13,7 +13,8 @@
  *  3. Kein aktueller Preis ist als Zahl fest eingetragen (alle Beträge kommen
  *     aus der Konfiguration – sonst veralten sie bei der nächsten Änderung).
  *  4. Mit --out: Die gebauten Seiten enthalten die aktuellen Preise und keine Altpreise.
- *  5. Mit --freigabe: Die Preise sind freigegeben.
+ *  5. Eine angekündigte Preisänderung (wechsel) ist plausibel und nach dem Stichtag umgesetzt.
+ *  6. Mit --freigabe: Die Preise sind freigegeben.
  */
 import { readFileSync, readdirSync, statSync, existsSync } from "node:fs";
 import { join, extname } from "node:path";
@@ -65,6 +66,20 @@ if (aktion && aktion.streichpreis !== undefined) {
     }
   }
 }
+/* Angekündigte Preisänderung (scripts/preiswechsel.mjs) */
+const wechsel = config.wechsel ?? null;
+if (wechsel) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(wechsel.ab ?? "")) errors.push("wechsel.ab muss ein ISO-Datum sein");
+  for (const [slug, preis] of Object.entries(wechsel.leistungen ?? {})) {
+    if (!config.leistungen?.[slug]) errors.push(`wechsel nennt die unbekannte Leistung ${slug}`);
+    if (typeof preis !== "number" || !(preis > 0) || Math.round(preis * 100) / 100 !== preis) errors.push(`wechsel: ungültiger Preis für ${slug}`);
+  }
+  if (aktion && !(wechsel.ab > aktion.gueltigBis)) errors.push("wechsel.ab muss nach dem Ende der Aktion liegen");
+  if (wechsel.ab <= heute) errors.push(`Preisänderung zum ${wechsel.ab} ist fällig – \`node scripts/preiswechsel.mjs\` ausführen (läuft vor jedem \`npm run build\` von selbst)`);
+}
+/* Preise vor der letzten Änderung dürfen im Build nirgends mehr stehen. */
+const VORHER = (config.vorherigePreise ?? []).filter((n) => !amounts.includes(n));
+
 const istStreichpreis = (betrag) =>
   streichpreis !== null && Number(betrag.replace(/[^\d,]/g, "").replace(",", ".")) === streichpreis;
 
@@ -122,6 +137,8 @@ if (args.has("--out")) {
     for (const file of html) {
       const text = readFileSync(file, "utf8").replace(/ /g, " ");
       const m = [...text.matchAll(/(?<![\d,.])(129(,00)? ?€|34,90 ?€|28,90 ?€)/g)].find((x) => !istStreichpreis(x[0]));
+      const v = VORHER.find((n) => new RegExp(`(?<![\\d,.])(${fmt(n).replace(/,00$/, "(,00)?")})[\\s\\u00a0\\u202f]?€`).test(text));
+      if (v !== undefined && ++oldHits <= 10) errors.push(`Build: vorheriger Preis ${fmt(v)} € in ${file.slice(out.length)}`);
       if (m) {
         oldHits++;
         if (oldHits <= 10) errors.push(`Build: Altpreis „${m[0]}“ in ${file.slice(out.length)}`);

@@ -3,17 +3,22 @@
   "stand": "2026-12-17",
   "freigabe": {
     "freigegeben": true,
-    "freigegebenVon": "Sezer (Chat-Anweisung 24.11.2026: „Preise von 129 € streichen und 89 € machen“, bis 31.12.2026; Streichpreis 129 € nach Hinweis auf das Abmahnrisiko ausdrücklich gewählt)",
-    "freigegebenAm": "2026-11-24",
+    "freigegebenVon": "Sezer (Chat-Anweisungen 24.11.2026: Kennenlernrabatt bis 31.12.2026; 23.12.2026: ab 01.01.2027 99 €)",
+    "freigegebenAm": "2026-12-23",
     "hinweis": "Kennenlernrabatt (bis 30.11.2026 „Gründerrabatt“, umbenannt auf Wunsch von Sezer): Neuzulassung, Ummeldung, Halterwechsel und Wiederzulassung vom 24.11. bis 31.12.2026 für 89 €, angezeigt mit durchgestrichenen 129 € (siehe 'aktion'). Preisverlauf: 129 € bis 03.11., 127,89 € bis 06.11., 128 € bis 20.11., 110 € bis 24.11.2026. Abmeldung seit 17.12.2026 für 17,90 € (vorher 34 €, seit 06.11.2026; Chat-Anweisung Sezer 17.12.2026: „Abmeldung auch auf 17,90 €“, wie autoabmelden-online.de), ohne Streichpreis und ohne Enddatum. Übrige Beträge unverändert seit 06.11.2026. Der Produktiv-Deploy bricht ab, solange 'freigegeben' false ist."
   },
   "aktion": {
     "name": "Kennenlernrabatt",
     "gueltigBis": "2026-12-31",
     "leistungen": ["neuzulassung", "ummeldung", "halterwechsel", "wiederzulassung"],
-    "regulaererPreis": 128,
+    "regulaererPreis": 99,
     "streichpreis": 129,
-    "$hinweis": "Nach Ablauf (ab 01.01.2027) die vier Preise wieder auf 'regulaererPreis' setzen, diesen Block entfernen und neu deployen – die statische Website stellt nicht von selbst um. 'streichpreis' erscheint durchgestrichen neben dem Aktionspreis (nur in den Preisanzeigen, nicht in Fließtexten); ohne diesen Eintrag gibt es keinen Streichpreis. Rechtlich heikel: 129 € galt zuletzt bis 03.11.2026, danach lagen die Preise darunter (§ 5 UWG, § 11 PAngV)."
+    "$hinweis": "'streichpreis' erscheint durchgestrichen neben dem Aktionspreis (nur in den Preisanzeigen, nicht in Fließtexten); ohne diesen Eintrag gibt es keinen Streichpreis. Das Ende der Aktion regelt 'wechsel'."
+  },
+  "wechsel": {
+    "$kommentar": "Angekündigte Preisänderung. Ab dem Stichtag (deutsche Zeit) trägt scripts/preiswechsel.mjs vor jedem Build diese Preise ein und entfernt Aktion und Streichpreis. Den Build am Stichtag löst .github/workflows/preiswechsel.yml aus.",
+    "ab": "2027-01-01",
+    "leistungen": { "neuzulassung": 99, "ummeldung": 99, "halterwechsel": 99, "wiederzulassung": 99 }
   },
   "mwstSatz": 0.19,
   "leistungen": {

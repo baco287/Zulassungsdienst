@@ -144,6 +144,18 @@ interface Aktion {
 }
 export const AKTION: Aktion | null = (preise as { aktion?: Aktion }).aktion ?? null;
 
+/** Angekündigte Preisänderung (config/preise.json → wechsel), umgesetzt von scripts/preiswechsel.mjs. */
+const WECHSEL = (preise as { wechsel?: { ab: string; leistungen: Record<string, number> } }).wechsel ?? null;
+
+/** Was nach der Aktion gilt: der neue Preis, wenn er feststeht und für alle Leistungen der Aktion gleich ist. */
+function danachText(aktion: Aktion): string {
+  const neu = new Set(aktion.leistungen.map((slug) => WECHSEL?.leistungen[slug]));
+  const [betrag] = neu;
+  return WECHSEL && neu.size === 1 && betrag !== undefined
+    ? `Ab ${WECHSEL.ab.split("-").reverse().join(".")} kostet die Zulassung ${euro(betrag).replace(/,00(?=\s*€)/, "")}.`
+    : "Danach gilt wieder der reguläre Preis.";
+}
+
 const AKTION_LABELS: Record<string, string> = {
   neuzulassung: "Neuzulassung",
   ummeldung: "Ummeldung",
@@ -206,15 +218,15 @@ export const AKTION_ENDE: string | null = AKTION
 
 /**
  * Grund und Frist der Aktion (Vorgabe des Betreibers, 30.11.2026): Kunden sollen
- * sehen, warum der Preis gerade so niedrig ist und dass er nur bis zum Stichtag
- * gilt – und Mitbewerber, dass es kein Dauerpreis ist.
+ * sehen, warum der Preis gerade so niedrig ist, dass er nur bis zum Stichtag gilt
+ * und was danach gilt.
  */
 export const AKTION_TEXT = AKTION
   ? {
       /** Überschrift = Name der Aktion, z. B. „Kennenlernrabatt“ */
       titel: AKTION.name,
       grund: "Warum so günstig? KFZ-Zulassungsprofis ist neu – lernen Sie uns zum Vorteilspreis kennen.",
-      danach: "Danach gilt wieder der reguläre Preis.",
+      danach: danachText(AKTION),
     }
   : null;
 

@@ -9,11 +9,17 @@
  */
 import { spawn } from "node:child_process";
 import { createInterface } from "node:readline";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const hier = dirname(fileURLToPath(import.meta.url));
+/* Erwartete Beträge aus derselben Preisliste wie die Website, damit der Test eine Preisänderung übersteht */
+const preise = JSON.parse(readFileSync(join(hier, "../../config/preise.json"), "utf8"));
+const ZULASSUNG = preise.leistungen.neuzulassung.preis;
+const MIT_SCHILDERN = ZULASSUNG + preise.zusatzleistungen.kennzeichenschilder.preis;
+const MIT_ALLEM = MIT_SCHILDERN + preise.zusatzleistungen.wunschkennzeichen.preis;
+const betrag = (n) => n.toFixed(2).replace(".", ",");
 const pw = process.env.PLAYWRIGHT ?? "playwright";
 const { chromium, devices } = await import(pw.startsWith("/") ? pathToFileURL(join(pw, "index.mjs")).href : pw);
 const bilder = process.argv[2] ?? null;
@@ -192,7 +198,7 @@ try {
     pruefe("Feld und Meldung sind sichtbar und frei", (await frei(p.locator("#name"))) && (await frei(p.locator("#err-name"))));
     for (const id of ["phone", "email"]) pruefe(`Meldung direkt am Feld: ${id}`, (await p.locator(`#err-${id}`).count()) === 1);
     await bild(p, "fehler");
-    pruefe("Preis steht neben „Weiter“", /89,00/.test(await p.locator(".weg-fuss").innerText()));
+    pruefe("Preis steht neben „Weiter“", (await p.locator(".weg-fuss").innerText()).includes(betrag(ZULASSUNG)));
     await kontakt(p, { email: "erika@" });
     await weiter(p);
     await p.waitForTimeout(100);
@@ -215,7 +221,7 @@ try {
     await p.check("#schilder");
     await weiter(p);
     await p.waitForSelector("#bestellen");
-    pruefe("nach einer Änderung direkt zurück zum letzten Schritt, Preis neu", /118,00/.test(await p.locator(".kasse").innerText()));
+    pruefe("nach einer Änderung direkt zurück zum letzten Schritt, Preis neu", (await p.locator(".kasse").innerText()).includes(betrag(MIT_SCHILDERN)));
     pruefe("Einwilligungen bleiben dabei stehen", (await p.isChecked("#consent")) && (await p.isChecked("#sofortbeginn")));
     await p.click("[aria-label='Kontakt ändern']");
     await p.fill("#name", "");
@@ -326,7 +332,7 @@ try {
     await p.check("#schilder");
     await p.check("#kennzeichen-service");
     await p.fill("#kennzeichenText", "HB-EM 2024");
-    pruefe("Gesamtpreis in der Leiste rechnet mit", (await p.locator(".weg-fuss").innerText()).includes("130,00"));
+    pruefe("Gesamtpreis in der Leiste rechnet mit", (await p.locator(".weg-fuss").innerText()).includes(betrag(MIT_ALLEM)));
     await weiter(p);
     await kontaktWeiter(p);
     await p.check("#consent");
@@ -349,11 +355,11 @@ try {
     pruefe("Team sieht Wunschkennzeichen und Schilder", /HB-EM 2024/.test(team?.text ?? "") && /Kennzeichenschilder: mitbestellen/.test(team?.text ?? ""));
     const kunde = post.find((m) => m.an === "erika@example.test");
     pruefe("Kunde bekommt eine Bestellbestätigung", Boolean(kunde), post.map((m) => m.an).join(", "));
-    pruefe("Bestätigung nennt den Gesamtpreis", /130,00/.test(kunde?.text ?? ""));
+    pruefe("Bestätigung nennt den Gesamtpreis", (kunde?.text ?? "").includes(betrag(MIT_ALLEM)));
     const stripe = await steuer({ tu: "stripe", abfrage: "liste=1" });
     const sitzungen = Object.values(stripe.sitzungen);
     sitzung = sitzungen.at(-1);
-    pruefe("Stripe bekommt 130,00 €", sitzung?.amount_total === 13000, String(sitzung?.amount_total));
+    pruefe("Stripe bekommt den angezeigten Betrag", sitzung?.amount_total === Math.round(MIT_ALLEM * 100), String(sitzung?.amount_total));
 
     // Zurück von Stripe ohne Zahlung
     const lokal = (url) => url.replace("https://kfz-zulassungsprofis.de", ADRESSE);
@@ -379,7 +385,7 @@ try {
     await steuer({ tu: "stripe", abfrage: `sitzung=${sitzung.id}&status=complete&zahlung=paid` });
     await p.goto(lokal(sitzung.success_url.replace("{CHECKOUT_SESSION_ID}", sitzung.id)));
     await p.waitForSelector("h1:has-text('Zahlung ist eingegangen')");
-    pruefe("Rückkehr: Zahlung bestätigt, Betrag sichtbar", (await p.locator("main").innerText()).includes("130,00"));
+    pruefe("Rückkehr: Zahlung bestätigt, Betrag sichtbar", (await p.locator("main").innerText()).includes(betrag(MIT_ALLEM)));
     pruefe("Rückkehr: Sitzungskennung nicht mehr im Abfrageteil", !new URL(p.url()).searchParams.has("session_id"));
     pruefe("Rückkehr: Kennung auch nicht hinter „#“ (Werbedienste lesen die Adresse mit)", !p.url().includes("#"), p.url());
     await bild(p, "zahlung-bezahlt");

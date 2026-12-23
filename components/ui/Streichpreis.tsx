@@ -18,7 +18,9 @@ export default function Streichpreis({ betrag, className = "" }: { betrag: strin
         <span className="sr-only">bisher </span>
         {betrag}
       </del>
-      <span className="sr-only">, jetzt </span>
+      <span data-streichpreis-jetzt="" className="sr-only">
+        , jetzt{" "}
+      </span>
     </>
   );
 }

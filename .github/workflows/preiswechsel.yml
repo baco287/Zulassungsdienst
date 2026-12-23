@@ -1,0 +1,37 @@
+# Löst am Stichtag einer angekündigten Preisänderung (config/preise.json → wechsel) die Veröffentlichung aus.
+#
+# Die neuen Preise trägt scripts/preiswechsel.mjs beim Build ein. GitHub startet geplante Läufe oft Stunden zu
+# spät oder gar nicht. Deshalb beginnt die Reihe am Vorabend: Der erste Lauf, der höchstens vier Stunden vor dem
+# Stichtag startet, wartet bis Mitternacht. Die Läufe danach springen ein, falls das nicht geklappt hat, und
+# tun nichts, sobald die Website die neuen Preise hat.
+name: Preisänderung zum Stichtag
+
+on:
+  schedule:
+    - cron: "*/15 19-23 31 12 *"
+    - cron: "*/20 * 1 1 *"
+    - cron: "*/30 * 2,3 1 *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+# Nur ein Lauf gleichzeitig; ein wartender Lauf wird nicht abgebrochen.
+concurrency:
+  group: preiswechsel
+  cancel-in-progress: false
+
+jobs:
+  umstellen:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Auf den Stichtag warten und veröffentlichen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: bash scripts/preiswechsel-ausloesen.sh
