@@ -16,7 +16,7 @@ import { site } from "@/lib/site";
 export const metadata: Metadata = {
   title: fitTitle("Vollmacht Kfz-Zulassung: Muster kostenlos zum Ausdrucken"),
   description:
-    "Vollmacht für die Kfz-Zulassung als kostenloses Muster: ausdrucken, ausfüllen, unterschreiben. Für Anmeldung, Ummeldung, Halterwechsel und Abmeldung – mit Unterlagen-Liste.",
+    "Vollmacht für die Kfz-Zulassung als kostenloses Muster: ausdrucken, ausfüllen, unterschreiben. Für An-, Um- und Abmeldung und Halterwechsel, mit Unterlagen-Liste.",
   keywords: [
     "Vollmacht Kfz-Zulassung",
     "Vollmacht Kfz-Zulassung Muster",

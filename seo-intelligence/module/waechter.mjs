@@ -97,7 +97,7 @@ async function faktencheck(k, seite) {
     aufwand: "high",
     maxTokens: 8000,
     schema,
-    system: `Du prüfst Ratgeber-Texte für kfz-zulassungsprofis.de auf ihre Fakten. Du hast den Text nicht geschrieben und suchst nach Fehlern.\n\n${faktenText(k.website)}`,
+    system: `Du prüfst Ratgeber-Texte für kfz-zulassungsprofis.de auf ihre Fakten. Du hast den Text nicht geschrieben und suchst nach Fehlern.\n\n${faktenText(k.website)}\n\nLEISTUNGEN UND RATGEBER, DIE ES AUF KFZ-ZULASSUNGSPROFIS.DE GIBT (ein Verweis oder Link auf eine dieser Seiten ist belegt):\n${k.website.bestand().filter((b) => b.art !== "seite").map((b) => `- ${b.pfad} („${b.titel}“)`).join("\n")}`,
     auftrag: `Prüfe diesen Ratgeber-Artikel. Nenne jede überprüfbare Aussage über KFZ-Zulassungsprofis sowie jede fachliche Aussage zur Kfz-Zulassung, die falsch, übertrieben, veraltet oder ohne Beleg sein könnte, vor allem Paragrafen, Fristen, Pflichten und Unterlagen. „belegt“: steht so in den Angaben oben oder wird von einer angegebenen Quelle gedeckt. „allgemein bekannt“: unstrittiges Fachwissen. Ob eine Quelle das Behauptete wirklich sagt, kannst du nicht nachlesen. Weise im Zweifel darauf hin.\n\n${JSON.stringify(seite, null, 2)}`,
   });
 }

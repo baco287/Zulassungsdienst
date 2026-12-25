@@ -65,6 +65,10 @@ export interface LandingPage {
  * Nur URLs eintragen, deren Inhalt tatsächlich gegengelesen wurde.
  */
 const Q = {
+  ikfzApp: {
+    label: "Bundesministerium für Verkehr: Der Digitale Fahrzeugschein in der i-Kfz-App",
+    href: "https://www.bmv.de/SharedDocs/DE/Artikel/K/digitaler-fahrzeugschein.html",
+  },
   bmv: {
     label: "Bundesministerium für Verkehr: Internetbasierte Fahrzeugzulassung (i-Kfz)",
     href: "https://www.bmv.de/SharedDocs/DE/Artikel/StV/Strassenverkehr/internetbasierte-fahrzeugzulassung.html",
@@ -404,9 +408,9 @@ export const landingPages: LandingPage[] = [
       "i-Kfz funktioniert nicht? Die häufigsten Ursachen – von Ausweis, PIN und NFC über alte Papiere bis zu Import und Firmenauto – und was Sie selbst prüfen können.",
     intro: [
       "Die Online-Zulassung soll den Gang zur Behörde ersparen. In der Praxis scheitert sie oft an einer einzigen Voraussetzung: am Ausweis, an den Fahrzeugpapieren, am Vorgang selbst oder am Portal der zuständigen Behörde.",
-      "Diese Seite hilft Ihnen, die Ursache einzugrenzen und zu entscheiden, ob sich ein neuer Versuch lohnt. Steht eine konkrete Meldung auf Ihrem Bildschirm, schlagen Sie deren Bedeutung auf unserer Seite zu i-Kfz-Fehlermeldungen nach.",
+      "Diese Seite hilft Ihnen, die Ursache einzugrenzen und zu entscheiden, ob sich ein neuer Versuch lohnt. Steht eine konkrete Meldung auf Ihrem Bildschirm, schlagen Sie deren Bedeutung auf unserer Seite zu i-Kfz-Fehlermeldungen nach. Meldet die i-Kfz-App „Daten konnten nicht synchronisiert werden“, geht es um den digitalen Fahrzeugschein – dazu gleich der erste Abschnitt.",
     ],
-    updated: "2026-11-03",
+    updated: "2026-12-25",
     primaryService: "neuzulassung",
     ctaLabel: "Zulassung ohne i-Kfz beauftragen",
     orderChoices: ["neuzulassung", "ummeldung", "halterwechsel", "abmeldung", "wiederzulassung"],
@@ -440,6 +444,20 @@ export const landingPages: LandingPage[] = [
       ],
     },
     sections: [
+      {
+        heading: "„Daten konnten nicht synchronisiert werden“: die i-Kfz-App",
+        paragraphs: [
+          "Diese Meldung kommt in der Regel nicht aus dem Portal für die Online-Zulassung, sondern aus der i-Kfz-App. Die App von Kraftfahrt-Bundesamt und Bundesdruckerei zeigt den digitalen Fahrzeugschein und inzwischen auch den digitalen Führerschein. Laut BMV prüft sie bei jedem Start, ob die Daten Ihrer Fahrzeugscheine noch aktuell sind. Gelingt dieser Abgleich nicht, kann die App Ihre Dokumente nicht auf den neuen Stand bringen.",
+          "Als Ursachen für Fehler nennt das BMV unterschiedliche Schreibweisen Ihrer persönlichen Daten, schlechtes oder kein Netz und gesperrte Halterdaten. Ohne Verbindung zeigt die App vorhandene Dokumente weiter an; neu laden, teilen oder löschen lassen sie sich dann nicht. Das können Sie tun:",
+        ],
+        list: [
+          "Internetverbindung prüfen und die App später erneut öffnen",
+          "Im App Store oder bei Google Play nachsehen, ob es eine neue Version gibt und Ihr Smartphone sie unterstützt",
+          "Haben Sie inzwischen einen neuen Fahrzeugschein auf Papier, den alten Eintrag in der App löschen und den Fahrzeugschein neu hinzufügen, wie es das BMV beschreibt",
+          "Vor einem Gerätewechsel bedenken: Die Dokumente werden laut BMV nicht übernommen und müssen neu hinzugefügt werden",
+          "Bleibt die Meldung, hilft der Support der Bundesdruckerei weiter; Telefon und E-Mail nennt das BMV auf seiner Seite zur i-Kfz-App",
+        ],
+      },
       {
         heading: "Ursache 1: Ausweis, PIN und Smartphone",
         paragraphs: [
@@ -490,6 +508,11 @@ export const landingPages: LandingPage[] = [
     ],
     faq: [
       {
+        question: "Was bedeutet „Daten konnten nicht synchronisiert werden“ bei i-Kfz?",
+        answer:
+          "Die Meldung stammt aus der i-Kfz-App mit dem digitalen Fahrzeugschein. Die App konnte ihre Daten beim Start nicht abgleichen, etwa wegen schlechtem Netz, abweichender Schreibweise Ihrer Daten oder gesperrter Halterdaten. Für eine Zulassung, Ummeldung oder Abmeldung brauchen Sie die App nicht.",
+      },
+      {
         question: "Warum bricht i-Kfz schon bei der Anmeldung im Portal ab?",
         answer:
           "Meist hakt es an der Identifizierung: Online-Ausweisfunktion nicht aktiv, PIN unbekannt oder gesperrt, oder das Smartphone liest den Ausweis nicht. Mit „Gerät und Ausweis prüfen“ in der AusweisApp lässt sich das eingrenzen.",
@@ -519,12 +542,14 @@ export const landingPages: LandingPage[] = [
     relatedLanding: ["ikfz-fehlermeldung", "kfz-zulassung-ohne-eid", "zulassungsdienst-online"],
     sources: [
       Q.bmv,
+      Q.ikfzApp,
       Q.ausweisFaq,
       Q.hamburg,
       { label: "Fahrzeug-Zulassungsverordnung (FZV), §§ 20 und 26", href: FZV_INDEX },
     ],
     keywords: [
       "i-Kfz funktioniert nicht",
+      "i-Kfz Daten konnten nicht synchronisiert werden",
       "Online-Zulassung funktioniert nicht",
       "i-Kfz Probleme",
       "i-Kfz Ausweis wird nicht erkannt",
@@ -544,7 +569,7 @@ export const landingPages: LandingPage[] = [
       "Eine Meldung im i-Kfz-Portal klingt oft endgültiger, als sie ist. Viele Hinweise bedeuten nur, dass eine Angabe nicht zu den gespeicherten Daten passt – und lassen sich im selben Vorgang korrigieren.",
       "Hier schlagen Sie typische Meldungen nach. Weil jede Zulassungsbehörde ihr eigenes Portal betreibt und die Texte voneinander abweichen, beschreiben wir die Meldungen sinngemäß. Wissen Sie noch gar nicht, woran es hakt, hilft unsere Seite „i-Kfz funktioniert nicht“ bei der Ursachensuche.",
     ],
-    updated: "2026-11-03",
+    updated: "2026-12-25",
     primaryService: "neuzulassung",
     ctaLabel: "Antrag von uns stellen lassen",
     orderChoices: ["neuzulassung", "ummeldung", "halterwechsel", "abmeldung", "wiederzulassung"],
@@ -662,6 +687,32 @@ export const landingPages: LandingPage[] = [
         },
       },
       {
+        heading: "Meldungen der i-Kfz-App",
+        paragraphs: [
+          "Die i-Kfz-App mit dem digitalen Fahrzeugschein und dem digitalen Führerschein ist ein eigenes Angebot von Kraftfahrt-Bundesamt und Bundesdruckerei. Ihre Meldungen haben mit dem Zulassungsantrag nichts zu tun:",
+        ],
+        table: {
+          headers: ["Meldung (sinngemäß)", "Was dahintersteckt", "Was Sie tun können"],
+          rows: [
+            [
+              "„Daten konnten nicht synchronisiert werden“",
+              "Die App gleicht bei jedem Start ab, ob Ihre Fahrzeugscheine noch aktuell sind. Als Fehlerursachen nennt das BMV abweichende Schreibweisen Ihrer Daten, schlechtes oder kein Netz und gesperrte Halterdaten",
+              "Verbindung prüfen, die App später erneut öffnen und nach einer neuen Version im App Store oder bei Google Play sehen; bleibt die Meldung, den Support der Bundesdruckerei fragen",
+            ],
+            [
+              "Fahrzeugschein in der App ungültig",
+              "Zum Beispiel, weil inzwischen ein neuer Fahrzeugschein auf Papier ausgestellt wurde",
+              "Den ungültigen Fahrzeugschein in der App löschen und neu hinzufügen",
+            ],
+            [
+              "Fehlercode mit Buchstaben und Ziffern, zum Beispiel „DF-00301-1“",
+              "Eine öffentliche Erklärung dieser Codes haben wir nicht gefunden",
+              "Code und Uhrzeit notieren und beides dem Support der Bundesdruckerei nennen",
+            ],
+          ],
+        },
+      },
+      {
         heading: "Wenn das Portal den Antrag nicht abschließt",
         paragraphs: [
           "Passt eine Angabe nicht, zeigt das Portal das im Dialog an. Sie dürfen die Angaben bis zu dreimal berichtigen; ist das Ergebnis auch nach der dritten Korrektur negativ, bricht das Portal den Vorgang ab (§ 20 Abs. 4 FZV).",
@@ -700,6 +751,11 @@ export const landingPages: LandingPage[] = [
           "Die automatische Prüfung konnte nicht abgeschlossen werden. Die Zulassungsbehörde entscheidet dann selbst und schickt Ihnen einen schriftlichen Bescheid.",
       },
       {
+        question: "Die i-Kfz-App meldet „Daten konnten nicht synchronisiert werden“. Hat das mit meinem Zulassungsantrag zu tun?",
+        answer:
+          "In der Regel nicht. Die Meldung betrifft die i-Kfz-App mit dem digitalen Fahrzeugschein, nicht den Antrag im Portal Ihrer Zulassungsbehörde. Prüfen Sie Ihre Internetverbindung und öffnen Sie die App später erneut. Bleibt die Meldung, hilft der Support der Bundesdruckerei.",
+      },
+      {
         question: "Warum steht meine Meldung hier nicht im genauen Wortlaut?",
         answer:
           "Jede Zulassungsbehörde betreibt ihr eigenes Portal, die Formulierungen unterscheiden sich. Wir beschreiben deshalb, was eine Meldung sinngemäß bedeutet, statt Texte zu zitieren, die bei Ihnen anders lauten können.",
@@ -718,9 +774,11 @@ export const landingPages: LandingPage[] = [
       Q.ausweisFaq,
       Q.ausweisVoraussetzungen,
       Q.bmv,
+      Q.ikfzApp,
     ],
     keywords: [
       "i-Kfz Fehlermeldung",
+      "i-Kfz-App Daten konnten nicht synchronisiert werden",
       "i-Kfz Fehler",
       "i-Kfz Sicherheitscode ungültig",
       "i-Kfz Antrag abgebrochen",

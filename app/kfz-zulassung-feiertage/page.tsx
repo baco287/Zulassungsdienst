@@ -49,7 +49,7 @@ const VORBEI = PHASE === "vorbei";
 const STUNDEN = S.tage.length * 24;
 
 const titel = `Kfz-Zulassung über die Feiertage: bis ${S.bisText} rund um die Uhr`;
-const beschreibung = `Auto zwischen den Jahren anmelden, ummelden oder abmelden: Vom ${S.vonText} bis ${S.bisText} bearbeiten wir Aufträge 24/7, auch an Heiligabend, Silvester und Neujahr. Online, ohne Behördentermin.`;
+const beschreibung = `Auto zwischen den Jahren an-, um- oder abmelden: Vom ${S.vonText} bis ${S.bisText} bearbeiten wir Aufträge 24/7, auch an Feiertagen. Online, ohne Behördentermin.`;
 
 export const metadata: Metadata = {
   title: fitTitle(titel),
