@@ -7,7 +7,7 @@
  * `wechsel` entfernt. Website, Zahlung (api/preise.json) und Wissensbasis des Assistenten lesen danach
  * dieselbe Datei und stellen gemeinsam um.
  *
- *   PREISWECHSEL_HEUTE=2027-01-01 node scripts/preiswechsel.mjs   Umstellung vorab proben (nur in einer Kopie)
+ *   PREISWECHSEL_HEUTE=2027-03-02 node scripts/preiswechsel.mjs   Umstellung vorab proben (nur in einer Kopie)
  */
 import { readFileSync, writeFileSync } from "node:fs";
 

@@ -29,8 +29,8 @@ import { site, whatsAppLink } from "@/lib/site";
  * kann das auch an einem Feiertag klappen; prüft sie von Hand, geht es an ihrem nächsten
  * Arbeitstag weiter. Keine Zusage „sofort zugelassen“.
  *
- * Preise stehen nicht im Text, nur in der Preistafel (config/preise.json): Der Kennenlernrabatt
- * endet mitten im Zeitraum (31.12.2026).
+ * Preise stehen nicht im Text, nur in der Preistafel (config/preise.json), damit eine Preisänderung
+ * die Seite nicht berührt.
  *
  * Nach dem letzten Tag: Im Browser erscheint von selbst der Hinweis „beendet“, der Status zeigt
  * wieder die Servicezeiten. Der nächste Deploy nimmt die Seite aus Sitemap und Index (noindex).

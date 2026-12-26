@@ -275,12 +275,12 @@ neu, die kostenlosen Tests laufen, und der Claude-Schlüssel wird abgelegt.
 - Daten des Assistenten (Liste der Mails, Entwürfe, Verbrauch, Einstellungen) liegen im Ordner
   `assistent-daten` außerhalb der Website. Das Veröffentlichen fasst sie nicht an.
 
-## 11. Preiswechsel zum 01.01.2027
+## 11. Preiswechsel zum 02.03.2027
 
-Der Kennenlernrabatt (bis 30.11.2026 „Gründerrabatt“) gilt bis **31.12.2026**. Die Website stellt nicht von selbst um, und der
+Der Kennenlernrabatt (bis 30.11.2026 „Gründerrabatt“) gilt bis **01.03.2027** (zuerst bis 31.12.2026 angekündigt, am 26.12.2026 vom Betreiber verlängert). Die Website stellt nicht von selbst um, und der
 Assistent kennt das Enddatum:
 
-- **Ab dem 01.01.2027 nennt der Assistent für die vier Aktions-Leistungen (Neuzulassung,
+- **Ab dem 02.03.2027 nennt der Assistent für die vier Aktions-Leistungen (Neuzulassung,
   Ummeldung, Halterwechsel, Wiederzulassung) keinen Preis mehr.** Entwürfe, die einen dieser
   Preise bräuchten, werden abgewiesen mit dem Hinweis „Aktionspreis abgelaufen – bitte Preise
   auf der Website aktualisieren“. Diese Mails müssen solange von Hand beantwortet werden.
@@ -291,10 +291,10 @@ Assistent kennt das Enddatum:
   aktualisieren – dann neu veröffentlichen. Danach stimmen Website und Assistent wieder
   überein.
 
-Am besten wird die Umstellung in den letzten Dezembertagen vorbereitet und am 1. Januar
-veröffentlicht. Danach im GitHub-Ablauf prüfen, dass „KI-Assistent: wird mit hochgeladen“ steht,
+Die Umstellung ist vorbereitet: `config/preise.json` → `wechsel` trägt die neuen Preise ab dem
+Stichtag beim Build ein, `.github/workflows/preiswechsel.yml` löst die Veröffentlichung aus. Danach im GitHub-Ablauf prüfen, dass „KI-Assistent: wird mit hochgeladen“ steht,
 und im Admin-Bereich, dass die Wissensbasis den neuen Stand zeigt. (Die kostenlosen Tests laufen
-mit fester Uhr und scheitern am 1. Januar nicht mehr.)
+mit fester Uhr und scheitern am Stichtag nicht mehr.)
 
 ## 12. Datenschutz in Kürze
 
