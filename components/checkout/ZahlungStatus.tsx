@@ -12,6 +12,7 @@ import { getService } from "@/lib/services";
 import { site } from "@/lib/site";
 import { track } from "@/lib/analytics";
 import { dankeSeite, zahlungMelden } from "@/lib/metaPixel";
+import { adsBezahlt } from "@/lib/googleAds";
 import NummernKarte from "../auftrag/NummernKarte";
 import WhatsAppIcon from "../WhatsAppIcon";
 
@@ -82,6 +83,8 @@ export default function ZahlungStatus() {
       else if (zurueckVonStripe) track("payment_returned", { reason: e.stand });
       // Purchase nur, wenn der Server die Zahlung bei Stripe bestätigt hat.
       if (zurueckVonStripe && e.ok && (e.stand === "bezahlt" || e.stand === "wartet")) zahlungMelden(e.reference || a.ref);
+      // Google Ads zählt nur Geld, das da ist: „wartet“ (Bank hat noch nicht bestätigt) wird nicht gemeldet.
+      if (zurueckVonStripe && e.ok && e.stand === "bezahlt") adsBezahlt(e.reference || a.ref, e.betrag);
     });
   }, [pruefen]);
 

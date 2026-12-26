@@ -15,6 +15,7 @@
  */
 
 import { analyseSitzung } from "./eigeneAnalyse";
+import { klickKennung } from "./googleAds";
 import { getService } from "./services";
 import { site, whatsAppLink } from "./site";
 import type { OrderRequest } from "./types";
@@ -303,6 +304,16 @@ export async function submitOrder({
   if (sid) {
     body.set("analyse_sid", sid);
     body.set("analyse_service", values.serviceSlug);
+  }
+  // Klick-Kennung der Google-Anzeige: nur mit Einwilligung und eingeschaltetem Schalter (lib/googleAds.ts).
+  // Der Server legt sie zur Auftragsnummer und schreibt sie bei bezahltem Auftrag ins Protokoll.
+  const klick = zahlung ? klickKennung() : null;
+  if (klick) {
+    body.set("ads_klick", `${klick.art}:${klick.id}`);
+    body.set("ads_zeit", String(Math.floor(klick.zeit / 1000)));
+    if (klick.kampagne) body.set("ads_kampagne", klick.kampagne);
+    if (klick.gruppe) body.set("ads_gruppe", klick.gruppe);
+    if (klick.keyword) body.set("ads_keyword", klick.keyword);
   }
   if (zahlung) {
     body.set("zahlung", "online");

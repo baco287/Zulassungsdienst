@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { analyticsProvider, CONSENT_KEY, gadsId } from "@/lib/analytics";
 import { seitenaufruf } from "@/lib/eigeneAnalyse";
+import { adsOffeneMelden, gadsStartCode, klickErfassen } from "@/lib/googleAds";
 import {
   DANKE_EVENT,
   EINWILLIGUNG_EVENT,
@@ -30,6 +31,20 @@ const OHNE_FENSTER = /^\/(auftrag|unterlagen|widerruf|gewerbe|auto-anmelden)(\/|
  */
 const SCHMALE_LEISTE = /^\/(auftrag|auto-anmelden)\/?$/;
 
+/**
+ * Kam der Besucher mit diesem Seitenaufruf über eine Google-Anzeige? Dann bekommt er auf jeder Seite die schmale
+ * Leiste: Das große Fenster verdeckt am Handy Preis und Bestellknopf der Zielseite. Gelesen wird nur die Adresse,
+ * gespeichert wird nichts.
+ */
+function ueberGoogleAnzeige(): boolean {
+  try {
+    const qs = new URLSearchParams(window.location.search);
+    return ["gclid", "gbraid", "wbraid"].some((k) => qs.has(k)) || (qs.get("utm_source") === "google" && qs.get("utm_medium") === "cpc");
+  } catch {
+    return false;
+  }
+}
+
 const plausibleDomain = process.env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN ?? "";
 const plausibleSrc = process.env.NEXT_PUBLIC_PLAUSIBLE_SRC ?? "https://plausible.io/js/script.js";
 const matomoUrl = process.env.NEXT_PUBLIC_MATOMO_URL ?? "";
@@ -42,10 +57,14 @@ const matomoSiteId = process.env.NEXT_PUBLIC_MATOMO_SITE_ID ?? "";
 export default function Analytics() {
   const [consent, setConsent] = useState<"granted" | "denied" | null>(null);
   const [danke, setDanke] = useState(false);
+  const [anzeige, setAnzeige] = useState(false);
 
   useEffect(() => {
     if (!werbeMessung) return;
     setConsent(einwilligungStand());
+    setAnzeige(ueberGoogleAnzeige());
+    // Klick-Kennung der Anzeige aus der Adresse lesen; gespeichert wird sie erst nach „Einverstanden“ (lib/googleAds.ts).
+    klickErfassen();
     const neu = (e: Event) => setConsent((e as CustomEvent<"granted" | "denied">).detail);
     const dankeAnsicht = (e: Event) => setDanke(Boolean((e as CustomEvent<boolean>).detail));
     window.addEventListener(EINWILLIGUNG_EVENT, neu);
@@ -104,15 +123,18 @@ export default function Analytics() {
     einwilligungSetzen(value);
     setConsent(value);
     // Vor der Antwort abgeschickte Bestellung/Zahlung jetzt melden (wartet auf den Basiscode).
-    if (value === "granted") offeneMelden();
+    if (value === "granted") {
+      offeneMelden();
+      adsOffeneMelden();
+    }
   };
 
   // Danke-Ansicht nach dem Absenden und /auftrag/bezahlt/, sobald bezahlt ist (dankeSeite in lib/metaPixel.ts). Bei offener
   // Zahlung fragt /auftrag/bezahlt/ nicht: Das Fenster läge sonst über dem Knopf „Jetzt sicher bezahlen“.
   const dankeFrage = danke;
   const fenster = werbeMessung && consent === null;
-  const leiste = fenster && !dankeFrage && SCHMALE_LEISTE.test(pathname);
-  const grossesFenster = fenster && (dankeFrage || !OHNE_FENSTER.test(pathname));
+  const leiste = fenster && !dankeFrage && (SCHMALE_LEISTE.test(pathname) || (anzeige && !OHNE_FENSTER.test(pathname)));
+  const grossesFenster = fenster && !leiste && (dankeFrage || !OHNE_FENSTER.test(pathname));
 
   // Platz unter der schmalen Leiste, damit das Ende der Seite erreichbar bleibt. --unten-frei hebt am Handy die
   // feste „Weiter“-Leiste des Auftragsformulars über die Einwilligungsleiste, sonst läge sie darunter.
@@ -165,11 +187,7 @@ _paq.push(['trackPageView']);
         <>
           <Script src={`https://www.googletagmanager.com/gtag/js?id=${gadsId}`} strategy="afterInteractive" />
           <Script id="gads" strategy="afterInteractive">
-            {`window.dataLayer = window.dataLayer || [];
-function gtag(){dataLayer.push(arguments);}
-window.gtag = gtag;
-gtag('js', new Date());
-gtag('config', ${JSON.stringify(gadsId)}, { 'anonymize_ip': true });`}
+            {gadsStartCode(gadsId)}
           </Script>
         </>
       )}

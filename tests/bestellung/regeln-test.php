@@ -345,10 +345,68 @@ $u->stripeZugang(true);
 gleich(false, $u->hole('/api/waechter.php')[1]['punkte']['zahlung_echt'] ?? null, 'Testschlüssel auf der echten Seite wird erkannt');
 $u->post();
 
+abschnitt('Google-Anzeige: Klick-Kennung und Protokoll „bezahlt“');
+$adsDatei = $u->daten . '/ads-bezahlt.csv';
+pruefe(!is_file($adsDatei), 'ohne Klick-Kennung entsteht kein Protokoll (alle Zahlungen bisher)');
+$u->drosselLeeren();
+$u->post();
+$klick = 'TeSt_Klick-Kennung0123456789';
+$bezahle = static function (array $extra, string $ereignis) use ($u, $bestellung): string {
+    [, $a] = $u->sende('/api/auftrag.php', $bestellung($extra));
+    $r = (string) ($a['reference'] ?? '');
+    $sitzungen = $u->stripe('liste=1')['sitzungen'];
+    $id = array_key_last($sitzungen);
+    $u->stripe("sitzung=$id&status=complete&zahlung=paid");
+    $u->melde('checkout.session.completed', $u->stripe('liste=1')['sitzungen'][$id] + ['customer_details' => ['email' => 'erika@example.test']], $ereignis);
+    return $r;
+};
+$refAds = $bezahle(['ads_klick' => 'gclid:' . $klick, 'ads_zeit' => (string) (time() - 3600), 'ads_kampagne' => '2311', 'ads_gruppe' => '4711', 'ads_keyword' => 'auto ummelden <b>'], 'evt_ads_1');
+pruefe(preg_match('/^KZP-\d{8}-[A-Z0-9]{4}$/', $refAds) === 1, 'Bestellung mit Klick-Kennung angenommen');
+usleep(300000);
+$mails = json_encode($u->post(), JSON_UNESCAPED_UNICODE);
+enthaelt_nicht($klick, $mails, 'Klick-Kennung steht in keiner E-Mail');
+enthaelt_nicht($klick, json_encode($u->stripe('liste=1')), 'Klick-Kennung geht nicht an Stripe');
+pruefe(is_file($adsDatei), 'bezahlter Auftrag aus einer Anzeige steht im Protokoll');
+$zeilen = array_map(static fn (string $z): array => str_getcsv($z, ';', '"', ''), file($adsDatei, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: []);
+gleich(['zeit', 'stand', 'referenz', 'betrag_eur', 'leistung', 'klick_art', 'klick_kennung', 'klick_zeit', 'kampagne', 'anzeigengruppe', 'keyword'], $zeilen[0] ?? [], 'Kopfzeile');
+gleich(2, count($zeilen), 'genau eine Zeile');
+$z = $zeilen[1] ?? [];
+gleich(['bezahlt', $refAds, number_format(($cent('neuzulassung') + $schilder) / 100, 2, '.', ''), 'neuzulassung', 'gclid', $klick], array_slice($z, 1, 6), 'Stand, Auftragsnummer, Betrag, Leistung und Kennung');
+gleich(['2311', '4711', 'auto ummelden b'], array_slice($z, 8, 3), 'Kampagne, Anzeigengruppe, Keyword (ohne Sonderzeichen)');
+pruefe(preg_match('/^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d[+-]\d\d:\d\d$/', (string) ($z[0] ?? '')) === 1 && ($z[7] ?? '') !== '', 'Zeitpunkte mit Zeitzone');
+foreach (['Erika', 'Muster', 'example.test', '0170'] as $t) {
+    enthaelt_nicht($t, (string) file_get_contents($adsDatei), "kein „{$t}“ im Protokoll");
+}
+$u->melde('checkout.session.completed', $u->stripe('liste=1')['sitzungen'][array_key_last($u->stripe('liste=1')['sitzungen'])] + ['customer_details' => ['email' => 'erika@example.test']], 'evt_ads_1');
+gleich(2, count(file($adsDatei, FILE_SKIP_EMPTY_LINES) ?: []), 'dieselbe Meldung noch einmal: keine zweite Zeile');
+$u->drosselLeeren();
+$refOhne = $bezahle([], 'evt_ads_2');
+$u->drosselLeeren();
+$refFalsch = $bezahle(['ads_klick' => 'gclid:<script>alert(1)</script>'], 'evt_ads_3');
+$u->drosselLeeren();
+$refFremd = $bezahle(['ads_klick' => 'fbclid:' . $klick], 'evt_ads_4');
+$inhalt = (string) file_get_contents($adsDatei);
+pruefe($refOhne !== '' && !str_contains($inhalt, $refOhne), 'Auftrag ohne Klick-Kennung: keine Zeile');
+pruefe($refFalsch !== '' && !str_contains($inhalt, $refFalsch) && !str_contains($inhalt, 'script'), 'ungültige Kennung wird verworfen');
+pruefe($refFremd !== '' && !str_contains($inhalt, $refFremd), 'fremde Kennung (nicht Google) wird verworfen');
+[$stE, $aE] = $u->melde('charge.refunded', ['id' => 'ch_ads', 'object' => 'charge', 'amount' => $cent('neuzulassung') + $schilder, 'amount_refunded' => $cent('neuzulassung') + $schilder, 'metadata' => ['referenz' => $refAds, 'leistung' => 'neuzulassung'], 'billing_details' => ['email' => 'erika@example.test']], 'evt_ads_5');
+$letzte = str_getcsv((string) (array_slice(file($adsDatei, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [], -1)[0] ?? ''), ';', '"', '');
+gleich(['erstattet', $refAds], array_slice($letzte, 1, 2), 'volle Erstattung steht als eigene Zeile im Protokoll');
+pruefe($stE === 200 && !isset($aE['roh']), 'Antwort an Stripe bleibt sauber (keine PHP-Meldung in der Ausgabe)');
+// Aufräumen: Zeilen vor dem Stichtag fallen weg, die Kopfzeile bleibt.
+require_once $projekt . '/public/api/zahlung-speicher.php';
+$probe = $u->daten . '/ads-probe.csv';
+file_put_contents($probe, "zeit;stand\n\"2025-01-01 10:00:00+01:00\";bezahlt\n\"" . date('Y-m-d H:i:sP') . "\";bezahlt\n");
+zsAdsProtokollKuerzen($probe, time() - 400 * 86400);
+$rest = file($probe, FILE_IGNORE_NEW_LINES) ?: [];
+gleich([2, 'zeit;stand'], [count($rest), $rest[0] ?? ''], 'alte Zeilen werden entfernt, Kopfzeile und neue Zeile bleiben');
+unlink($probe);
+$u->post();
+
 abschnitt('Gespeicherte Daten');
 $db = new PDO('sqlite:' . $u->daten . '/zahlung.sqlite');
 $alles = '';
-foreach (['zahlung', 'ereignis', 'vorgang', 'bremse'] as $t) {
+foreach (['zahlung', 'ereignis', 'vorgang', 'bremse', 'klick'] as $t) {
     $alles .= json_encode($db->query("SELECT * FROM $t")->fetchAll(PDO::FETCH_ASSOC));
 }
 foreach (glob($u->daten . '/*.log') ?: [] as $l) {

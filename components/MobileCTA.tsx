@@ -47,7 +47,9 @@ export default function MobileCTA() {
       <nav
         aria-label="Schnellzugriff"
         inert={wartet}
-        className={`handy-leiste transition-transform duration-300 ${wartet ? "translate-y-[110%]" : ""} no-print fixed inset-x-0 bottom-0 z-40 px-3 pb-[max(0.625rem,env(safe-area-inset-bottom))] pt-2.5 lg:hidden`}
+        // Liegt unten die schmale Einwilligungsleiste (components/Analytics.tsx), rückt diese Leiste darüber statt darunter.
+        style={{ bottom: "var(--unten-frei, 0px)" }}
+        className={`handy-leiste transition-transform duration-300 ${wartet ? "translate-y-[110%]" : ""} no-print fixed inset-x-0 z-40 px-3 pb-[max(0.625rem,env(safe-area-inset-bottom))] pt-2.5 lg:hidden`}
       >
         <div className="mx-auto flex max-w-md gap-2.5">
           <a

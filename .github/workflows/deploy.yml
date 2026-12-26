@@ -125,6 +125,10 @@ jobs:
           # gemeldet wird nur order_submitted (lib/analytics.ts). Nur im Live-Build, nicht in der Vorschau.
           NEXT_PUBLIC_GADS_ID: AW-18648490191
           NEXT_PUBLIC_GADS_LABEL_ORDER: _FXiCPeoz9EdEM_BpbxF
+          # Vorbereitet, bewusst AUS (lib/googleAds.ts, docs/TRACKING.md Abschnitt 2a). Einschalten nur nach Freigabe des
+          # Betreibers und erst, wenn die zugehörigen Absätze der Datenschutzerklärung rechtlich geprüft sind:
+          #   NEXT_PUBLIC_GADS_LABEL_PAID: Conversion-Label der Aktion „Auftrag bezahlt“ aus dem Ads-Konto
+          #   NEXT_PUBLIC_GADS_KLICK: '1'   (Klick-Kennung der Anzeige zum Auftrag merken)
 
       # Schutz: Ist die Online-Zahlung im Build aus, wird NICHT hochgeladen.
       # Die bisherige Fassung mit Online-Zahlung bleibt dann live, der Lauf wird rot.

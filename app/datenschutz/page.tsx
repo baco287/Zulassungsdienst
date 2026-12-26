@@ -6,6 +6,7 @@ import { ConsentReset } from "@/components/Analytics";
 import { eigeneAnalyseAktiv } from "@/lib/eigeneAnalyse";
 import { STRIPE_ENABLED } from "@/lib/payment";
 import { META_PIXEL_ID } from "@/lib/metaPixel";
+import { GADS_LABEL_BEZAHLT, KLICK_AN } from "@/lib/googleAds";
 
 export const metadata: Metadata = {
   title: "Datenschutzerklärung",
@@ -100,6 +101,25 @@ export default function DatenschutzPage() {
                 zu einer Übermittlung in die USA kommen. Rechtsgrundlage ist Ihre Einwilligung (Art. 6 Abs. 1 lit. a
                 DSGVO, § 25 Abs. 1 TDDDG), die Sie jederzeit widerrufen können.
               </p>
+              {/* Die beiden folgenden Absätze erscheinen nur, wenn die Messung eingeschaltet ist (lib/googleAds.ts). */}
+              {GADS_LABEL_BEZAHLT && (
+                <p>
+                  Haben Sie eingewilligt und online bezahlt, melden wir Google außerdem, dass eine Zahlung eingegangen
+                  ist, mit Betrag und Auftragsnummer. Namen, Kontakt-, Ausweis- oder Fahrzeugdaten übermitteln wir
+                  dabei nicht.
+                </p>
+              )}
+              {KLICK_AN && (
+                <p>
+                  Kommen Sie über eine unserer Google-Anzeigen zu uns und haben Sie eingewilligt, speichern wir die
+                  Kennung dieses Klicks (Google Click ID) bis zu 90 Tage in Ihrem Browser. Bestellen Sie in dieser
+                  Zeit, legen wir die Kennung zu Ihrer Auftragsnummer auf unserem Server ab (höchstens 100 Tage) und
+                  halten bei einem bezahlten Auftrag Zeitpunkt, Betrag, Leistung und Kennung in einem internen
+                  Protokoll fest (höchstens 400 Tage). So erkennen wir, welche Anzeige zu einem Auftrag geführt hat.
+                  Die Kennung geben wir weder an unseren Zahlungsdienstleister noch per E-Mail weiter. Widerrufen Sie
+                  Ihre Einwilligung, löschen wir die Kennung in Ihrem Browser.
+                </p>
+              )}
             </>
           )}
           {META_PIXEL_ID && (

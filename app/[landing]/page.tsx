@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { KeineBehoerde } from "@/components/BehoerdenHinweis";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CalendarDays, Info, Landmark } from "lucide-react";
@@ -122,6 +123,7 @@ export default async function LandingPageView({ params }: { params: Promise<{ la
               <h1 className="h-seite text-navy">
                 <Titel text={page.h1} />
               </h1>
+              <KeineBehoerde className="mt-3" />
               {page.intro.map((p) => (
                 <p key={p.slice(0, 50)} className="mt-4 max-w-2xl text-lg leading-relaxed text-ink-600">
                   {p}

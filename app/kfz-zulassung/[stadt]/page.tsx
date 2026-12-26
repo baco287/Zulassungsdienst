@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CalendarX2, ArrowRight } from "lucide-react";
-import BehoerdenHinweis from "@/components/BehoerdenHinweis";
+import BehoerdenHinweis, { KeineBehoerde } from "@/components/BehoerdenHinweis";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import CTASection from "@/components/CTASection";
 import FaqAccordion from "@/components/FaqAccordion";
@@ -19,9 +19,16 @@ import { cityIndexable, robotsFor } from "@/lib/indexGate";
 import { fitTitle } from "@/lib/seo";
 import Auftragskarte from "@/components/ui/Auftragskarte";
 import Haken from "@/components/ui/Haken";
+import TrackedLink from "@/components/TrackedLink";
 
 const cityServices = ["neuzulassung", "ummeldung", "halterwechsel", "abmeldung"];
 const cityGuides = ["was-kostet-eine-kfz-zulassung", "auto-anmelden-unterlagen", "wie-lange-dauert-eine-kfz-zulassung", "kennzeichen-mitnehmen"];
+/** Die drei häufigsten Anliegen als Knöpfe in der Karte: Kürzel der Leistung und Beschriftung. */
+const STADT_LEISTUNGEN: [string, string][] = [
+  ["neuzulassung", "Auto anmelden"],
+  ["ummeldung", "Auto ummelden"],
+  ["halterwechsel", "Halter wechseln"],
+];
 
 export function generateStaticParams() {
   return cities.map((c) => ({ stadt: c.slug }));
@@ -108,6 +115,7 @@ export default async function CityPage({
           <h1 className="mt-6 max-w-3xl h-seite text-navy">
             <span className="whitespace-nowrap">Kfz-Zulassung</span> {city.inName} – ohne Termin, ohne Anstehen
           </h1>
+          <KeineBehoerde className="mt-4" />
         </header>
 
             <aside className="karte-spalte" aria-label="Auf einen Blick">
@@ -128,14 +136,29 @@ export default async function CityPage({
                     </div>
                   ))}
                 </dl>
-                <Link href="/auftrag/" className="btn btn-primary btn-lg btn-block mt-5">
-                  Auftrag starten
+                {/* Der Besucher wählt hier schon die Leistung: Der Auftrag beginnt dann gleich bei den Angaben. */}
+                <p className="karte-zeile mt-5">Was möchten Sie erledigen?</p>
+                <div className="mt-2.5 grid gap-2.5">
+                  {STADT_LEISTUNGEN.map(([slug, text], i) => (
+                    <TrackedLink
+                      key={slug}
+                      href={`/auftrag/?leistung=${slug}`}
+                      event="cta_click"
+                      props={{ position: "stadt_karte", service: slug }}
+                      className={`btn btn-block ${i === 0 ? "btn-primary btn-lg" : "btn-secondary"}`}
+                    >
+                      {text}
+                    </TrackedLink>
+                  ))}
+                </div>
+                <Link href="/auftrag/" className="link mt-3.5 inline-block text-[0.9375rem] font-semibold">
+                  Andere Leistung wählen
                 </Link>
               </Auftragskarte>
             </aside>
 
         <div className="mitkarte-inhalt space-y-10">
-            <BehoerdenHinweis className="max-w-3xl" />
+            <BehoerdenHinweis amtlich="zulassung" className="max-w-3xl" />
 
             <div className="max-w-3xl space-y-4">
               {city.intro.map((para) => (

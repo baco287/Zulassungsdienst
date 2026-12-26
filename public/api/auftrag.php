@@ -369,6 +369,9 @@ if ($vorgangStand === 'neu') {
 $ergebnis = ['ok' => true, 'reference' => $ref];
 $stripeFehler = '';
 if ($zahlung !== null) {
+    // Klick-Kennung einer Google-Anzeige zur Auftragsnummer legen. Der Browser schickt sie nur nach
+    // Einwilligung in die Werbe-Messung mit; sie geht weder an Stripe noch in eine E-Mail.
+    zsKlickMerke($ref, $_POST);
     $checkoutUrl = $zahlungMoeglich ? checkoutAnlegen($ref, $zahlung, $f['email'], $stripeFehler, 0, $codes['vollstaendig']) : null;
     if (!$zahlungMoeglich) {
         $stripeFehler = 'kein Stripe-Zugang hinterlegt';

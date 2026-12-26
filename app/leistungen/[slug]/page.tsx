@@ -7,7 +7,7 @@ import {
   Info,
   ArrowRight,
 } from "lucide-react";
-import BehoerdenHinweis from "@/components/BehoerdenHinweis";
+import BehoerdenHinweis, { KeineBehoerde, amtlicherWegFuer } from "@/components/BehoerdenHinweis";
 import ContentSections from "@/components/ContentSections";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import FaqAccordion from "@/components/FaqAccordion";
@@ -117,6 +117,7 @@ export default async function ServiceDetailPage({
             <Titel text={service.h1 ?? service.name} />
           </h1>
           <p className="mt-4 max-w-[34em] text-lg leading-relaxed text-ink-600">{service.teaser}</p>
+          <KeineBehoerde className="mt-3" />
         </header>
 
             <aside className="karte-spalte" aria-label="Preis und Auftrag">
@@ -180,7 +181,7 @@ export default async function ServiceDetailPage({
             </aside>
 
         <div className="mitkarte-inhalt space-y-10">
-            <BehoerdenHinweis />
+            <BehoerdenHinweis amtlich={amtlicherWegFuer(service.slug)} />
 
             <Reveal>
               <div>

@@ -101,6 +101,23 @@ Den allgemeinen Google-Tag (GTM-M8NM9M8K) aus dem Ads-Konto **nicht** einbauen: 
 - **Keine Kampagne wird dadurch gestartet.** Kampagnen und Budgets nur nach
   ausdrücklicher Freigabe der Geschäftsführung.
 
+## 2a. Google Ads: Einwilligungssignale, „Auftrag bezahlt“ und Klick-Kennung (vorbereitet)
+
+Code: `lib/googleAds.ts`. Alles lädt und meldet nur nach „Einverstanden“ im Hinweisfenster.
+
+| Baustein | Stand | Schalter beim Build |
+|---|---|---|
+| Einwilligungsmodus Version 2, einfache Variante: Das Tag setzt zuerst alle Signale auf „denied“ und gibt nach der Zustimmung `ad_storage` und `ad_user_data` frei. `ad_personalization` bleibt „denied“, weil das Fenster nur nach der Messung fragt. | immer, sobald `NEXT_PUBLIC_GADS_ID` gesetzt ist | – |
+| Meldung „Auftrag bezahlt“ auf `/auftrag/bezahlt/`: erst wenn der eigene Server die Zahlung bei Stripe bestätigt hat (Stand „bezahlt“, nicht „wartet“). An Google gehen Betrag, Währung und die Auftragsnummer als `transaction_id`, sonst nichts. Je Auftrag nur einmal (Merker im Gerätespeicher, zusätzlich verwirft Google doppelte `transaction_id`). | aus | `NEXT_PUBLIC_GADS_LABEL_PAID` = Conversion-Label |
+| Klick-Kennung (`gclid`, `gbraid`, `wbraid`): Die Seite liest sie aus der Adresse und schreibt sie erst nach der Zustimmung für 90 Tage in den Gerätespeicher; bei „Ablehnen“ wird sie verworfen. Mit einer Online-Bestellung geht sie an `api/auftrag.php` und liegt dort zur Auftragsnummer (`zahlung-speicher.php`, Tabelle `klick`, höchstens 100 Tage). Sie geht weder an Stripe noch in eine E-Mail. | aus | `NEXT_PUBLIC_GADS_KLICK=1` |
+| Protokoll `zahlung-daten/ads-bezahlt.csv` außerhalb des Web-Ordners: Der Stripe-Rückruf schreibt bei „Bezahlt“ und bei voller Erstattung eine Zeile, aber nur, wenn zur Auftragsnummer eine Klick-Kennung liegt. Spalten: Zeit, Stand, Auftragsnummer, Betrag, Leistung, Art und Wert der Kennung, Zeit des Klicks, Kampagne, Anzeigengruppe, Keyword. Zeilen älter als 400 Tage fallen weg. Keine Namen, Kontakt- oder Fahrzeugdaten. | schreibt nur, wenn der Browser eine Kennung mitschickt | folgt aus `NEXT_PUBLIC_GADS_KLICK` |
+| Schmale Einwilligungsleiste für Besucher, die mit diesem Seitenaufruf über eine Google-Anzeige kommen: Das große Fenster verdeckt am Handy Preis und Bestellknopf. Die feste Handy-Leiste rückt über die Einwilligungsleiste. | immer | – |
+
+**Vor dem Einschalten:** Conversion-Aktion „Auftrag bezahlt“ im Ads-Konto anlegen (Kategorie Kauf, Zählung „Eine“,
+unterschiedliche Werte) und das Label eintragen; die bisherige Aktion „Auftrag gesendet“ auf sekundär stellen. Die
+Datenschutzerklärung zeigt die zugehörigen Absätze von selbst, sobald ein Schalter an ist; ihr Wortlaut ist vorher
+rechtlich zu prüfen. Tests: `php tests/bestellung/regeln-test.php` (Abschnitt „Google-Anzeige“).
+
 ## 3. Erfasste Ereignisse
 
 | Ereignis | Auslöser | Eigenschaften |

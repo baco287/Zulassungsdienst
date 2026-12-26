@@ -185,6 +185,10 @@ zsEreignisFertig($ereignisId);
 
 if (str_starts_with($betreff, 'Bezahlt: ')) {
     zahlungZaehlen($leistung, $betrag);
+    // Kam der Auftrag über eine Google-Anzeige (mit Einwilligung), steht er jetzt im Protokoll außerhalb des Web-Ordners.
+    zsAdsProtokoll($referenz, 'bezahlt', $betrag, $leistung);
+} elseif (str_starts_with($betreff, 'Erstattet: ')) {
+    zsAdsProtokoll($referenz, 'erstattet', $betrag, $leistung);
 }
 if ($kundenmail !== null && $kunde !== '') {
     $kmAntwort = '';
