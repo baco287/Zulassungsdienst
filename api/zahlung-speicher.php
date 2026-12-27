@@ -11,6 +11,8 @@
  * DATENSCHUTZ: keine Namen, keine Kontakt- oder Fahrzeugdaten, keine E-Mail-Adressen. Gespeichert
  * werden Auftragsnummer, Zahlungsstand, Betrag, Stripe-Kennung und Zeitpunkte. Empfängeradressen
  * zählt die Versandbremse nur als Prüfwert mit geheimem Schlüssel, höchstens einen Tag lang.
+ * Kam der Kunde über eine Google-Anzeige UND hat er der Werbe-Messung zugestimmt, liegt zur
+ * Auftragsnummer zusätzlich die Klick-Kennung der Anzeige (Tabelle „klick“, höchstens 100 Tage).
  *
  * GRUNDSATZ: Der Speicher darf eine Bestellung nie aufhalten. Ist er nicht verfügbar, liefern die
  * Funktionen neutrale Werte, und es läuft wie ohne Speicher weiter.
@@ -24,6 +26,8 @@ declare(strict_types=1);
 const ZS_AUFBEWAHRUNG_TAGE = 400;
 /** So lange gilt ein begonnener Vorgang als „läuft gerade“ (Sekunden). */
 const ZS_LAUFZEIT = 90;
+/** Klick-Kennungen von Anzeigen älter als dies werden gelöscht (Tage). Google ordnet höchstens 90 Tage zu. */
+const ZS_KLICK_TAGE = 100;
 
 /** Nur Testläufe (Kommandozeile, eingebauter PHP-Server) dürfen Orte und Adressen umlenken. */
 function testUmgebung(string $name): string
@@ -69,6 +73,10 @@ function zsDb(): ?PDO
         $neu->exec('CREATE TABLE IF NOT EXISTS bremse (
             schluessel TEXT NOT NULL, zeit INTEGER NOT NULL)');
         $neu->exec('CREATE INDEX IF NOT EXISTS bremse_idx ON bremse (schluessel, zeit)');
+        $neu->exec('CREATE TABLE IF NOT EXISTS klick (
+            referenz TEXT PRIMARY KEY, art TEXT NOT NULL, kennung TEXT NOT NULL,
+            kampagne TEXT NOT NULL DEFAULT \'\', gruppe TEXT NOT NULL DEFAULT \'\', keyword TEXT NOT NULL DEFAULT \'\',
+            geklickt INTEGER NOT NULL DEFAULT 0, erstellt INTEGER NOT NULL)');
         return $db = $neu;
     } catch (Throwable $e) {
         return $db = null;
@@ -103,6 +111,129 @@ function zsMerke(string $referenz, string $status, int $cent, string $sitzung = 
             $db->prepare('DELETE FROM ereignis WHERE begonnen < ?')->execute([$jetzt - 40 * 86400]);
             $db->prepare('DELETE FROM vorgang WHERE begonnen < ?')->execute([$jetzt - 2 * 86400]);
         }
+    } catch (Throwable $e) {
+        // Siehe GRUNDSATZ oben.
+    }
+}
+
+/**
+ * Klick-Kennung einer Google-Anzeige zur Auftragsnummer legen (api/auftrag.php). Der Browser schickt
+ * sie nur mit, wenn der Kunde der Werbe-Messung zugestimmt hat. Angenommen wird nur, was wie eine
+ * Kennung von Google aussieht; alles andere wird stillschweigend verworfen.
+ *
+ * @param array<string,mixed> $post Formularfelder ads_klick („gclid:…“), ads_zeit, ads_kampagne, ads_gruppe, ads_keyword
+ */
+function zsKlickMerke(string $referenz, array $post): void
+{
+    $roh = is_string($post['ads_klick'] ?? null) ? $post['ads_klick'] : '';
+    if ($roh === '' || preg_match('/^(gclid|gbraid|wbraid):([A-Za-z0-9_-]{10,250})$/', $roh, $m) !== 1) {
+        return;
+    }
+    $db = zsDb();
+    if ($db === null) {
+        return;
+    }
+    $kurz = static function ($wert): string {
+        $text = is_string($wert) ? $wert : '';
+        return mb_substr((string) preg_replace('/[^\p{L}\p{N} _.+-]/u', '', $text), 0, 80);
+    };
+    try {
+        $jetzt = time();
+        $geklickt = (int) (is_string($post['ads_zeit'] ?? null) && ctype_digit($post['ads_zeit']) ? $post['ads_zeit'] : 0);
+        if ($geklickt > $jetzt || $geklickt < $jetzt - ZS_KLICK_TAGE * 86400) {
+            $geklickt = 0;
+        }
+        $db->prepare('INSERT OR REPLACE INTO klick (referenz, art, kennung, kampagne, gruppe, keyword, geklickt, erstellt)
+                      VALUES (:r, :a, :k, :c, :g, :w, :z, :t)')
+            ->execute([
+                'r' => $referenz, 'a' => $m[1], 'k' => $m[2],
+                'c' => $kurz($post['ads_kampagne'] ?? ''), 'g' => $kurz($post['ads_gruppe'] ?? ''),
+                'w' => $kurz($post['ads_keyword'] ?? ''), 'z' => $geklickt, 't' => $jetzt,
+            ]);
+        if (random_int(1, 20) === 1) {
+            $db->prepare('DELETE FROM klick WHERE erstellt < ?')->execute([$jetzt - ZS_KLICK_TAGE * 86400]);
+        }
+    } catch (Throwable $e) {
+        // Siehe GRUNDSATZ oben.
+    }
+}
+
+/** @return array{art:string,kennung:string,kampagne:string,gruppe:string,keyword:string,geklickt:int}|null */
+function zsKlickLies(string $referenz): ?array
+{
+    $z = zsZeile('SELECT art, kennung, kampagne, gruppe, keyword, geklickt FROM klick WHERE referenz = ?', $referenz);
+    if ($z === null) {
+        return null;
+    }
+    $z['geklickt'] = (int) $z['geklickt'];
+    return $z;
+}
+
+/**
+ * Protokoll „bezahlte Aufträge aus Google-Anzeigen“ (Kontowurzel/zahlung-daten/ads-bezahlt.csv, außerhalb
+ * des Web-Ordners). Eine Zeile je Zahlung oder Erstattung, nur wenn zur Auftragsnummer eine Klick-Kennung
+ * liegt. Keine Namen, Kontakt- oder Fahrzeugdaten. Grundlage für die eigene Auswertung und für einen
+ * späteren Abgleich mit Google Ads. Zeilen älter als ZS_AUFBEWAHRUNG_TAGE werden entfernt.
+ * Gibt true zurück, wenn eine Zeile geschrieben wurde.
+ */
+function zsAdsProtokoll(string $referenz, string $stand, int $cent, string $leistung): bool
+{
+    $k = zsKlickLies($referenz);
+    if ($k === null) {
+        return false;
+    }
+    try {
+        $datei = zsOrdner() . '/ads-bezahlt.csv';
+        $neu = !is_file($datei);
+        $h = @fopen($datei, 'ab');
+        if ($h === false) {
+            return false;
+        }
+        flock($h, LOCK_EX);
+        if ($neu) {
+            fputcsv($h, ['zeit', 'stand', 'referenz', 'betrag_eur', 'leistung', 'klick_art', 'klick_kennung', 'klick_zeit', 'kampagne', 'anzeigengruppe', 'keyword'], ';', '"', '');
+        }
+        $zeit = static fn (int $t): string => $t > 0 ? (new DateTimeImmutable('@' . $t))->setTimezone(new DateTimeZone('Europe/Berlin'))->format('Y-m-d H:i:sP') : '';
+        fputcsv($h, [
+            $zeit(time()), $stand, $referenz, number_format($cent / 100, 2, '.', ''), $leistung,
+            $k['art'], $k['kennung'], $zeit($k['geklickt']), $k['kampagne'], $k['gruppe'], $k['keyword'],
+        ], ';', '"', '');
+        flock($h, LOCK_UN);
+        fclose($h);
+        @chmod($datei, 0600);
+        if (random_int(1, 20) === 1) {
+            zsAdsProtokollKuerzen($datei, time() - ZS_AUFBEWAHRUNG_TAGE * 86400);
+        }
+        return true;
+    } catch (Throwable $e) {
+        return false;
+    }
+}
+
+/** Zeilen des Protokolls entfernen, die älter sind als der Stichtag (wie die Zahlungsstände: ZS_AUFBEWAHRUNG_TAGE). */
+function zsAdsProtokollKuerzen(string $datei, int $stichtag): void
+{
+    try {
+        $h = @fopen($datei, 'c+b');
+        if ($h === false) {
+            return;
+        }
+        flock($h, LOCK_EX);
+        $bleibt = [];
+        $nr = 0;
+        while (($zeile = fgets($h)) !== false) {
+            $zeit = strtotime(trim(explode(';', $zeile, 2)[0], '"'));
+            if ($nr++ === 0 || $zeit === false || $zeit >= $stichtag) {
+                $bleibt[] = $zeile;
+            }
+        }
+        if (count($bleibt) < $nr) {
+            ftruncate($h, 0);
+            rewind($h);
+            fwrite($h, implode('', $bleibt));
+        }
+        flock($h, LOCK_UN);
+        fclose($h);
     } catch (Throwable $e) {
         // Siehe GRUNDSATZ oben.
     }
