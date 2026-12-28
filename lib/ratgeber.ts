@@ -93,6 +93,8 @@ const festeGuides: Guide[] = [
     title: "Was kostet eine Kfz-Zulassung? (2026)",
     description:
       "Amtliche Gebühren, Kennzeichen, Wunschkennzeichen und Zulassungsdienst: Was eine Kfz-Zulassung 2026 wirklich kostet – mit konkreten Beträgen und Spartipps.",
+    summary:
+      `Die Kosten setzen sich aus amtlicher Gebühr, Kennzeichenschildern und gegebenenfalls dem Servicepreis eines Zulassungsdienstes zusammen. Selbst erledigt kostet die Gebühr je nach Behörde online ${euroRange(officialFees.onlineRegistration)} oder am Schalter ${euroRange(officialFees.counterRegistration)}, dazu kommen ${euroRange(plateCosts)} pro Schilderpaar. Bei KFZ-Zulassungsprofis kostet eine Zulassung ${P.zulassung} inklusive amtlicher Gebühren und Versand, neue Schilder ${P.kennzeichen} pro Paar.`,
     datePublished: "2026-08-13",
     dateModified: "2026-11-23",
     sections: [
@@ -185,6 +187,8 @@ const festeGuides: Guide[] = [
     title: "Auto anmelden: Unterlagen-Checkliste",
     description:
       "Checkliste für die Kfz-Anmeldung: Zulassungsbescheinigung, eVB-Nummer, SEPA-Mandat & Co. – plus Sonderfälle für Neuwagen, Gebrauchtwagen und Importe.",
+    summary:
+      "Für jede Zulassung brauchen Sie Personalausweis (oder Reisepass mit Meldebescheinigung), die eVB-Nummer Ihrer Kfz-Haftpflicht, ein SEPA-Lastschriftmandat für die Kfz-Steuer und die Zulassungsbescheinigung Teil II, beim Neuwagen gegebenenfalls das CoC-Papier. Beim Gebrauchtwagenkauf kommen Zulassungsbescheinigung Teil I, Kaufvertrag und der Nachweis einer gültigen Hauptuntersuchung hinzu. Erledigt ein Zulassungsdienst die Anmeldung, ist zusätzlich eine Vollmacht nötig.",
     datePublished: "2026-08-13",
     dateModified: "2026-08-13",
     sections: [
@@ -256,6 +260,11 @@ const festeGuides: Guide[] = [
       "Auto zulassen Checkliste",
       "Dokumente Kfz-Zulassung",
     ],
+    sources: [
+      { label: "Fahrzeug-Zulassungsverordnung (FZV), § 6 Antrag auf Zulassung", href: `${FZV}/__6.html` },
+      { label: "Straßenverkehrs-Zulassungs-Ordnung (StVZO), Anlage VIII (Fristen der Hauptuntersuchung)", href: "https://www.gesetze-im-internet.de/stvzo_2012/anlage_viii.html" },
+      { label: "Verwaltungsverfahrensgesetz (VwVfG), § 14 Bevollmächtigte und Beistände", href: "https://www.gesetze-im-internet.de/vwvfg/__14.html" },
+    ],
   },
 
   {
@@ -263,6 +272,8 @@ const festeGuides: Guide[] = [
     title: "Auto ummelden nach Umzug: Fristen, Kosten und Ablauf",
     description:
       "Nach dem Umzug das Auto ummelden: welche Frist gilt, was es kostet, ob Sie Ihr Kennzeichen behalten können – und wie die Ummeldung ohne Behördengang funktioniert.",
+    summary:
+      `Nach einem Umzug müssen Sie die neue Adresse unverzüglich der Zulassungsbehörde mitteilen; eine feste Tagesfrist gibt es nicht. Bleiben Sie im bisherigen Zulassungsbezirk, genügt die Adressänderung in der Zulassungsbescheinigung Teil I, ziehen Sie in einen anderen Bezirk, wird das Fahrzeug umgemeldet – Ihr Kennzeichen dürfen Sie behalten. Über KFZ-Zulassungsprofis kostet die Ummeldung ${P.zulassung} inklusive Gebühren und Versand.`,
     datePublished: "2026-08-13",
     dateModified: "2026-11-03",
     sections: [
@@ -317,6 +328,10 @@ const festeGuides: Guide[] = [
       "Auto ummelden Kosten",
       "Ummeldung andere Stadt",
     ],
+    sources: [
+      { label: "Fahrzeug-Zulassungsverordnung (FZV), § 15 Mitteilungspflichten bei Änderungen", href: `${FZV}/__15.html` },
+      { label: "Bundesministerium für Verkehr: Überblick über die Kraftfahrzeugkennzeichen", href: "https://www.bmv.de/SharedDocs/DE/Artikel/StV/Strassenverkehr/ueberblick-ueber-die-kraftfahrzeugkennzeichen" },
+    ],
   },
 
   {
@@ -324,6 +339,8 @@ const festeGuides: Guide[] = [
     title: "eVB-Nummer: Was sie ist und wie Sie sie sofort bekommen",
     description:
       "Die elektronische Versicherungsbestätigung (eVB) einfach erklärt: wofür die 7-stellige Nummer nötig ist, wie Sie sie kostenlos erhalten und wie lange sie gültig ist.",
+    summary:
+      "Die eVB-Nummer ist ein 7-stelliger Code aus Buchstaben und Ziffern, mit dem Ihre Kfz-Versicherung der Zulassungsbehörde die Haftpflichtversicherung bestätigt – ohne gültige eVB gibt es keine Zulassung. Sie erhalten sie kostenlos und unverbindlich von Ihrem Versicherer, online sofort oder telefonisch über die Hotline. Je nach Versicherer ist sie mehrere Wochen bis Monate gültig und gilt für genau einen Zulassungsvorgang.",
     datePublished: "2026-08-13",
     dateModified: "2026-08-13",
     sections: [
@@ -374,6 +391,8 @@ const festeGuides: Guide[] = [
     title: "eVB-Nummer erhalten – was jetzt?",
     description:
       "Die eVB-Nummer ist da – was nun? Schritt für Schritt von der Versicherungsbestätigung zur fertigen Zulassung: Unterlagen, Wege, Fristen, typische Fehler.",
+    summary:
+      "Prüfen Sie zuerst, ob die eVB zum geplanten Vorgang passt, auf den künftigen Halter ausgestellt ist und wie lange sie gilt. Dann stellen Sie die übrigen Unterlagen zusammen – Ausweis, Fahrzeugbrief oder CoC-Papier, beim Gebrauchtwagen Fahrzeugschein und HU-Nachweis, dazu das SEPA-Mandat – und wählen den Weg: Termin bei der Zulassungsstelle, Online-Zulassung über i-Kfz oder Zulassungsdienst. Fahren dürfen Sie erst, wenn das Fahrzeug zugelassen ist.",
     datePublished: "2026-08-19",
     dateModified: "2026-08-19",
     sections: [
@@ -442,6 +461,12 @@ const festeGuides: Guide[] = [
       "eVB-Nummer nächste Schritte",
       "wie lange eVB gültig",
     ],
+    sources: [
+      { label: "Fahrzeug-Zulassungsverordnung (FZV), § 3 Notwendigkeit einer Zulassung", href: `${FZV}/__3.html` },
+      { label: "FZV, § 31 Zulässigkeit der sofortigen Inbetriebsetzung", href: `${FZV}/__31.html` },
+      { label: "FZV, § 32 Vorläufiger Zulassungsnachweis", href: `${FZV}/__32.html` },
+      { label: "Bundesministerium für Verkehr: Internetbasierte Fahrzeugzulassung (i-Kfz)", href: "https://www.bmv.de/SharedDocs/DE/Artikel/StV/Strassenverkehr/internetbasierte-fahrzeugzulassung.html" },
+    ],
   },
 
   {
@@ -449,6 +474,8 @@ const festeGuides: Guide[] = [
     title: "i-Kfz: Auto online zulassen – so geht es",
     description:
       "Seit 2023 gehen alle Zulassungsvorgänge online (i-Kfz Stufe 4). Welche Voraussetzungen gelten, wo das Portal an Grenzen stößt und welche Alternativen es gibt.",
+    summary:
+      "Über das i-Kfz-Portal Ihrer Zulassungsbehörde lassen sich seit September 2023 grundsätzlich alle Zulassungsvorgänge online erledigen. Nötig sind ein Personalausweis mit aktivierter Online-Funktion und bekannter PIN, die AusweisApp mit NFC-Smartphone oder Kartenlesegerät, Fahrzeugpapiere mit Sicherheitscodes und die Online-Bezahlung der Gebühren. Fehlt eine Voraussetzung, bleibt der Termin bei der Zulassungsstelle oder ein Zulassungsdienst, der den Vorgang mit Ihrer Vollmacht übernimmt.",
     datePublished: "2026-08-13",
     dateModified: "2026-11-03",
     sections: [
@@ -510,6 +537,8 @@ const festeGuides: Guide[] = [
     title: "Kennzeichen mitnehmen: bei Umzug und Autokauf erklärt",
     description:
       "Kennzeichenmitnahme bundesweit: Wann Sie Ihr Kfz-Kennzeichen bei Umzug oder Halterwechsel behalten können, was es kostet und wann sich neue Schilder lohnen.",
+    summary:
+      "Seit 2015 dürfen Sie Ihr Kennzeichen beim Umzug bundesweit mitnehmen, seit Oktober 2019 auch beim Halterwechsel – der Käufer kann das bisherige Kennzeichen behalten, selbst über Bundesländergrenzen hinweg. Voraussetzung ist, dass das Fahrzeug zugelassen bleibt. Nach einer Abmeldung wird das Kennzeichen frei und kann nur im selben Zulassungsbezirk und auf Antrag wieder zugeteilt werden.",
     datePublished: "2026-08-13",
     dateModified: "2026-08-13",
     sections: [
@@ -551,6 +580,10 @@ const festeGuides: Guide[] = [
       "Kennzeichen behalten",
       "Nummernschild mitnehmen",
     ],
+    sources: [
+      { label: "Bundesministerium für Verkehr: Überblick über die Kraftfahrzeugkennzeichen", href: "https://www.bmv.de/SharedDocs/DE/Artikel/StV/Strassenverkehr/ueberblick-ueber-die-kraftfahrzeugkennzeichen" },
+      { label: "Fahrzeug-Zulassungsverordnung (FZV), § 15 Mitteilungspflichten bei Änderungen", href: `${FZV}/__15.html` },
+    ],
   },
 
   {
@@ -558,6 +591,8 @@ const festeGuides: Guide[] = [
     title: "Kein Termin bei der Zulassungsstelle?",
     description:
       "Kein freier Termin bei der Zulassungsstelle? Vier Wege führen trotzdem zur Zulassung – von Storno-Slots über i-Kfz bis zum Zulassungsdienst ohne Termin.",
+    summary:
+      "Ohne freien Termin können Sie im Terminportal nach stornierten Terminen und an anderen Standorten der Behörde suchen oder ohne Termin über i-Kfz online zulassen – vorausgesetzt, Sie haben einen Ausweis mit Online-Funktion samt PIN, Papiere mit Sicherheitscodes und Online-Bezahlung. Ein Zulassungsdienst braucht weder Ihren Termin noch Ihre eID und übernimmt den Vorgang mit Ihrer Vollmacht. Ob Sie ohne Termin an den Schalter kommen, regelt jede Behörde selbst.",
     datePublished: "2026-08-20",
     dateModified: "2026-11-23",
     sections: [
@@ -626,6 +661,9 @@ const festeGuides: Guide[] = [
       "Kfz-Zulassung Termin Alternative",
       "kurzfristiger Termin Zulassungsstelle",
     ],
+    sources: [
+      { label: "Bundesministerium für Verkehr: Internetbasierte Fahrzeugzulassung (i-Kfz)", href: "https://www.bmv.de/SharedDocs/DE/Artikel/StV/Strassenverkehr/internetbasierte-fahrzeugzulassung.html" },
+    ],
   },
 
   {
@@ -633,6 +671,8 @@ const festeGuides: Guide[] = [
     title: "Kfz-Zulassung von A bis Z: Glossar",
     description:
       "eVB, ZB I/II, CoC, HU, i-Kfz, GebOSt: Das Glossar erklärt alle wichtigen Begriffe rund um die Kfz-Zulassung – kurz, verständlich und aktuell.",
+    summary:
+      "Die Zulassungsbescheinigung Teil I (früher Fahrzeugschein) gehört ins Auto und belegt die Zulassung, Teil II (früher Fahrzeugbrief) wird zu Hause aufbewahrt und bei Verkauf und Zulassung gebraucht. Die eVB-Nummer bestätigt Ihre Kfz-Haftpflicht, i-Kfz ist die internetbasierte Fahrzeugzulassung der Behörden. Außerbetriebsetzung ist der amtliche Begriff für die Abmeldung, die Umschreibung überträgt die Zulassung auf einen neuen Halter.",
     datePublished: "2026-08-13",
     dateModified: "2026-11-03",
     sections: [
@@ -712,6 +752,13 @@ const festeGuides: Guide[] = [
     relatedServices: ["neuzulassung", "abmeldung", "halterwechsel"],
     relatedGuides: ["auto-anmelden-unterlagen", "evb-nummer", "i-kfz-online-zulassung", "fahrzeugpapiere-sicherheitscodes"],
     keywords: ["Kfz-Zulassung Begriffe", "Zulassungsbescheinigung erklärt", "Fahrzeugbrief Fahrzeugschein Unterschied"],
+    sources: [
+      { label: "Kraftfahrt-Bundesamt: Zulassungsdokumente (Glossar)", href: "https://www.kba.de/SharedDocs/Glossareintraege/DE/Z/Zulassungsdokumente.html" },
+      { label: "Kraftfahrt-Bundesamt: i-Kfz – internetbasierte Fahrzeugzulassung", href: "https://www.kba.de/DE/Themen/ZentraleRegister/Digitale_Fahrzeugzulassung/iKfz/ikfz_node.html" },
+      { label: "Fahrzeug-Zulassungsverordnung (FZV), § 21 Sicherheitscodes", href: `${FZV}/__21.html` },
+      { label: "Straßenverkehrs-Zulassungs-Ordnung (StVZO), Anlage VIII (Fristen der Hauptuntersuchung)", href: "https://www.gesetze-im-internet.de/stvzo_2012/anlage_viii.html" },
+      { label: "Gebührenordnung für Maßnahmen im Straßenverkehr (GebOSt)", href: "https://www.gesetze-im-internet.de/stgebo_2011/" },
+    ],
   },
 
   {
@@ -719,6 +766,8 @@ const festeGuides: Guide[] = [
     title: "Fahrzeugpapiere und Sicherheitscodes erklärt",
     description:
       "Zulassungsbescheinigung Teil I und II und Kennzeichen-Plaketten: wo die Sicherheitscodes sitzen, wann Sie sie brauchen und was bei alten Papieren gilt.",
+    summary:
+      "Verdeckte Sicherheitscodes tragen die Zulassungsbescheinigung Teil I (in der Regel ab 2015), Teil II (in der Regel ab 2018) und die Stempelplaketten der Kennzeichen (§ 21 FZV). Gebraucht werden sie nur für Online-Vorgänge über i-Kfz, am Schalter legen Sie nichts frei. Das Freilegen ist unumkehrbar und entwertet das Dokument; ist der Code einer Plakette sichtbar, gilt das Kennzeichen als ungestempelt.",
     datePublished: "2026-11-03",
     dateModified: "2026-12-12",
     sections: [
@@ -853,6 +902,8 @@ const festeGuides: Guide[] = [
     title: "Halterwechsel nach dem Autokauf: Pflichten und Ablauf",
     description:
       "Gebrauchtwagen gekauft? Was Käufer und Verkäufer beim Halterwechsel tun müssen, welche Unterlagen nötig sind und wie es mit Kennzeichen, eVB und Steuer läuft.",
+    summary:
+      "Nach dem Kauf beantragt der Käufer unverzüglich die Umschreibung, der Verkäufer meldet den Verkauf, sofern der Käufer nicht schon umgeschrieben hat; eine feste Tagesfrist gibt es nicht. Nötig sind Zulassungsbescheinigung Teil I und II, Ausweis, eine eVB auf den neuen Halter, ein SEPA-Mandat und eine gültige Hauptuntersuchung. Das bisherige Kennzeichen können Sie übernehmen, solange das Auto noch zugelassen ist.",
     datePublished: "2026-11-03",
     dateModified: "2026-11-03",
     sections: [
@@ -978,6 +1029,8 @@ const festeGuides: Guide[] = [
     title: "Auto verkauft: abmelden oder angemeldet übergeben?",
     description:
       "Vor dem Verkauf abmelden oder angemeldet übergeben? Vor- und Nachteile, Pflichten des Verkäufers, Verkaufsmeldung, Kaufvertrag und Kurzzeitkennzeichen.",
+    summary:
+      "Beides ist erlaubt. Melden Sie das Auto vor der Übergabe ab, enden Kfz-Steuer und Versicherungsbeiträge mit der Abmeldung, der Käufer braucht für die Fahrt aber etwa ein Kurzzeitkennzeichen. Übergeben Sie es zugelassen, müssen Sie den Verkauf unverzüglich der Zulassungsbehörde melden, und die Kfz-Steuer läuft bis zur Umschreibung durch den Käufer weiter auf Sie.",
     datePublished: "2026-11-03",
     dateModified: "2026-11-03",
     sections: [
@@ -1096,6 +1149,8 @@ const festeGuides: Guide[] = [
     title: "Wunschkennzeichen reservieren: Regeln, Kosten, Fristen",
     description:
       "So reservieren Sie ein Wunschkennzeichen: erlaubte Kombinationen und Längen, amtliche Gebühr, Dauer der Reservierung und was beim Umzug zu beachten ist.",
+    summary:
+      "Ein Wunschkennzeichen reservieren Sie bei der Zulassungsbehörde, die für Ihren Wohnsitz bzw. Firmensitz oder Niederlassung zuständig ist, bei vielen Behörden online und auf den Namen des künftigen Halters. Die amtliche Gebühr beträgt bundesweit 12,80 €, dazu kommen Zulassungsgebühr und Schilder. Wie lange die Reservierung gilt, legt jede Behörde selbst fest; läuft die Frist ohne Zulassung ab, wird die Kombination wieder frei.",
     datePublished: "2026-11-03",
     dateModified: "2026-11-03",
     sections: [
@@ -1215,6 +1270,8 @@ const festeGuides: Guide[] = [
     title: "Fahrzeugzulassung für Unternehmen: Unterlagen & Ablauf",
     description:
       "Firmenwagen zulassen: welche Unterlagen Einzelunternehmen und GmbH brauchen, wie die Vollmacht funktioniert und wie Fuhrparks ihre Zulassungen bündeln.",
+    summary:
+      "Bei einem Einzelunternehmen wird das Fahrzeug auf die Inhaberin oder den Inhaber als Person zugelassen, eine GmbH oder UG ist selbst Halterin. Neben Fahrzeugpapieren, eVB-Nummer und SEPA-Mandat brauchen Sie Gewerbeanmeldung oder Handelsregisterauszug, den Ausweis einer vertretungsberechtigten Person und bei Vertretung eine Vollmacht. Zuständig ist die Zulassungsbehörde am Sitz oder am Ort der beteiligten Niederlassung.",
     datePublished: "2026-11-03",
     dateModified: "2026-11-03",
     sections: [
@@ -1340,6 +1397,8 @@ const festeGuides: Guide[] = [
     title: "Wie lange dauert eine Kfz-Zulassung?",
     description:
       "Termin, i-Kfz oder Zulassungsdienst: wie lange die Kfz-Zulassung je Weg dauert, wann Papiere und Plaketten kommen und ab wann Sie fahren dürfen.",
+    summary:
+      `Am Schalter hängt die Dauer vor allem davon ab, wann Sie einen Termin bekommen; beim Termin selbst wird das Auto zugelassen, wenn alle Unterlagen vollständig sind. Über i-Kfz entscheidet das Portal automatisiert direkt nach der Prüfung, Papiere und Plaketten kommen danach per Post. Bei KFZ-Zulassungsprofis dauert die Bearbeitung meist ${ZEIT.zulassung}, ${ZEIT.bezug}, innerhalb der Servicezeiten – über den Antrag entscheidet die Behörde.`,
     datePublished: "2026-11-30",
     dateModified: "2026-11-30",
     sections: [
@@ -1483,6 +1542,7 @@ const festeGuides: Guide[] = [
     title: "Zulassungsstelle am Samstag geöffnet: Übersicht",
     description:
       "Welche Zulassungsstellen samstags öffnen – berechnet aus geprüften Behördenangaben. Dazu: Auto am Wochenende online zulassen und was dabei realistisch ist.",
+    summary: `In der Regel nicht. ${samstagsKurz} Online über i-Kfz ist die Beantragung laut Bundesministerium für Verkehr dagegen rund um die Uhr möglich, wenn Sie alle Voraussetzungen erfüllen.`,
     datePublished: "2026-11-30",
     dateModified: "2026-11-30",
     sections: [
@@ -1570,6 +1630,8 @@ const festeGuides: Guide[] = [
     title: "Auto anmelden ohne TÜV: Was bei abgelaufener HU gilt",
     description:
       "Auto ohne gültige HU anmelden? Wann die Hauptuntersuchung vorher nötig ist, was für Neuwagen gilt und wie Sie mit Kurzzeitkennzeichen zur Prüfung kommen.",
+    summary:
+      "Einen Neuwagen können Sie ohne Hauptuntersuchung anmelden, denn die erste HU-Frist beginnt mit der Zulassung. Gebrauchtwagen brauchen in der Regel eine gültige HU: Bei der Wiederzulassung schreibt § 16 Abs. 2 FZV sie vor, wenn sie zwischenzeitlich fällig war, beim Halterwechsel verlangen die Behörden sie in der Praxis. Mit einem abgemeldeten Auto kommen Sie zum Beispiel mit einem Kurzzeitkennzeichen zur Prüfstelle.",
     datePublished: "2026-11-30",
     dateModified: "2026-11-30",
     sections: [
@@ -1684,6 +1746,8 @@ const festeGuides: Guide[] = [
     title: "Auto zulassen ohne Fahrzeugbrief: Was geht, was nicht",
     description:
       "Fahrzeugbrief bei der Bank, verloren oder noch nicht ausgestellt? Wann die Zulassung ohne Teil II klappt, wie das Aufgebot läuft und was bei Leasing gilt.",
+    summary:
+      "Für die Zulassung eines Gebrauchtwagens und für den Halterwechsel müssen Sie den Fahrzeugbrief (Zulassungsbescheinigung Teil II) vorlegen. Ohne ihn gehen die reine Adressänderung, der Umzug mit Kennzeichenmitnahme, die Abmeldung und die Wiederzulassung auf denselben Halter mit bisherigem Kennzeichen. Liegt der Brief bei Bank oder Leasinggeber, schickt ihn in der Regel der Geldgeber direkt an die Zulassungsbehörde.",
     datePublished: "2026-11-30",
     dateModified: "2026-11-30",
     sections: [
@@ -1804,6 +1868,8 @@ const festeGuides: Guide[] = [
     title: "Sicherheitscode beschädigt oder nicht lesbar: Was tun?",
     description:
       "Sicherheitscode beim Freilegen beschädigt, unleserlich oder trotz Eingabe abgelehnt? Was jetzt für Fahrzeugschein, Fahrzeugbrief und Plaketten gilt.",
+    summary:
+      "Prüfen Sie zuerst, ob Sie Zeichen verwechselt oder Groß- und Kleinschreibung falsch eingegeben haben – im Fahrzeugschein und auf Plaketten kommen I, i, l, O und o nicht vor. Ist der Code wirklich unbrauchbar, ist das Dokument laut Bundesministerium für Verkehr ungültig; wenden Sie sich an Ihre Zulassungsbehörde und erledigen Sie den Vorgang in der Regel dort. Ist der Code einer Plakette sichtbar, darf das Auto nicht mehr fahren.",
     datePublished: "2026-11-30",
     dateModified: "2026-11-30",
     sections: [

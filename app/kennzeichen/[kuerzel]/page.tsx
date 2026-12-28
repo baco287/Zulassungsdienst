@@ -7,7 +7,7 @@ import Breadcrumbs from "@/components/Breadcrumbs";
 import CTASection from "@/components/CTASection";
 import FaqAccordion from "@/components/FaqAccordion";
 import TrackedLink from "@/components/TrackedLink";
-import { getKennzeichen, kennzeichen } from "@/lib/zulassungsstellen";
+import { getKennzeichen, kennzeichen, kennzeichenSlug } from "@/lib/zulassungsstellen";
 import { getCity } from "@/lib/staedte";
 import { P, wunschkennzeichenHinweis } from "@/lib/pricing";
 import { site } from "@/lib/site";
@@ -39,6 +39,13 @@ export default async function KennzeichenDetail({ params }: { params: Promise<{ 
 
   const main = k.stellen[0];
   const city = getCity(main.slug);
+  /* Kurze Antwort unter der Überschrift: wofür das Kürzel steht, wer es ausgibt, welche Kürzel es dort noch gibt */
+  const laender = [...new Set(k.stellen.map((s) => s.bundesland).filter(Boolean))];
+  const ausgeber = k.stellen.map((s) => `der Zulassungsstelle ${s.stadt}`).join(" und ");
+  const weitere = [...new Set(k.stellen.flatMap((s) => s.kuerzel.map((x) => x.code.toUpperCase())))]
+    .filter((c) => c !== k.code)
+    .sort((a, b) => a.localeCompare(b, "de"));
+  const altkennzeichen = /^Altkennzeichen\b/.test(k.hinweis ?? "");
   const faq = [
     {
       question: `Wofür steht das Kennzeichen ${k.code}?`,
@@ -58,6 +65,22 @@ export default async function KennzeichenDetail({ params }: { params: Promise<{ 
       question: `Kann ich ein ${k.code}-Kennzeichen ohne Termin beantragen?`,
       answer: `Ja, über ${site.name}: Sie beauftragen online oder per WhatsApp, wir reichen den Antrag mit Ihrer Vollmacht bei der zuständigen Behörde ein. Neuzulassung, Ummeldung und Umschreibung kosten ${P.zulassung} inklusive amtlicher Gebühren.`,
     },
+    ...(altkennzeichen
+      ? [
+          {
+            question: `Ist ${k.code} ein Altkennzeichen?`,
+            answer: `Ja. Altkennzeichen sind Kürzel früherer Kreise und Städte, die nach Gebietsreformen zunächst nicht mehr vergeben wurden. Viele davon geben Zulassungsstellen seit der Kennzeichenliberalisierung von 2012 wieder aus.${/wieder/.test(k.hinweis ?? "") ? ` Laut unserer Quelle ist ${k.code} wieder erhältlich.` : ""} Zuständig ist heute ${ausgeber}.`,
+          },
+        ]
+      : []),
+    ...(weitere.length
+      ? [
+          {
+            question: `Welche Kennzeichen gibt es außer ${k.code} bei ${ausgeber}?`,
+            answer: `Neben ${k.code} ${weitere.length === 1 ? "gibt es dort das Kürzel" : "gibt es dort die Kürzel"} ${weitere.length > 1 ? `${weitere.slice(0, -1).join(", ")} und ${weitere[weitere.length - 1]}` : weitere[0]}.`,
+          },
+        ]
+      : []),
   ];
 
   const faqJsonLd = {
@@ -82,9 +105,26 @@ export default async function KennzeichenDetail({ params }: { params: Promise<{ 
               <h1 className="h-seite text-navy">
                 Kennzeichen {k.code}: {k.name}
               </h1>
-              <p className="mt-3 text-lg text-ink-600">
-                Zuständig: {k.stellen.map((s) => s.behoerde.wert).join(" · ")}
+              <p className="mt-3 text-lg text-ink-700">
+                Das Kfz-Kennzeichen {k.code} steht für {k.name}
+                {laender.length > 0 && ` (${laender.join(", ")})`}. Ausgegeben wird es von {ausgeber}.
+                {weitere.length > 0 && (
+                  <>
+                    {" "}
+                    Dort gibt es außerdem {weitere.length === 1 ? "das Kürzel" : "die Kürzel"}{" "}
+                    {weitere.map((c, i) => (
+                      <span key={c}>
+                        {i > 0 && (i === weitere.length - 1 ? " und " : ", ")}
+                        <Link href={`/kennzeichen/${kennzeichenSlug(c)}/`} className="font-semibold text-brand-700 underline underline-offset-2">
+                          {c}
+                        </Link>
+                      </span>
+                    ))}
+                    .
+                  </>
+                )}
               </p>
+              <p className="mt-2 text-ink-600">Zuständig: {k.stellen.map((s) => s.behoerde.wert).join(" · ")}</p>
               {k.hinweis && <p className="mt-2 text-sm text-ink-600">Hinweis: {k.hinweis}</p>}
             </div>
           </div>
