@@ -115,6 +115,12 @@ export default async function CityPage({
           <h1 className="mt-6 max-w-3xl h-seite text-navy">
             <span className="whitespace-nowrap">Kfz-Zulassung</span> {city.inName} – ohne Termin, ohne Anstehen
           </h1>
+          {/* Kurze, für sich verständliche Antwort: zitierfähig für Suchmaschinen und KI-Assistenten. */}
+          <p className="mt-4 max-w-3xl text-lg text-ink-600">
+            Ihr Auto können Sie {city.inName} ohne eigenen Behördentermin zulassen: {site.name} übernimmt den Antrag bei
+            der zuständigen Zulassungsbehörde für {P.zulassung} inklusive amtlicher Gebühren und Versand. Fotos der
+            Unterlagen und eine Vollmacht genügen für den Start.
+          </p>
           <KeineBehoerde className="mt-4" />
         </header>
 

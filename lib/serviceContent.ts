@@ -689,7 +689,7 @@ export const serviceContent: Record<string, ServiceContent> = {
       },
     ],
     related: ["abmeldung", "wiederzulassung"],
-    guides: ["auto-anmelden-unterlagen"],
+    guides: ["auto-anmelden-ohne-fahrzeugschein", "auto-zulassen-ohne-fahrzeugbrief", "auto-anmelden-unterlagen"],
     keywords: ["Fahrzeugbrief verloren", "Fahrzeugschein verloren", "Kennzeichen gestohlen was tun"],
   },
 

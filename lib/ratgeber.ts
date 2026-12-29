@@ -253,7 +253,7 @@ const festeGuides: Guide[] = [
       },
     ],
     relatedServices: ["neuzulassung", "halterwechsel", "wiederzulassung"],
-    relatedGuides: ["evb-nummer", "was-kostet-eine-kfz-zulassung", "fahrzeugpapiere-sicherheitscodes", "fahrzeugzulassung-unternehmen", "auto-anmelden-ohne-tuev", "auto-zulassen-ohne-fahrzeugbrief"],
+    relatedGuides: ["auto-anmelden-ohne-fahrzeugschein", "evb-nummer", "was-kostet-eine-kfz-zulassung", "fahrzeugpapiere-sicherheitscodes", "fahrzeugzulassung-unternehmen", "auto-anmelden-ohne-tuev", "auto-zulassen-ohne-fahrzeugbrief"],
     keywords: [
       "Auto anmelden Unterlagen",
       "Kfz anmelden was brauche ich",
@@ -275,7 +275,7 @@ const festeGuides: Guide[] = [
     summary:
       `Nach einem Umzug müssen Sie die neue Adresse unverzüglich der Zulassungsbehörde mitteilen; eine feste Tagesfrist gibt es nicht. Bleiben Sie im bisherigen Zulassungsbezirk, genügt die Adressänderung in der Zulassungsbescheinigung Teil I, ziehen Sie in einen anderen Bezirk, wird das Fahrzeug umgemeldet – Ihr Kennzeichen dürfen Sie behalten. Über KFZ-Zulassungsprofis kostet die Ummeldung ${P.zulassung} inklusive Gebühren und Versand.`,
     datePublished: "2026-08-13",
-    dateModified: "2026-11-03",
+    dateModified: "2026-12-29",
     sections: [
       {
         heading: "Muss ich mein Auto nach dem Umzug ummelden?",
@@ -297,8 +297,38 @@ const festeGuides: Guide[] = [
           "eVB-Nummer: bei Versichererwechsel nötig, manche Behörden verlangen sie auch sonst",
         ],
       },
+      {
+        heading: "Ummelden vergessen: Was jetzt droht",
+        paragraphs: [
+          "Liegt der Umzug schon Monate oder Jahre zurück, holen Sie die Meldung einfach nach. Die Pflicht erledigt sich nicht von selbst: Sie besteht, bis die Behörde Bescheid weiß (§ 15 Abs. 1 FZV). Der Ablauf und die Unterlagen sind dieselben wie bei einer rechtzeitigen Ummeldung. Je länger Sie warten, desto unangenehmer kann es werden:",
+        ],
+        table: {
+          headers: ["Situation", "Was passieren kann"],
+          rows: [
+            ["Änderung nicht gemeldet", "Verwarnungsgeld, Regelsatz 15 € (Nr. 180 Bußgeldkatalog)"],
+            ["Behörde wird tätig", "Sie kann den Betrieb des Fahrzeugs untersagen, bis Sie die Pflicht erfüllt haben (§ 15 Abs. 1 und 4 FZV)"],
+            ["Trotz Untersagung gefahren", "Regelsatz 40 € (Nr. 178a Bußgeldkatalog)"],
+            ["Umzug in einen anderen Bezirk, Anordnung ignoriert", "Die Behörde kann die Zulassungsbescheinigung mit einer Frist von vier Wochen aufbieten. Läuft sie erfolglos ab, endet die Zulassung (§ 15 Abs. 4 FZV)"],
+          ],
+        },
+      },
+      {
+        heading: "So holen Sie die Ummeldung nach",
+        paragraphs: ["Auch nach langer Zeit sind es nur wenige Schritte:"],
+        list: [
+          "Prüfen Sie zuerst, ob die Hauptuntersuchung noch gültig ist.",
+          "Halten Sie Fahrzeugschein und Ausweis mit neuer Adresse oder Meldebescheinigung bereit; den Fahrzeugbrief brauchen Sie bei einem neuen Kennzeichen.",
+          "Haben Sie schon Post von der Zulassungsbehörde, halten Sie die Frist darin ein und melden Sie sich dort.",
+          "Teilen Sie die neue Adresse auch Ihrer Kfz-Versicherung mit.",
+        ],
+      },
     ],
     faq: [
+      {
+        question: "Ich habe vergessen, mein Auto umzumelden, seit zwei Jahren. Was passiert?",
+        answer:
+          "Holen Sie die Ummeldung sofort nach, das geht auch nach Jahren ganz normal. Der Bußgeldkatalog sieht für die versäumte Meldung einen Regelsatz von 15 € vor. Reagieren Sie auf eine Anordnung der Behörde nicht, kann sie den Betrieb des Autos untersagen; nach einem Umzug in einen anderen Bezirk kann am Ende die Zulassung erlöschen (§ 15 FZV).",
+      },
       {
         question: "Welche Frist gilt für die Ummeldung nach dem Umzug?",
         answer:
@@ -327,9 +357,11 @@ const festeGuides: Guide[] = [
       "Kfz ummelden Frist",
       "Auto ummelden Kosten",
       "Ummeldung andere Stadt",
+      "Auto ummelden vergessen",
     ],
     sources: [
       { label: "Fahrzeug-Zulassungsverordnung (FZV), § 15 Mitteilungspflichten bei Änderungen", href: `${FZV}/__15.html` },
+      { label: "Bußgeldkatalog-Verordnung (BKatV), Anlage", href: "https://www.gesetze-im-internet.de/bkatv_2013/anlage.html" },
       { label: "Bundesministerium für Verkehr: Überblick über die Kraftfahrzeugkennzeichen", href: "https://www.bmv.de/SharedDocs/DE/Artikel/StV/Strassenverkehr/ueberblick-ueber-die-kraftfahrzeugkennzeichen" },
     ],
   },
@@ -594,7 +626,7 @@ const festeGuides: Guide[] = [
     summary:
       "Ohne freien Termin können Sie im Terminportal nach stornierten Terminen und an anderen Standorten der Behörde suchen oder ohne Termin über i-Kfz online zulassen – vorausgesetzt, Sie haben einen Ausweis mit Online-Funktion samt PIN, Papiere mit Sicherheitscodes und Online-Bezahlung. Ein Zulassungsdienst braucht weder Ihren Termin noch Ihre eID und übernimmt den Vorgang mit Ihrer Vollmacht. Ob Sie ohne Termin an den Schalter kommen, regelt jede Behörde selbst.",
     datePublished: "2026-08-20",
-    dateModified: "2026-11-23",
+    dateModified: "2026-12-29",
     sections: [
       {
         heading: "Warum Termine bei Zulassungsstellen knapp sein können",
@@ -629,8 +661,25 @@ const festeGuides: Guide[] = [
           "Wenn es besonders schnell gehen muss – etwa für eine Fahrzeugübergabe oder einen Auslieferungstermin –, kennzeichnen Sie den Auftrag bei uns als eilig. Eilige Vorgänge reichen wir vorrangig ein; wie schnell die Behörde dann entscheidet, können wir nicht beeinflussen.",
         ],
       },
+      {
+        heading: "Kein Termin bei der Zulassungsstelle Berlin: Was Sie tun können",
+        paragraphs: [
+          "In Berlin gibt es eine Kfz-Zulassungsbehörde mit zwei Standorten: Friedrichshain-Kreuzberg (Jüterboger Straße 3) und Lichtenberg (Ferdinand-Schultze-Straße 55). Finden Sie online keinen freien Termin, gehen Sie in dieser Reihenfolge vor:",
+        ],
+        list: [
+          "Beide Standorte prüfen: Bei der Buchung wählen Sie einen Standort aus. Ist an dem einen nichts frei, sehen Sie beim anderen nach.",
+          "Regelmäßig neu laden: Laut Service-Portal Berlin werden im Rahmen vorhandener Kapazitäten täglich weitere zeitnahe Termine freigegeben. Die Behörde empfiehlt selbst, die Terminplattform regelmäßig zu überprüfen.",
+          "Online beantragen: Eine Umschreibung geht in Berlin auch ohne Termin über das Internet. Sie brauchen dafür unter anderem ein BundID-Konto, den Online-Ausweis mit PIN und Papiere mit Sicherheitscodes.",
+          "Abgeben: Ein Zulassungsdienst stellt den Antrag mit Ihrer Vollmacht. Einen eigenen Termin brauchen Sie dann nicht.",
+        ],
+      },
     ],
     faq: [
+      {
+        question: "Ich bekomme keinen Termin bei der Zulassungsstelle Berlin, was kann ich tun?",
+        answer:
+          "Prüfen Sie beide Standorte, Friedrichshain-Kreuzberg und Lichtenberg, und sehen Sie mehrmals am Tag nach: Die Behörde gibt laut Service-Portal Berlin täglich weitere Termine frei, soweit Kapazitäten vorhanden sind. Ohne Termin geht es online mit BundID und Online-Ausweis oder über einen Zulassungsdienst mit Ihrer Vollmacht.",
+      },
       {
         question: "Kann ich ohne Termin einfach zur Zulassungsstelle gehen?",
         answer:
@@ -660,8 +709,10 @@ const festeGuides: Guide[] = [
       "Zulassungsstelle Termin ausgebucht",
       "Kfz-Zulassung Termin Alternative",
       "kurzfristiger Termin Zulassungsstelle",
+      "kein Termin Zulassungsstelle Berlin",
     ],
     sources: [
+      { label: "Service-Portal Berlin: Kraftfahrzeug – Umschreibung beantragen (Termine, Online-Antrag)", href: "https://service.berlin.de/dienstleistung/329036/" },
       { label: "Bundesministerium für Verkehr: Internetbasierte Fahrzeugzulassung (i-Kfz)", href: "https://www.bmv.de/SharedDocs/DE/Artikel/StV/Strassenverkehr/internetbasierte-fahrzeugzulassung.html" },
     ],
   },
@@ -1008,7 +1059,7 @@ const festeGuides: Guide[] = [
       },
     ],
     relatedServices: ["halterwechsel", "wunschkennzeichen", "kurzzeitkennzeichen"],
-    relatedGuides: ["auto-verkauft-abmelden", "kennzeichen-mitnehmen", "evb-nummer", "fahrzeugpapiere-sicherheitscodes", "auto-anmelden-ohne-tuev", "auto-zulassen-ohne-fahrzeugbrief"],
+    relatedGuides: ["auto-online-gekauft-dokumente", "auto-geschenkt-geerbt-ummelden", "auto-verkauft-abmelden", "kennzeichen-mitnehmen", "evb-nummer", "fahrzeugpapiere-sicherheitscodes", "auto-anmelden-ohne-tuev", "auto-zulassen-ohne-fahrzeugbrief"],
     keywords: [
       "Halterwechsel Auto",
       "Auto umschreiben nach Kauf",
@@ -1128,7 +1179,7 @@ const festeGuides: Guide[] = [
       },
     ],
     relatedServices: ["abmeldung", "kurzzeitkennzeichen", "wiederzulassung"],
-    relatedGuides: ["halterwechsel-nach-autokauf", "fahrzeugpapiere-sicherheitscodes"],
+    relatedGuides: ["auto-geschenkt-geerbt-ummelden", "halterwechsel-nach-autokauf", "fahrzeugpapiere-sicherheitscodes"],
     keywords: [
       "Auto verkauft abmelden",
       "Auto angemeldet verkaufen",
@@ -1843,7 +1894,7 @@ const festeGuides: Guide[] = [
       },
     ],
     relatedServices: ["ersatz-dokumente", "halterwechsel", "wiederzulassung"],
-    relatedGuides: ["fahrzeugpapiere-sicherheitscodes", "halterwechsel-nach-autokauf", "auto-anmelden-unterlagen", "sicherheitscode-nicht-lesbar"],
+    relatedGuides: ["auto-anmelden-ohne-fahrzeugschein", "fahrzeugpapiere-sicherheitscodes", "halterwechsel-nach-autokauf", "auto-anmelden-unterlagen", "sicherheitscode-nicht-lesbar"],
     keywords: [
       "Auto zulassen ohne Fahrzeugbrief",
       "Fahrzeugbrief bei der Bank Zulassung",
@@ -1986,6 +2037,343 @@ const festeGuides: Guide[] = [
       { label: "Landesamt für Bürger- und Ordnungsangelegenheiten Berlin: FAQ Online-Zulassung", href: "https://www.berlin.de/labo/mobilitaet/kfz-zulassung/faq-online-zulassung-908665.php" },
       { label: "Stadt Karlsruhe: Kennzeichen oder Plaketten bei Beschädigung ersetzen", href: "https://web1.karlsruhe.de/service/Buergerdienste/leistung.php?id=6029037" },
       { label: "Kraftfahrt-Bundesamt: Digitaler Fahrzeugschein", href: "https://www.kba.de/DE/Themen/ZentraleRegister/iKfz_App/DFZ/dfz_node.html" },
+    ],
+  },
+
+  {
+    slug: "auto-anmelden-ohne-fahrzeugschein",
+    title: "Auto anmelden ohne Fahrzeugschein: So geht es",
+    description:
+      "Fahrzeugschein (Zulassungsbescheinigung Teil I) verloren oder beim Kauf nicht dabei? Wann Sie Ersatz brauchen und welche Unterlagen nötig sind.",
+    summary:
+      "Ein gebrauchtes Auto können Sie ohne Fahrzeugschein (Zulassungsbescheinigung Teil I) in der Regel nicht einfach ummelden oder wieder zulassen: Zuerst muss der Verlust erklärt und Ersatz beantragt werden. Je nach Behörde gehört dazu eine Versicherung an Eides statt, bei Diebstahl eine Anzeige. Nur ein fabrikneues Auto hat noch keinen Fahrzeugschein – ihn stellt die Behörde bei der ersten Zulassung aus.",
+    datePublished: "2026-12-29",
+    dateModified: "2026-12-29",
+    sections: [
+      {
+        heading: "Wann Sie den Fahrzeugschein brauchen",
+        paragraphs: [
+          "Der Fahrzeugschein heißt offiziell Zulassungsbescheinigung Teil I (ZB I). Er gehört zum zugelassenen Auto und muss bei jeder Fahrt dabei sein (§ 13 Abs. 6 FZV). Nicht zu verwechseln ist er mit dem Fahrzeugbrief, der Zulassungsbescheinigung Teil II. Ob Sie ohne den Schein weiterkommen, hängt vom Vorgang ab:",
+        ],
+        table: {
+          headers: ["Vorgang", "Fahrzeugschein nötig?"],
+          rows: [
+            ["Neuwagen erstmals zulassen", "nein, die Behörde stellt ihn bei der Zulassung aus"],
+            ["Gebrauchtwagen auf sich umschreiben", "ja, Behörden wie Berlin und Hamburg verlangen Teil I und Teil II"],
+            ["Abgemeldetes Auto wieder zulassen", "ja, Teil I ist vorzulegen (§ 16 Abs. 2 FZV); Hamburg nennt beim Halterwechsel als Alternative eine Abmeldebescheinigung"],
+            ["Adresse ändern oder nach Umzug ummelden", "ja (§ 15 Abs. 1 und 4 FZV)"],
+            ["Auto abmelden", "ja (§ 16 Abs. 1 FZV)"],
+          ],
+        },
+      },
+      {
+        heading: "Fahrzeugschein verloren: So bekommen Sie Ersatz",
+        paragraphs: [
+          "Melden Sie den Verlust unverzüglich der Zulassungsbehörde und beantragen Sie dort ein Ersatzdokument. Anders als beim Fahrzeugbrief ist kein Aufgebot mit Wartefrist vorgesehen. In Hamburg und München erhalten Sie den neuen Schein laut Behörde direkt vor Ort, wenn alle Unterlagen vorliegen. Diese Unterlagen nennen die Behörden typischerweise:",
+        ],
+        list: [
+          "Personalausweis oder Reisepass mit Meldebescheinigung",
+          "Erklärung zum Verlust; je nach Behörde als Versicherung an Eides statt (§ 5 StVG)",
+          "bei Diebstahl: Anzeige der Polizei",
+          "Nachweis über die gültige Hauptuntersuchung, zum Beispiel der Prüfbericht",
+          "Fahrzeugbrief (Teil II), wenn er bei Ihnen liegt; liegt er bei der Bank, verlangt etwa München eine schriftliche Bestätigung",
+          "bei Vertretung: Vollmacht und Ausweise",
+        ],
+      },
+      {
+        heading: "Auto gekauft, aber der Fahrzeugschein fehlt",
+        paragraphs: [
+          "Fehlt der Schein schon bei der Übergabe, lassen Sie am besten den Verkäufer den Ersatz besorgen, bevor Sie zahlen. Der Grund ist praktisch: Wer das Dokument verloren hat, muss den Verlust erklären. In Hamburg kann eine Versicherung an Eides statt nur persönlich abgegeben werden, nicht in Vollmacht. München verlangt bei einer Vertretung die persönliche Verlusterklärung des Halters.",
+          "Haben Sie das Auto schon, fragen Sie vor dem Termin bei Ihrer Zulassungsbehörde nach, welche Erklärung des bisherigen Halters sie braucht. Hilfreich sind Kaufvertrag, Fahrzeugbrief und der letzte HU-Bericht. Fehlen Schein und Brief, ist Vorsicht angebracht: Dann können Sie kaum prüfen, ob der Verkäufer über das Auto verfügen darf.",
+        ],
+      },
+      {
+        heading: "Warum der Online-Weg ohne Schein ausfällt",
+        paragraphs: [
+          "Auf dem Fahrzeugschein steht unter einem Rubbelfeld der Sicherheitscode, den das i-Kfz-Portal bei Umschreibung, Wiederzulassung und Abmeldung abfragt. Ohne Papier gibt es keinen Code. Ein Foto oder eine Kopie ersetzt das Original deshalb nicht. Zeigen Fotos aber alle Daten lesbar, helfen sie der Behörde, das Fahrzeug eindeutig zuzuordnen.",
+          "Taucht der alte Schein nach der Ausstellung des Ersatzes wieder auf, geben Sie ihn unverzüglich bei der Zulassungsbehörde ab (§ 13 Abs. 7 FZV).",
+        ],
+      },
+      {
+        heading: "Wobei wir Sie unterstützen",
+        paragraphs: [
+          "KFZ-Zulassungsprofis bereitet die Erklärungen für den Ersatz vor und sagt Ihnen, was Ihre Behörde verlangt. Eine Versicherung an Eides statt müssen Sie je nach Behörde persönlich abgeben. Den Preis für den Ersatz nennen wir Ihnen vorab verbindlich, weil er vom Dokument und von der Behörde abhängt.",
+          `Liegt der neue Fahrzeugschein vor, übernehmen wir die Umschreibung oder Wiederzulassung für ${P.zulassung} inklusive amtlicher Gebühren und Versand.`,
+        ],
+      },
+    ],
+    faq: [
+      {
+        question: "Kann ich ein Auto ohne Zulassungsbescheinigung Teil 1 anmelden?",
+        answer:
+          "Einen Neuwagen ja: Teil I entsteht erst mit der Zulassung. Bei einem Gebrauchtwagen brauchen Sie in der Regel zuerst Ersatz für den fehlenden Fahrzeugschein. Dazu wird der Verlust bei der Zulassungsbehörde erklärt.",
+      },
+      {
+        question: "Wie lange dauert ein neuer Fahrzeugschein?",
+        answer:
+          "Das hängt von der Behörde ab. Hamburg und München stellen ihn laut eigener Auskunft beim Termin aus, wenn alles vorliegt. Berlin nennt einen Tag bei der Zulassungsbehörde und mindestens sieben Tage über ein Bürgeramt.",
+      },
+      {
+        question: "Was kostet ein neuer Fahrzeugschein?",
+        answer:
+          "München nennt 12 €, Dortmund 11,70 € und Berlin 12,60 €, jeweils ohne mögliche Zusatzkosten. Hamburg gibt 10,20 bis 50 € an; für eine Versicherung an Eides statt können dort 30,70 € hinzukommen (Stand: Dezember 2026).",
+      },
+      {
+        question: "Darf ich ohne Fahrzeugschein fahren?",
+        answer:
+          "Nein, der Fahrzeugschein muss bei der Fahrt dabei sein und bei Kontrollen vorgezeigt werden (§ 13 Abs. 6 FZV). Beantragen Sie den Ersatz deshalb sofort.",
+      },
+    ],
+    relatedServices: ["ersatz-dokumente", "halterwechsel", "wiederzulassung"],
+    relatedGuides: ["auto-zulassen-ohne-fahrzeugbrief", "fahrzeugpapiere-sicherheitscodes", "auto-anmelden-unterlagen", "auto-online-gekauft-dokumente"],
+    keywords: [
+      "Auto anmelden ohne Fahrzeugschein",
+      "Auto anmelden ohne Zulassungsbescheinigung Teil 1",
+      "Fahrzeugschein verloren",
+    ],
+    sources: [
+      { label: "Fahrzeug-Zulassungsverordnung (FZV), § 13 Zulassungsbescheinigung Teil I", href: `${FZV}/__13.html` },
+      { label: "FZV, § 15 Mitteilungspflichten bei Änderungen", href: `${FZV}/__15.html` },
+      { label: "FZV, § 16 Außerbetriebsetzung, Wiederzulassung", href: `${FZV}/__16.html` },
+      { label: "Straßenverkehrsgesetz (StVG), § 5 Verlust von Dokumenten und Kennzeichen", href: "https://www.gesetze-im-internet.de/stvg/__5.html" },
+      { label: "Service-Portal Berlin: Fahrzeugschein wegen Verlust oder Diebstahl ersetzen", href: "https://service.berlin.de/dienstleistung/121575/" },
+      { label: "Hamburg: Fahrzeugschein ersetzen", href: "https://www.hamburg.de/service/info/11433401/n0/" },
+      { label: "Hamburg: Ummeldung bei Halterwechsel", href: "https://www.hamburg.de/service/info/11433097/n0/" },
+      { label: "Landeshauptstadt München: Verlust der Zulassungsbescheinigung Teil I", href: "https://stadt.muenchen.de/service/info/kfz-zulassungsstelle/1064277/" },
+      { label: "Stadt Dortmund: Ersatz-Zulassungsbescheinigung Teil I", href: "https://www.dortmund.de/services/ausstellung-einer-ersatz-zulassungsbescheinigung-teil-i-fahrzeugschein.html" },
+    ],
+  },
+
+  {
+    slug: "auto-online-gekauft-dokumente",
+    title: "Auto online kaufen: Welche Dokumente vorab zeigen lassen?",
+    description:
+      "Diese Dokumente sollten Sie sich beim Online-Autokauf vorab digital zeigen lassen, was Sie darauf prüfen und welche Papiere Sie im Original brauchen.",
+    summary:
+      "Lassen Sie sich vor dem Kauf Fotos von Fahrzeugschein, Fahrzeugbrief und letztem HU-Bericht schicken und vergleichen Sie Fahrzeug-Identifizierungsnummer, Halter und HU-Termin. Sicherheitscodes müssen dabei verdeckt bleiben. Fotos ersetzen keine Besichtigung: Zahlen Sie nicht vorab, schicken Sie dem Verkäufer keine Ausweiskopie und nehmen Sie bei der Übergabe alle Papiere im Original mit.",
+    datePublished: "2026-12-29",
+    dateModified: "2026-12-29",
+    sections: [
+      {
+        heading: "Diese Dokumente sollten Sie vorab sehen",
+        paragraphs: [
+          "Mit wenigen Fotos klären Sie vor der Anreise, ob Angebot und Papiere zusammenpassen und ob Sie das Auto danach ohne Umwege zulassen können:",
+        ],
+        table: {
+          headers: ["Dokument", "Was Sie prüfen"],
+          rows: [
+            ["Fahrzeugschein (Zulassungsbescheinigung Teil I)", "Fahrzeug-Identifizierungsnummer (Feld E), Halter, Erstzulassung (Feld B), Termin der nächsten HU, Vermerk über eine Abmeldung"],
+            ["Fahrzeugbrief (Zulassungsbescheinigung Teil II)", "dieselbe Fahrzeug-Identifizierungsnummer, eingetragener Halter; liegt der Brief bei einer Bank, muss die Ablösung vor dem Kauf geklärt sein"],
+            ["Letzter HU-Bericht", "Datum, festgestellte Mängel, Kilometerstand"],
+            ["Serviceheft oder Rechnungen", "ob der Kilometerstand über die Jahre plausibel ist"],
+            ["Bei Importautos: Übereinstimmungsbescheinigung (CoC) und ausländische Papiere", "ob sie vollständig sind, denn davon hängt die Zulassung in Deutschland ab"],
+            ["Entwurf des Kaufvertrags", "ob dort der Verkäufer steht, mit dem Sie verhandeln"],
+          ],
+        },
+      },
+      {
+        heading: "Sicherheitscodes müssen verdeckt bleiben",
+        paragraphs: [
+          "Auf beiden Teilen der Zulassungsbescheinigung und auf den Plaketten der Kennzeichen gibt es verdeckte Sicherheitscodes für die Online-Zulassung. Der Verkäufer soll sie für Fotos nicht freilegen: Danach wird auf dem Fahrzeugschein der Hinweis „Dokument nicht mehr gültig“ sichtbar (§ 13 Abs. 1 FZV).",
+          "Sehen Sie auf einem Foto ein bereits freigerubbeltes Feld, fragen Sie nach dem Grund. Bei einem online abgemeldeten Auto ist das normal, bei einem noch zugelassenen sollten Sie es vor dem Kauf klären.",
+        ],
+      },
+      {
+        heading: "Fotos schützen nicht vor Betrug",
+        paragraphs: [
+          "Bilder von Papieren lassen sich fälschen oder aus anderen Anzeigen kopieren. Die Polizei Berlin rät beim Autokauf im Internet unter anderem:",
+        ],
+        list: [
+          "Nie vorab Geld überweisen, auch nicht an Treuhanddienste oder Transportfirmen.",
+          "Dem Verkäufer keine Kopie der eigenen Ausweispapiere schicken.",
+          "Auf einer Besichtigung bestehen.",
+          "Bei Preisen weit unter Wert an ein Lockangebot denken.",
+          "Sich bei der Besichtigung den Personalausweis des Verkäufers zeigen lassen und Bild und Person vergleichen.",
+          "Sich nicht unter Zeitdruck setzen lassen.",
+        ],
+      },
+      {
+        heading: "Diese Papiere brauchen Sie bei der Übergabe im Original",
+        paragraphs: [
+          "Für die Umschreibung auf Sie reichen Fotos des Verkäufers nicht aus. Nehmen Sie bei der Übergabe mit:",
+        ],
+        list: [
+          "Fahrzeugschein und Fahrzeugbrief",
+          "letzter HU-Bericht",
+          "unterschriebener Kaufvertrag mit Datum und Uhrzeit der Übergabe",
+          "alle Schlüssel",
+          "bei Importautos zusätzlich die Übereinstimmungsbescheinigung und die ausländischen Papiere",
+        ],
+      },
+      {
+        heading: "Nach dem Kauf: Auto auf sich zulassen",
+        paragraphs: [
+          "Als Käufer müssen Sie die Umschreibung unverzüglich beantragen (§ 15 Abs. 5 FZV). Dafür brauchen Sie zusätzlich Ihren Ausweis, eine eVB-Nummer Ihrer Versicherung und ein SEPA-Mandat für die Kfz-Steuer. Ist das Auto abgemeldet, dürfen Sie es nicht einfach nach Hause fahren – klären Sie Transport oder Kurzzeitkennzeichen vorher.",
+          `KFZ-Zulassungsprofis übernimmt die Umschreibung für ${P.zulassung} inklusive amtlicher Gebühren und Versand. Handyfotos der Unterlagen genügen für den Start.`,
+        ],
+      },
+    ],
+    faq: [
+      {
+        question: "Welche Dokumente sollte ich mir beim Auto-Onlinekauf vorab digital schicken lassen?",
+        answer:
+          "Fahrzeugschein, Fahrzeugbrief und den letzten HU-Bericht, dazu möglichst Serviceheft oder Rechnungen und den Entwurf des Kaufvertrags. Bei Importautos kommen die Übereinstimmungsbescheinigung und die ausländischen Papiere hinzu. Die Sicherheitscodes müssen verdeckt bleiben.",
+      },
+      {
+        question: "Kann ich das Auto nur mit Fotos der Papiere zulassen?",
+        answer:
+          "Fotos genügen, um die Unterlagen zu prüfen und einen Zulassungsdienst zu beauftragen. Für den Vorgang selbst müssen die Papiere vorhanden sein, am Schalter im Original und online mit ihren Sicherheitscodes. Kaufen Sie deshalb kein Auto, dessen Papiere der Verkäufer nicht übergeben kann.",
+      },
+      {
+        question: "Soll ich dem Verkäufer meinen Ausweis schicken?",
+        answer:
+          "Nein. Die Polizei Berlin rät, dem Verkäufer niemals Personalpapiere in Kopie zu schicken. Bei der Übergabe können sich beide Seiten die Ausweise gegenseitig zeigen.",
+      },
+      {
+        question: "Der Verkäufer steht nicht im Fahrzeugbrief. Ist das ein Problem?",
+        answer:
+          "Es muss keines sein, etwa beim Verkauf durch einen Händler oder für Angehörige. Lassen Sie sich aber zeigen, warum die Person verkaufen darf, zum Beispiel mit einer Vollmacht oder dem Ankaufsvertrag. Bleibt das offen, kaufen Sie nicht.",
+      },
+    ],
+    relatedServices: ["halterwechsel", "kurzzeitkennzeichen", "neuzulassung"],
+    relatedGuides: ["halterwechsel-nach-autokauf", "auto-anmelden-ohne-fahrzeugschein", "auto-zulassen-ohne-fahrzeugbrief", "fahrzeugpapiere-sicherheitscodes"],
+    keywords: [
+      "Auto online kaufen Dokumente",
+      "Autokauf Internet Papiere prüfen",
+      "Gebrauchtwagen Unterlagen vorab",
+    ],
+    sources: [
+      { label: "Polizei Berlin: Autokauf – dem Betrug keine Chance", href: "https://www.berlin.de/polizei/aufgaben/praevention/betrug/artikel.156704.php" },
+      { label: "Fahrzeug-Zulassungsverordnung (FZV), § 13 Zulassungsbescheinigung Teil I", href: `${FZV}/__13.html` },
+      { label: "FZV, § 15 Mitteilungspflichten bei Änderungen", href: `${FZV}/__15.html` },
+      { label: "Service-Portal Berlin: Kraftfahrzeug – Umschreibung beantragen", href: "https://service.berlin.de/dienstleistung/329036/" },
+    ],
+  },
+
+  {
+    slug: "auto-geschenkt-geerbt-ummelden",
+    title: "Auto geschenkt bekommen oder geerbt: So ummelden",
+    description:
+      "Auto geschenkt bekommen oder geerbt? Welche Unterlagen Sie für die Umschreibung brauchen und wann die Behörde Erbschein oder Testament sehen will.",
+    summary:
+      "Ein geschenktes oder geerbtes Auto schreiben Sie wie nach einem Kauf auf sich um: mit Fahrzeugschein, Fahrzeugbrief, Ausweis, eVB-Nummer auf Ihren Namen, SEPA-Mandat und gültiger HU. Bei einer Schenkung hilft ein kurzer Schenkungsvertrag als Nachweis. Nach einem Todesfall kann die Behörde Erbschein oder Testament und die Sterbeurkunde verlangen, vor allem wenn Fahrzeugpapiere fehlen.",
+    datePublished: "2026-12-29",
+    dateModified: "2026-12-29",
+    sections: [
+      {
+        heading: "Geschenkt oder geerbt: Was gleich ist und was nicht",
+        paragraphs: [
+          "Für die Zulassungsbehörde ist beides ein Halterwechsel. Wer das Auto übernimmt und nutzt, muss die Umschreibung unverzüglich beantragen; eine feste Tagesfrist nennt die Verordnung nicht (§ 15 Abs. 5 FZV). Zuständig ist die Behörde an Ihrem Wohnsitz. Unterschiede gibt es beim Nachweis:",
+        ],
+        table: {
+          headers: ["", "Schenkung", "Erbfall"],
+          rows: [
+            ["Wer meldet den Wechsel?", "Beide: Sie beantragen die Umschreibung, der bisherige Halter meldet den Wechsel, solange Sie noch nicht umgeschrieben haben", "Die Erben, denn das Vermögen geht mit dem Tod auf sie über (§ 1922 BGB)"],
+            ["Nachweis", "am besten ein schriftlicher Schenkungsvertrag", "je nach Behörde Erbschein oder Testament und Sterbeurkunde"],
+            ["Mehrere Berechtigte", "in der Regel nicht", "Miterben sollten schriftlich zustimmen"],
+          ],
+        },
+      },
+      {
+        heading: "Diese Unterlagen brauchen Sie in beiden Fällen",
+        paragraphs: [
+          "Die Zulassungsbehörden verlangen für die Umschreibung eines zugelassenen Autos üblicherweise:",
+        ],
+        list: [
+          "Fahrzeugschein und Fahrzeugbrief (Zulassungsbescheinigung Teil I und II)",
+          "Ihren Personalausweis oder Reisepass mit Meldebescheinigung",
+          "eVB-Nummer Ihrer Kfz-Versicherung, ausgestellt auf Sie als neuen Halter",
+          "SEPA-Mandat für die Kfz-Steuer",
+          "Nachweis der gültigen Hauptuntersuchung, falls er nicht aus dem Fahrzeugschein hervorgeht",
+          "die bisherigen Kennzeichen, wenn Sie neue möchten",
+          "bei Vertretung eine Vollmacht",
+        ],
+      },
+      {
+        heading: "Auto geschenkt bekommen: Schenkungsvertrag aufsetzen",
+        paragraphs: [
+          "Ist das Auto übergeben, ist die Schenkung auch ohne Notar wirksam (§ 518 Abs. 2 BGB). Ein kurzer schriftlicher Vertrag ist trotzdem sinnvoll: Er belegt, seit wann das Auto Ihnen gehört, und hilft bei Rückfragen von Behörde oder Versicherung. Hinein gehören Namen und Anschriften, Fahrzeug-Identifizierungsnummer, Kennzeichen, Datum der Übergabe, die übergebenen Papiere und beide Unterschriften.",
+          "Soll das Auto nur genutzt werden und Halter bleibt, wer es bisher war, ist keine Umschreibung nötig. Halter und Eigentümer können verschiedene Personen sein. Ob weitere Fahrer mitversichert sind, klären Sie mit der Versicherung. Bei wertvollen Fahrzeugen kann eine Schenkung außerdem steuerlich eine Rolle spielen; dazu berät ein Steuerberater.",
+        ],
+      },
+      {
+        heading: "Auto geerbt: Wann Erbschein oder Testament gefragt ist",
+        paragraphs: [
+          "Eine bundesweit einheitliche Liste für den Erbfall gibt es nicht. Drei Beispiele zeigen, worauf es Behörden ankommt:",
+        ],
+        table: {
+          headers: ["Behörde", "Was sie im Todesfall nennt"],
+          rows: [
+            ["Hamburg", "Fehlen beide Fahrzeugpapiere, ist eine Verfügungsberechtigung nötig, zum Beispiel Erbschein, Kaufvertrag oder Schenkungsvertrag"],
+            ["Kreis Mettmann", "Beim Ersatz des Fahrzeugbriefs: Testament oder Erbschein, Sterbeurkunde und gegebenenfalls eine Erklärung der übrigen Erben"],
+            ["München", "Beim Ersatz des Fahrzeugbriefs: Erbschein"],
+          ],
+        },
+      },
+      {
+        heading: "Nach einem Todesfall: Schritt für Schritt",
+        paragraphs: [
+          "Niemand muss das am ersten Tag erledigen. Wenn Sie so weit sind, hilft diese Reihenfolge:",
+        ],
+        list: [
+          "Fahrzeugschein, Fahrzeugbrief und Schlüssel zusammensuchen.",
+          "Die Kfz-Versicherung über den Todesfall informieren und fragen, wer das Auto bis zur Umschreibung fahren darf.",
+          "Mit allen Erben klären, wer das Auto übernimmt oder ob es verkauft oder abgemeldet wird, und das schriftlich festhalten.",
+          "Bei der Zulassungsbehörde nachfragen, ob sie Erbschein, Testament oder Sterbeurkunde sehen möchte.",
+          "eVB-Nummer auf den neuen Halter anfordern und die Umschreibung beantragen.",
+        ],
+      },
+      {
+        heading: "Auto erst einmal abmelden",
+        paragraphs: [
+          "Soll das Auto nicht weiter gefahren werden, können Sie es abmelden. Dafür genügen Fahrzeugschein und Kennzeichen; wer alle Unterlagen vorlegt, gilt als vom Halter bevollmächtigt (§ 16 Abs. 1 FZV). Mit der Abmeldung endet laut Zoll die Kfz-Steuerpflicht. Stimmen Sie sich vorher mit den übrigen Erben ab: Ein abgemeldetes Auto darf nicht mehr auf öffentlichen Straßen fahren oder parken.",
+        ],
+      },
+      {
+        heading: "Umschreibung abgeben",
+        paragraphs: [
+          `KFZ-Zulassungsprofis übernimmt die Umschreibung für ${P.zulassung} inklusive amtlicher Gebühren und Versand, eine Abmeldung für ${P.abmeldung}. Schreiben Sie uns bei einem Erbfall vor der Beauftragung kurz, welche Papiere vorhanden sind. Wir sagen Ihnen dann, was Ihre Behörde zusätzlich braucht.`,
+        ],
+      },
+    ],
+    faq: [
+      {
+        question: "Auto geschenkt bekommen: Muss ich es ummelden?",
+        answer:
+          "Ja, wenn Sie der neue Halter sind. Die Umschreibung müssen Sie unverzüglich beantragen (§ 15 Abs. 5 FZV). Bleibt der bisherige Halter eingetragen und nutzen Sie das Auto nur mit, ist keine Umschreibung nötig.",
+      },
+      {
+        question: "Brauche ich für ein geerbtes Auto einen Erbschein?",
+        answer:
+          "Nicht in jedem Fall. Das hängt von der Behörde und davon ab, ob Fahrzeugschein und Fahrzeugbrief vorliegen. Der Kreis Mettmann akzeptiert beim Ersatz des Fahrzeugbriefs zum Beispiel auch ein Testament, München verlangt dort einen Erbschein. Fragen Sie nach, bevor Sie einen Erbschein nur für das Auto beantragen.",
+      },
+      {
+        question: "Kann ich das Kennzeichen des Schenkers oder Verstorbenen behalten?",
+        answer:
+          "Ja, solange das Auto noch zugelassen ist. Das bisherige Kennzeichen können Sie beim Halterwechsel weiterführen, auch wenn Sie in einem anderen Zulassungsbezirk wohnen (§ 15 Abs. 5 FZV).",
+      },
+      {
+        question: "Muss ein Schenkungsvertrag zum Notar?",
+        answer:
+          "Für das bloße Versprechen einer Schenkung schreibt das Gesetz eine notarielle Beurkundung vor. Ist das Auto bereits übergeben, ist dieser Formmangel geheilt (§ 518 BGB). Ein einfacher schriftlicher Vertrag dient dann als Nachweis.",
+      },
+    ],
+    relatedServices: ["halterwechsel", "abmeldung", "ersatz-dokumente"],
+    relatedGuides: ["halterwechsel-nach-autokauf", "auto-zulassen-ohne-fahrzeugbrief", "evb-nummer", "kennzeichen-mitnehmen"],
+    keywords: [
+      "Auto geschenkt bekommen ummelden",
+      "Auto geerbt umschreiben",
+      "Auto ummelden Erbschein",
+    ],
+    sources: [
+      { label: "Fahrzeug-Zulassungsverordnung (FZV), § 15 Mitteilungspflichten bei Änderungen", href: `${FZV}/__15.html` },
+      { label: "FZV, § 16 Außerbetriebsetzung, Wiederzulassung", href: `${FZV}/__16.html` },
+      { label: "Bürgerliches Gesetzbuch (BGB), § 1922 Gesamtrechtsnachfolge", href: "https://www.gesetze-im-internet.de/bgb/__1922.html" },
+      { label: "BGB, § 518 Form des Schenkungsversprechens", href: "https://www.gesetze-im-internet.de/bgb/__518.html" },
+      { label: "Hamburg: Ummeldung bei Halterwechsel", href: "https://www.hamburg.de/service/info/11433097/n0/" },
+      { label: "Kreis Mettmann: Zulassungsbescheinigung Teil II", href: "https://www.kreis-mettmann.de/Kreisverwaltung/Dienstleistungen/Zulassungsbescheinigung-II-Fahrzeugbrief.php?ModID=10&FID=2023.70.1" },
+      { label: "Landeshauptstadt München: Ersatz der Zulassungsbescheinigung Teil II", href: "https://stadt.muenchen.de/service/info/beantragung-oder-abholung-einer-neuen-zulassungsbescheinigung-teil-ii-nach-verlust-oder-diebstahl/1064280/" },
+      { label: "Zoll: Beginn und Ende der Kfz-Steuerpflicht", href: "https://www.zoll.de/DE/Privatpersonen/Kraftfahrzeugsteuer/Beginn-und-Ende-der-Steuerpflicht/beginn-und-ende-der-steuerpflicht_node.html" },
     ],
   },
 ];

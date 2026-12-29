@@ -570,7 +570,7 @@ export const landingPages: LandingPage[] = [
       "Eine Meldung im i-Kfz-Portal klingt oft endgültiger, als sie ist. Viele Hinweise bedeuten nur, dass eine Angabe nicht zu den gespeicherten Daten passt – und lassen sich im selben Vorgang korrigieren.",
       "Hier schlagen Sie typische Meldungen nach. Weil jede Zulassungsbehörde ihr eigenes Portal betreibt und die Texte voneinander abweichen, beschreiben wir die Meldungen sinngemäß. Wissen Sie noch gar nicht, woran es hakt, hilft unsere Seite „i-Kfz funktioniert nicht“ bei der Ursachensuche.",
     ],
-    updated: "2026-12-25",
+    updated: "2026-12-29",
     primaryService: "neuzulassung",
     ctaLabel: "Antrag von uns stellen lassen",
     orderChoices: ["neuzulassung", "ummeldung", "halterwechsel", "abmeldung", "wiederzulassung"],
@@ -657,7 +657,7 @@ export const landingPages: LandingPage[] = [
             [
               "Sicherheitscode ungültig oder passt nicht",
               "Tippfehler, verwechselte Zeichen, Code eines anderen Dokuments – oder der Code ist beim Freilegen beschädigt worden",
-              "Code Zeichen für Zeichen prüfen; bei beschädigtem Code an die Zulassungsbehörde wenden",
+              "Code Zeichen für Zeichen prüfen, auch Groß- und Kleinschreibung: l und i sowie c, e und o sehen sich ähnlich. Bei beschädigtem Code an die Zulassungsbehörde wenden",
             ],
             [
               "Fahrzeugdaten passen nicht zum Register",
@@ -666,7 +666,7 @@ export const landingPages: LandingPage[] = [
             ],
             [
               "eVB-Nummer ungültig",
-              "eVB abgelaufen, vertippt oder für eine andere Person ausgestellt",
+              "eVB abgelaufen, noch nicht gültig, vertippt, für eine andere Person oder eine andere Fahrzeugart ausgestellt",
               "Nummer prüfen oder bei der Versicherung eine neue eVB anfordern",
             ],
             [
@@ -680,12 +680,50 @@ export const landingPages: LandingPage[] = [
               "Monat und Jahr aus dem Prüfbericht übernehmen; ist die HU abgelaufen, zuerst zur Prüfung",
             ],
             [
+              "HU wird nicht gefunden, das Feld bleibt leer",
+              "Eine ganz frische HU ist unter Umständen noch nicht im Zentralen Fahrzeugregister gespeichert",
+              "Den Code oben auf dem HU-Bericht eingeben (Expressverfahren), falls das Portal ihn abfragt, oder später erneut versuchen",
+            ],
+            [
               "Bankverbindung konnte nicht geprüft werden",
               "Die IBAN für das SEPA-Mandat zur Kfz-Steuer wird verifiziert",
               "IBAN Zeichen für Zeichen prüfen",
             ],
+            [
+              "Portal lässt sich im Browser nicht öffnen",
+              "Einstellungen von Browser oder Firewall können den Aufruf verhindern",
+              "Einstellungen prüfen oder einen anderen Browser verwenden",
+            ],
           ],
         },
+      },
+      {
+        heading: "Fehlercodes: Was DF-00301 und Zahlencodes bedeuten",
+        paragraphs: [
+          "Eine öffentliche Liste, die alle i-Kfz-Fehlercodes erklärt, haben wir weder beim Kraftfahrt-Bundesamt noch beim Bundesministerium für Verkehr gefunden (Stand: 29. Dezember 2026). Seiten, die einem einzelnen Code eine feste Bedeutung zuschreiben, sollten Sie deshalb mit Vorsicht lesen. Am Aufbau des Codes erkennen Sie aber oft, wer zuständig ist:",
+        ],
+        table: {
+          headers: ["Code", "Wo er auftaucht", "Wer weiterhilft"],
+          rows: [
+            [
+              "DF-00301-1, DF-00301-2 oder DFZ-00301-1",
+              "In der i-Kfz-App. Nutzer berichteten davon bei Störungen rund um den digitalen Führerschein und den digitalen Fahrzeugschein, zum Beispiel wenn das Synchronisieren scheiterte",
+              "App später erneut öffnen und aktualisieren; bleibt der Code, den Support der Bundesdruckerei fragen",
+            ],
+            [
+              "Reiner Zahlencode im Antrag",
+              "Im i-Kfz-Portal Ihrer Zulassungsbehörde",
+              "Die Zulassungsbehörde, die das Portal betreibt",
+            ],
+          ],
+        },
+      },
+      {
+        heading: "Fehler melden: Diese Angaben helfen",
+        paragraphs: [
+          "Notieren Sie den Code im genauen Wortlaut, Datum und Uhrzeit und den Schritt, bei dem er erschien. Die Berliner Zulassungsbehörde bittet bei Problemen mit dem Online-Antrag zum Beispiel um das Kennzeichen und den Fehler; einen Bildschirmabdruck können Sie dort im i-Kfz-Kontaktformular mit hochladen.",
+          "Zeigen Sie auf dem Bildschirmabdruck keine freigelegten Sicherheitscodes und keine PIN. Wer nur die App nicht öffnen kann, sollte den Fahrzeugschein auf Papier dabeihaben, bis sie wieder läuft.",
+        ],
       },
       {
         heading: "Meldungen der i-Kfz-App",
@@ -704,11 +742,6 @@ export const landingPages: LandingPage[] = [
               "Fahrzeugschein in der App ungültig",
               "Zum Beispiel, weil inzwischen ein neuer Fahrzeugschein auf Papier ausgestellt wurde",
               "Den ungültigen Fahrzeugschein in der App löschen und neu hinzufügen",
-            ],
-            [
-              "Fehlercode mit Buchstaben und Ziffern, zum Beispiel „DF-00301-1“",
-              "Eine öffentliche Erklärung dieser Codes haben wir nicht gefunden",
-              "Code und Uhrzeit notieren und beides dem Support der Bundesdruckerei nennen",
             ],
           ],
         },
@@ -736,6 +769,11 @@ export const landingPages: LandingPage[] = [
       },
     ],
     faq: [
+      {
+        question: "Was bedeutet der Fehlercode DF-00301-1?",
+        answer:
+          "Der Code stammt aus der i-Kfz-App mit digitalem Fahrzeugschein und digitalem Führerschein, nicht aus dem Zulassungsantrag. Eine amtliche Erklärung haben wir nicht gefunden (Stand: 29. Dezember 2026). Öffnen Sie die App später erneut, installieren Sie Updates und nennen Sie den Code sonst dem Support der Bundesdruckerei. Nehmen Sie so lange die Papiere im Original mit.",
+      },
       {
         question: "Wie oft darf ich eine Angabe im i-Kfz-Portal korrigieren?",
         answer:
@@ -776,8 +814,13 @@ export const landingPages: LandingPage[] = [
       Q.ausweisVoraussetzungen,
       Q.bmv,
       Q.ikfzApp,
+      { label: "Landkreis Harburg: FAQ und mögliche Fehler bei i-Kfz (PDF)", href: "https://www.landkreis-harburg.de/downloads/datei/Y2QxM2ZhOTI1OGZhNTc2ZTIzNStQZUFRcTB2TXZUQ0NYdFE2WDVBS0ZSaUlmT2h1TEtmdWM1NHJ6aStraFRUSVNQems1OHRIQjNvTjE0Vmo0TzFxbjJqUndkOC9rckdLMTdTK2djQkNuQVpES1hhV3lhSVowTVNCNHRmRHZEaW5xbTU5eHNtTWRmNkVjYVZLckdSQm9xSDNZRTMrV0laZFoyc1JSdz09" },
+      { label: "Berliner Kfz-Zulassungsbehörde: Fragen zur Online-Zulassung", href: "https://www.berlin.de/labo/mobilitaet/kfz-zulassung/" },
+      { label: "teltarif.de: Bericht über Störungen der i-Kfz-App", href: "https://www.teltarif.de/i-kfz-fuehrerschein-stoerung-fahrzeugschein/news/108650.html" },
     ],
     keywords: [
+      "i-Kfz Fehlercode",
+      "i-Kfz Fehlercode DF-00301-1",
       "i-Kfz Fehlermeldung",
       "i-Kfz-App Daten konnten nicht synchronisiert werden",
       "i-Kfz Fehler",
