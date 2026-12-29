@@ -1,7 +1,8 @@
 import type { ContentSection, QA } from "./serviceContent";
-import { P, euroRange, officialFees } from "./pricing";
-import { ABMELDUNG_GLEICH, ZEIT } from "@/lib/betrieb";
-import { PREIS_VORAB, STRIPE_ENABLED } from "./payment";
+import { AKTION_TEXT, P, PRICES, aktionsHinweis, euro, euroRange, officialFees, plateCosts } from "./pricing";
+import { ABMELDUNG_GLEICH, KENNZEICHEN_HINWEIS, ZEIT } from "@/lib/betrieb";
+import { ERSTATTUNG_KURZ, PREIS_VORAB, PREIS_VORAB_SATZ, STRIPE_ENABLED } from "./payment";
+import { site } from "./site";
 
 /**
  * Themen-Landingpages auf oberster URL-Ebene (z. B. /kfz-zulassung-ohne-eid/).
@@ -1078,6 +1079,10 @@ export const landingPages: LandingPage[] = [
           "Ja. Im Verwaltungsverfahren können Sie sich durch einen Bevollmächtigten vertreten lassen; der Dienst handelt mit Ihrer Vollmacht. Über die Zulassung entscheidet weiterhin die zuständige Behörde.",
       },
       {
+        question: "Was macht einen professionellen Zulassungsdienst aus?",
+        answer: `Er prüft Ihre Unterlagen vor der Einreichung, nennt den Endpreis vorab, arbeitet mit Ihrer Vollmacht und ist bei Rückfragen erreichbar. Bei KFZ-Zulassungsprofis prüft unser Team jeden Auftrag persönlich; Sie erreichen uns ${site.contact.hours} per WhatsApp, Telefon und E-Mail.`,
+      },
+      {
         question: "Ist ein Zulassungsdienst teurer als die Behörde?",
         answer: `Ja, weil zur amtlichen Gebühr der Servicepreis kommt. Bei KFZ-Zulassungsprofis ist die amtliche Gebühr im Preis von ${P.zulassung} bereits enthalten, ebenso der Versand.`,
       },
@@ -1099,14 +1104,379 @@ export const landingPages: LandingPage[] = [
     ],
     relatedServices: ["neuzulassung", "privatkunden", "gewerbekunden", "abmeldung"],
     relatedGuides: ["was-kostet-eine-kfz-zulassung", "kein-termin-zulassungsstelle", "i-kfz-online-zulassung"],
-    relatedLanding: ["kfz-zulassung-ohne-eid", "auto-online-anmelden", "ikfz-funktioniert-nicht"],
+    relatedLanding: ["bester-zulassungsdienst", "guenstiger-zulassungsdienst", "schnelle-kfz-zulassung", "kfz-zulassung-ohne-eid"],
     sources: [Q.vwvfg14, Q.fzv21, Q.ddg5, Q.bmv],
     keywords: [
       "Zulassungsdienst online",
       "Online-Zulassungsdienst",
       "Kfz-Zulassungsdienst seriös",
+      "professioneller Zulassungsdienst",
       "Zulassungsservice online",
       "Auto zulassen lassen online",
+    ],
+  },
+  /*
+   * 7.–9. Suchanfragen mit Superlativ („günstigster“, „schnellster“, „bester Zulassungsdienst“).
+   *
+   * Grenze der Aussage: Wir behaupten nirgends, der günstigste, schnellste oder beste Dienst zu sein.
+   * Solche Alleinstellungen müssten wir beweisen können (§ 5 UWG); andere Anbieter werben mit niedrigeren
+   * Preisen und kürzeren Zeiten (Recherche 29.12.2026). Die Seiten beantworten die Suchfrage mit
+   * Kriterien, nennen keine Wettbewerber (Entscheidung des Betreibers, 29.12.2026) und dazu nur unsere belegten Angaben aus config/preise.json und config/betrieb.json.
+   * „Professionell“ und „seriös“ deckt /zulassungsdienst-online/ ab.
+   */
+  /* ───────────────────────── 7. Günstig ───────────────────────── */
+  {
+    slug: "guenstiger-zulassungsdienst",
+    navTitle: "Günstiger Zulassungsdienst",
+    metaTitle: "Günstigster Zulassungsdienst? Endpreise vergleichen",
+    h1: "Günstiger Kfz-Zulassungsdienst: So vergleichen Sie den Endpreis",
+    description: `Günstigen Kfz-Zulassungsdienst gesucht? Bei uns kostet die Zulassung ${P.zulassung} inkl. amtlicher Gebühren und Versand. So vergleichen Sie Endpreise richtig.`,
+    intro: [
+      `KFZ-Zulassungsprofis lässt Ihr Auto bundesweit zum Festpreis von ${P.zulassung} zu. Amtliche Gebühren, Mehrwertsteuer und Versand sind darin enthalten. Eine Abmeldung kostet ${P.abmeldung} inklusive amtlicher Gebühren.`,
+      "Welcher Zulassungsdienst für Sie der günstigste ist, zeigt erst der Endpreis. Manche Angebote nennen nur die Servicegebühr, andere rechnen Behördengebühren, Schilder und Versand schon ein. Hier sehen Sie, worauf es beim Vergleich ankommt.",
+    ],
+    updated: "2026-12-29",
+    primaryService: "neuzulassung",
+    ctaLabel: "Zum Festpreis beauftragen",
+    orderChoices: ["ummeldung", "halterwechsel", "wiederzulassung", "abmeldung"],
+    checklist: {
+      title: "Diese Posten gehören in jeden Preisvergleich",
+      items: [
+        "Servicegebühr des Dienstes",
+        "Amtliche Gebühren der Zulassungsbehörde",
+        "Mehrwertsteuer",
+        "Versand von Papieren und Plaketten",
+        "Kennzeichenschilder, falls Sie neue brauchen",
+        "Reservierung und Zuteilung eines Wunschkennzeichens, falls gewünscht",
+        "Was Sie zurückbekommen, wenn der Auftrag nicht ausgeführt werden kann",
+      ],
+    },
+    sections: [
+      {
+        heading: "Was die Zulassung bei uns insgesamt kostet",
+        paragraphs: [
+          `Der Festpreis gilt für Neuzulassung, Ummeldung, Halterwechsel und Wiederzulassung. Schilder und Wunschkennzeichen wählen Sie nur dazu, wenn Sie sie brauchen.${AKTION_TEXT ? ` ${aktionsHinweis} ${AKTION_TEXT.danach}` : ""}`,
+        ],
+        table: {
+          headers: ["Ihr Fall", "Endpreis", "Darin enthalten"],
+          rows: [
+            ["Zulassung, Schilder vorhanden oder selbst geprägt", P.zulassung, "Service, amtliche Gebühren, MwSt., Versand"],
+            [
+              "Zulassung mit neuen Schildern",
+              euro(PRICES.zulassung + PRICES.kennzeichen),
+              "zusätzlich ein Paar geprägte Kennzeichenschilder",
+            ],
+            [
+              "Zulassung mit neuen Schildern und Wunschkennzeichen",
+              euro(PRICES.zulassung + PRICES.kennzeichen + PRICES.wunschkennzeichen),
+              "zusätzlich Reservierung und Zuteilung samt amtlicher Gebühr",
+            ],
+            ["Abmeldung", P.abmeldung, "Service, amtliche Gebühren, MwSt., digitale Bestätigung"],
+          ],
+        },
+        links: [{ href: "/preise/", label: "Alle Preise und den Preisrechner ansehen" }],
+      },
+      {
+        heading: "Der billigste Zulasser sind wir nicht. Das wollen wir auch nicht sein.",
+        paragraphs: [
+          `Wir bieten Ihnen erstklassigen Service: Unser Team prüft Ihre Unterlagen persönlich, bevor der Antrag zur Behörde geht. Bei Fragen erreichen Sie uns per WhatsApp, Telefon und E-Mail, ${site.contact.hours}.`,
+          `Und trotzdem sind wir günstig: ${P.zulassung} für die Zulassung, amtliche Gebühren, Mehrwertsteuer und Versand inklusive.`,
+        ],
+      },
+      {
+        heading: "Der günstigste Weg ist i-Kfz, wenn alles passt",
+        paragraphs: [
+          `Mit freigeschaltetem Online-Ausweis, PIN und Papieren mit Sicherheitscodes können Sie Ihr Auto selbst im i-Kfz-Portal der Behörde zulassen. Dann zahlen Sie die amtliche Gebühr (${euroRange(officialFees.onlineRegistration)}) und bei Bedarf Schilder (marktüblich ${euroRange(plateCosts)} pro Paar).`,
+          `Am Schalter der Zulassungsstelle liegt die Gebühr bei ${euroRange(officialFees.counterRegistration)}, dazu kommen Schilder, Anfahrt und je nach Behörde ein Termin. Ein Zulassungsdienst kostet mehr als beide Wege. Dafür brauchen Sie bei uns keine eID-PIN und keinen Behördentermin, und unser Team prüft Ihre Unterlagen vor der Einreichung.`,
+        ],
+        links: [{ href: "/rechner/zulassungs-check/", label: "Prüfen, ob Sie Ihren Vorgang selbst über i-Kfz erledigen können" }],
+      },
+      {
+        heading: "Woran Sie versteckte Kosten erkennen",
+        paragraphs: ["Ein niedriger Preis auf der Startseite ist nur dann günstig, wenn er am Ende auch auf der Rechnung steht. Achten Sie auf diese Punkte:"],
+        list: [
+          "„Zzgl. Gebühren“: Dann kommt die amtliche Gebühr noch dazu. Fragen Sie nach dem Betrag.",
+          "„Ab“-Preise: Prüfen Sie, für welchen Vorgang der genannte Preis gilt.",
+          "Schilder als Pflichtpaket: Wer sein Kennzeichen behält oder selbst prägen lässt, braucht keine neuen.",
+          "Versand: Er sollte im Preis enthalten oder einzeln ausgewiesen sein.",
+          "Erstattung: Lesen Sie vor der Zahlung, was bei einem abgelehnten Antrag passiert.",
+        ],
+      },
+      {
+        heading: "So sparen Sie bei der Zulassung",
+        paragraphs: ["Unabhängig davon, wen Sie beauftragen:"],
+        list: [
+          "Behalten Sie Ihr bisheriges Kennzeichen, wenn der Vorgang das zulässt. Dann sparen Sie die neuen Schilder.",
+          "Vergleichen Sie die Preise der Schildermacher in Ihrer Nähe. Sie müssen die Schilder nicht bei uns bestellen.",
+          "Verzichten Sie auf ein Wunschkennzeichen, wenn Ihnen die Kombination egal ist.",
+          "Halten Sie die Unterlagen vollständig bereit, damit der Antrag nicht zweimal gestellt werden muss.",
+        ],
+        links: [
+          { href: "/ratgeber/kennzeichen-mitnehmen/", label: "Wann Sie Ihr Kennzeichen behalten dürfen" },
+          { href: "/unterlagen/", label: "Unterlagen hochladen" },
+        ],
+      },
+    ],
+    faq: [
+      {
+        question: "Was kostet ein günstiger Kfz-Zulassungsdienst?",
+        answer: `Bei KFZ-Zulassungsprofis kostet eine Zulassung ${P.zulassung} inklusive amtlicher Gebühren, Mehrwertsteuer und Versand. Neue Kennzeichenschilder kosten auf Wunsch ${P.kennzeichen} pro Paar. Eine Abmeldung kostet ${P.abmeldung}.`,
+      },
+      {
+        question: "Welcher Zulassungsdienst ist der günstigste?",
+        answer:
+          "Das hängt von Ihrem Vorgang ab und davon, was im Preis enthalten ist. Vergleichen Sie deshalb den Endpreis mit amtlichen Gebühren, Versand und den Schildern, die Sie wirklich brauchen. Am wenigsten zahlen Sie, wenn Sie die Zulassung selbst über i-Kfz erledigen können.",
+      },
+      {
+        question: "Kommen bei KFZ-Zulassungsprofis noch Gebühren dazu?",
+        answer: `Nein, die amtlichen Gebühren sind im Festpreis enthalten. Extra kosten nur Leistungen, die Sie dazuwählen: Schilder (${P.kennzeichen}) und Wunschkennzeichen (${P.wunschkennzeichen}). Sonderfälle nennen wir Ihnen vorab. ${PREIS_VORAB_SATZ}`,
+      },
+      {
+        question: "Bekomme ich mein Geld zurück, wenn die Zulassung nicht klappt?",
+        answer: ERSTATTUNG_KURZ,
+      },
+    ],
+    relatedServices: ["neuzulassung", "ummeldung", "halterwechsel", "abmeldung"],
+    relatedGuides: ["was-kostet-eine-kfz-zulassung", "kennzeichen-mitnehmen"],
+    relatedLanding: ["bester-zulassungsdienst", "schnelle-kfz-zulassung"],
+    sources: [Q.bmv],
+    keywords: [
+      "günstiger Zulassungsdienst",
+      "günstigster Zulassungsdienst",
+      "Kfz-Zulassung günstig online",
+      "Auto anmelden günstig",
+      "Zulassungsdienst Preisvergleich",
+    ],
+  },
+
+  /* ───────────────────────── 8. Schnell ───────────────────────── */
+  {
+    slug: "schnelle-kfz-zulassung",
+    navTitle: "Schnelle Kfz-Zulassung",
+    metaTitle: "Schnelle Kfz-Zulassung online: Auto zügig anmelden",
+    h1: "Schnelle Kfz-Zulassung: So melden Sie Ihr Auto zügig an",
+    description: `Auto schnell anmelden ohne Behördentermin: Bearbeitung meist ${ZEIT.zulassung} ab vollständigen Unterlagen und Zahlungseingang. Was Sie vorher bereitlegen sollten.`,
+    intro: [
+      `KFZ-Zulassungsprofis bearbeitet eine Zulassung meist innerhalb von ${ZEIT.zulassungDativ}. Diese Zeit gilt ${ZEIT.bezug}, innerhalb der Servicezeiten (${site.contact.hours}). Über den Antrag entscheidet die Zulassungsbehörde.`,
+      "Wie schnell Sie fahren, hängt vor allem von zwei Dingen ab: ob Ihre Unterlagen vollständig sind und ob Sie schon Kennzeichenschilder haben.",
+    ],
+    updated: "2026-12-29",
+    primaryService: "neuzulassung",
+    ctaLabel: "Zulassung jetzt beauftragen",
+    orderChoices: ["ummeldung", "halterwechsel", "wiederzulassung", "abmeldung"],
+    checklist: {
+      photoHint: true,
+      title: "Das sollten Sie vor dem Auftrag bereitlegen",
+      items: [
+        "Personalausweis oder Reisepass",
+        "Fahrzeugschein und Fahrzeugbrief (Zulassungsbescheinigung Teil I und II), beim Neuwagen das CoC-Papier",
+        "eVB-Nummer Ihrer Kfz-Versicherung",
+        "IBAN für den Einzug der Kfz-Steuer",
+        "Bei Gebrauchtwagen: Nachweis der gültigen Hauptuntersuchung",
+      ],
+    },
+    steps: {
+      title: "Vom Auftrag bis zur Fahrt",
+      items: [
+        {
+          title: "Auftrag senden",
+          text: `Leistung wählen, Angaben eintragen, Fotos hochladen: Das dauert ${ZEIT.auftrag} und geht rund um die Uhr.`,
+        },
+        {
+          title: "Identität bestätigen und Vollmacht signieren",
+          text: "Das erledigen Sie einmalig digital. Eine eID-PIN brauchen Sie dafür nicht.",
+        },
+        {
+          title: "Prüfung und Einreichung",
+          text: `Unser Team prüft Ihre Unterlagen und reicht den Antrag bei der zuständigen Behörde ein. Die Bearbeitung dauert meist ${ZEIT.zulassung}.`,
+        },
+        {
+          title: "Schilder anbringen und losfahren",
+          text: KENNZEICHEN_HINWEIS.kurz,
+        },
+      ],
+    },
+    sections: [
+      {
+        heading: "Welcher Weg ist der schnellste?",
+        paragraphs: [
+          "Klappt der Antrag im i-Kfz-Portal, geht es dort am schnellsten: Das Portal entscheidet in der Regel automatisch. Voraussetzung sind Online-Ausweis mit PIN und Papiere mit Sicherheitscodes. Fehlt etwas davon, sparen Sie mit einem Zulassungsdienst den Termin bei der Behörde.",
+        ],
+        table: {
+          headers: ["Weg", "Dauer", "Was Sie aufhalten kann"],
+          rows: [
+            ["i-Kfz selbst", "bei Erfolg sofort", "fehlende PIN, fehlende Sicherheitscodes, Abbruch im Portal"],
+            ["Zulassungsstelle vor Ort", "abhängig von der Terminlage", "Wartezeit auf einen Termin, fehlende Unterlagen"],
+            [
+              "KFZ-Zulassungsprofis",
+              `meist ${ZEIT.zulassung} ${ZEIT.bezug}, innerhalb der Servicezeiten`,
+              "unvollständige oder unlesbare Unterlagen, Rückfragen der Behörde",
+            ],
+          ],
+        },
+      },
+      {
+        heading: "Wann Sie losfahren können",
+        paragraphs: [KENNZEICHEN_HINWEIS.vorhanden, `${KENNZEICHEN_HINWEIS.fahren} ${KENNZEICHEN_HINWEIS.eilig}`],
+      },
+      {
+        heading: "Was eine Zulassung am häufigsten verzögert",
+        paragraphs: ["Diese Punkte können Sie vor dem Auftrag selbst prüfen:"],
+        list: [
+          "Unscharfe Fotos: Alle vier Ecken und jede Zeile müssen lesbar sein.",
+          "Falsche eVB-Nummer: Sie muss zur Person und zum Vorgang passen.",
+          "Abgelaufene Hauptuntersuchung: Ohne gültigen Nachweis lässt die Behörde das Fahrzeug in der Regel nicht zu.",
+          "Offene Kfz-Steuer oder Gebühren: Rückstände können die Zulassung verhindern.",
+          "Alte Papiere ohne Sicherheitscode: Dann braucht die Behörde unter Umständen die Originale.",
+        ],
+        links: [
+          { href: "/ratgeber/evb-nummer/", label: "eVB-Nummer: woher Sie sie bekommen" },
+          { href: "/ratgeber/fahrzeugpapiere-sicherheitscodes/", label: "So finden Sie die Sicherheitscodes" },
+        ],
+      },
+      {
+        heading: "Auftrag abends oder am Wochenende",
+        paragraphs: [
+          `Beauftragen können Sie jederzeit. Bearbeitet wird Ihr Auftrag innerhalb unserer Servicezeiten, ${site.contact.hours}. Wer abends alles vollständig einreicht, muss am nächsten Werktag nichts mehr nachliefern.`,
+        ],
+        links: [{ href: "/kfz-zulassung-24-7/", label: "So läuft ein Auftrag außerhalb der Servicezeiten" }],
+      },
+    ],
+    faq: [
+      {
+        question: "Wie schnell kann ich mein Auto online anmelden?",
+        answer: `Bei KFZ-Zulassungsprofis dauert die Bearbeitung meist ${ZEIT.zulassung} ${ZEIT.bezug}, innerhalb der Servicezeiten (${site.contact.hours}). Neue Kennzeichenschilder kommen danach per Post, in der Regel in ${ZEIT.kennzeichenDativ}.`,
+      },
+      {
+        question: "Kann ich mein Auto noch heute zulassen?",
+        answer:
+          "Das ist möglich, wenn Ihre Unterlagen vollständig sind, die Zahlung während unserer Servicezeiten eingeht und die Behörde den Antrag ohne Rückfrage bearbeitet. Versprechen können wir es nicht, weil die Behörde entscheidet.",
+      },
+      {
+        question: "Darf ich nach der Zulassung sofort fahren?",
+        answer: KENNZEICHEN_HINWEIS.vorhanden + " " + KENNZEICHEN_HINWEIS.fahren,
+      },
+      {
+        question: "Kostet eine schnelle Bearbeitung extra?",
+        answer: `Nein, einen Expresszuschlag gibt es nicht. Die Zulassung kostet ${P.zulassung} inklusive amtlicher Gebühren und Versand.`,
+      },
+    ],
+    relatedServices: ["neuzulassung", "ummeldung", "halterwechsel", "kurzzeitkennzeichen"],
+    relatedGuides: ["wie-lange-dauert-eine-kfz-zulassung", "kein-termin-zulassungsstelle"],
+    relatedLanding: ["bester-zulassungsdienst", "guenstiger-zulassungsdienst"],
+    sources: [Q.bmv],
+    keywords: [
+      "schnelle Kfz-Zulassung",
+      "schnellster Zulassungsdienst",
+      "Auto schnell anmelden",
+      "Auto heute noch anmelden",
+      "Express Kfz-Zulassung online",
+    ],
+  },
+
+  /* ───────────────────────── 9. Der beste ───────────────────────── */
+  {
+    slug: "bester-zulassungsdienst",
+    navTitle: "Besten Zulassungsdienst finden",
+    metaTitle: "Bester Kfz-Zulassungsdienst: 7 Kriterien im Check",
+    h1: "Bester Kfz-Zulassungsdienst: 7 Kriterien für Ihre Auswahl",
+    description:
+      "Welcher Kfz-Zulassungsdienst ist der beste für Sie? Sieben Kriterien von Festpreis bis Erstattung – und was KFZ-Zulassungsprofis bei jedem Punkt bietet.",
+    intro: [
+      `Ein guter Kfz-Zulassungsdienst nennt den Endpreis vor der Bestellung, prüft Ihre Unterlagen vor der Einreichung, ist während des Vorgangs erreichbar und erstattet Ihr Geld, wenn der Auftrag nicht ausgeführt werden kann. KFZ-Zulassungsprofis bietet das bundesweit, die Zulassung für ${P.zulassung} inklusive amtlicher Gebühren und Versand.`,
+      "Welcher Dienst der beste für Sie ist, hängt von Ihrem Fall ab. Mit diesen sieben Kriterien vergleichen Sie Anbieter in wenigen Minuten. Zu jedem Punkt steht, was Sie bei uns bekommen. Es ist also kein unabhängiger Test, sondern unsere eigene Auskunft zum Nachprüfen.",
+    ],
+    updated: "2026-12-29",
+    primaryService: "neuzulassung",
+    ctaLabel: "KFZ-Zulassungsprofis beauftragen",
+    orderChoices: ["ummeldung", "halterwechsel", "wiederzulassung", "abmeldung"],
+    sections: [
+      {
+        heading: "Die 7 Kriterien und unsere Antworten",
+        paragraphs: ["Stellen Sie jedem Anbieter dieselben Fragen. Unsere Angaben können Sie auf den verlinkten Seiten nachlesen."],
+        table: {
+          headers: ["Kriterium", "Darauf sollten Sie achten", "Bei KFZ-Zulassungsprofis"],
+          rows: [
+            ["1. Endpreis", "Sind amtliche Gebühren und Versand enthalten?", `${P.zulassung} je Zulassung, beides enthalten`],
+            [
+              "2. Dauer",
+              "Ab wann läuft die genannte Zeit?",
+              `meist ${ZEIT.zulassung} ${ZEIT.bezug}, innerhalb der Servicezeiten`,
+            ],
+            ["3. Voraussetzungen", "Brauchen Sie Online-Ausweis, PIN oder App?", "keine eID-PIN; Identität und Vollmacht digital"],
+            ["4. Prüfung", "Sieht jemand die Unterlagen vor der Einreichung an?", "ja, persönlich durch unser Team"],
+            ["5. Erreichbarkeit", "Wie erreichen Sie einen Menschen?", `WhatsApp, Telefon und E-Mail, ${site.contact.hours}`],
+            [
+              "6. Erstattung",
+              "Was passiert, wenn der Auftrag nicht klappt?",
+              "voller Betrag zurück, außer amtliche Gebühren, die die Behörde schon erhoben hat und einbehält",
+            ],
+            [
+              "7. Transparenz",
+              "Gibt es ein Impressum und den Hinweis, dass es keine Behörde ist?",
+              `ja: Angebot der ${site.company.legalName}, Berlin`,
+            ],
+          ],
+          rowLinks: ["/preise/", "/schnelle-kfz-zulassung/", "/kfz-zulassung-ohne-eid/", "/ablauf/", "/kontakt/", "/faq/", "/impressum/"],
+        },
+      },
+      {
+        heading: "Für wen KFZ-Zulassungsprofis gut passt",
+        paragraphs: ["Unser Service ist für Sie gemacht, wenn mindestens einer dieser Punkte zutrifft:"],
+        list: [
+          "Sie haben keine eID-PIN oder kommen im i-Kfz-Portal nicht weiter.",
+          "Sie möchten keinen Termin bei der Zulassungsstelle wahrnehmen.",
+          "Sie möchten, dass jemand Ihre Unterlagen prüft, bevor der Antrag gestellt wird.",
+          "Sie möchten vorher wissen, was die Zulassung insgesamt kostet.",
+          "Sie lassen als Autohaus oder Unternehmen regelmäßig Fahrzeuge zu.",
+        ],
+        links: [{ href: "/gewerbe/", label: "Zulassungsservice für Autohäuser und Gewerbe" }],
+      },
+      {
+        heading: "Wann ein anderer Weg besser ist",
+        paragraphs: [
+          "Sind Online-Ausweis, PIN und Sicherheitscodes vorhanden, erledigen Sie die Zulassung über i-Kfz selbst und zahlen nur die amtliche Gebühr und Ihre Schilder. Wohnen Sie neben der Zulassungsstelle und bekommen schnell einen Termin, ist auch der Schalter günstiger als ein Dienst.",
+        ],
+        links: [{ href: "/rechner/zulassungs-check/", label: "Zulassungs-Check: Welcher Weg passt zu Ihnen?" }],
+      },
+      {
+        heading: "Bewertungen und Testsieger richtig lesen",
+        paragraphs: [
+          "Viele Vergleiche im Netz stammen von den Anbietern selbst. Prüfen Sie deshalb, wer eine Rangliste veröffentlicht, ob die Kriterien genannt sind und ob ein Siegel zur Originalquelle führt.",
+          "Bei Bewertungen sagen einzelne Sterne wenig. Lesen Sie, wie der Anbieter auf Kritik antwortet und ob sich Beschwerden wiederholen, etwa über Zusatzkosten oder fehlende Rückmeldungen.",
+        ],
+      },
+    ],
+    faq: [
+      {
+        question: "Welcher Kfz-Zulassungsdienst ist der beste?",
+        answer:
+          "Der beste Dienst ist der, der Ihren Vorgang zum klaren Endpreis übernimmt, Unterlagen vor der Einreichung prüft, erreichbar ist und bei einem nicht ausführbaren Auftrag erstattet. Vergleichen Sie Anbieter anhand dieser Punkte statt anhand von Werbeaussagen.",
+      },
+      {
+        question: "Was bietet KFZ-Zulassungsprofis?",
+        answer: `KFZ-Zulassungsprofis ist ein privater Zulassungsdienst aus Berlin, der bundesweit arbeitet. Eine Zulassung kostet ${P.zulassung}, eine Abmeldung ${P.abmeldung}, jeweils inklusive amtlicher Gebühren. Die Bearbeitung dauert meist ${ZEIT.zulassung} ${ZEIT.bezug}, innerhalb der Servicezeiten. Eine eID-PIN brauchen Sie nicht.`,
+      },
+      {
+        question: "Woran erkenne ich einen unseriösen Anbieter?",
+        answer:
+          "Warnzeichen sind ein fehlendes oder unvollständiges Impressum, Gebühren, die erst nach der Bestellung auftauchen, und ein Auftritt, der wie eine Behörde wirkt.",
+      },
+      {
+        question: "Was passiert, wenn mein Auftrag nicht ausgeführt werden kann?",
+        answer: ERSTATTUNG_KURZ,
+      },
+    ],
+    relatedServices: ["neuzulassung", "ummeldung", "halterwechsel", "abmeldung"],
+    relatedGuides: ["was-kostet-eine-kfz-zulassung", "wie-lange-dauert-eine-kfz-zulassung"],
+    relatedLanding: ["guenstiger-zulassungsdienst", "schnelle-kfz-zulassung", "zulassungsdienst-online", "kfz-zulassung-ohne-eid"],
+    sources: [Q.ddg5, Q.bmv],
+    keywords: [
+      "bester Zulassungsdienst",
+      "beste Kfz-Zulassungsseite",
+      "Kfz-Zulassungsdienst Vergleich",
+      "Online-Zulassungsdienst Vergleich",
+      "Zulassungsdienst Erfahrungen",
     ],
   },
 ];

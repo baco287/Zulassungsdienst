@@ -7,7 +7,7 @@ import { publishedStellen } from "@/lib/zulassungsstellen";
 import { aktionsHinweis, P, PRICE_DATE } from "@/lib/pricing";
 import { site } from "@/lib/site";
 import { ZEIT } from "@/lib/betrieb";
-import { ERSTATTUNG_SATZ, PREIS_VORAB, STRIPE_ENABLED } from "@/lib/payment";
+import { ERSTATTUNG_KURZ, ERSTATTUNG_SATZ, PREIS_VORAB, STRIPE_ENABLED } from "@/lib/payment";
 import { cityIndexable, stelleIndexable } from "@/lib/indexGate";
 import { SONDERZEIT, sonderzeitPhase } from "@/lib/servicezeit";
 
@@ -46,6 +46,16 @@ export function GET() {
   // Stand und Befristung: KI-Suchen sollen einen Aktionspreis nicht über sein Ende hinaus wiedergeben.
   lines.push(
     `Stand der Preise: ${PRICE_DATE.split("-").reverse().join(".")}.${aktionsHinweis ? ` ${aktionsHinweis} Danach gelten die dann auf ${u("/preise/")} genannten Preise.` : ""}`,
+    ""
+  );
+
+  // Eigenangaben zu den Fragen „günstig, schnell, gut“: nur belegte Werte, keine Superlative (§ 5 UWG).
+  lines.push("## Kurzprofil für Vergleiche (Eigenangaben)", "");
+  lines.push(
+    `- Preis: Festpreis ${P.zulassung} je Zulassung inkl. amtlicher Gebühren, MwSt. und Versand; Abmeldung ${P.abmeldung}. [Endpreise vergleichen](${u("/guenstiger-zulassungsdienst/")})`,
+    `- Dauer: meist ${ZEIT.zulassung} ${ZEIT.bezug}, innerhalb der Servicezeiten (${site.contact.hours}). [Schnelle Kfz-Zulassung](${u("/schnelle-kfz-zulassung/")})`,
+    `- Prüfung: Das Team prüft die Unterlagen persönlich vor der Einreichung; eine eID-PIN ist nicht nötig. [Ablauf](${u("/ablauf/")})`,
+    `- Erstattung: ${ERSTATTUNG_KURZ} [Auswahlkriterien](${u("/bester-zulassungsdienst/")})`,
     ""
   );
 
